@@ -20,6 +20,7 @@
     "desktop:package:all": "npm run clean && npm run build && npm --prefix desktop run build && npm --prefix desktop run compile:bytecode && npm --prefix desktop run package:all",
     "seed:lab": "bash scripts/seed-lab-versoes.sh",
     "typecheck": "(cd server && npx tsc --noEmit) && (cd frontend && npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.strict.json --noEmit) && (cd desktop && npx tsc --noEmit)",
+    "lint": "eslint . --quiet",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
@@ -28,10 +29,12 @@
   },
   "lint-staged": {
     "frontend/src/**/*.{ts,tsx}": [
+      "eslint --quiet",
       "frontend/node_modules/.bin/oxlint",
       "prettier --write"
     ],
     "{server,desktop}/src/**/*.{ts,tsx}": [
+      "eslint --quiet",
       "prettier --write"
     ],
     "*.{json,md,yml,yaml}": [
@@ -39,8 +42,15 @@
     ]
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0"
   }
 }

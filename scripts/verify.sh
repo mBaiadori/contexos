@@ -13,19 +13,22 @@ echo "=== 3/9: Frontend Standard TypeScript Check ==="
 echo "=== 4/9: Frontend Strict TypeScript Check ==="
 (cd frontend && npx tsc -p tsconfig.strict.json --noEmit)
 
-echo "=== 5/9: Frontend Linter (oxlint) ==="
+echo "=== 5/10: Frontend Linter (oxlint) ==="
 (cd frontend && npm run lint)
 
-echo "=== 6/9: Frontend Unit & Security Tests ==="
+echo "=== 6/10: Monorepo ESLint Check ==="
+npm run lint
+
+echo "=== 7/10: Frontend Unit & Security Tests ==="
 (cd frontend && npm test)
 
-echo "=== 7/9: Frontend Production Build ==="
+echo "=== 8/10: Frontend Production Build ==="
 (cd frontend && npm run build)
 
-echo "=== 8/9: Desktop TypeScript Check ==="
+echo "=== 9/10: Desktop TypeScript Check ==="
 (cd desktop && npx tsc --noEmit)
 
-echo "=== 9/9: Static Security & Quality Guards ==="
+echo "=== 10/10: Static Security & Quality Guards ==="
 node scripts/guards.mjs
 
 echo "🎉 VERIFICATION COMPLETED SUCCESSFULLY!"
