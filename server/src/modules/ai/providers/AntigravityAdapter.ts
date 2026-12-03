@@ -41,7 +41,102 @@ interface ActiveProcessSession {
   outputBuffer: string;
   isWaitingApproval: boolean;
   approvalPrompt?: string;
+  cliConversationId?: string;
   onEvent?: (event: ProviderStreamEvent) => void;
+}
+
+export function formatCliHistoryBlock(history?: ProviderMessage[], maxMessages = 20): string {
+  if (!history || history.length === 0) return '';
+  const recent = history.slice(-maxMessages);
+  const lines = recent
+    .map((m) => {
+      const content = (m.content || '').trim();
+      if (!content) return '';
+      const label = m.role === 'assistant' ? 'Assistente' : m.role === 'system' ? 'Sistema' : 'Usuário';
+      return `${label}: ${content}`;
+    })
+    .filter(Boolean);
+  if (lines.length === 0) return '';
+  return `[HISTÓRICO RECENTE DA CONVERSA]\n${lines.join('\n\n')}\n`;
+}
+
+export function buildCliPrompt(params: {
+  message: string;
+  isResuming: boolean;
+  history?: ProviderMessage[];
+  briefing?: string;
+  contextPointers?: string[];
+  mediaPromptBlock?: string;
+}): string {
+  const historyBlock = params.isResuming ? '' : formatCliHistoryBlock(params.history);
+  return [
+    params.contextPointers && params.contextPointers.length > 0
+      ? `[DIRETRIZES DE CONTEXTO DO PROJETO]\n${params.contextPointers.join('\n')}\n`
+      : '',
+    params.briefing ? `[MEMÓRIA / HANDOFF]\n${params.briefing}\n` : '',
+    historyBlock,
+    params.mediaPromptBlock || '',
+    `[INSTRUÇÃO DO USUÁRIO]\n${params.message}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export interface AgyStreamParsedLine {
+  conversationId?: string;
+  textDelta?: string;
+  finalResponse?: string;
+  error?: string;
+  status?: string;
+}
+
+export function parseAgyStreamLine(line: string): AgyStreamParsedLine | null {
+  const trimmed = line.trim();
+  if (!trimmed || !trimmed.startsWith('{')) return null;
+  try {
+    const parsed = JSON.parse(trimmed) as {
+      event?: string;
+      conversation_id?: string;
+      step_update?: {
+        conversation_id?: string;
+        step_type?: string;
+        text_delta?: string;
+      };
+      result?: {
+        conversation_id?: string;
+        status?: string;
+        response?: string;
+        error?: string;
+      };
+    };
+
+    if (parsed.event === 'init') {
+      return {
+        conversationId: parsed.conversation_id || undefined,
+      };
+    }
+
+    if (parsed.event === 'step_update' && parsed.step_update) {
+      const su = parsed.step_update;
+      return {
+        conversationId: su.conversation_id || undefined,
+        textDelta: su.step_type === 'agent_response' && typeof su.text_delta === 'string' ? su.text_delta : undefined,
+      };
+    }
+
+    if (parsed.event === 'result' && parsed.result) {
+      return {
+        conversationId: parsed.result.conversation_id || undefined,
+        status: parsed.result.status,
+        finalResponse: typeof parsed.result.response === 'string' ? parsed.result.response : undefined,
+        error: typeof parsed.result.error === 'string' ? parsed.result.error : undefined,
+      };
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export class AntigravityAdapter implements IAgentProvider {
@@ -177,6 +272,9 @@ export class AntigravityAdapter implements IAgentProvider {
       briefing?: string;
       contextPointers?: string[];
       attachments?: ChatMediaAttachment[];
+      cliSessionId?: string;
+      onCliSessionId?: (cliSessionId: string) => void;
+      onCliSessionInvalid?: () => void;
     }
   ): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }> {
     const cli = this.resolveCliCommand();
@@ -225,109 +323,209 @@ export class AntigravityAdapter implements IAgentProvider {
 
     const { promptBlock: mediaPromptBlock } = materializeAttachmentsForCli(sessionId, options?.attachments);
 
-    const formattedPrompt = [
-      options?.contextPointers && options.contextPointers.length > 0
-        ? `[DIRETRIZES DE CONTEXTO DO PROJETO]\n${options.contextPointers.join('\n')}\n`
-        : '',
-      options?.briefing ? `[MEMÓRIA / HANDOFF]\n${options.briefing}\n` : '',
-      mediaPromptBlock,
-      `[INSTRUÇÃO DO USUÁRIO]\n${message}`,
-    ].filter(Boolean).join('\n\n');
+    const initialResumeId = options?.cliSessionId || session.cliConversationId || undefined;
 
     onEvent({
       type: 'start',
       provider: this.id,
       sessionId,
-      data: { cwd: targetCwd, command: cli.command },
+      data: { cwd: targetCwd, command: cli.command, resumedConversationId: initialResumeId },
       timestamp: Date.now(),
     });
 
-    return new Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }>((resolve, reject) => {
-      let finalReply = '';
+    const runAttempt = (resumeConversationId?: string, allowFallback = true): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }> => {
+      const formattedPrompt = buildCliPrompt({
+        message,
+        isResuming: Boolean(resumeConversationId),
+        history: options?.history,
+        briefing: options?.briefing,
+        contextPointers: options?.contextPointers,
+        mediaPromptBlock,
+      });
 
-      try {
-        const cfg = loadConfig();
-        const effort = cfg.settings?.agent_effort || 'medium';
-        const model = cfg.settings?.agent_model;
+      return new Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }>((resolve) => {
+        let finalReply = '';
+        let emittedAnyToken = false;
+        let sawJsonEvent = false;
+        let resultError = '';
+        let lineBuffer = '';
+        let capturedConvId = resumeConversationId;
 
-        const spawnArgs: string[] = ['--dangerously-skip-permissions'];
-        // Model IDs from `agy models` already encode their effort suffix (e.g. -medium, -high, -xhigh).
-        // Passing --effort alongside an effort-suffixed --model causes `agy` to reject with a conflict error.
-        const hasEmbeddedEffort = Boolean(model && /-(low|medium|high|xhigh|max)$/i.test(model));
-        if (effort && !hasEmbeddedEffort) {
-          spawnArgs.push('--effort', effort);
-        }
-        if (model) {
-          spawnArgs.push('--model', model);
-        }
-        spawnArgs.push('-p', formattedPrompt);
+        const handleLine = (rawLine: string) => {
+          const parsed = parseAgyStreamLine(rawLine);
+          if (parsed) {
+            sawJsonEvent = true;
+            if (parsed.conversationId && parsed.conversationId !== capturedConvId) {
+              capturedConvId = parsed.conversationId;
+              session!.cliConversationId = parsed.conversationId;
+              options?.onCliSessionId?.(parsed.conversationId);
+            }
+            if (parsed.textDelta) {
+              emittedAnyToken = true;
+              finalReply += parsed.textDelta;
+              onEvent({
+                type: 'token',
+                provider: this.id,
+                sessionId,
+                text: parsed.textDelta,
+                timestamp: Date.now(),
+              });
+            }
+            if (parsed.finalResponse && !emittedAnyToken) {
+              emittedAnyToken = true;
+              finalReply = parsed.finalResponse;
+              onEvent({
+                type: 'token',
+                provider: this.id,
+                sessionId,
+                text: parsed.finalResponse,
+                timestamp: Date.now(),
+              });
+            }
+            if (parsed.status === 'ERROR' && parsed.error) {
+              resultError = parsed.error;
+            }
+            return;
+          }
 
-        const safeEnv: NodeJS.ProcessEnv = {
-          PATH: process.env.PATH || '',
-          HOME: process.env.HOME || '',
-          USER: process.env.USER || '',
-          LANG: process.env.LANG || 'en_US.UTF-8',
-          PAGER: 'cat',
-          FORCE_COLOR: '0',
-          CONTEXT_OS_PROJECT_ROOT: targetCwd,
-        };
-
-        // Dispara o processo diretamente sem shell intermediário para evitar falha de parse de strings
-        const child = spawn(cli.command, spawnArgs, {
-          cwd: targetCwd,
-          env: safeEnv,
-        });
-
-        session!.process = child;
-
-        child.stdout?.on('data', (chunk: Buffer) => {
-          const text = chunk.toString('utf-8');
-          session!.outputBuffer += text;
-          finalReply += text;
-
-          // Detecta pedidos de aprovação comuns de CLI (y/n, confirm, allow)
-          const lowerText = text.toLowerCase();
-          if (
-            lowerText.includes('(y/n)') || 
-            lowerText.includes('[y/n]') || 
-            lowerText.includes('[y/n]?') || 
-            lowerText.includes('deseja continuar') || 
-            lowerText.includes('do you want to proceed') ||
-            lowerText.includes('approve?')
-          ) {
-            session!.isWaitingApproval = true;
-            session!.approvalPrompt = text.trim();
-            onEvent({
-              type: 'approval_request',
-              provider: this.id,
-              sessionId,
-              approvalPrompt: text.trim(),
-              timestamp: Date.now(),
-            });
-          } else {
+          // Fallback para saída não-JSON (ex: versões antigas ou mensagens soltas)
+          const trimmed = rawLine.trim();
+          if (!trimmed || trimmed.startsWith('error:')) return;
+          if (!sawJsonEvent) {
+            emittedAnyToken = true;
+            finalReply += `${rawLine}\n`;
             onEvent({
               type: 'token',
               provider: this.id,
               sessionId,
-              text,
+              text: `${rawLine}\n`,
               timestamp: Date.now(),
             });
           }
-        });
+        };
 
-        child.stderr?.on('data', (chunk: Buffer) => {
-          const errText = chunk.toString('utf-8');
-          onEvent({
-            type: 'token',
-            provider: this.id,
-            sessionId,
-            text: `\n[Log]: ${errText}`,
-            timestamp: Date.now(),
+        try {
+          const cfg = loadConfig();
+          const effort = cfg.settings?.agent_effort || 'medium';
+          const model = cfg.settings?.agent_model;
+
+          const spawnArgs: string[] = ['--dangerously-skip-permissions', '--output-format', 'stream-json'];
+          // Model IDs from `agy models` already encode their effort suffix (e.g. -medium, -high, -xhigh).
+          // Passing --effort alongside an effort-suffixed --model causes `agy` to reject with a conflict error.
+          const hasEmbeddedEffort = Boolean(model && /-(low|medium|high|xhigh|max)$/i.test(model));
+          if (effort && !hasEmbeddedEffort) {
+            spawnArgs.push('--effort', effort);
+          }
+          if (model) {
+            spawnArgs.push('--model', model);
+          }
+          if (resumeConversationId) {
+            spawnArgs.push('--conversation', resumeConversationId);
+          }
+          spawnArgs.push('-p', formattedPrompt);
+
+          const safeEnv: NodeJS.ProcessEnv = {
+            PATH: process.env.PATH || '',
+            HOME: process.env.HOME || '',
+            USER: process.env.USER || '',
+            LANG: process.env.LANG || 'en_US.UTF-8',
+            PAGER: 'cat',
+            FORCE_COLOR: '0',
+            NO_COLOR: '1',
+            CONTEXT_OS_PROJECT_ROOT: targetCwd,
+          };
+
+          // Dispara o processo diretamente sem shell intermediário para evitar falha de parse de strings
+          const child = spawn(cli.command, spawnArgs, {
+            cwd: targetCwd,
+            env: safeEnv,
           });
-        });
 
-        child.on('error', (err) => {
-          const errMessage = `Erro ao executar o comando '${cli.command}': ${err.message}`;
+          session!.process = child;
+
+          child.stdout?.on('data', (chunk: Buffer) => {
+            const text = chunk.toString('utf-8');
+            session!.outputBuffer += text;
+            lineBuffer += text;
+
+            const lines = lineBuffer.split(/\r?\n/);
+            lineBuffer = lines.pop() ?? '';
+            for (const line of lines) {
+              handleLine(line);
+            }
+          });
+
+          child.stderr?.on('data', (chunk: Buffer) => {
+            const errText = chunk.toString('utf-8');
+            // Não polui o stream caso estejamos tentando retomar uma sessão que pode precisar de fallback
+            if (!resumeConversationId || emittedAnyToken) {
+              onEvent({
+                type: 'token',
+                provider: this.id,
+                sessionId,
+                text: `\n[Log]: ${errText}`,
+                timestamp: Date.now(),
+              });
+            }
+          });
+
+          child.on('error', (err) => {
+            const errMessage = `Erro ao executar o comando '${cli.command}': ${err.message}`;
+            onEvent({
+              type: 'error',
+              provider: this.id,
+              sessionId,
+              data: errMessage,
+              timestamp: Date.now(),
+            });
+            resolve({ reply: errMessage });
+          });
+
+          child.on('close', (code) => {
+            if (lineBuffer.trim()) {
+              handleLine(lineBuffer);
+              lineBuffer = '';
+            }
+
+            session!.process = undefined;
+            session!.isWaitingApproval = false;
+
+            // Se falhou ao tentar retomar conversa anterior antes de emitir resposta, limpa o ID e reinicia com histórico
+            if (resumeConversationId && allowFallback && !emittedAnyToken && (code !== 0 || Boolean(resultError))) {
+              session!.cliConversationId = undefined;
+              options?.onCliSessionInvalid?.();
+              void runAttempt(undefined, false).then(resolve);
+              return;
+            }
+
+            if (resultError && !emittedAnyToken) {
+              onEvent({
+                type: 'token',
+                provider: this.id,
+                sessionId,
+                text: `⚠️ ${resultError}`,
+                timestamp: Date.now(),
+              });
+            }
+
+            const cleanReply = (finalReply || (resultError ? `⚠️ ${resultError}` : ''))
+              .replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '')
+              .trim();
+
+            onEvent({
+              type: 'done',
+              provider: this.id,
+              sessionId,
+              data: { exitCode: code, fullOutput: session!.outputBuffer, conversationId: capturedConvId },
+              timestamp: Date.now(),
+            });
+
+            resolve({
+              reply: cleanReply || (code === 0 ? 'Tarefa executada com sucesso pelo Antigravity.' : `Processo finalizado com código ${code}`),
+            });
+          });
+        } catch (err: unknown) {
+          const errMessage = `Falha ao iniciar processo: ${err instanceof Error ? err.message : String(err)}`;
           onEvent({
             type: 'error',
             provider: this.id,
@@ -336,40 +534,11 @@ export class AntigravityAdapter implements IAgentProvider {
             timestamp: Date.now(),
           });
           resolve({ reply: errMessage });
-        });
+        }
+      });
+    };
 
-        child.on('close', (code) => {
-          session!.process = undefined;
-          session!.isWaitingApproval = false;
-
-          const cleanReply = finalReply
-            .replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '')
-            .trim();
-
-          onEvent({
-            type: 'done',
-            provider: this.id,
-            sessionId,
-            data: { exitCode: code, fullOutput: session!.outputBuffer },
-            timestamp: Date.now(),
-          });
-
-          resolve({
-            reply: cleanReply || (code === 0 ? 'Tarefa executada com sucesso pelo Antigravity.' : `Processo finalizado com código ${code}`),
-          });
-        });
-      } catch (err: unknown) {
-        const errMessage = `Falha ao iniciar processo: ${err instanceof Error ? err.message : String(err)}`;
-        onEvent({
-          type: 'error',
-          provider: this.id,
-          sessionId,
-          data: errMessage,
-          timestamp: Date.now(),
-        });
-        resolve({ reply: errMessage });
-      }
-    });
+    return runAttempt(initialResumeId, true);
   }
 
   async sendApproval(sessionId: string, approved: boolean, customInput?: string): Promise<void> {

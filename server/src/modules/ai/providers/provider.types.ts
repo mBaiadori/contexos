@@ -104,6 +104,9 @@ export interface IAgentProvider {
       contextPointers?: string[];
       content?: string;
       attachments?: ChatMediaAttachment[];
+      cliSessionId?: string;
+      onCliSessionId?: (cliSessionId: string) => void;
+      onCliSessionInvalid?: () => void;
     }
   ): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }>;
 

@@ -187,6 +187,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
 
       // Salva imediatamente a mensagem do usuário no histórico da sessão
       aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, { model: provider.name, author: currentAuthor });
+      const savedCliSessionId = sessionStoreService.getCliSessionId(sessionId, provider.id) || undefined;
 
       try {
         const result = await provider.sendMessage(
@@ -204,6 +205,9 @@ export async function aiRoutes(fastify: FastifyInstance) {
             contextPointers,
             content: body.content,
             attachments,
+            cliSessionId: savedCliSessionId,
+            onCliSessionId: (cliId) => sessionStoreService.setCliSessionId(sessionId, provider.id, cliId),
+            onCliSessionInvalid: () => sessionStoreService.clearCliSessionId(sessionId, provider.id),
           }
         );
 
@@ -532,6 +536,9 @@ export async function aiRoutes(fastify: FastifyInstance) {
 
     const currentAuthor = cfg.user?.name || cfg.user?.login || 'Developer';
     aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, { model: provider.name, author: currentAuthor });
+    const savedCliSessionId = providerId !== 'direct-api'
+      ? (sessionStoreService.getCliSessionId(sessionId, provider.id) || undefined)
+      : undefined;
 
     try {
       const result = await provider.sendMessage(sessionId, prompt, sendEvent, {
@@ -543,6 +550,9 @@ export async function aiRoutes(fastify: FastifyInstance) {
         })),
         content: body.content || '',
         attachments,
+        cliSessionId: savedCliSessionId,
+        onCliSessionId: (cliId) => sessionStoreService.setCliSessionId(sessionId, provider.id, cliId),
+        onCliSessionInvalid: () => sessionStoreService.clearCliSessionId(sessionId, provider.id),
       });
 
       if (result && result.reply && !accumulatedReply) {

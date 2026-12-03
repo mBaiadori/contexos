@@ -109,3 +109,36 @@ test('SessionStoreService: rejeita arquivo inválido na importação', async () 
     fs.rmSync(path.dirname(dbPath), { recursive: true, force: true });
   }
 });
+
+test('SessionStoreService: persiste, recupera e limpa CLI session IDs por provedor', async () => {
+  const dbPath = createTempDbPath('cli-sessions');
+  const store = new SessionStoreService(dbPath);
+  await store.init();
+  try {
+    store.appendEvent('my-repo', 'index.md', 'sess-cli-1', 'user', 'Olá');
+    assert.equal(store.getCliSessionId('sess-cli-1', 'antigravity'), null);
+
+    store.setCliSessionId('sess-cli-1', 'antigravity', 'agy-conv-uuid-1');
+    store.setCliSessionId('sess-cli-1', 'claude-code', 'claude-uuid-2');
+    assert.equal(store.getCliSessionId('sess-cli-1', 'antigravity'), 'agy-conv-uuid-1');
+    assert.equal(store.getCliSessionId('sess-cli-1', 'claude-code'), 'claude-uuid-2');
+
+    // Reabre o banco para garantir persistência em disco
+    store.close();
+    const reopened = new SessionStoreService(dbPath);
+    await reopened.init();
+    try {
+      assert.equal(reopened.getCliSessionId('sess-cli-1', 'antigravity'), 'agy-conv-uuid-1');
+      assert.equal(reopened.getCliSessionId('sess-cli-1', 'claude-code'), 'claude-uuid-2');
+
+      reopened.clearCliSessionId('sess-cli-1', 'antigravity');
+      assert.equal(reopened.getCliSessionId('sess-cli-1', 'antigravity'), null);
+      assert.equal(reopened.getCliSessionId('sess-cli-1', 'claude-code'), 'claude-uuid-2');
+    } finally {
+      reopened.close();
+    }
+  } finally {
+    store.close();
+    fs.rmSync(path.dirname(dbPath), { recursive: true, force: true });
+  }
+});

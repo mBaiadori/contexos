@@ -232,7 +232,8 @@ export class SessionStoreService {
         author_json TEXT,
         model TEXT NOT NULL DEFAULT 'gemini',
         metrics_json TEXT,
-        preview TEXT
+        preview TEXT,
+        cli_sessions_json TEXT
       );
 
       CREATE TABLE IF NOT EXISTS chat_events (
@@ -269,6 +270,9 @@ export class SessionStoreService {
     const cols = queryAll<{ name: string }>(db, 'PRAGMA table_info(chat_sessions)');
     if (!cols.some((c) => c.name === 'title')) {
       db.run('ALTER TABLE chat_sessions ADD COLUMN title TEXT');
+    }
+    if (!cols.some((c) => c.name === 'cli_sessions_json')) {
+      db.run('ALTER TABLE chat_sessions ADD COLUMN cli_sessions_json TEXT');
     }
   }
 
@@ -472,6 +476,65 @@ export class SessionStoreService {
       db.run('ROLLBACK');
       throw err;
     }
+  }
+
+  getCliSessionId(sessionId: string, providerId: string): string | null {
+    if (!sessionId || !providerId || !this.db) return null;
+    const row = queryOne<{ cli_sessions_json: string | null }>(
+      this.db,
+      'SELECT cli_sessions_json FROM chat_sessions WHERE session_id = ?',
+      [sessionId]
+    );
+    if (!row?.cli_sessions_json) return null;
+    try {
+      const map = JSON.parse(row.cli_sessions_json) as Record<string, string>;
+      return typeof map[providerId] === 'string' && map[providerId].trim() ? map[providerId].trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setCliSessionId(sessionId: string, providerId: string, cliSessionId: string): void {
+    if (!sessionId || !providerId || !cliSessionId || !this.db) return;
+    const row = queryOne<{ cli_sessions_json: string | null }>(
+      this.db,
+      'SELECT cli_sessions_json FROM chat_sessions WHERE session_id = ?',
+      [sessionId]
+    );
+    if (!row) return;
+    let map: Record<string, string> = {};
+    if (row.cli_sessions_json) {
+      try {
+        map = JSON.parse(row.cli_sessions_json) as Record<string, string>;
+      } catch {}
+    }
+    if (map[providerId] === cliSessionId) return;
+    map[providerId] = cliSessionId;
+    runStmt(this.db, 'UPDATE chat_sessions SET cli_sessions_json = ? WHERE session_id = ?', [
+      JSON.stringify(map),
+      sessionId,
+    ]);
+    this.persistToDisk();
+  }
+
+  clearCliSessionId(sessionId: string, providerId: string): void {
+    if (!sessionId || !providerId || !this.db) return;
+    const row = queryOne<{ cli_sessions_json: string | null }>(
+      this.db,
+      'SELECT cli_sessions_json FROM chat_sessions WHERE session_id = ?',
+      [sessionId]
+    );
+    if (!row?.cli_sessions_json) return;
+    try {
+      const map = JSON.parse(row.cli_sessions_json) as Record<string, string>;
+      if (!(providerId in map)) return;
+      delete map[providerId];
+      runStmt(this.db, 'UPDATE chat_sessions SET cli_sessions_json = ? WHERE session_id = ?', [
+        Object.keys(map).length > 0 ? JSON.stringify(map) : null,
+        sessionId,
+      ]);
+      this.persistToDisk();
+    } catch {}
   }
 
   private recalculateSessionSummaryTx(db: Database, sessionId: string): void {
