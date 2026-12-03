@@ -5,6 +5,7 @@
 **Prioridade:** P2.  
 **Esforço:** Médio.  
 **Arquivos Principais:**
+
 - `server/src/app.ts`
 - `server/src/utils/repo-ref.ts`
 - `server/src/utils/repo-guard.test.ts` (Novo)
@@ -18,10 +19,12 @@
 ## 1. Contexto e Diagnóstico
 
 ### 1.1 Fragmentação da Validação de `repo` (B6)
+
 Atualmente, dezenas de rotas aceitam o parâmetro `repo` via query string ou corpo da requisição (ex: `query.repo || body.repo`).  
 Embora o utilitário `validateRepoName` e o helper `resolveSafeRepoPath` existam em `repo-ref.ts`, a chamada a essas funções depende da disciplina individual de cada desenvolvedor ao criar uma nova rota em `modules/*/routes.ts`. Se um novo endpoint omitir a validação, vetores de escape como `../../` ou nomes contendo caracteres de controle podem ser aceitos silenciosamente.
 
 ### 1.2 Risco de Empacotamento de Artefatos Órfãos/Desatualizados (M9)
+
 Durante a auditoria técnica, constatou-se que o arquivo de bundle compilado `server/dist/server.prod.cjs` e outros binários gerados em `desktop/release` não passavam por uma limpeza determinística antes das etapas de compilação.  
 Se um arquivo for renomeado, removido ou modificado sem a limpeza prévia do diretório `dist`, o bundle de produção do Desktop pode embutir versões defasadas do backend que não contêm as correções de segurança mais recentes.
 
@@ -30,13 +33,16 @@ Se um arquivo for renomeado, removido ou modificado sem a limpeza prévia do dir
 ## 2. Passos de Execução
 
 ### 2.1 RED — Testes Unitários do Hook Centralizado (`repo-guard.test.ts`)
+
 Criar `server/src/utils/repo-guard.test.ts`:
+
 - **Teste 1:** Qualquer requisição para endpoint sob `/api/` contendo `?repo=../../etc` deve ser rejeitada com HTTP 400 antes de chegar ao handler.
 - **Teste 2:** Qualquer requisição POST/PUT com payload JSON contendo `{ "repo": "../malicious" }` deve ser rejeitada com HTTP 400.
 - **Teste 3:** Requisições com nomes válidos de repositório (ex: `meu-repo`, `enursy-gov`, `org_projeto-1`) devem passar normalmente.
 - **Teste 4:** Nomes com caracteres nulos (`\0`) ou caracteres de controle do sistema devem ser bloqueados sumariamente.
 
 **Comando RED:**
+
 ```bash
 cd server && npx tsx --test src/utils/repo-guard.test.ts
 ```
@@ -44,12 +50,13 @@ cd server && npx tsx --test src/utils/repo-guard.test.ts
 ---
 
 ### 2.2 Implementação do Hook `preValidation` em `app.ts`
+
 Adicionar um hook global do Fastify no ciclo de vida da requisição para todos os endpoints sob `/api/`:
 
 ```typescript
-app.addHook("preValidation", async (request, reply) => {
-  const url = request.raw.url || "";
-  if (!url.startsWith("/api/")) return;
+app.addHook('preValidation', async (request, reply) => {
+  const url = request.raw.url || '';
+  if (!url.startsWith('/api/')) return;
 
   // 1. Extração do parâmetro repo de query string
   const query = request.query as Record<string, any> | undefined;
@@ -85,6 +92,7 @@ app.addHook("preValidation", async (request, reply) => {
 
 1. **Em `server/package.json`:**
    Adicionar script `clean`:
+
    ```json
    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
    "build": "npm run clean && tsc && node ../scripts/copy-schemas.mjs"
@@ -92,6 +100,7 @@ app.addHook("preValidation", async (request, reply) => {
 
 2. **Em `desktop/package.json`:**
    Adicionar script `clean`:
+
    ```json
    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('release', { recursive: true, force: true })\"",
    "build": "npm run clean && npm run build:ts"

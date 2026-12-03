@@ -1,14 +1,11 @@
-import React from "react";
-import type { SyncToMainPreview } from "../../types";
-import {
-  DictionaryPopover,
-  type DictionaryPopoverData,
-} from "../dictionary/DictionaryPopover";
-import { AddDictionaryTermModal } from "../modals/AddDictionaryTermModal";
-import { InsertLinkModal } from "../modals/InsertLinkModal";
-import { LinkSynonymModal } from "../modals/LinkSynonymModal";
-import { MergeConflictResolutionModal } from "../modals/MergeConflictResolutionModal";
-import { SyncTranslationModal } from "../modals/SyncTranslationModal";
+import React from 'react';
+import type { SyncToMainPreview } from '../../types';
+import { DictionaryPopover, type DictionaryPopoverData } from '../dictionary/DictionaryPopover';
+import { AddDictionaryTermModal } from '../modals/AddDictionaryTermModal';
+import { InsertLinkModal } from '../modals/InsertLinkModal';
+import { LinkSynonymModal } from '../modals/LinkSynonymModal';
+import { MergeConflictResolutionModal } from '../modals/MergeConflictResolutionModal';
+import { SyncTranslationModal } from '../modals/SyncTranslationModal';
 
 export interface EditorModalsContainerProps {
   // Link Modal
@@ -103,25 +100,21 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = ({
 
       {/* Import Doc Modal */}
       {isImportModalOpen && (
-        <div
-          id="import-doc-modal"
-          className="modal-backdrop"
-          style={{ display: "flex" }}
-        >
-          <div className="modal-box" style={{ maxWidth: "580px" }}>
+        <div id="import-doc-modal" className="modal-backdrop" style={{ display: 'flex' }}>
+          <div className="modal-box" style={{ maxWidth: '580px' }}>
             <div className="modal-header">
               <div>
                 <h3
                   style={{
                     margin: 0,
-                    fontSize: "15px",
+                    fontSize: '15px',
                     fontWeight: 600,
-                    color: "#0f172a",
+                    color: '#0f172a',
                   }}
                 >
                   Importar Documento
                 </h3>
-                <span style={{ fontSize: "11.5px", color: "#64748b" }}>
+                <span style={{ fontSize: '11.5px', color: '#64748b' }}>
                   Upload de arquivo .md ou colar texto
                 </span>
               </div>
@@ -134,10 +127,7 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = ({
                 <span className="material-symbols-outlined icon-sm">close</span>
               </button>
             </div>
-            <div
-              className="modal-body"
-              style={{ padding: "18px 22px", gap: "14px" }}
-            >
+            <div className="modal-body" style={{ padding: '18px 22px', gap: '14px' }}>
               <div className="import-paste-box">
                 <textarea
                   id="import-paste-textarea"
@@ -145,22 +135,19 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = ({
                   placeholder="Ou cole seu texto Markdown aqui diretamente..."
                   value={importText}
                   onChange={(e) => onImportTextChange(e.target.value)}
-                  style={{ width: "100%", fontFamily: "var(--font-mono)" }}
+                  style={{ width: '100%', fontFamily: 'var(--font-mono)' }}
                 />
               </div>
             </div>
             <div
               className="modal-footer"
               style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: "8px",
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '8px',
               }}
             >
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={onCloseImportModal}
-              >
+              <button className="btn btn-secondary btn-sm" onClick={onCloseImportModal}>
                 Cancelar
               </button>
               <button
@@ -190,10 +177,7 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = ({
         onSynonymLinked={onSynonymLinked}
       />
 
-      <DictionaryPopover
-        data={dictionaryPopoverData}
-        onClose={onCloseDictionaryPopover}
-      />
+      <DictionaryPopover data={dictionaryPopoverData} onClose={onCloseDictionaryPopover} />
 
       {/* Sync Translation to Main Modal */}
       <SyncTranslationModal
@@ -207,7 +191,7 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = ({
       <MergeConflictResolutionModal
         isOpen={isConflictModalOpen}
         onClose={onCloseConflictModal}
-        filePath={filePath || "documento.md"}
+        filePath={filePath || 'documento.md'}
         content={conflictContent}
         onSaveResolved={onSaveResolvedConflict}
       />

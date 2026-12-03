@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo } from "react";
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import type {
   DocumentMetadataItem,
   DictionaryTerm,
@@ -14,12 +14,12 @@ import type {
   PendingInvitationsResult,
   VersionGraphData,
   SafeSwitchResult,
-} from "../types";
-import { useAuth } from "./AuthContext";
-import { useEditorStore, type AutoSaveStatus } from "../stores/editorStore";
-import { useRepoStore, getRepoOwnerOrOrg } from "../stores/repoStore";
-import { useGitStore } from "../stores/gitStore";
-import { useGovernanceStore } from "../stores/governanceStore";
+} from '../types';
+import { useAuth } from './AuthContext';
+import { useEditorStore, type AutoSaveStatus } from '../stores/editorStore';
+import { useRepoStore, getRepoOwnerOrOrg } from '../stores/repoStore';
+import { useGitStore } from '../stores/gitStore';
+import { useGovernanceStore } from '../stores/governanceStore';
 
 export type { AutoSaveStatus };
 
@@ -55,43 +55,34 @@ export interface WorkspaceContextType {
   loadRepos: (targetOrg?: string) => Promise<void>;
   selectRepo: (
     repo: Repo,
-    initialFile?: string,
+    initialFile?: string
   ) => Promise<{ success: boolean; is_ready?: boolean; diagnosis?: RepoDiagnosis }>;
-  selectRepoByName: (
-    repoName: string,
-    initialFile?: string,
-  ) => Promise<boolean>;
+  selectRepoByName: (repoName: string, initialFile?: string) => Promise<boolean>;
   loadTree: (targetRepo?: string, isSilent?: boolean) => Promise<void>;
   loadFile: (filePath: string, targetRepo?: string) => Promise<void>;
   reloadActiveFile: (forceDisk?: boolean) => Promise<void>;
   setFileContent: (content: string) => void;
   setFileMetadata: (meta: Record<string, any>) => void;
-  updateFileMetadata: (
-    partialMeta: Partial<DocumentMetadataItem>,
-  ) => Promise<void>;
+  updateFileMetadata: (partialMeta: Partial<DocumentMetadataItem>) => Promise<void>;
   updateDocumentTitle: (newTitle: string) => Promise<void>;
   projectMetaOptions: ProjectMetadataOptions | null;
   loadProjectMetadataOptions: () => Promise<void>;
   projectConfig: Record<string, any> | null;
   loadProjectConfig: (targetRepoName?: string) => Promise<Record<string, any> | null>;
   saveProjectConfig: (
-    configData: Record<string, any>,
+    configData: Record<string, any>
   ) => Promise<{ success: boolean; error?: string }>;
   dictionaryTerms: DictionaryTerm[];
   loadDictionaryTerms: () => Promise<DictionaryTerm[]>;
-  saveDictionaryTerms: (
-    terms: DictionaryTerm[],
-  ) => Promise<{ success: boolean; error?: string }>;
-  addDictionaryTerm: (
-    term: DictionaryTerm,
-  ) => Promise<{ success: boolean; error?: string }>;
+  saveDictionaryTerms: (terms: DictionaryTerm[]) => Promise<{ success: boolean; error?: string }>;
+  addDictionaryTerm: (term: DictionaryTerm) => Promise<{ success: boolean; error?: string }>;
   addDictionarySynonym: (
     termIdOrCodename: string,
-    synonym: string,
+    synonym: string
   ) => Promise<{ success: boolean; error?: string }>;
   saveCurrentFile: (
     meta?: Record<string, any>,
-    content?: string,
+    content?: string
   ) => Promise<{ success: boolean; error?: string }>;
   flushPendingSave: () => Promise<void>;
   refreshPendingChanges: (targetRepoName?: string) => Promise<void>;
@@ -100,18 +91,24 @@ export interface WorkspaceContextType {
   refreshGitLog: (limit?: number, targetRepoName?: string) => Promise<void>;
   commitGit: (
     message: string,
-    files?: string[],
+    files?: string[]
   ) => Promise<{ success: boolean; message: string; commitHash?: string }>;
   syncGit: (branch?: string) => Promise<{ success: boolean; message: string }>;
   createOrSwitchBranch: (
     branch: string,
     baseBranch?: string,
-    displayTitle?: string,
+    displayTitle?: string
   ) => Promise<{ success: boolean; message: string }>;
   versionGraph: VersionGraphData | null;
   isVersionGraphLoading: boolean;
   refreshVersionGraph: (targetRepoName?: string) => Promise<VersionGraphData | null>;
-  safeSwitch: (payload: { branch?: string; commitHash?: string; repo?: string; action?: 'check' | 'switch' | 'stash' | 'discard'; owner?: string }) => Promise<SafeSwitchResult>;
+  safeSwitch: (payload: {
+    branch?: string;
+    commitHash?: string;
+    repo?: string;
+    action?: 'check' | 'switch' | 'stash' | 'discard';
+    owner?: string;
+  }) => Promise<SafeSwitchResult>;
   popStash: (stashId?: string) => Promise<{ success: boolean; message: string }>;
   dropStash: (stashId?: string) => Promise<{ success: boolean; message: string }>;
   clearStash: () => Promise<{ success: boolean; message: string }>;
@@ -119,16 +116,22 @@ export interface WorkspaceContextType {
     sourceBranch: string;
     targetBranch?: string;
     message?: string;
-  }) => Promise<{ success: boolean; message: string; commitHash?: string; hasConflicts?: boolean; conflictFiles?: string[] }>;
+  }) => Promise<{
+    success: boolean;
+    message: string;
+    commitHash?: string;
+    hasConflicts?: boolean;
+    conflictFiles?: string[];
+  }>;
   moveFileOrFolder: (
     sourcePath: string,
     targetPath: string,
     sourceRepo?: string,
-    targetRepo?: string,
+    targetRepo?: string
   ) => Promise<{ success: boolean; error?: string }>;
   duplicateFile: (
     filePath: string,
-    targetRepo?: string,
+    targetRepo?: string
   ) => Promise<{ success: boolean; newPath?: string; error?: string }>;
   cloneLocalRepo: (repo?: Repo) => Promise<{ success: boolean; error?: string }>;
   pullLocalRepo: (repo?: Repo) => Promise<{ success: boolean; message?: string; error?: string }>;
@@ -143,15 +146,23 @@ export interface WorkspaceContextType {
   pendingInvitations: PendingInvitationsResult | null;
   isLoadingInvitations: boolean;
   refreshInvitations: () => Promise<void>;
-  acceptInvitation: (payload: { type: 'repository' | 'org'; id?: number | string; org?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
-  declineInvitation: (payload: { type: 'repository' | 'org'; id?: number | string; org?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
+  acceptInvitation: (payload: {
+    type: 'repository' | 'org';
+    id?: number | string;
+    org?: string;
+  }) => Promise<{ success: boolean; message?: string; error?: string }>;
+  declineInvitation: (payload: {
+    type: 'repository' | 'org';
+    id?: number | string;
+    org?: string;
+  }) => Promise<{ success: boolean; message?: string; error?: string }>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated } = useAuth();
-  
+
   // Seletores granulares do editor para isolar digitação e evitar re-renders na árvore global
   const activeFile = useEditorStore((s) => s.activeFile);
   const activeDocRepo = useEditorStore((s) => s.activeDocRepo);
@@ -182,7 +193,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   useEffect(() => {
     if (isAuthenticated) {
-      useRepoStore.getState().loadOrgs().catch(() => {});
+      useRepoStore
+        .getState()
+        .loadOrgs()
+        .catch(() => {});
     }
   }, [isAuthenticated]);
 
@@ -191,15 +205,15 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       useEditorStore.getState().flushPendingSave();
     };
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
+      if (document.visibilityState === 'hidden') {
         useEditorStore.getState().flushPendingSave();
       }
     };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 
@@ -234,13 +248,13 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     // Fornece fileContent e originalContent sob demanda via getters para evitar
     // re-renders de 110 componentes a cada caractere digitado
-    Object.defineProperty(base, "fileContent", {
+    Object.defineProperty(base, 'fileContent', {
       get: () => useEditorStore.getState().fileContent,
       enumerable: true,
       configurable: true,
     });
 
-    Object.defineProperty(base, "originalContent", {
+    Object.defineProperty(base, 'originalContent', {
       get: () => useEditorStore.getState().originalContent,
       enumerable: true,
       configurable: true,
@@ -274,11 +288,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     gov,
   ]);
 
-  return (
-    <WorkspaceContext.Provider value={value}>
-      {children}
-    </WorkspaceContext.Provider>
-  );
+  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 };
 
 export const useWorkspace = (): WorkspaceContextType => {

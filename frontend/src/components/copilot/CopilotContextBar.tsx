@@ -1,6 +1,6 @@
-import React from "react";
-import type { TreeNode } from "../../types";
-import { Button, Chip } from "../ui";
+import React from 'react';
+import type { TreeNode } from '../../types';
+import { Button, Chip } from '../ui';
 
 interface CopilotContextBarProps {
   referencedDocs: string[];
@@ -22,14 +22,14 @@ export const CopilotContextBar: React.FC<CopilotContextBarProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "5px",
-        padding: "6px 12px",
-        background: "var(--color-surface, #ffffff)",
-        borderBottom: "1px solid var(--color-outline-variant, #e2e8f0)",
-        position: "relative",
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '5px',
+        padding: '6px 12px',
+        background: 'var(--color-surface, #ffffff)',
+        borderBottom: '1px solid var(--color-outline-variant, #e2e8f0)',
+        position: 'relative',
       }}
     >
       {/* Context Attachment Clip Icon with Dynamic Status Color & Tooltip */}
@@ -37,36 +37,36 @@ export const CopilotContextBar: React.FC<CopilotContextBarProps> = ({
         type="button"
         onClick={onOpenContext}
         style={{
-          background: "none",
-          border: "none",
-          padding: "2px",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          background: 'none',
+          border: 'none',
+          padding: '2px',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           flexShrink: 0,
-          borderRadius: "4px",
-          transition: "all 0.15s ease",
+          borderRadius: '4px',
+          transition: 'all 0.15s ease',
         }}
         title={
           referencedDocs.length > 0 && !isGlobalScope
             ? `Contexto Ativo: ${referencedDocs.length} ${
-                referencedDocs.length === 1 ? "item" : "itens"
+                referencedDocs.length === 1 ? 'item' : 'itens'
               } vinculado${
-                referencedDocs.length === 1 ? "" : "s"
+                referencedDocs.length === 1 ? '' : 's'
               } ao Copilot. Clique para gerenciar.`
-            : "Nenhum contexto vinculado (Modo Global). Clique para anexar pastas ou arquivos."
+            : 'Nenhum contexto vinculado (Modo Global). Clique para anexar pastas ou arquivos.'
         }
       >
         <span
           className="material-symbols-outlined"
           style={{
-            fontSize: "16px",
+            fontSize: '16px',
             color:
               referencedDocs.length > 0 && !isGlobalScope
-                ? "var(--color-primary, #2563eb)"
-                : "var(--text-muted, #94a3b8)",
-            transition: "color 0.15s ease",
+                ? 'var(--color-primary, #2563eb)'
+                : 'var(--text-muted, #94a3b8)',
+            transition: 'color 0.15s ease',
           }}
         >
           attachment
@@ -83,16 +83,14 @@ export const CopilotContextBar: React.FC<CopilotContextBarProps> = ({
             const check = (node: TreeNode): boolean => {
               if (node.path === docPath)
                 return (
-                  node.type === "dir" ||
-                  node.type === "directory" ||
-                  Boolean(node.is_directory)
+                  node.type === 'dir' || node.type === 'directory' || Boolean(node.is_directory)
                 );
               if (node.children) return node.children.some(check);
               return false;
             };
             return check(n);
           });
-          const label = docPath.split("/").pop() || docPath;
+          const label = docPath.split('/').pop() || docPath;
 
           return (
             <Chip
@@ -103,21 +101,19 @@ export const CopilotContextBar: React.FC<CopilotContextBarProps> = ({
                 <span
                   className="material-symbols-outlined"
                   style={{
-                    fontSize: "13px",
-                    color: isDir
-                      ? "#9333ea"
-                      : "var(--color-primary, #2563eb)",
+                    fontSize: '13px',
+                    color: isDir ? '#9333ea' : 'var(--color-primary, #2563eb)',
                   }}
                 >
-                  {isDir ? "folder" : "description"}
+                  {isDir ? 'folder' : 'description'}
                 </span>
               }
               onRemove={() => onRemoveDoc(docPath)}
               title={isDir ? `Pasta: ${docPath}` : `Arquivo: ${docPath}`}
-              style={{ maxWidth: "180px" }}
+              style={{ maxWidth: '180px' }}
             >
               {label}
-              {isDir ? "/" : ""}
+              {isDir ? '/' : ''}
             </Chip>
           );
         })
@@ -130,16 +126,13 @@ export const CopilotContextBar: React.FC<CopilotContextBarProps> = ({
         variant="outline"
         onClick={onOpenContext}
         icon={
-          <span
-            className="material-symbols-outlined"
-            style={{ fontSize: "13px" }}
-          >
+          <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
             folder_managed
           </span>
         }
         title="Abrir Seletor de Contexto no painel lateral"
       >
-        {referencedDocs.length === 0 ? "Anexar Contexto" : "Gerenciar"}
+        {referencedDocs.length === 0 ? 'Anexar Contexto' : 'Gerenciar'}
       </Button>
 
       {/* Action: Switch to Global Scope Button if has references */}
@@ -148,23 +141,23 @@ export const CopilotContextBar: React.FC<CopilotContextBarProps> = ({
           type="button"
           onClick={() => onSetGlobalScope(true)}
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "2px",
-            padding: "2px 6px",
-            borderRadius: "12px",
-            background: "transparent",
-            border: "none",
-            color: "var(--text-muted, #64748b)",
-            fontSize: "10px",
-            cursor: "pointer",
-            marginLeft: "auto",
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '2px',
+            padding: '2px 6px',
+            borderRadius: '12px',
+            background: 'transparent',
+            border: 'none',
+            color: 'var(--text-muted, #64748b)',
+            fontSize: '10px',
+            cursor: 'pointer',
+            marginLeft: 'auto',
           }}
           title="Remover todas as referências e usar Modo Global"
         >
           <span
             className="material-symbols-outlined"
-            style={{ fontSize: "14px", color: "var(--danger-text)" }}
+            style={{ fontSize: '14px', color: 'var(--danger-text)' }}
           >
             close
           </span>

@@ -1,12 +1,5 @@
 export type FileCategory =
-  | 'markdown'
-  | 'code'
-  | 'csv'
-  | 'excel'
-  | 'word'
-  | 'pdf'
-  | 'image'
-  | 'generic';
+  'markdown' | 'code' | 'csv' | 'excel' | 'word' | 'pdf' | 'image' | 'generic';
 
 export function getFileExtension(filePath: string): string {
   if (!filePath) return '';

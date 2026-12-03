@@ -59,7 +59,9 @@ describe('Frontend XSS Sanitization & URL Safety', () => {
     expect(inputHtml.toLowerCase()).not.toContain('<input');
 
     // 3. Atributos de DOM clobbering (id, contenteditable) devem ser removidos
-    const clobberHtml = sanitizeHtml('<div id="adminPanel" contenteditable="true" data-type="block">Conteúdo</div>');
+    const clobberHtml = sanitizeHtml(
+      '<div id="adminPanel" contenteditable="true" data-type="block">Conteúdo</div>'
+    );
     expect(clobberHtml.toLowerCase()).not.toContain('id=');
     expect(clobberHtml.toLowerCase()).not.toContain('contenteditable=');
     expect(clobberHtml).toContain('data-type="block"');

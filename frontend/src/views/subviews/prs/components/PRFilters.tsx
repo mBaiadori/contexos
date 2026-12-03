@@ -1,6 +1,6 @@
-import React from "react";
-import { FilterChips, SearchInput } from "../../../../components/ui";
-import type { PRStatusFilter } from "../types";
+import React from 'react';
+import { FilterChips, SearchInput } from '../../../../components/ui';
+import type { PRStatusFilter } from '../types';
 
 interface PRFiltersProps {
   activeStatus: PRStatusFilter;
@@ -26,20 +26,20 @@ export const PRFilters: React.FC<PRFiltersProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "16px",
-        flexWrap: "wrap",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '16px',
+        flexWrap: 'wrap',
       }}
     >
-      <div className="ui-row ui-row--align-center ui-row--sm" style={{ flexWrap: "wrap" }}>
+      <div className="ui-row ui-row--align-center ui-row--sm" style={{ flexWrap: 'wrap' }}>
         <span
           className="ui-text-muted"
           style={{
-            fontSize: "13px",
+            fontSize: '13px',
             fontWeight: 600,
-            marginRight: "4px",
+            marginRight: '4px',
           }}
         >
           Status:
@@ -49,20 +49,20 @@ export const PRFilters: React.FC<PRFiltersProps> = ({
           onChange={(id) => setActiveStatus(id)}
           size="sm"
           items={[
-            { id: "all", label: `Todas (${countAll})` },
-            { id: "open", label: `Em Aberto (${countOpen})` },
-            { id: "merged", label: `Integradas (${countMerged})` },
-            { id: "closed", label: `Arquivadas (${countClosed})` },
+            { id: 'all', label: `Todas (${countAll})` },
+            { id: 'open', label: `Em Aberto (${countOpen})` },
+            { id: 'merged', label: `Integradas (${countMerged})` },
+            { id: 'closed', label: `Arquivadas (${countClosed})` },
           ]}
         />
       </div>
 
-      <div style={{ width: "280px", maxWidth: "100%" }}>
+      <div style={{ width: '280px', maxWidth: '100%' }}>
         <SearchInput
           placeholder="Buscar proposta por título, autor, id..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          onClear={() => setSearchQuery("")}
+          onClear={() => setSearchQuery('')}
         />
       </div>
     </div>

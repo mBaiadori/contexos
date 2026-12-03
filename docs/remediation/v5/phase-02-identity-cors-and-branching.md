@@ -5,6 +5,7 @@
 **Prioridade:** P1.  
 **Esforço:** Pequeno.  
 **Arquivos Principais:**
+
 - `server/src/app.ts`
 - `server/src/modules/prs/prs.service.ts`
 - `server/src/modules/prs/pr-conflicts.service.ts`
@@ -27,6 +28,7 @@
 ## Passos de Execução
 
 ### 2.1 RED — Testes Unitários de CORS e Identidade
+
 1. Em `server/src/security/app.security.test.ts`, adicionar teste simulando requisição com `Origin: http://localhost:5174` para `/api/session/bootstrap`: deve responder `200 OK` (antes respondia `403`).
 2. Em `server/src/modules/repos/default-branch.test.ts`, criar cenário de teste onde um repositório Git local possui branches `gov/update-1` e `develop` (sem `main` nem `master` criadas ainda): o sistema não deve eleger cegamente a branch de menor ordem alfabética se houver um HEAD apontando para outra referência.
 3. Testar `resolveDocClearance` sem usuário logado: deve lançar erro ou avaliar como usuário anônimo neutro (`'local_user'`), sem conceder clearance de `'marcosbaiadori'`.
@@ -34,33 +36,42 @@
 ---
 
 ### 2.2 Suporte a Portas Dinâmicas de Desenvolvimento (`server/src/app.ts`)
+
 Atualizar a verificação `isViteDev` na rota `/api/session/bootstrap` para autorizar a faixa comum de servidores locais de desenvolvimento (5173 a 5180 e 4100 a 4110):
+
 ```typescript
 // server/src/app.ts
 const portNum = parseInt(parsed.port || '80', 10);
 const isLocalhostHost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
-const isViteDev = isLocalhostHost && ((portNum >= 5173 && portNum <= 5185) || (portNum >= 4100 && portNum <= 4110));
+const isViteDev =
+  isLocalhostHost && ((portNum >= 5173 && portNum <= 5185) || (portNum >= 4100 && portNum <= 4110));
 ```
 
 ---
 
 ### 2.3 Eliminação dos 10 Fallbacks Hardcoded de Usuário
+
 Substituir todas as ocorrências de `'marcosbaiadori'` no módulo `prs`:
+
 - [pr-conflicts.service.ts](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/server/src/modules/prs/pr-conflicts.service.ts#L101,L148,L177)
 - [pr-security.service.ts](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/server/src/modules/prs/pr-security.service.ts#L42)
 - [prs.service.ts](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/server/src/modules/prs/prs.service.ts#L148,L464,L518,L1310)
 - [prs.routes.ts](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/server/src/modules/prs/prs.routes.ts#L104,L131)
 
 Substituição padronizada:
+
 ```typescript
 const login = userLogin || cfg.user?.login || 'local_user';
 ```
+
 Se a operação exigir permissão real de aprovação ou escrita remota no GitHub, lançar exceção explícita se o usuário for `'local_user'` e não estiver autenticado.
 
 ---
 
 ### 2.4 Resolução Determinística de `getDefaultBranch`
+
 Em `server/src/utils/git-queries.ts`:
+
 1. Verificar `symbolic-ref refs/remotes/origin/HEAD`.
 2. Verificar se existe `main` ou `master` em `refs/heads` ou `refs/remotes/origin/`.
 3. Consultar `git symbolic-ref --short HEAD` no repositório local.

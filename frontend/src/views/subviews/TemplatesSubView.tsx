@@ -1,1 +1,1 @@
-export { TemplatesSubView, default } from "./templates";
+export { TemplatesSubView, default } from './templates';

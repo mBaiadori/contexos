@@ -1,4 +1,4 @@
-export type TabType = "drafts";
+export type TabType = 'drafts';
 
 export interface DraftItem {
   path: string;

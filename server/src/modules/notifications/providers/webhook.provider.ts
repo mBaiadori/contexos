@@ -12,13 +12,21 @@ export class WebhookProvider {
   /**
    * Envia uma notificação formatada para o webhook de saída (Discord, Slack ou Endpoint genérico)
    */
-  async send(url: string, payload: NotificationPayload, signingSecret?: string): Promise<WebhookSendResult> {
+  async send(
+    url: string,
+    payload: NotificationPayload,
+    signingSecret?: string
+  ): Promise<WebhookSendResult> {
     if (!url || !url.startsWith('http')) {
       return { success: false, error: 'URL de webhook inválida' };
     }
 
     // Modo Simulado: para testes ou URLs placeholder
-    if (url.includes('example.com') || url.includes('placeholder') || process.env.NODE_ENV === 'test') {
+    if (
+      url.includes('example.com') ||
+      url.includes('placeholder') ||
+      process.env.NODE_ENV === 'test'
+    ) {
       console.log(`[WebhookProvider:Simulated] POST para: ${url} | Evento: "${payload.event}"`);
       return { success: true, simulated: true, statusCode: 200 };
     }
@@ -35,7 +43,8 @@ export class WebhookProvider {
 
       bodyData = {
         username: 'Contexos Governança',
-        avatar_url: 'https://raw.githubusercontent.com/mBaiadori/project-boilerplate/main/desktop/resources/icon.png',
+        avatar_url:
+          'https://raw.githubusercontent.com/mBaiadori/project-boilerplate/main/desktop/resources/icon.png',
         embeds: [
           {
             title: `[${payload.repo}] ${payload.title}`,
@@ -43,8 +52,12 @@ export class WebhookProvider {
             color: isNaN(colorDecimal) ? 0x2563eb : colorDecimal,
             url: payload.actionUrl || undefined,
             fields: [
-              ...(payload.prNumber ? [{ name: 'Pull Request', value: `#${payload.prNumber}`, inline: true }] : []),
-              ...(payload.author ? [{ name: 'Autor', value: `@${payload.author}`, inline: true }] : []),
+              ...(payload.prNumber
+                ? [{ name: 'Pull Request', value: `#${payload.prNumber}`, inline: true }]
+                : []),
+              ...(payload.author
+                ? [{ name: 'Autor', value: `@${payload.author}`, inline: true }]
+                : []),
               { name: 'Evento', value: payload.event, inline: true },
             ],
             footer: {
@@ -102,7 +115,11 @@ export class WebhookProvider {
 
       if (!res.ok) {
         const txt = await res.text().catch(() => '');
-        return { success: false, statusCode: res.status, error: `Webhook respondeu com HTTP ${res.status}: ${txt}` };
+        return {
+          success: false,
+          statusCode: res.status,
+          error: `Webhook respondeu com HTTP ${res.status}: ${txt}`,
+        };
       }
 
       return { success: true, statusCode: res.status };

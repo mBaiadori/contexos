@@ -216,5 +216,3 @@ export interface GovernanceActionWorkflowStatus {
   path: string;
   content?: string;
 }
-
-

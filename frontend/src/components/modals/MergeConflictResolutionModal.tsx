@@ -102,7 +102,9 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
     custom?: string
   ) => {
     setConflictBlocks((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, resolution, customContent: custom ?? b.customContent } : b))
+      prev.map((b) =>
+        b.id === id ? { ...b, resolution, customContent: custom ?? b.customContent } : b
+      )
     );
   };
 
@@ -127,20 +129,19 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
       }
       size="xl"
       footer={
-        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            width: '100%',
+            alignItems: 'center',
+          }}
+        >
           <div style={{ display: 'flex', gap: '8px' }}>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleResolveAll('ours')}
-            >
+            <Button variant="outline" size="sm" onClick={() => handleResolveAll('ours')}>
               Usar Minha Proposta em Todos
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleResolveAll('theirs')}
-            >
+            <Button variant="outline" size="sm" onClick={() => handleResolveAll('theirs')}>
               Manter Oficial em Todos
             </Button>
           </div>
@@ -174,7 +175,8 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
               Documento: <code style={{ color: 'var(--color-primary)' }}>{filePath}</code>
             </div>
             <div style={{ fontSize: '12px', color: 'var(--color-outline)', marginTop: '2px' }}>
-              Detectamos {conflictBlocks.length} trecho(s) com edições concorrentes. Escolha qual conteúdo deve prevalecer em cada seção para publicar a versão oficial.
+              Detectamos {conflictBlocks.length} trecho(s) com edições concorrentes. Escolha qual
+              conteúdo deve prevalecer em cada seção para publicar a versão oficial.
             </div>
           </div>
           <div style={{ display: 'flex', gap: '6px' }}>
@@ -185,7 +187,8 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                 borderRadius: '6px',
                 border: 'none',
                 background: activeTab === 'visual' ? 'var(--color-primary)' : 'transparent',
-                color: activeTab === 'visual' ? 'var(--color-on-primary, #fff)' : 'var(--color-outline)',
+                color:
+                  activeTab === 'visual' ? 'var(--color-on-primary, #fff)' : 'var(--color-outline)',
                 cursor: 'pointer',
                 fontSize: '12px',
                 fontWeight: 600,
@@ -200,7 +203,10 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                 borderRadius: '6px',
                 border: 'none',
                 background: activeTab === 'preview' ? 'var(--color-primary)' : 'transparent',
-                color: activeTab === 'preview' ? 'var(--color-on-primary, #fff)' : 'var(--color-outline)',
+                color:
+                  activeTab === 'preview'
+                    ? 'var(--color-on-primary, #fff)'
+                    : 'var(--color-outline)',
                 cursor: 'pointer',
                 fontSize: '12px',
                 fontWeight: 600,
@@ -229,7 +235,15 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
             {resolvedFullText}
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxHeight: '550px', overflowY: 'auto' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '20px',
+              maxHeight: '550px',
+              overflowY: 'auto',
+            }}
+          >
             {conflictBlocks.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '32px', color: 'var(--color-outline)' }}>
                 Nenhum conflito restante neste documento.
@@ -253,10 +267,17 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      borderBottom: '1px solid var(--color-outline-variant, rgba(255,255,255,0.08))',
+                      borderBottom:
+                        '1px solid var(--color-outline-variant, rgba(255,255,255,0.08))',
                     }}
                   >
-                    <span style={{ fontWeight: 600, fontSize: '12px', color: 'var(--color-tertiary, #eab308)' }}>
+                    <span
+                      style={{
+                        fontWeight: 600,
+                        fontSize: '12px',
+                        color: 'var(--color-tertiary, #eab308)',
+                      }}
+                    >
                       Divergência #{index + 1} de {conflictBlocks.length}
                     </span>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -266,7 +287,10 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                           fontSize: '11px',
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          border: block.resolution === 'ours' ? '1px solid #10b981' : '1px solid rgba(255,255,255,0.1)',
+                          border:
+                            block.resolution === 'ours'
+                              ? '1px solid #10b981'
+                              : '1px solid rgba(255,255,255,0.1)',
                           background: block.resolution === 'ours' ? '#10b98125' : 'transparent',
                           color: block.resolution === 'ours' ? '#10b981' : 'var(--color-outline)',
                           cursor: 'pointer',
@@ -281,7 +305,10 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                           fontSize: '11px',
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          border: block.resolution === 'theirs' ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.1)',
+                          border:
+                            block.resolution === 'theirs'
+                              ? '1px solid #3b82f6'
+                              : '1px solid rgba(255,255,255,0.1)',
                           background: block.resolution === 'theirs' ? '#3b82f625' : 'transparent',
                           color: block.resolution === 'theirs' ? '#3b82f6' : 'var(--color-outline)',
                           cursor: 'pointer',
@@ -296,8 +323,14 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                           fontSize: '11px',
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          border: block.resolution === 'both_ours_first' ? '1px solid var(--color-primary)' : '1px solid rgba(255,255,255,0.1)',
-                          background: block.resolution === 'both_ours_first' ? 'var(--color-primary-container, #6366f125)' : 'transparent',
+                          border:
+                            block.resolution === 'both_ours_first'
+                              ? '1px solid var(--color-primary)'
+                              : '1px solid rgba(255,255,255,0.1)',
+                          background:
+                            block.resolution === 'both_ours_first'
+                              ? 'var(--color-primary-container, #6366f125)'
+                              : 'transparent',
                           color: 'var(--color-outline)',
                           cursor: 'pointer',
                         }}
@@ -308,17 +341,35 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                   </div>
 
                   {/* Comparativo de 2 Colunas */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: '120px' }}>
+                  <div
+                    style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: '120px' }}
+                  >
                     {/* Coluna Local */}
                     <div
                       style={{
                         padding: '12px',
-                        borderRight: '1px solid var(--color-outline-variant, rgba(255,255,255,0.08))',
-                        background: block.resolution === 'ours' || block.resolution === 'both_ours_first' ? 'rgba(16, 185, 129, 0.05)' : 'transparent',
+                        borderRight:
+                          '1px solid var(--color-outline-variant, rgba(255,255,255,0.08))',
+                        background:
+                          block.resolution === 'ours' || block.resolution === 'both_ours_first'
+                            ? 'rgba(16, 185, 129, 0.05)'
+                            : 'transparent',
                       }}
                     >
-                      <div style={{ fontSize: '11px', fontWeight: 600, color: '#10b981', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>edit_document</span>
+                      <div
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          color: '#10b981',
+                          marginBottom: '8px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                          edit_document
+                        </span>
                         {block.oursLabel}
                       </div>
                       <pre
@@ -339,11 +390,26 @@ export const MergeConflictResolutionModal: React.FC<MergeConflictResolutionModal
                     <div
                       style={{
                         padding: '12px',
-                        background: block.resolution === 'theirs' || block.resolution === 'both_theirs_first' ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
+                        background:
+                          block.resolution === 'theirs' || block.resolution === 'both_theirs_first'
+                            ? 'rgba(59, 130, 246, 0.05)'
+                            : 'transparent',
                       }}
                     >
-                      <div style={{ fontSize: '11px', fontWeight: 600, color: '#3b82f6', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>verified</span>
+                      <div
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          color: '#3b82f6',
+                          marginBottom: '8px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                          verified
+                        </span>
                         {block.theirsLabel}
                       </div>
                       <pre

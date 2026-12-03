@@ -150,7 +150,10 @@ export async function validateUrlAndResolveSafeIP(
     throw new Error('Credenciais embutidas na URL não são permitidas por motivos de segurança.');
   }
 
-  const hostname = parsedUrl.hostname.replace(/^\[|\]$/g, '').trim().toLowerCase();
+  const hostname = parsedUrl.hostname
+    .replace(/^\[|\]$/g, '')
+    .trim()
+    .toLowerCase();
 
   const isLoopback = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
   if (isLoopback) {
@@ -231,40 +234,37 @@ export async function validateUrlForSSRF(
  * Executa uma requisição HTTP/HTTPS com fixação determinística do IP aprovado (IP Pinning),
  * eliminando a janela de Time-of-Check to Time-of-Use (TOCTOU) e ataques de DNS Rebinding.
  */
-export async function safeFetch(
-  targetUrl: string,
-  options: RequestInit = {}
-): Promise<Response> {
+export async function safeFetch(targetUrl: string, options: RequestInit = {}): Promise<Response> {
   const { url, safeIp, ipFamily } = await validateUrlAndResolveSafeIP(targetUrl);
 
   return new Promise<Response>((resolve, reject) => {
     const isHttps = url.protocol === 'https:';
     const transport = isHttps ? https : http;
 
-    const customLookup = (
-      _hostname: string,
-      opts: unknown,
-      cb: unknown
-    ): void => {
-    interface LookupAddressRecord {
-      address: string;
-      family: number;
-    }
-    type LookupCb = (err: NodeJS.ErrnoException | null, address: string | LookupAddressRecord[], family?: number) => void;
-    let callback = cb as LookupCb;
-    let isAll = false;
+    const customLookup = (_hostname: string, opts: unknown, cb: unknown): void => {
+      interface LookupAddressRecord {
+        address: string;
+        family: number;
+      }
+      type LookupCb = (
+        err: NodeJS.ErrnoException | null,
+        address: string | LookupAddressRecord[],
+        family?: number
+      ) => void;
+      let callback = cb as LookupCb;
+      let isAll = false;
 
-    if (typeof opts === 'function') {
-      callback = opts as LookupCb;
-    } else if (opts && typeof opts === 'object' && 'all' in opts) {
-      isAll = Boolean((opts as { all?: boolean }).all);
-    }
+      if (typeof opts === 'function') {
+        callback = opts as LookupCb;
+      } else if (opts && typeof opts === 'object' && 'all' in opts) {
+        isAll = Boolean((opts as { all?: boolean }).all);
+      }
 
-    if (isAll) {
-      callback(null, [{ address: safeIp, family: ipFamily }]);
-    } else {
-      callback(null, safeIp, ipFamily);
-    }
+      if (isAll) {
+        callback(null, [{ address: safeIp, family: ipFamily }]);
+      } else {
+        callback(null, safeIp, ipFamily);
+      }
     };
 
     const headers: Record<string, string> = {};
@@ -285,7 +285,7 @@ export async function safeFetch(
       headers['Host'] = url.host;
     }
 
-    const port = url.port ? parseInt(url.port, 10) : (isHttps ? 443 : 80);
+    const port = url.port ? parseInt(url.port, 10) : isHttps ? 443 : 80;
 
     const req = transport.request(
       {

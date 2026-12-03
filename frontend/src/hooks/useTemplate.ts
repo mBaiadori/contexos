@@ -10,10 +10,18 @@ export interface UseTemplateReturn {
   fetchTemplates: () => Promise<void>;
   fetchCommunityTemplates: () => Promise<void>;
   resolveTemplate: (id: string) => Promise<TemplateItem | null>;
-  createTemplate: (data: Partial<TemplateItem>) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
-  updateTemplate: (id: string, data: Partial<TemplateItem>) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
+  createTemplate: (
+    data: Partial<TemplateItem>
+  ) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
+  updateTemplate: (
+    id: string,
+    data: Partial<TemplateItem>
+  ) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
   importFromCommunity: (id: string) => Promise<{ success: boolean; message: string }>;
-  deleteTemplate: (id: string, isCommunity?: boolean) => Promise<{ success: boolean; message?: string }>;
+  deleteTemplate: (
+    id: string,
+    isCommunity?: boolean
+  ) => Promise<{ success: boolean; message?: string }>;
   deleteCommunityTemplate: (id: string) => Promise<{ success: boolean; message?: string }>;
 }
 

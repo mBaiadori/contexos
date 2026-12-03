@@ -17,7 +17,7 @@ export interface ChatMediaAttachment {
   dataBase64: string;
 }
 
-export type StreamEventType = 
+export type StreamEventType =
   | 'start'
   | 'token'
   | 'tool_call'

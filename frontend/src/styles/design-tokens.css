@@ -7,11 +7,11 @@
   /* ========================================================================= */
   /* CONTEXOS BRAND IDENTITY PALETTE                                           */
   /* ========================================================================= */
-  --contexos-brand-navy: #0C2340;       /* Predominante/Texto: Confiança, governança, segurança */
-  --contexos-brand-royal: #1E40AF;      /* Transição: Tecnologia, git, versionamento */
-  --contexos-brand-ocean: #0284C7;      /* Integração, fluxo de dados */
-  --contexos-brand-cyan: #06B6D4;       /* Destaque: Inovação, inteligência artificial, colaboração */
-  --contexos-brand-mint: #10B981;       /* Iluminação: Desenvolvimento de produtos, dinamismo */
+  --contexos-brand-navy: #0c2340; /* Predominante/Texto: Confiança, governança, segurança */
+  --contexos-brand-royal: #1e40af; /* Transição: Tecnologia, git, versionamento */
+  --contexos-brand-ocean: #0284c7; /* Integração, fluxo de dados */
+  --contexos-brand-cyan: #06b6d4; /* Destaque: Inovação, inteligência artificial, colaboração */
+  --contexos-brand-mint: #10b981; /* Iluminação: Desenvolvimento de produtos, dinamismo */
 
   /* ========================================================================= */
   /* COLOR SYSTEM - LIGHT THEME (Google Material 3)                           */
@@ -96,7 +96,7 @@
   /* ========================================================================= */
   --md-sys-elevation-0: none;
   --md-sys-elevation-1: 0 1px 3px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.08);
-  --md-sys-elevation-2: 0 2px 6px rgba(60, 64, 67, 0.15), 0 1px 2px rgba(60, 64, 67, 0.10);
+  --md-sys-elevation-2: 0 2px 6px rgba(60, 64, 67, 0.15), 0 1px 2px rgba(60, 64, 67, 0.1);
   --md-sys-elevation-3: 0 4px 12px rgba(60, 64, 67, 0.15), 0 2px 4px rgba(60, 64, 67, 0.12);
   --md-sys-elevation-4: 0 8px 24px rgba(60, 64, 67, 0.18), 0 4px 8px rgba(60, 64, 67, 0.12);
 
@@ -117,7 +117,8 @@
   /* TYPOGRAPHY SCALE (Google Material Design 3 Type Scale)                    */
   /* ========================================================================= */
   --md-sys-typescale-font-brand: 'Outfit', 'Inter', -apple-system, sans-serif;
-  --md-sys-typescale-font-plain: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --md-sys-typescale-font-plain:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --md-sys-typescale-font-code: 'JetBrains Mono', monospace;
 
   /* Display (Large, expressive headlines) */
@@ -203,14 +204,14 @@
   /* ========================================================================= */
   /* RESPONSIVE WINDOW SIZE CLASSES & BREAKPOINTS (Google M3)                  */
   /* ========================================================================= */
-  --md-breakpoint-compact-max: 599.98px;     /* Mobile portrait (4 cols, 16px margin) */
-  --md-breakpoint-medium-min: 600px;         /* Tablets portrait, Foldables (8 cols, 24px) */
+  --md-breakpoint-compact-max: 599.98px; /* Mobile portrait (4 cols, 16px margin) */
+  --md-breakpoint-medium-min: 600px; /* Tablets portrait, Foldables (8 cols, 24px) */
   --md-breakpoint-medium-max: 839.98px;
-  --md-breakpoint-expanded-min: 840px;       /* Tablets landscape, Laptops (12 cols, 24px) */
+  --md-breakpoint-expanded-min: 840px; /* Tablets landscape, Laptops (12 cols, 24px) */
   --md-breakpoint-expanded-max: 1199.98px;
-  --md-breakpoint-large-min: 1200px;         /* Desktop Displays (12 cols, 24px) */
+  --md-breakpoint-large-min: 1200px; /* Desktop Displays (12 cols, 24px) */
   --md-breakpoint-large-max: 1599.98px;
-  --md-breakpoint-xlarge-min: 1600px;        /* Ultra-wide Monitors (12 cols, bounded) */
+  --md-breakpoint-xlarge-min: 1600px; /* Ultra-wide Monitors (12 cols, bounded) */
 
   /* Grid Layout Tokens */
   --md-grid-margin-compact: 16px;
@@ -222,8 +223,8 @@
   /* ========================================================================= */
   /* MOTION & TRANSITIONS                                                     */
   /* ========================================================================= */
-  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
-  --md-sys-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
   --md-sys-motion-duration-short: 150ms;
   --md-sys-motion-duration-medium: 250ms;
   --md-sys-motion-duration-long: 400ms;
@@ -232,7 +233,8 @@
 /* ========================================================================= */
 /* COLOR SYSTEM - DARK THEME                                                 */
 /* ========================================================================= */
-[data-theme="dark"], .dark-theme {
+[data-theme='dark'],
+.dark-theme {
   --md-sys-color-primary: #38bdf8;
   --md-sys-color-on-primary: #0c2340;
   --md-sys-color-primary-container: #1e40af;
@@ -296,34 +298,42 @@
   direction: ltr;
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   vertical-align: middle;
   user-select: none;
 }
 
 .material-symbols-outlined.fill {
-  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 /* Material 3 Optical Size & Scale Tokens */
-.icon-xs { 
-  font-size: 16px !important; 
+.icon-xs {
+  font-size: 16px !important;
   font-variation-settings: 'opsz' 20;
 }
-.icon-sm { 
-  font-size: 20px !important; 
+.icon-sm {
+  font-size: 20px !important;
   font-variation-settings: 'opsz' 20;
 }
-.icon-md { 
-  font-size: 24px !important; 
+.icon-md {
+  font-size: 24px !important;
   font-variation-settings: 'opsz' 24;
 }
-.icon-lg { 
-  font-size: 32px !important; 
+.icon-lg {
+  font-size: 32px !important;
   font-variation-settings: 'opsz' 40;
 }
-.icon-xl { 
-  font-size: 40px !important; 
+.icon-xl {
+  font-size: 40px !important;
   font-variation-settings: 'opsz' 48;
 }
 
@@ -341,7 +351,9 @@
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-icon:hover,
@@ -351,8 +363,8 @@
 }
 
 /* ========================================================================= */
-  /* TYPOGRAPHY ROLE CLASSES (Google M3)                                      */
-  /* ========================================================================= */
+/* TYPOGRAPHY ROLE CLASSES (Google M3)                                      */
+/* ========================================================================= */
 .type-display-large {
   font-family: var(--md-sys-typescale-font-brand);
   font-size: var(--md-sys-typescale-display-large-size);
@@ -462,4 +474,3 @@
   font-weight: var(--md-sys-typescale-label-small-weight);
   letter-spacing: var(--md-sys-typescale-label-small-tracking);
 }
-

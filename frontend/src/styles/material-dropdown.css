@@ -27,7 +27,8 @@
   color: var(--md-sys-color-on-surface, #202124);
   font-size: 13px;
   font-weight: 500;
-  transition: all var(--md-sys-motion-duration-short, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition: all var(--md-sys-motion-duration-short, 150ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .md-dropdown-trigger:hover {
@@ -83,7 +84,8 @@
 .md-dropdown-chevron {
   color: var(--md-sys-color-on-surface-variant, #5f6368);
   font-size: 20px;
-  transition: transform var(--md-sys-motion-duration-short, 150ms) var(--md-sys-motion-easing-standard);
+  transition: transform var(--md-sys-motion-duration-short, 150ms)
+    var(--md-sys-motion-easing-standard);
   flex-shrink: 0;
 }
 
@@ -112,9 +114,10 @@
   visibility: hidden;
   transform: translateY(-6px) scale(0.98);
   transform-origin: top left;
-  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1),
-              transform 160ms cubic-bezier(0.2, 0, 0, 1),
-              visibility 160ms;
+  transition:
+    opacity 160ms cubic-bezier(0.2, 0, 0, 1),
+    transform 160ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 160ms;
 }
 
 .md-dropdown-container.open .md-dropdown-menu {
@@ -395,7 +398,9 @@
   background: var(--bg-surface, #ffffff);
   border: 1px solid var(--border-color, rgba(148, 163, 184, 0.3));
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.18),
+    0 4px 12px rgba(0, 0, 0, 0.08);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   padding: 6px;
@@ -640,4 +645,3 @@
   font-size: 24px;
   opacity: 0.6;
 }
-

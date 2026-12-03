@@ -1,17 +1,17 @@
-import React from "react";
+import React from 'react';
 
 export type BadgeVariant =
-  | "primary"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info"
-  | "neutral"
-  | "purple"
-  | "outline"
-  | "subtle";
+  | 'primary'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info'
+  | 'neutral'
+  | 'purple'
+  | 'outline'
+  | 'subtle';
 
-export type BadgeSize = "xs" | "sm" | "md" | "lg";
+export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
@@ -24,25 +24,25 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 export const Badge: React.FC<BadgeProps> = ({
   children,
-  variant = "neutral",
-  size = "md",
+  variant = 'neutral',
+  size = 'md',
   hasDot = false,
   dot = false,
   icon,
   color,
   style,
-  className = "",
+  className = '',
   ...props
 }) => {
   const variantClass = `ui-badge--${variant}`;
-  const sizeClass = size !== "md" ? `ui-badge--${size}` : "";
+  const sizeClass = size !== 'md' ? `ui-badge--${size}` : '';
   const showDot = hasDot || dot;
 
   // Dynamic color support based on project taxonomy guidelines
   const dynamicStyle: React.CSSProperties = color
     ? {
-        backgroundColor: color.startsWith("#") ? `${color}18` : undefined,
-        borderColor: color.startsWith("#") ? `${color}40` : undefined,
+        backgroundColor: color.startsWith('#') ? `${color}18` : undefined,
+        borderColor: color.startsWith('#') ? `${color}40` : undefined,
         color: color,
         ...style,
       }
@@ -55,10 +55,7 @@ export const Badge: React.FC<BadgeProps> = ({
       {...props}
     >
       {showDot && (
-        <span
-          className="ui-badge__dot"
-          style={color ? { backgroundColor: color } : undefined}
-        />
+        <span className="ui-badge__dot" style={color ? { backgroundColor: color } : undefined} />
       )}
       {icon}
       {children}

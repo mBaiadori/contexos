@@ -13,7 +13,9 @@ describe('C3: default_branch preservation and origin/HEAD resolution', () => {
 
   beforeEach(async () => {
     if (!CONFIG_PATH.startsWith(os.tmpdir())) {
-      throw new Error(`ABORT: CONFIG_PATH ("${CONFIG_PATH}") está fora de os.tmpdir(). Os testes devem rodar em ambiente isolado via scripts/run-tests.mjs.`);
+      throw new Error(
+        `ABORT: CONFIG_PATH ("${CONFIG_PATH}") está fora de os.tmpdir(). Os testes devem rodar em ambiente isolado via scripts/run-tests.mjs.`
+      );
     }
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-defbranch-test-'));
     await executeGit(['init', '-b', 'main'], tmpDir);
@@ -66,7 +68,10 @@ describe('C3: default_branch preservation and origin/HEAD resolution', () => {
   test('getDefaultBranch deve preservar prefixo com barra quando origin/HEAD aponta para gov/update-2675', async () => {
     await executeGit(['branch', 'gov/update-2675'], tmpDir);
     await executeGit(['update-ref', 'refs/remotes/origin/gov/update-2675', 'HEAD'], tmpDir);
-    await executeGit(['symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/gov/update-2675'], tmpDir);
+    await executeGit(
+      ['symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/gov/update-2675'],
+      tmpDir
+    );
 
     const defBranch = await getDefaultBranch(tmpDir);
     assert.strictEqual(defBranch, 'gov/update-2675');

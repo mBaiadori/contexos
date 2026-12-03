@@ -1,18 +1,18 @@
-import { marked } from "marked";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { DictionaryPopoverData } from "../../../../components/dictionary/DictionaryPopover";
-import { useAI } from "../../../../context/AIContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { API } from "../../../../services/api";
-import { decorateHtmlWithTerms, findDictionaryTerm } from "../../../../utils/dictionary-matcher";
-import { sanitizeHtml } from "../../../../utils/sanitize";
-import { STARTER_TEMPLATES, type WikiEntry } from "../types";
+import { marked } from 'marked';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import type { DictionaryPopoverData } from '../../../../components/dictionary/DictionaryPopover';
+import { useAI } from '../../../../context/AIContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { API } from '../../../../services/api';
+import { decorateHtmlWithTerms, findDictionaryTerm } from '../../../../utils/dictionary-matcher';
+import { sanitizeHtml } from '../../../../utils/sanitize';
+import { STARTER_TEMPLATES, type WikiEntry } from '../types';
 
 export function useWikiData() {
   const { activeRepo, dictionaryTerms } = useWorkspace();
   const { setDynamicContext } = useAI();
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [entries, setEntries] = useState<WikiEntry[]>([]);
   const [activeEntry, setActiveEntry] = useState<WikiEntry | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -21,31 +21,31 @@ export function useWikiData() {
 
   // Edit / Create State
   const [isEditing, setIsEditing] = useState(false);
-  const [editCategory, setEditCategory] = useState<string>("decisions");
-  const [editTitle, setEditTitle] = useState("");
-  const [editSlug, setEditSlug] = useState("");
-  const [editContent, setEditContent] = useState("");
+  const [editCategory, setEditCategory] = useState<string>('decisions');
+  const [editTitle, setEditTitle] = useState('');
+  const [editSlug, setEditSlug] = useState('');
+  const [editContent, setEditContent] = useState('');
 
   const renderedHtml = useMemo(() => {
-    if (!activeEntry?.content) return "";
+    if (!activeEntry?.content) return '';
     const rawHtml = marked.parse(activeEntry.content) as string;
     const decorated = decorateHtmlWithTerms(rawHtml, dictionaryTerms || []);
     return sanitizeHtml(decorated);
   }, [activeEntry?.content, dictionaryTerms]);
 
   const handleArticleMouseMove = (e: React.MouseEvent) => {
-    const target = (e.target as HTMLElement).closest(".dict-term-highlight") as HTMLElement | null;
+    const target = (e.target as HTMLElement).closest('.dict-term-highlight') as HTMLElement | null;
     if (target && dictionaryTerms && dictionaryTerms.length > 0) {
-      const termKey = target.getAttribute("data-term-key") || target.textContent || "";
+      const termKey = target.getAttribute('data-term-key') || target.textContent || '';
       const match = findDictionaryTerm(termKey, dictionaryTerms);
       if (match) {
         const t = match.term;
         setDictPopoverData({
           termId: t.id,
           term: t.term,
-          codename: t.codename || t.code_name || "",
-          domain: t.domain || t.category || "",
-          definition: t.definition || "",
+          codename: t.codename || t.code_name || '',
+          domain: t.domain || t.category || '',
+          definition: t.definition || '',
           synonyms: Array.isArray(t.synonyms) ? t.synonyms : t.aliases || [],
           rect: target.getBoundingClientRect(),
         });
@@ -72,7 +72,7 @@ export function useWikiData() {
         });
       }
     } catch (err) {
-      console.error("[WikiSubView] Erro ao carregar wiki:", err);
+      console.error('[WikiSubView] Erro ao carregar wiki:', err);
     } finally {
       setIsLoading(false);
     }
@@ -91,9 +91,9 @@ export function useWikiData() {
       });
     } else if (entries.length > 0) {
       setDynamicContext({
-        filePath: "wiki/summary.json",
+        filePath: 'wiki/summary.json',
         content: JSON.stringify(entries, null, 2),
-        badge: "📖 Base de Conhecimento Wiki",
+        badge: '📖 Base de Conhecimento Wiki',
       });
     }
     return () => {
@@ -102,10 +102,10 @@ export function useWikiData() {
   }, [activeEntry, entries, setDynamicContext]);
 
   const handleStartNewEntry = () => {
-    setEditCategory(activeCategory === "all" ? "decisions" : activeCategory);
-    setEditTitle("");
-    setEditSlug("");
-    setEditContent("");
+    setEditCategory(activeCategory === 'all' ? 'decisions' : activeCategory);
+    setEditTitle('');
+    setEditSlug('');
+    setEditContent('');
     setIsEditing(true);
   };
 
@@ -125,7 +125,7 @@ export function useWikiData() {
       editTitle
         .trim()
         .toLowerCase()
-        .replace(/[^a-z0-9\-_]/g, "-");
+        .replace(/[^a-z0-9\-_]/g, '-');
 
     try {
       await API.saveMemoryWikiEntry({
@@ -145,7 +145,7 @@ export function useWikiData() {
       setActiveEntry(savedEntry);
       await loadWikiEntries();
     } catch (err) {
-      console.error("[WikiSubView] Erro ao salvar entrada:", err);
+      console.error('[WikiSubView] Erro ao salvar entrada:', err);
     }
   };
 
@@ -162,7 +162,7 @@ export function useWikiData() {
         setIsEditing(false);
         await loadWikiEntries();
       } catch (err) {
-        console.error("[WikiSubView] Erro ao deletar entrada:", err);
+        console.error('[WikiSubView] Erro ao deletar entrada:', err);
       }
     }
   };
@@ -179,7 +179,7 @@ export function useWikiData() {
       });
       await loadWikiEntries();
     } catch (err) {
-      console.error("Erro ao instalar starter:", err);
+      console.error('Erro ao instalar starter:', err);
     }
   };
 
@@ -191,8 +191,7 @@ export function useWikiData() {
   };
 
   const filteredEntries = entries.filter((e) => {
-    const matchesCategory =
-      activeCategory === "all" || e.category === activeCategory;
+    const matchesCategory = activeCategory === 'all' || e.category === activeCategory;
     const matchesSearch =
       e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (e.content && e.content.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -200,7 +199,7 @@ export function useWikiData() {
   });
 
   const getCategoryCount = (catKey: string) => {
-    if (catKey === "all") return entries.length;
+    if (catKey === 'all') return entries.length;
     return entries.filter((e) => e.category === catKey).length;
   };
 

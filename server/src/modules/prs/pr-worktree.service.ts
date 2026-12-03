@@ -14,10 +14,7 @@ export class PRWorktreeService {
       (cfg.active_repo?.name === repoName ? cfg.active_repo : undefined);
     const activeToken = getActiveBearerToken(cfg.token);
     const isRemoteGitHub = Boolean(
-      cfg.authenticated &&
-        activeToken &&
-        repoObj?.full_name &&
-        !repoObj?.is_local,
+      cfg.authenticated && activeToken && repoObj?.full_name && !repoObj?.is_local
     );
     return { cfg, repoObj, activeToken, isRemoteGitHub };
   }
@@ -27,9 +24,7 @@ export class PRWorktreeService {
     const activeRepoName = repoName || cfg.active_repo?.name || 'local';
     const matchedRepo = cfg.repos?.find((r) => r?.name === activeRepoName);
     const effectiveOwner =
-      cfg.active_repo?.name === activeRepoName
-        ? cfg.active_repo?.owner
-        : matchedRepo?.owner;
+      cfg.active_repo?.name === activeRepoName ? cfg.active_repo?.owner : matchedRepo?.owner;
     return resolveRepoDir(activeRepoName, effectiveOwner);
   }
 
@@ -52,7 +47,7 @@ export class PRWorktreeService {
         await executeGit(
           ['fetch', 'origin', `${branch}:refs/remotes/origin/${branch}`],
           repoDir,
-          activeToken,
+          activeToken
         );
       } catch {}
     }
@@ -69,17 +64,18 @@ export class PRWorktreeService {
         await executeGit(['branch', branch, `origin/${branch}`], repoDir).catch(() => {});
       }
 
-      const addRes = await executeGit(
-        ['worktree', 'add', '--force', wtDir, branch],
-        repoDir
-      );
+      const addRes = await executeGit(['worktree', 'add', '--force', wtDir, branch], repoDir);
       if (!addRes.success && !fs.existsSync(wtDir)) {
-        throw new Error(`Falha ao inicializar worktree para PR #${pr.id} na branch '${branch}': ${addRes.stderr}`);
+        throw new Error(
+          `Falha ao inicializar worktree para PR #${pr.id} na branch '${branch}': ${addRes.stderr}`
+        );
       }
     } else {
       // If worktree directory exists, checkout the branch and fast-forward if remote exists
       await executeGit(['-C', wtDir, 'checkout', branch], repoDir).catch(() => {});
-      await executeGit(['-C', wtDir, 'merge', '--ff-only', `origin/${branch}`], repoDir).catch(() => {});
+      await executeGit(['-C', wtDir, 'merge', '--ff-only', `origin/${branch}`], repoDir).catch(
+        () => {}
+      );
     }
 
     return wtDir;
@@ -143,11 +139,11 @@ export class PRWorktreeService {
       const pushRes = await executeGit(
         ['-C', wtDir, 'push', 'origin', branch],
         repoDir,
-        activeToken,
+        activeToken
       );
       if (!pushRes.success) {
         throw new Error(
-          `Commit salvo localmente (${commitHash.slice(0, 7)}), mas não foi possível enviar a branch '${branch}' para o GitHub: ${pushRes.stderr || pushRes.stdout}`,
+          `Commit salvo localmente (${commitHash.slice(0, 7)}), mas não foi possível enviar a branch '${branch}' para o GitHub: ${pushRes.stderr || pushRes.stdout}`
         );
       }
     }

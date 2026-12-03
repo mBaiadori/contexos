@@ -52,7 +52,16 @@ export const AgentApprovalCard: React.FC<AgentApprovalCardProps> = ({
         gap: '10px',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#60a5fa', fontWeight: 600, fontSize: '13px' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          color: '#60a5fa',
+          fontWeight: 600,
+          fontSize: '13px',
+        }}
+      >
         <ShieldCheck size={18} />
         <span>Aprovação Solicitada por {providerName}</span>
       </div>
@@ -113,7 +122,15 @@ export const AgentApprovalCard: React.FC<AgentApprovalCardProps> = ({
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginTop: '4px' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          marginTop: '4px',
+        }}
+      >
         <button
           type="button"
           onClick={() => setShowCustomInput(!showCustomInput)}

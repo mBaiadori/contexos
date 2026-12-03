@@ -21,10 +21,18 @@ export interface TemplateStoreState {
   setActiveEditingTemplate: (tpl: Partial<TemplateItem> | null) => void;
   updateActiveEditingTemplate: (partial: Partial<TemplateItem>) => void;
   setIsTemplateEditorMode: (val: boolean) => void;
-  createTemplate: (data: Partial<TemplateItem>) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
-  updateTemplate: (id: string, data: Partial<TemplateItem>) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
+  createTemplate: (
+    data: Partial<TemplateItem>
+  ) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
+  updateTemplate: (
+    id: string,
+    data: Partial<TemplateItem>
+  ) => Promise<{ success: boolean; message?: string; template?: TemplateItem }>;
   importFromCommunity: (id: string) => Promise<{ success: boolean; message: string }>;
-  deleteTemplate: (id: string, isCommunity?: boolean) => Promise<{ success: boolean; message?: string }>;
+  deleteTemplate: (
+    id: string,
+    isCommunity?: boolean
+  ) => Promise<{ success: boolean; message?: string }>;
   deleteCommunityTemplate: (id: string) => Promise<{ success: boolean; message?: string }>;
 }
 
@@ -121,11 +129,20 @@ export const useTemplateStore = create<TemplateStoreState>((set, get) => ({
       });
       if (res.ok && res.data?.template) {
         await get().fetchTemplates();
-        useGitStore.getState().refreshGitStatus().catch(() => {});
-        useGitStore.getState().refreshPendingChanges().catch(() => {});
+        useGitStore
+          .getState()
+          .refreshGitStatus()
+          .catch(() => {});
+        useGitStore
+          .getState()
+          .refreshPendingChanges()
+          .catch(() => {});
         return { success: true, template: res.data.template };
       }
-      return { success: false, message: (res.data as { error?: string } | undefined)?.error || 'Erro ao criar template.' };
+      return {
+        success: false,
+        message: (res.data as { error?: string } | undefined)?.error || 'Erro ao criar template.',
+      };
     } catch (err: unknown) {
       return { success: false, message: err instanceof Error ? err.message : 'Erro de conexão.' };
     }
@@ -136,11 +153,21 @@ export const useTemplateStore = create<TemplateStoreState>((set, get) => ({
       const res = await API.updateProjectTemplate(id, data);
       if (res.ok && res.data?.template) {
         await get().fetchTemplates();
-        useGitStore.getState().refreshGitStatus().catch(() => {});
-        useGitStore.getState().refreshPendingChanges().catch(() => {});
+        useGitStore
+          .getState()
+          .refreshGitStatus()
+          .catch(() => {});
+        useGitStore
+          .getState()
+          .refreshPendingChanges()
+          .catch(() => {});
         return { success: true, template: res.data.template };
       }
-      return { success: false, message: (res.data as { error?: string } | undefined)?.error || 'Erro ao atualizar template.' };
+      return {
+        success: false,
+        message:
+          (res.data as { error?: string } | undefined)?.error || 'Erro ao atualizar template.',
+      };
     } catch (err: unknown) {
       return { success: false, message: err instanceof Error ? err.message : 'Erro de conexão.' };
     }
@@ -152,11 +179,20 @@ export const useTemplateStore = create<TemplateStoreState>((set, get) => ({
       const res = await API.importTemplateFromCommunity(id);
       if (res.ok) {
         await get().fetchTemplates();
-        useGitStore.getState().refreshGitStatus().catch(() => {});
-        useGitStore.getState().refreshPendingChanges().catch(() => {});
+        useGitStore
+          .getState()
+          .refreshGitStatus()
+          .catch(() => {});
+        useGitStore
+          .getState()
+          .refreshPendingChanges()
+          .catch(() => {});
         return { success: true, message: res.data?.message || 'Template importado.' };
       }
-      return { success: false, message: (res.data as { error?: string } | undefined)?.error || 'Erro ao importar.' };
+      return {
+        success: false,
+        message: (res.data as { error?: string } | undefined)?.error || 'Erro ao importar.',
+      };
     } catch (err: unknown) {
       return { success: false, message: err instanceof Error ? err.message : 'Erro de conexão.' };
     } finally {
@@ -171,11 +207,23 @@ export const useTemplateStore = create<TemplateStoreState>((set, get) => ({
         : await API.deleteProjectTemplate(id);
       if (res.ok) {
         await Promise.all([get().fetchTemplates(), get().fetchCommunityTemplates()]);
-        useGitStore.getState().refreshGitStatus().catch(() => {});
-        useGitStore.getState().refreshPendingChanges().catch(() => {});
+        useGitStore
+          .getState()
+          .refreshGitStatus()
+          .catch(() => {});
+        useGitStore
+          .getState()
+          .refreshPendingChanges()
+          .catch(() => {});
         return { success: true, message: res.data?.message || 'Template removido com sucesso.' };
       }
-      return { success: false, message: (res.data as { error?: string } | undefined)?.error || res.data?.message || 'Falha ao remover template.' };
+      return {
+        success: false,
+        message:
+          (res.data as { error?: string } | undefined)?.error ||
+          res.data?.message ||
+          'Falha ao remover template.',
+      };
     } catch (err: unknown) {
       return { success: false, message: err instanceof Error ? err.message : 'Erro de conexão.' };
     }
@@ -186,9 +234,18 @@ export const useTemplateStore = create<TemplateStoreState>((set, get) => ({
       const res = await API.deleteCommunityTemplate(id);
       if (res.ok) {
         await Promise.all([get().fetchTemplates(), get().fetchCommunityTemplates()]);
-        return { success: true, message: res.data?.message || 'Template removido da comunidade com sucesso.' };
+        return {
+          success: true,
+          message: res.data?.message || 'Template removido da comunidade com sucesso.',
+        };
       }
-      return { success: false, message: (res.data as { error?: string } | undefined)?.error || res.data?.message || 'Falha ao remover template da comunidade.' };
+      return {
+        success: false,
+        message:
+          (res.data as { error?: string } | undefined)?.error ||
+          res.data?.message ||
+          'Falha ao remover template da comunidade.',
+      };
     } catch (err: unknown) {
       return { success: false, message: err instanceof Error ? err.message : 'Erro de conexão.' };
     }

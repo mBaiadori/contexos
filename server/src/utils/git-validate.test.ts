@@ -1,11 +1,19 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { assertCommitish, assertRemoteName, assertBranchName, assertGitPath } from './git-validate.js';
+import {
+  assertCommitish,
+  assertRemoteName,
+  assertBranchName,
+  assertGitPath,
+} from './git-validate.js';
 
 describe('git-validate: Testes dos Validadores de Entradas Git', () => {
   test('assertCommitish: aceita hashes hex válidos e refs simples', () => {
     assert.strictEqual(assertCommitish('a1b2c3d'), 'a1b2c3d');
-    assert.strictEqual(assertCommitish('0123456789abcdef0123456789abcdef01234567'), '0123456789abcdef0123456789abcdef01234567');
+    assert.strictEqual(
+      assertCommitish('0123456789abcdef0123456789abcdef01234567'),
+      '0123456789abcdef0123456789abcdef01234567'
+    );
     assert.strictEqual(assertCommitish('HEAD'), 'HEAD');
     assert.strictEqual(assertCommitish('HEAD~2'), 'HEAD~2');
   });

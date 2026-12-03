@@ -1,15 +1,7 @@
-import React, { useState, useEffect } from "react";
-import {
-  Users,
-  ShieldCheck,
-  ShieldAlert,
-  UserCheck,
-  CheckCircle,
-  Play,
-  X,
-} from "lucide-react";
-import { Spinner } from "../ui";
-import { API } from "../../services/api";
+import React, { useState, useEffect } from 'react';
+import { Users, ShieldCheck, ShieldAlert, UserCheck, CheckCircle, Play, X } from 'lucide-react';
+import { Spinner } from '../ui';
+import { API } from '../../services/api';
 import type {
   OrganizationTeamInfo,
   OrganizationMemberInfo,
@@ -17,44 +9,38 @@ import type {
   CollaboratorInfo,
   OrgTeamMemberInfo,
   GovernanceActionWorkflowStatus,
-} from "../../types";
+} from '../../types';
 import {
   type SelectedGovernanceTeam,
   type SelectedGovernanceMember,
   type AccessGovernanceManagerProps,
   PERMISSION_OPTIONS,
-} from "./governance-types";
-import { GovernanceTeamsTab } from "./tabs/GovernanceTeamsTab";
-import { GovernanceMembersTab } from "./tabs/GovernanceMembersTab";
-import { GovernanceRepoAccessTab } from "./tabs/GovernanceRepoAccessTab";
-import { GovernanceActionsTab } from "./tabs/GovernanceActionsTab";
+} from './governance-types';
+import { GovernanceTeamsTab } from './tabs/GovernanceTeamsTab';
+import { GovernanceMembersTab } from './tabs/GovernanceMembersTab';
+import { GovernanceRepoAccessTab } from './tabs/GovernanceRepoAccessTab';
+import { GovernanceActionsTab } from './tabs/GovernanceActionsTab';
 
-export type {
-  SelectedGovernanceTeam,
-  SelectedGovernanceMember,
-  AccessGovernanceManagerProps,
-};
+export type { SelectedGovernanceTeam, SelectedGovernanceMember, AccessGovernanceManagerProps };
 
-export const AccessGovernanceManager: React.FC<
-  AccessGovernanceManagerProps
-> = ({
+export const AccessGovernanceManager: React.FC<AccessGovernanceManagerProps> = ({
   orgLogin,
   repoName,
-  mode = "repo",
+  mode = 'repo',
   selectedTeams = [],
   onChangeTeams,
   selectedMembers = [],
   onChangeMembers,
   compact = false,
 }) => {
-  const isOrgMode = mode === "org";
-  const isFormMode = mode === "form";
-  const isLiveRepoMode = mode === "repo" || mode === "live";
+  const isOrgMode = mode === 'org';
+  const isFormMode = mode === 'form';
+  const isLiveRepoMode = mode === 'repo' || mode === 'live';
 
-  const [activeTab, setActiveTab] = useState<
-    "teams" | "members" | "repo_access" | "actions"
-  >(isOrgMode ? "teams" : "repo_access");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<'teams' | 'members' | 'repo_access' | 'actions'>(
+    isOrgMode ? 'teams' : 'repo_access'
+  );
+  const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -66,36 +52,27 @@ export const AccessGovernanceManager: React.FC<
 
   // Dados do repositório
   const [liveTeams, setLiveTeams] = useState<RepoTeamInfo[]>([]);
-  const [liveCollaborators, setLiveCollaborators] = useState<
-    CollaboratorInfo[]
-  >([]);
+  const [liveCollaborators, setLiveCollaborators] = useState<CollaboratorInfo[]>([]);
 
   // Estado para criação de time
   const [showCreateTeam, setShowCreateTeam] = useState(false);
-  const [newTeamName, setNewTeamName] = useState("");
-  const [newTeamDesc, setNewTeamDesc] = useState("");
-  const [newTeamPrivacy, setNewTeamPrivacy] = useState<"closed" | "secret">(
-    "closed",
-  );
+  const [newTeamName, setNewTeamName] = useState('');
+  const [newTeamDesc, setNewTeamDesc] = useState('');
+  const [newTeamPrivacy, setNewTeamPrivacy] = useState<'closed' | 'secret'>('closed');
 
   // Estado para convidar membro para a Org
   const [showInviteOrgMember, setShowInviteOrgMember] = useState(false);
-  const [inviteUsername, setInviteUsername] = useState("");
-  const [inviteRole, setInviteRole] = useState<"direct_member" | "admin">(
-    "direct_member",
-  );
+  const [inviteUsername, setInviteUsername] = useState('');
+  const [inviteRole, setInviteRole] = useState<'direct_member' | 'admin'>('direct_member');
 
   // Estado para gerenciar membros de um time específico
   const [expandedTeamSlug, setExpandedTeamSlug] = useState<string | null>(null);
-  const [teamMembersList, setTeamMembersList] = useState<OrgTeamMemberInfo[]>(
-    [],
-  );
+  const [teamMembersList, setTeamMembersList] = useState<OrgTeamMemberInfo[]>([]);
   const [isLoadingTeamMembers, setIsLoadingTeamMembers] = useState(false);
-  const [addTeamMemberUsername, setAddTeamMemberUsername] = useState("");
+  const [addTeamMemberUsername, setAddTeamMemberUsername] = useState('');
 
   // Estado do GitHub Actions Workflow
-  const [workflowStatus, setWorkflowStatus] =
-    useState<GovernanceActionWorkflowStatus | null>(null);
+  const [workflowStatus, setWorkflowStatus] = useState<GovernanceActionWorkflowStatus | null>(null);
   const [isInstallingWorkflow, setIsInstallingWorkflow] = useState(false);
 
   // Notificação temporária de sucesso
@@ -106,7 +83,7 @@ export const AccessGovernanceManager: React.FC<
 
   // Carrega dados da Organização e Repositório
   const fetchGovernanceData = async () => {
-    if (!orgLogin || orgLogin === "local" || orgLogin === "all") return;
+    if (!orgLogin || orgLogin === 'local' || orgLogin === 'all') return;
     setIsLoading(true);
     setErrorMsg(null);
     try {
@@ -132,15 +109,17 @@ export const AccessGovernanceManager: React.FC<
           setLiveTeams(repoTeamsRes.data.teams as unknown as RepoTeamInfo[]);
         }
         if (collabRes.ok && collabRes.data?.collaborators) {
-          setLiveCollaborators(collabRes.data.collaborators as Parameters<typeof setLiveCollaborators>[0]);
+          setLiveCollaborators(
+            collabRes.data.collaborators as Parameters<typeof setLiveCollaborators>[0]
+          );
         }
         if (wfRes.ok && wfRes.data) {
           setWorkflowStatus(wfRes.data);
         }
       }
     } catch (err: unknown) {
-      console.warn("[AccessGovernanceManager] Falha ao carregar dados:", err);
-      setErrorMsg("Não foi possível sincronizar governança com o GitHub.");
+      console.warn('[AccessGovernanceManager] Falha ao carregar dados:', err);
+      setErrorMsg('Não foi possível sincronizar governança com o GitHub.');
     } finally {
       setIsLoading(false);
     }
@@ -184,15 +163,13 @@ export const AccessGovernanceManager: React.FC<
         privacy: newTeamPrivacy,
       });
       if (res.ok) {
-        showFeedback(
-          res.data?.message || "Time criado com sucesso na organização!",
-        );
-        setNewTeamName("");
-        setNewTeamDesc("");
+        showFeedback(res.data?.message || 'Time criado com sucesso na organização!');
+        setNewTeamName('');
+        setNewTeamDesc('');
         setShowCreateTeam(false);
         fetchGovernanceData();
       } else {
-        setErrorMsg(res.data?.message || "Falha ao criar time na organização.");
+        setErrorMsg(res.data?.message || 'Falha ao criar time na organização.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -205,7 +182,7 @@ export const AccessGovernanceManager: React.FC<
   const handleDeleteOrgTeam = async (teamSlug: string) => {
     if (
       !confirm(
-        `Tem certeza de que deseja excluir o time @${orgLogin}/${teamSlug}? Esta ação não pode ser desfeita.`,
+        `Tem certeza de que deseja excluir o time @${orgLogin}/${teamSlug}? Esta ação não pode ser desfeita.`
       )
     ) {
       return;
@@ -217,7 +194,7 @@ export const AccessGovernanceManager: React.FC<
         showFeedback(`Time @${orgLogin}/${teamSlug} excluído.`);
         fetchGovernanceData();
       } else {
-        setErrorMsg(res.data?.message || "Falha ao excluir time.");
+        setErrorMsg(res.data?.message || 'Falha ao excluir time.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -231,22 +208,16 @@ export const AccessGovernanceManager: React.FC<
     if (!addTeamMemberUsername.trim()) return;
     setIsMutating(true);
     try {
-      const res = await API.addMemberToOrgTeam(
-        orgLogin,
-        teamSlug,
-        addTeamMemberUsername.trim(),
-      );
+      const res = await API.addMemberToOrgTeam(orgLogin, teamSlug, addTeamMemberUsername.trim());
       if (res.ok) {
-        showFeedback(
-          `@${addTeamMemberUsername} adicionado ao time @${teamSlug}.`,
-        );
-        setAddTeamMemberUsername("");
+        showFeedback(`@${addTeamMemberUsername} adicionado ao time @${teamSlug}.`);
+        setAddTeamMemberUsername('');
         const refreshed = await API.getOrgTeamMembers(orgLogin, teamSlug);
         if (refreshed.ok && refreshed.data?.members) {
           setTeamMembersList(refreshed.data.members as unknown as OrgTeamMemberInfo[]);
         }
       } else {
-        setErrorMsg(res.data?.message || "Falha ao adicionar membro ao time.");
+        setErrorMsg(res.data?.message || 'Falha ao adicionar membro ao time.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -256,24 +227,17 @@ export const AccessGovernanceManager: React.FC<
   };
 
   // Remover membro do time
-  const handleRemoveMemberFromTeam = async (
-    teamSlug: string,
-    username: string,
-  ) => {
+  const handleRemoveMemberFromTeam = async (teamSlug: string, username: string) => {
     setIsMutating(true);
     try {
-      const res = await API.removeMemberFromOrgTeam(
-        orgLogin,
-        teamSlug,
-        username,
-      );
+      const res = await API.removeMemberFromOrgTeam(orgLogin, teamSlug, username);
       if (res.ok) {
         showFeedback(`@${username} removido do time @${teamSlug}.`);
         setTeamMembersList((prev) =>
-          prev.filter((m) => m.login.toLowerCase() !== username.toLowerCase()),
+          prev.filter((m) => m.login.toLowerCase() !== username.toLowerCase())
         );
       } else {
-        setErrorMsg(res.data?.message || "Falha ao remover membro do time.");
+        setErrorMsg(res.data?.message || 'Falha ao remover membro do time.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -296,13 +260,11 @@ export const AccessGovernanceManager: React.FC<
       });
       if (res.ok) {
         showFeedback(`Convite enviado com sucesso para @${inviteUsername}!`);
-        setInviteUsername("");
+        setInviteUsername('');
         setShowInviteOrgMember(false);
         fetchGovernanceData();
       } else {
-        setErrorMsg(
-          res.data?.message || "Falha ao enviar convite para a organização.",
-        );
+        setErrorMsg(res.data?.message || 'Falha ao enviar convite para a organização.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -313,8 +275,7 @@ export const AccessGovernanceManager: React.FC<
 
   // Remover membro da organização
   const handleRemoveOrgMember = async (username: string) => {
-    if (!confirm(`Deseja remover @${username} da organização ${orgLogin}?`))
-      return;
+    if (!confirm(`Deseja remover @${username} da organização ${orgLogin}?`)) return;
     setIsMutating(true);
     try {
       const res = await API.removeOrgMember(orgLogin, username);
@@ -322,9 +283,7 @@ export const AccessGovernanceManager: React.FC<
         showFeedback(`@${username} removido da organização.`);
         fetchGovernanceData();
       } else {
-        setErrorMsg(
-          res.data?.message || "Falha ao remover membro da organização.",
-        );
+        setErrorMsg(res.data?.message || 'Falha ao remover membro da organização.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -335,7 +294,7 @@ export const AccessGovernanceManager: React.FC<
 
   // Atribuir time ao repositório
   const handleAddTeamToRepo = async (team: OrganizationTeamInfo) => {
-    const defaultPerm = (team.permission as "pull" | "push" | "admin") || "push";
+    const defaultPerm = (team.permission as 'pull' | 'push' | 'admin') || 'push';
     if (isLiveRepoMode && repoName) {
       setIsMutating(true);
       try {
@@ -350,9 +309,7 @@ export const AccessGovernanceManager: React.FC<
           showFeedback(`Time @${team.slug} associado ao repositório.`);
           fetchGovernanceData();
         } else {
-          setErrorMsg(
-            res.data?.message || "Falha ao associar time ao repositório.",
-          );
+          setErrorMsg(res.data?.message || 'Falha ao associar time ao repositório.');
         }
       } catch (err: unknown) {
         setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -385,9 +342,7 @@ export const AccessGovernanceManager: React.FC<
           permission,
         });
         if (res.ok) {
-          showFeedback(
-            `Permissão do time @${teamSlug} atualizada para '${permission}'.`,
-          );
+          showFeedback(`Permissão do time @${teamSlug} atualizada para '${permission}'.`);
           fetchGovernanceData();
         }
       } catch (err: unknown) {
@@ -396,11 +351,7 @@ export const AccessGovernanceManager: React.FC<
         setIsMutating(false);
       }
     } else if (onChangeTeams) {
-      onChangeTeams(
-        selectedTeams.map((t) =>
-          t.slug === teamSlug ? { ...t, permission } : t,
-        ),
-      );
+      onChangeTeams(selectedTeams.map((t) => (t.slug === teamSlug ? { ...t, permission } : t)));
     }
   };
 
@@ -430,27 +381,22 @@ export const AccessGovernanceManager: React.FC<
   };
 
   // Adicionar colaborador direto / Outside Collaborator
-  const handleAddCollaborator = async (
-    username: string,
-    permission: string = "push",
-  ) => {
+  const handleAddCollaborator = async (username: string, permission: string = 'push') => {
     if (!username.trim()) return;
-    const cleanUser = username.trim().replace(/^@/, "");
+    const cleanUser = username.trim().replace(/^@/, '');
     if (isLiveRepoMode && repoName) {
       setIsMutating(true);
       try {
         const res = await API.inviteCollaborator({
           username: cleanUser,
-          permission: permission as "pull" | "push" | "admin",
+          permission: permission as 'pull' | 'push' | 'admin',
           repo: repoName,
         });
         if (res.ok) {
-          showFeedback(
-            `Colaborador @${cleanUser} convidado com permissão '${permission}'.`,
-          );
+          showFeedback(`Colaborador @${cleanUser} convidado com permissão '${permission}'.`);
           fetchGovernanceData();
         } else {
-          setErrorMsg(res.data?.message || "Falha ao convidar colaborador.");
+          setErrorMsg(res.data?.message || 'Falha ao convidar colaborador.');
         }
       } catch (err: unknown) {
         setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -471,10 +417,7 @@ export const AccessGovernanceManager: React.FC<
   };
 
   // Atualizar permissão de colaborador
-  const handleUpdateCollaboratorPerm = async (
-    username: string,
-    permission: string,
-  ) => {
+  const handleUpdateCollaboratorPerm = async (username: string, permission: string) => {
     if (isLiveRepoMode && repoName) {
       setIsMutating(true);
       try {
@@ -484,9 +427,7 @@ export const AccessGovernanceManager: React.FC<
           repo: repoName,
         });
         if (res.ok) {
-          showFeedback(
-            `Permissão de @${username} atualizada para '${permission}'.`,
-          );
+          showFeedback(`Permissão de @${username} atualizada para '${permission}'.`);
           fetchGovernanceData();
         }
       } catch (err: unknown) {
@@ -496,9 +437,7 @@ export const AccessGovernanceManager: React.FC<
       }
     } else if (onChangeMembers) {
       onChangeMembers(
-        selectedMembers.map((m) =>
-          m.username === username ? { ...m, permission } : m,
-        ),
+        selectedMembers.map((m) => (m.username === username ? { ...m, permission } : m))
       );
     }
   };
@@ -531,15 +470,13 @@ export const AccessGovernanceManager: React.FC<
     try {
       const res = await API.installGovernanceWorkflow(repoName);
       if (res.ok) {
-        showFeedback(
-          res.data?.message || "Workflow de governança instalado com sucesso!",
-        );
+        showFeedback(res.data?.message || 'Workflow de governança instalado com sucesso!');
         const updated = await API.getGovernanceWorkflow(repoName);
         if (updated.ok && updated.data) {
           setWorkflowStatus(updated.data);
         }
       } else {
-        setErrorMsg("Falha ao instalar workflow de governança no repositório.");
+        setErrorMsg('Falha ao instalar workflow de governança no repositório.');
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -549,9 +486,7 @@ export const AccessGovernanceManager: React.FC<
   };
 
   const getPermConfig = (permId: string) => {
-    return (
-      PERMISSION_OPTIONS.find((p) => p.id === permId) || PERMISSION_OPTIONS[2]
-    );
+    return PERMISSION_OPTIONS.find((p) => p.id === permId) || PERMISSION_OPTIONS[2];
   };
 
   // Listas correntes
@@ -560,7 +495,7 @@ export const AccessGovernanceManager: React.FC<
     : liveTeams.map((t) => ({
         slug: t.slug,
         name: t.name,
-        permission: t.permission || "push",
+        permission: t.permission || 'push',
         members_count: (t as { members_count?: number }).members_count || 0,
       }));
 
@@ -570,25 +505,21 @@ export const AccessGovernanceManager: React.FC<
         username: c.login,
         name: c.role || c.login,
         avatar_url: c.avatar_url,
-        permission: c.permission || "push",
+        permission: c.permission || 'push',
         is_owner: c.is_owner,
         status: c.status,
       }));
 
-  const assignedTeamSlugs = new Set(
-    currentRepoTeams.map((t) => t.slug.toLowerCase()),
-  );
+  const assignedTeamSlugs = new Set(currentRepoTeams.map((t) => t.slug.toLowerCase()));
   const availableTeamsForRepo = orgTeams.filter(
     (t) =>
       !assignedTeamSlugs.has(t.slug.toLowerCase()) &&
       (t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        t.slug.toLowerCase().includes(searchQuery.toLowerCase())),
+        t.slug.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
-    <div
-      className={`access-governance-manager ${compact ? "compact-layout" : ""}`}
-    >
+    <div className={`access-governance-manager ${compact ? 'compact-layout' : ''}`}>
       {/* Abas Superiores com Badges */}
       <div className="access-gov-tabs">
         <div className="access-gov-tabs-left">
@@ -597,10 +528,10 @@ export const AccessGovernanceManager: React.FC<
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab("teams");
-                  setSearchQuery("");
+                  setActiveTab('teams');
+                  setSearchQuery('');
                 }}
-                className={`access-gov-tab-btn ${activeTab === "teams" ? "active" : ""}`}
+                className={`access-gov-tab-btn ${activeTab === 'teams' ? 'active' : ''}`}
               >
                 <Users size={14} />
                 Times da Org ({orgTeams.length})
@@ -608,10 +539,10 @@ export const AccessGovernanceManager: React.FC<
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab("members");
-                  setSearchQuery("");
+                  setActiveTab('members');
+                  setSearchQuery('');
                 }}
-                className={`access-gov-tab-btn ${activeTab === "members" ? "active" : ""}`}
+                className={`access-gov-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
               >
                 <UserCheck size={14} />
                 Membros da Org ({orgMembers.length})
@@ -622,10 +553,10 @@ export const AccessGovernanceManager: React.FC<
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab("repo_access");
-                  setSearchQuery("");
+                  setActiveTab('repo_access');
+                  setSearchQuery('');
                 }}
-                className={`access-gov-tab-btn ${activeTab === "repo_access" ? "active" : ""}`}
+                className={`access-gov-tab-btn ${activeTab === 'repo_access' ? 'active' : ''}`}
               >
                 <ShieldCheck size={14} />
                 Permissões do Repositório (
@@ -634,10 +565,10 @@ export const AccessGovernanceManager: React.FC<
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab("teams");
-                  setSearchQuery("");
+                  setActiveTab('teams');
+                  setSearchQuery('');
                 }}
-                className={`access-gov-tab-btn ${activeTab === "teams" ? "active" : ""}`}
+                className={`access-gov-tab-btn ${activeTab === 'teams' ? 'active' : ''}`}
               >
                 <Users size={14} />
                 Times da Org ({orgTeams.length})
@@ -645,8 +576,8 @@ export const AccessGovernanceManager: React.FC<
               {repoName && (
                 <button
                   type="button"
-                  onClick={() => setActiveTab("actions")}
-                  className={`access-gov-tab-btn ${activeTab === "actions" ? "active" : ""}`}
+                  onClick={() => setActiveTab('actions')}
+                  className={`access-gov-tab-btn ${activeTab === 'actions' ? 'active' : ''}`}
                 >
                   <Play size={14} />
                   GitHub Actions Gatekeeper
@@ -673,10 +604,10 @@ export const AccessGovernanceManager: React.FC<
             type="button"
             onClick={() => setErrorMsg(null)}
             style={{
-              marginLeft: "auto",
-              background: "transparent",
-              border: "none",
-              cursor: "pointer",
+              marginLeft: 'auto',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
             }}
           >
             <X size={14} />
@@ -687,24 +618,24 @@ export const AccessGovernanceManager: React.FC<
       {successMsg && (
         <div
           style={{
-            padding: "8px 12px",
-            borderRadius: "8px",
-            background: "rgba(16, 185, 129, 0.12)",
-            border: "1px solid rgba(16, 185, 129, 0.4)",
-            color: "#065f46",
-            fontSize: "12px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
+            padding: '8px 12px',
+            borderRadius: '8px',
+            background: 'rgba(16, 185, 129, 0.12)',
+            border: '1px solid rgba(16, 185, 129, 0.4)',
+            color: '#065f46',
+            fontSize: '12px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
-          <CheckCircle size={15} style={{ color: "#10b981", flexShrink: 0 }} />
+          <CheckCircle size={15} style={{ color: '#10b981', flexShrink: 0 }} />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* ABA 1: TIMES DA ORGANIZAÇÃO (Criação, Membros e Gestão) */}
-      {activeTab === "teams" && (
+      {activeTab === 'teams' && (
         <GovernanceTeamsTab
           orgLogin={orgLogin}
           showCreateTeam={showCreateTeam}
@@ -731,7 +662,7 @@ export const AccessGovernanceManager: React.FC<
       )}
 
       {/* ABA 2: MEMBROS DA ORGANIZAÇÃO & CONVITES */}
-      {activeTab === "members" && (
+      {activeTab === 'members' && (
         <GovernanceMembersTab
           showInviteOrgMember={showInviteOrgMember}
           setShowInviteOrgMember={setShowInviteOrgMember}
@@ -747,7 +678,7 @@ export const AccessGovernanceManager: React.FC<
       )}
 
       {/* ABA 3: ACESSO AO REPOSITÓRIO (Times & Colaboradores Diretos/Externos) */}
-      {activeTab === "repo_access" && (
+      {activeTab === 'repo_access' && (
         <GovernanceRepoAccessTab
           currentRepoTeams={currentRepoTeams}
           orgLogin={orgLogin}
@@ -767,7 +698,7 @@ export const AccessGovernanceManager: React.FC<
       )}
 
       {/* ABA 4: GITHUB ACTIONS GATEKEEPER */}
-      {activeTab === "actions" && repoName && (
+      {activeTab === 'actions' && repoName && (
         <GovernanceActionsTab
           workflowStatus={workflowStatus}
           handleInstallWorkflow={handleInstallWorkflow}

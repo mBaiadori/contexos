@@ -1,4 +1,3 @@
-
 Revisão do Sistema de Criptografia — Avaliação Crítica e Plano
 
 1. Como funciona hoje (o que o código realmente faz)
@@ -18,12 +17,12 @@ Canary valida a senha
 user_slots + canaries em .project.config.json
 UI: NotionEditor / FileTree / GovernanceMembers
 git.service (pull/commit/push)
-Aspecto	Sistema A (legado)	Sistema B (novo)
-Granularidade	Nível (0,1,2,3,999)	Departamento = pasta de 1º nível
-Segredo do usuário	Passphrase digitada	Chave privada X25519 no Keychain
-Onde fica	.project.config.json	.keymap.json + .md.enc
-Quem usa na UI	Sim (desbloqueio, cadeados, editor)	Quase nada (só exibe fingerprint)
-Quem usa no Git/PR	Não	Sim (sync, staging, PR worktree)
+Aspecto Sistema A (legado) Sistema B (novo)
+Granularidade Nível (0,1,2,3,999) Departamento = pasta de 1º nível
+Segredo do usuário Passphrase digitada Chave privada X25519 no Keychain
+Onde fica .project.config.json .keymap.json + .md.enc
+Quem usa na UI Sim (desbloqueio, cadeados, editor) Quase nada (só exibe fingerprint)
+Quem usa no Git/PR Não Sim (sync, staging, PR worktree)
 Resultado: a UI desbloqueia com um mecanismo (passphrase) e o Git cifra/decifra com outro (DEK/keymap). Não há ponte entre eles. O "desbloqueio" na UI não influencia a descriptografia real dos .enc.
 
 2. Avaliação crítica
@@ -36,23 +35,22 @@ Resultado: a UI desbloqueia com um mecanismo (passphrase) e o Git cifra/decifra 
    Erros técnicos ("Canary falhou", "slot não abriu") expostos ao usuário.
    2.2 Falhas de segurança / correção
 
-# Sev.	Problema	Local
+# Sev. Problema Local
 
-S1	Alta	DEKs em base64 texto claro em .git/context-vault-session.json	saveSessionDEKs
-S2	Alta	Sem revogação: removeCollaborator não remove membro/slots do keymap nem rotaciona a DEK; ex-membro mantém a DEK	governance.service.ts
-S3	Alta	.keymap.json não é assinado: quem tem push pode inserir chave pública/level; na próxima setCompartmentDEK o admin sela a DEK para ele	setCompartmentDEK
-S4	Alta	prepareGitStaging: sem a DEK, o usuário gera uma DEK nova e re-sela → fork de chaves, arquivos antigos ilegíveis para os demais	vault-engine.service.ts:524-529
-S5	Média	Passphrases em sessionStorage e reenviadas ao servidor a cada decrypt/token	SecurityContext.tsx
-S6	Média	Fallback 'marcosbaiadori' hardcoded e perfil root ['*'] quando não está no keymap	vault-engine.service.ts
-S7	Média	Sal PBKDF2 padrão fixo, 100k iterações (baixo hoje)	crypto.ts
-S8	Média	canAccessDocument duplicada em front e back (já divergem)	SecurityContext / crypto.ts
-S9	Baixa	.gitignore com pastas fixas: pasta nova vaza texto plano	ensureGitIgnoreRules
-S10	Baixa	department/level não entram como AAD do GCM: metadados adulteráveis	buildEncryptedEnvelope
+S1 Alta DEKs em base64 texto claro em .git/context-vault-session.json saveSessionDEKs
+S2 Alta Sem revogação: removeCollaborator não remove membro/slots do keymap nem rotaciona a DEK; ex-membro mantém a DEK governance.service.ts
+S3 Alta .keymap.json não é assinado: quem tem push pode inserir chave pública/level; na próxima setCompartmentDEK o admin sela a DEK para ele setCompartmentDEK
+S4 Alta prepareGitStaging: sem a DEK, o usuário gera uma DEK nova e re-sela → fork de chaves, arquivos antigos ilegíveis para os demais vault-engine.service.ts:524-529
+S5 Média Passphrases em sessionStorage e reenviadas ao servidor a cada decrypt/token SecurityContext.tsx
+S6 Média Fallback 'marcosbaiadori' hardcoded e perfil root ['_'] quando não está no keymap vault-engine.service.ts
+S7 Média Sal PBKDF2 padrão fixo, 100k iterações (baixo hoje) crypto.ts
+S8 Média canAccessDocument duplicada em front e back (já divergem) SecurityContext / crypto.ts
+S9 Baixa .gitignore com pastas fixas: pasta nova vaza texto plano ensureGitIgnoreRules
+S10 Baixa department/level não entram como AAD do GCM: metadados adulteráveis buildEncryptedEnvelope
 2.3 Dívida técnica
-Código legado/morto: /api/crypto/encrypt|decrypt, encryptContent/decryptContent, generateAIToken (não usados nos componentes), DEFAULT_* duplicados no front.
+Código legado/morto: /api/crypto/encrypt|decrypt, encryptContent/decryptContent, generateAIToken (não usados nos componentes), DEFAULT__ duplicados no front.
 governance_security_vault (canaries/slots) mistura configuração com material criptográfico no .project.config.json.
-Viola a regra de taxonomias dinâmicas: níveis/departamentos hardcoded em prepareGitStaging e .gitignore.
-3. Modelo-alvo proposto
+Viola a regra de taxonomias dinâmicas: níveis/departamentos hardcoded em prepareGitStaging e .gitignore. 3. Modelo-alvo proposto
 Uma ideia só: "Cofres". Cada pasta/nível protegido é um cofre. Você tem ou não tem a chave. Nível e departamento viram apenas regras de quem recebe a chave.
 
 Chave do usuário: par X25519 no Keychain (automática). Opcional: proteger com senha/biometria.
@@ -60,8 +58,7 @@ Cofre = { id, pastas, nível mínimo, cor (do .project.config.json) } + uma DEK.
 Acesso = existir um slot selado para o usuário. Admin concede/revoga pela UI.
 Revogação = remover slot + rotacionar DEK + recifrar arquivos do cofre.
 Keymap assinado (Ed25519) por admin → impede injeção de membros.
-Passphrase deixa de ser o mecanismo principal.
-4. Plano de implementação
+Passphrase deixa de ser o mecanismo principal. 4. Plano de implementação
 Fase 0 — Decisões e documentação
 Fechar o modelo-alvo (perguntas abaixo).
 Escrever docs/ENCRYPTION.md com diagrama, glossário e fluxos (onboarding, revogar, recuperar).
@@ -84,8 +81,7 @@ Painel admin: conceder, revogar, rotacionar, fingerprints, auditoria.
 Cadeado no FileTree/Editor com explicação simples e "Solicitar acesso".
 Mensagens humanas e i18n (pt/en).
 Fase 4 — Testes
-Estender vault-engine.test.ts e vault-e2e.test.ts: revogação+rotação, keymap adulterado, usuário sem DEK, migração A→B.
-5. Verificação
+Estender vault-engine.test.ts e vault-e2e.test.ts: revogação+rotação, keymap adulterado, usuário sem DEK, migração A→B. 5. Verificação
 Automatizado: cd server && npm test; cd frontend && npm run build.
 Manual: criar repo → convidar → liberar cofre → editar/commit/pull com 2 perfis → revogar e confirmar que o ex-membro não decifra novos commits.
 Perguntas em aberto

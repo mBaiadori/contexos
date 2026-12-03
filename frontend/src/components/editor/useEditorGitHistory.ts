@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
-import { API } from "../../services/api";
-import type { GitCommitInfo } from "../../types";
+import { useState, useEffect, useCallback } from 'react';
+import { API } from '../../services/api';
+import type { GitCommitInfo } from '../../types';
 
 interface UseEditorGitHistoryOptions {
   filePath: string | null;
@@ -20,13 +20,13 @@ export function useEditorGitHistory({
   refreshGitStatus,
 }: UseEditorGitHistoryOptions) {
   const [selectedCommit, setSelectedCommit] = useState<GitCommitInfo | null>(null);
-  const [historicalContent, setHistoricalContent] = useState<string>("");
+  const [historicalContent, setHistoricalContent] = useState<string>('');
   const [blameData, setBlameData] = useState<any[]>([]);
 
   // Reset commit selection when switching file
   useEffect(() => {
     setSelectedCommit(null);
-    setHistoricalContent("");
+    setHistoricalContent('');
   }, [filePath]);
 
   // Load Blame info when entering Git / Audit Mode
@@ -45,7 +45,7 @@ export function useEditorGitHistory({
   // Load Historical Content when selecting a past commit
   useEffect(() => {
     if (!selectedCommit || !filePath) {
-      setHistoricalContent("");
+      setHistoricalContent('');
       return;
     }
 
@@ -56,7 +56,7 @@ export function useEditorGitHistory({
         }
       })
       .catch((err) => {
-        console.error("[NotionEditor] Erro ao carregar versão do commit:", err);
+        console.error('[NotionEditor] Erro ao carregar versão do commit:', err);
       });
   }, [selectedCommit, filePath]);
 
@@ -64,7 +64,7 @@ export function useEditorGitHistory({
     if (!historicalContent || !filePath) return;
     if (
       window.confirm(
-        `Deseja restaurar o documento para a Versão #${selectedCommit?.shortHash || selectedCommit?.hash.slice(0, 7) || "selecionada"} (${selectedCommit?.message || ""})?`,
+        `Deseja restaurar o documento para a Versão #${selectedCommit?.shortHash || selectedCommit?.hash.slice(0, 7) || 'selecionada'} (${selectedCommit?.message || ''})?`
       )
     ) {
       onChange(historicalContent);

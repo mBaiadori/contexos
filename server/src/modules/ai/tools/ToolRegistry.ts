@@ -1,7 +1,13 @@
 import type OpenAI from 'openai';
 import type Anthropic from '@anthropic-ai/sdk';
 import { SchemaType, type FunctionDeclaration, type Schema } from '@google/generative-ai';
-import { AgentTool, ToolExecutionContext, ToolParameterProperty, ToolParametersSchema, ToolResult } from './tool.types.js';
+import {
+  AgentTool,
+  ToolExecutionContext,
+  ToolParameterProperty,
+  ToolParametersSchema,
+  ToolResult,
+} from './tool.types.js';
 import { nativeTools } from './native-tools.js';
 import { customToolsService } from '../../skills/custom-tools.service.js';
 
@@ -46,7 +52,7 @@ function convertPropToGeminiSchema(prop?: SchemaPropInput): GeminiSchemaNode {
         acc[k] = convertPropToGeminiSchema(v);
         return acc;
       },
-      {},
+      {}
     );
     if (Array.isArray(prop.required) && prop.required.length > 0) {
       schema.required = prop.required;
@@ -80,7 +86,8 @@ export class ToolRegistry {
     const nativeList = Array.from(this.tools.values());
     if (!repoName) return nativeList;
 
-    const customList = customToolsService.getProjectTools(repoName)
+    const customList = customToolsService
+      .getProjectTools(repoName)
       .filter((ct) => ct.is_active !== false)
       .map((ct): AgentTool => ({
         name: ct.name,

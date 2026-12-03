@@ -1,4 +1,4 @@
-import type { DepartmentConfig } from "../governance/governance.types.js";
+import type { DepartmentConfig } from '../governance/governance.types.js';
 import {
   generateDocId,
   areArraysEqual,
@@ -11,19 +11,16 @@ import {
   extractDocTitleFromMarkdown,
   type DocumentMetadataItem,
   type ProjectMetadataOptions,
-} from "./docs-metadata-parser.js";
+} from './docs-metadata-parser.js';
 import {
   DocsMetadataConfigService,
   docsMetadataConfigService,
-} from "./docs-metadata-config.service.js";
-import {
-  DocsMetadataCrudService,
-  docsMetadataCrudService,
-} from "./docs-metadata-crud.service.js";
+} from './docs-metadata-config.service.js';
+import { DocsMetadataCrudService, docsMetadataCrudService } from './docs-metadata-crud.service.js';
 import {
   DocsMetadataGraphService,
   docsMetadataGraphService,
-} from "./docs-metadata-graph.service.js";
+} from './docs-metadata-graph.service.js';
 
 export type { DocumentMetadataItem, ProjectMetadataOptions };
 export {
@@ -64,7 +61,7 @@ export class DocsMetadataService {
 
   saveProjectConfig(
     repoName: string,
-    configData: Record<string, unknown>,
+    configData: Record<string, unknown>
   ): { success: boolean; config: Record<string, unknown> } {
     return docsMetadataConfigService.saveProjectConfig(repoName, configData);
   }
@@ -76,21 +73,12 @@ export class DocsMetadataService {
   inferDepartmentFromPath(
     filePath: string,
     repoName?: string,
-    cachedDepartments?: DepartmentConfig[],
+    cachedDepartments?: DepartmentConfig[]
   ): { department?: string } {
-    return docsMetadataConfigService.inferDepartmentFromPath(
-      filePath,
-      repoName,
-      cachedDepartments,
-    );
+    return docsMetadataConfigService.inferDepartmentFromPath(filePath, repoName, cachedDepartments);
   }
 
-  setFileStat(
-    repoName: string,
-    relPath: string,
-    mtimeMs: number,
-    size: number,
-  ): void {
+  setFileStat(repoName: string, relPath: string, mtimeMs: number, size: number): void {
     docsMetadataCrudService.setFileStat(repoName, relPath, mtimeMs, size);
   }
 
@@ -98,10 +86,7 @@ export class DocsMetadataService {
     docsMetadataCrudService.clearCache(repoName);
   }
 
-  loadDocsMetadata(
-    repoName: string,
-    forceDiskScan = false,
-  ): DocumentMetadataItem[] {
+  loadDocsMetadata(repoName: string, forceDiskScan = false): DocumentMetadataItem[] {
     return docsMetadataCrudService.loadDocsMetadata(repoName, forceDiskScan);
   }
 
@@ -117,9 +102,7 @@ export class DocsMetadataService {
     docsMetadataCrudService.saveDocsMetadata(repoName, metaList);
   }
 
-  async syncMetadataToFrontmatters(
-    repoName: string,
-  ): Promise<{ synced: number; total: number }> {
+  async syncMetadataToFrontmatters(repoName: string): Promise<{ synced: number; total: number }> {
     return docsMetadataCrudService.syncMetadataToFrontmatters(repoName);
   }
 
@@ -130,13 +113,9 @@ export class DocsMetadataService {
   updateDocMetadataItem(
     repoName: string,
     filePath: string,
-    partialMeta: Partial<DocumentMetadataItem>,
+    partialMeta: Partial<DocumentMetadataItem>
   ): { success: boolean; meta: DocumentMetadataItem } {
-    return docsMetadataCrudService.updateDocMetadataItem(
-      repoName,
-      filePath,
-      partialMeta,
-    );
+    return docsMetadataCrudService.updateDocMetadataItem(repoName, filePath, partialMeta);
   }
 
   deleteDocMetadata(repoName: string, filePath: string): void {
@@ -151,14 +130,9 @@ export class DocsMetadataService {
     sourceRepo: string,
     targetRepo: string,
     oldPath: string,
-    newPath: string,
+    newPath: string
   ): void {
-    docsMetadataCrudService.migrateDocMetadata(
-      sourceRepo,
-      targetRepo,
-      oldPath,
-      newPath,
-    );
+    docsMetadataCrudService.migrateDocMetadata(sourceRepo, targetRepo, oldPath, newPath);
   }
 
   detachTemplateFromDocs(repoName: string, templateId: string): number {
@@ -167,19 +141,12 @@ export class DocsMetadataService {
 
   getDocumentNeighborhood(repoName: string, filePath: string, depth = 1) {
     const metaList = this.loadDocsMetadata(repoName);
-    return docsMetadataGraphService.getDocumentNeighborhood(
-      metaList,
-      filePath,
-      depth,
-    );
+    return docsMetadataGraphService.getDocumentNeighborhood(metaList, filePath, depth);
   }
 
   buildDocumentContextBundle(repoName: string, filePath: string) {
     const metaList = this.loadDocsMetadata(repoName);
-    return docsMetadataGraphService.buildDocumentContextBundle(
-      metaList,
-      filePath,
-    );
+    return docsMetadataGraphService.buildDocumentContextBundle(metaList, filePath);
   }
 }
 

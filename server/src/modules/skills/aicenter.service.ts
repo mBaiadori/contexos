@@ -86,7 +86,11 @@ export class AICenterService {
         }
 
         // Check if continuation of multi-line string
-        if ((rawLine.startsWith('  ') || rawLine.startsWith('\t')) && currentKey && typeof metadata[currentKey] === 'string') {
+        if (
+          (rawLine.startsWith('  ') || rawLine.startsWith('\t')) &&
+          currentKey &&
+          typeof metadata[currentKey] === 'string'
+        ) {
           metadata[currentKey] += ' ' + trimmed.replace(/^["']|["']$/g, '');
           continue;
         }
@@ -103,7 +107,11 @@ export class AICenterService {
             try {
               metadata[key] = JSON.parse(val.replace(/'/g, '"'));
             } catch {
-              metadata[key] = val.slice(1, -1).split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+              metadata[key] = val
+                .slice(1, -1)
+                .split(',')
+                .map((s) => s.trim().replace(/^["']|["']$/g, ''))
+                .filter(Boolean);
             }
           } else {
             metadata[key] = val.replace(/^["']|["']$/g, '');
@@ -122,7 +130,10 @@ export class AICenterService {
     if (Array.isArray(metadata.tools)) {
       tools = metadata.tools;
     } else if (typeof metadata.tools === 'string' && metadata.tools.trim()) {
-      tools = metadata.tools.split(',').map((s: string) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      tools = metadata.tools
+        .split(',')
+        .map((s: string) => s.trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean);
     }
     if (tools.length === 0) {
       tools = ['docs_read_file', 'docs_get_graph', 'docs_search_terms'];
@@ -132,7 +143,10 @@ export class AICenterService {
     if (Array.isArray(metadata.skills)) {
       skills = metadata.skills;
     } else if (typeof metadata.skills === 'string' && metadata.skills.trim()) {
-      skills = metadata.skills.split(',').map((s: string) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      skills = metadata.skills
+        .split(',')
+        .map((s: string) => s.trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean);
     }
 
     let category = metadata.category;
@@ -140,11 +154,25 @@ export class AICenterService {
       const lower = (name + ' ' + (metadata.description || '')).toLowerCase();
       if (lower.includes('architect') || lower.includes('design') || lower.includes('system')) {
         category = 'architecture';
-      } else if (lower.includes('reviewer') || lower.includes('review') || lower.includes('eval') || lower.includes('analyzer')) {
+      } else if (
+        lower.includes('reviewer') ||
+        lower.includes('review') ||
+        lower.includes('eval') ||
+        lower.includes('analyzer')
+      ) {
         category = 'review';
-      } else if (lower.includes('security') || lower.includes('guard') || lower.includes('sanitizer')) {
+      } else if (
+        lower.includes('security') ||
+        lower.includes('guard') ||
+        lower.includes('sanitizer')
+      ) {
         category = 'security';
-      } else if (lower.includes('gov') || lower.includes('spec') || lower.includes('staff') || lower.includes('planner')) {
+      } else if (
+        lower.includes('gov') ||
+        lower.includes('spec') ||
+        lower.includes('staff') ||
+        lower.includes('planner')
+      ) {
         category = 'governance';
       } else if (lower.includes('test') || lower.includes('qa') || lower.includes('tdd')) {
         category = 'quality';
@@ -158,7 +186,8 @@ export class AICenterService {
       name,
       title: metadata.title || `${titleFormatted} (Especialista)`,
       role: metadata.role || `Especialista (${titleFormatted})`,
-      description: metadata.description || 'Persona autônoma da comunidade para operações especializadas.',
+      description:
+        metadata.description || 'Persona autônoma da comunidade para operações especializadas.',
       system_prompt: content.trim(),
       skills,
       tools,
@@ -190,7 +219,10 @@ export class AICenterService {
     }
   }
 
-  public installAgent(repoName: string, agentId: string): { success: boolean; agent: AgentDefinition } {
+  public installAgent(
+    repoName: string,
+    agentId: string
+  ): { success: boolean; agent: AgentDefinition } {
     const allHub = this.getHubAgents();
     const hubAgent = allHub.find((a) => a.id === agentId);
     if (!hubAgent) {
@@ -221,7 +253,11 @@ export class AICenterService {
     const filtered = existingAgents.filter((a) => a.id !== agentId);
     filtered.push(installedAgent);
 
-    fs.writeFileSync(manifestPath, JSON.stringify({ version: '1.0.0', agents: filtered }, null, 2), 'utf-8');
+    fs.writeFileSync(
+      manifestPath,
+      JSON.stringify({ version: '1.0.0', agents: filtered }, null, 2),
+      'utf-8'
+    );
 
     // Also write markdown definition
     const agentFolder = path.join(agentsDir, agentId);
@@ -260,7 +296,11 @@ ${installedAgent.system_prompt}
 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
     const updated = (manifest.agents || []).filter((a: AgentDefinition) => a.id !== agentId);
-    fs.writeFileSync(manifestPath, JSON.stringify({ version: '1.0.0', agents: updated }, null, 2), 'utf-8');
+    fs.writeFileSync(
+      manifestPath,
+      JSON.stringify({ version: '1.0.0', agents: updated }, null, 2),
+      'utf-8'
+    );
 
     const agentFolder = path.join(agentsDir, agentId);
     if (fs.existsSync(agentFolder)) {
@@ -303,59 +343,284 @@ ${installedAgent.system_prompt}
       }>
     > = {
       nexus: [
-        { name: 'nexus_stats', title: 'Nexus Stats', description: 'Consulta uso, economia e métricas de chamadas de LLM em tempo real.', parameters: { type: 'object', properties: { period: { type: 'string', enum: ['today', 'week', 'month'] } } } },
-        { name: 'nexus_route', title: 'Nexus Model Router', description: 'Roteia dinamicamente prompts para o modelo mais eficiente em custo.', parameters: { type: 'object', properties: { task_type: { type: 'string' }, complexity: { type: 'string', enum: ['low', 'medium', 'high'] } } } },
-        { name: 'nexus_mask_pii', title: 'Nexus PII Masker', description: 'Sanitiza segredos, senhas e PII antes do tráfego para APIs de IA.', parameters: { type: 'object', properties: { payload: { type: 'string' } }, required: ['payload'] } },
+        {
+          name: 'nexus_stats',
+          title: 'Nexus Stats',
+          description: 'Consulta uso, economia e métricas de chamadas de LLM em tempo real.',
+          parameters: {
+            type: 'object',
+            properties: { period: { type: 'string', enum: ['today', 'week', 'month'] } },
+          },
+        },
+        {
+          name: 'nexus_route',
+          title: 'Nexus Model Router',
+          description: 'Roteia dinamicamente prompts para o modelo mais eficiente em custo.',
+          parameters: {
+            type: 'object',
+            properties: {
+              task_type: { type: 'string' },
+              complexity: { type: 'string', enum: ['low', 'medium', 'high'] },
+            },
+          },
+        },
+        {
+          name: 'nexus_mask_pii',
+          title: 'Nexus PII Masker',
+          description: 'Sanitiza segredos, senhas e PII antes do tráfego para APIs de IA.',
+          parameters: {
+            type: 'object',
+            properties: { payload: { type: 'string' } },
+            required: ['payload'],
+          },
+        },
       ],
       github: [
-        { name: 'github_create_pr', title: 'GitHub Create PR', description: 'Cria pull requests automatizados com descrição e governança associada.', parameters: { type: 'object', properties: { title: { type: 'string' }, body: { type: 'string' }, head: { type: 'string' }, base: { type: 'string' } }, required: ['title', 'head', 'base'] } },
-        { name: 'github_search_repos', title: 'GitHub Search', description: 'Pesquisa código, repositórios, issues e commits no GitHub.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
-        { name: 'github_create_issue', title: 'GitHub Create Issue', description: 'Cria novas issues com labels, milestones e assignees.', parameters: { type: 'object', properties: { title: { type: 'string' }, body: { type: 'string' }, labels: { type: 'array', items: { type: 'string' } } }, required: ['title'] } },
+        {
+          name: 'github_create_pr',
+          title: 'GitHub Create PR',
+          description: 'Cria pull requests automatizados com descrição e governança associada.',
+          parameters: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              body: { type: 'string' },
+              head: { type: 'string' },
+              base: { type: 'string' },
+            },
+            required: ['title', 'head', 'base'],
+          },
+        },
+        {
+          name: 'github_search_repos',
+          title: 'GitHub Search',
+          description: 'Pesquisa código, repositórios, issues e commits no GitHub.',
+          parameters: {
+            type: 'object',
+            properties: { query: { type: 'string' } },
+            required: ['query'],
+          },
+        },
+        {
+          name: 'github_create_issue',
+          title: 'GitHub Create Issue',
+          description: 'Cria novas issues com labels, milestones e assignees.',
+          parameters: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              body: { type: 'string' },
+              labels: { type: 'array', items: { type: 'string' } },
+            },
+            required: ['title'],
+          },
+        },
       ],
       supabase: [
-        { name: 'supabase_query', title: 'Supabase SQL Query', description: 'Executa queries SQL seguras no PostgreSQL do Supabase.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
-        { name: 'supabase_schema_inspect', title: 'Supabase Schema Inspector', description: 'Inspeciona tabelas, colunas, chaves estrangeiras e RLS.', parameters: { type: 'object', properties: { schema: { type: 'string', default: 'public' } } } },
+        {
+          name: 'supabase_query',
+          title: 'Supabase SQL Query',
+          description: 'Executa queries SQL seguras no PostgreSQL do Supabase.',
+          parameters: {
+            type: 'object',
+            properties: { query: { type: 'string' } },
+            required: ['query'],
+          },
+        },
+        {
+          name: 'supabase_schema_inspect',
+          title: 'Supabase Schema Inspector',
+          description: 'Inspeciona tabelas, colunas, chaves estrangeiras e RLS.',
+          parameters: {
+            type: 'object',
+            properties: { schema: { type: 'string', default: 'public' } },
+          },
+        },
       ],
       firecrawl: [
-        { name: 'firecrawl_scrape', title: 'Firecrawl Scraper', description: 'Converte páginas web completas em Markdown limpo para LLMs.', parameters: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] } },
-        { name: 'firecrawl_crawl', title: 'Firecrawl Deep Crawler', description: 'Faz varredura profunda de sites mapeando páginas e documentações.', parameters: { type: 'object', properties: { url: { type: 'string' }, limit: { type: 'number', default: 10 } }, required: ['url'] } },
+        {
+          name: 'firecrawl_scrape',
+          title: 'Firecrawl Scraper',
+          description: 'Converte páginas web completas em Markdown limpo para LLMs.',
+          parameters: {
+            type: 'object',
+            properties: { url: { type: 'string' } },
+            required: ['url'],
+          },
+        },
+        {
+          name: 'firecrawl_crawl',
+          title: 'Firecrawl Deep Crawler',
+          description: 'Faz varredura profunda de sites mapeando páginas e documentações.',
+          parameters: {
+            type: 'object',
+            properties: { url: { type: 'string' }, limit: { type: 'number', default: 10 } },
+            required: ['url'],
+          },
+        },
       ],
       'exa-web-search': [
-        { name: 'exa_search', title: 'Exa Neural Search', description: 'Pesquisa neural na web com resultados semanticamente estruturados para IA.', parameters: { type: 'object', properties: { query: { type: 'string' }, num_results: { type: 'number', default: 5 } }, required: ['query'] } },
+        {
+          name: 'exa_search',
+          title: 'Exa Neural Search',
+          description: 'Pesquisa neural na web com resultados semanticamente estruturados para IA.',
+          parameters: {
+            type: 'object',
+            properties: { query: { type: 'string' }, num_results: { type: 'number', default: 5 } },
+            required: ['query'],
+          },
+        },
       ],
       'parallel-search': [
-        { name: 'parallel_web_search', title: 'Parallel Web Search', description: 'Busca paralela multi-query com citações consolidadas em uma única chamada.', parameters: { type: 'object', properties: { objective: { type: 'string' }, queries: { type: 'array', items: { type: 'string' } } }, required: ['objective'] } },
+        {
+          name: 'parallel_web_search',
+          title: 'Parallel Web Search',
+          description: 'Busca paralela multi-query com citações consolidadas em uma única chamada.',
+          parameters: {
+            type: 'object',
+            properties: {
+              objective: { type: 'string' },
+              queries: { type: 'array', items: { type: 'string' } },
+            },
+            required: ['objective'],
+          },
+        },
       ],
       context7: [
-        { name: 'context7_query_docs', title: 'Context7 Docs Lookup', description: 'Busca documentação oficial de frameworks e bibliotecas em tempo real.', parameters: { type: 'object', properties: { library: { type: 'string' }, query: { type: 'string' } }, required: ['library', 'query'] } },
+        {
+          name: 'context7_query_docs',
+          title: 'Context7 Docs Lookup',
+          description: 'Busca documentação oficial de frameworks e bibliotecas em tempo real.',
+          parameters: {
+            type: 'object',
+            properties: { library: { type: 'string' }, query: { type: 'string' } },
+            required: ['library', 'query'],
+          },
+        },
       ],
       memory: [
-        { name: 'memory_store_fact', title: 'Persistent Memory Store', description: 'Grava fatos e contextos na memória persistente de longo prazo.', parameters: { type: 'object', properties: { key: { type: 'string' }, fact: { type: 'string' } }, required: ['key', 'fact'] } },
-        { name: 'memory_recall_facts', title: 'Persistent Memory Recall', description: 'Recupera fatos gravados na memória persistente entre sessões.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
+        {
+          name: 'memory_store_fact',
+          title: 'Persistent Memory Store',
+          description: 'Grava fatos e contextos na memória persistente de longo prazo.',
+          parameters: {
+            type: 'object',
+            properties: { key: { type: 'string' }, fact: { type: 'string' } },
+            required: ['key', 'fact'],
+          },
+        },
+        {
+          name: 'memory_recall_facts',
+          title: 'Persistent Memory Recall',
+          description: 'Recupera fatos gravados na memória persistente entre sessões.',
+          parameters: {
+            type: 'object',
+            properties: { query: { type: 'string' } },
+            required: ['query'],
+          },
+        },
       ],
       'omega-memory': [
-        { name: 'omega_knowledge_graph', title: 'Omega Knowledge Graph', description: 'Consulta e constrói grafos de conhecimento semântico e coordenação multi-agente.', parameters: { type: 'object', properties: { subject: { type: 'string' }, depth: { type: 'number', default: 2 } } } },
+        {
+          name: 'omega_knowledge_graph',
+          title: 'Omega Knowledge Graph',
+          description:
+            'Consulta e constrói grafos de conhecimento semântico e coordenação multi-agente.',
+          parameters: {
+            type: 'object',
+            properties: { subject: { type: 'string' }, depth: { type: 'number', default: 2 } },
+          },
+        },
       ],
       'sequential-thinking': [
-        { name: 'sequential_reasoning', title: 'Sequential Thinking', description: 'Raciocínio chain-of-thought passo a passo com correção e branching.', parameters: { type: 'object', properties: { thought: { type: 'string' }, thoughtNumber: { type: 'number' }, totalThoughts: { type: 'number' } }, required: ['thought'] } },
+        {
+          name: 'sequential_reasoning',
+          title: 'Sequential Thinking',
+          description: 'Raciocínio chain-of-thought passo a passo com correção e branching.',
+          parameters: {
+            type: 'object',
+            properties: {
+              thought: { type: 'string' },
+              thoughtNumber: { type: 'number' },
+              totalThoughts: { type: 'number' },
+            },
+            required: ['thought'],
+          },
+        },
       ],
       playwright: [
-        { name: 'playwright_browser_action', title: 'Playwright Browser Action', description: 'Navega, interage e captura tela de aplicações web via headless browser.', parameters: { type: 'object', properties: { action: { type: 'string', enum: ['navigate', 'click', 'type', 'screenshot'] }, url: { type: 'string' }, selector: { type: 'string' } }, required: ['action'] } },
+        {
+          name: 'playwright_browser_action',
+          title: 'Playwright Browser Action',
+          description: 'Navega, interage e captura tela de aplicações web via headless browser.',
+          parameters: {
+            type: 'object',
+            properties: {
+              action: { type: 'string', enum: ['navigate', 'click', 'type', 'screenshot'] },
+              url: { type: 'string' },
+              selector: { type: 'string' },
+            },
+            required: ['action'],
+          },
+        },
       ],
       squish: [
-        { name: 'squish_memory_recall', title: 'Squish Local Memory', description: 'Recuperação de memória vetorial ultra-rápida (1-20ms) local com SQLite.', parameters: { type: 'object', properties: { context: { type: 'string' } }, required: ['context'] } },
+        {
+          name: 'squish_memory_recall',
+          title: 'Squish Local Memory',
+          description: 'Recuperação de memória vetorial ultra-rápida (1-20ms) local com SQLite.',
+          parameters: {
+            type: 'object',
+            properties: { context: { type: 'string' } },
+            required: ['context'],
+          },
+        },
       ],
       'fal-ai': [
-        { name: 'fal_ai_generate_media', title: 'fal.ai Media Generation', description: 'Geração de mídia, imagens e vídeos usando modelos de última geração fal.ai.', parameters: { type: 'object', properties: { prompt: { type: 'string' }, model: { type: 'string' } }, required: ['prompt'] } },
+        {
+          name: 'fal_ai_generate_media',
+          title: 'fal.ai Media Generation',
+          description:
+            'Geração de mídia, imagens e vídeos usando modelos de última geração fal.ai.',
+          parameters: {
+            type: 'object',
+            properties: { prompt: { type: 'string' }, model: { type: 'string' } },
+            required: ['prompt'],
+          },
+        },
       ],
       'token-optimizer': [
-        { name: 'token_compress', title: 'Token Optimizer', description: 'Comprime e deduplica conteúdos reduzindo em até 95% o consumo de tokens.', parameters: { type: 'object', properties: { content: { type: 'string' } }, required: ['content'] } },
+        {
+          name: 'token_compress',
+          title: 'Token Optimizer',
+          description: 'Comprime e deduplica conteúdos reduzindo em até 95% o consumo de tokens.',
+          parameters: {
+            type: 'object',
+            properties: { content: { type: 'string' } },
+            required: ['content'],
+          },
+        },
       ],
       evalview: [
-        { name: 'evalview_snapshot_check', title: 'EvalView Regression Test', description: 'Gera snapshots e valida regressão de chamadas de tools e qualidade de respostas.', parameters: { type: 'object', properties: { suite_name: { type: 'string' } } } },
+        {
+          name: 'evalview_snapshot_check',
+          title: 'EvalView Regression Test',
+          description:
+            'Gera snapshots e valida regressão de chamadas de tools e qualidade de respostas.',
+          parameters: { type: 'object', properties: { suite_name: { type: 'string' } } },
+        },
       ],
       jira: [
-        { name: 'jira_search_issues', title: 'Jira Issue Search', description: 'Pesquisa e atualiza cards, sprints e épicos no Jira Cloud.', parameters: { type: 'object', properties: { jql: { type: 'string' } }, required: ['jql'] } },
+        {
+          name: 'jira_search_issues',
+          title: 'Jira Issue Search',
+          description: 'Pesquisa e atualiza cards, sprints e épicos no Jira Cloud.',
+          parameters: {
+            type: 'object',
+            properties: { jql: { type: 'string' } },
+            required: ['jql'],
+          },
+        },
       ],
     };
 
@@ -377,7 +642,9 @@ ${installedAgent.system_prompt}
             author: 'Comunidade (ECC • Licença MIT)',
             license: 'MIT',
             icon: 'build_circle',
-            command_snippet: server.command ? `${server.command} ${(server.args || []).join(' ')}` : server.endpoint,
+            command_snippet: server.command
+              ? `${server.command} ${(server.args || []).join(' ')}`
+              : server.endpoint,
           });
         }
       } else {
@@ -387,16 +654,24 @@ ${installedAgent.system_prompt}
           id: `comm_${toolName}`,
           name: toolName,
           title: `${server.name} Connector`,
-          description: server.description || `Operações integradas via servidor MCP ${server.name}.`,
+          description:
+            server.description || `Operações integradas via servidor MCP ${server.name}.`,
           category: server.category || 'integration',
           server_id: server.id,
           server_name: server.name,
-          parameters: { type: 'object', properties: { action: { type: 'string', description: 'Ação a ser executada no servidor MCP' } } },
+          parameters: {
+            type: 'object',
+            properties: {
+              action: { type: 'string', description: 'Ação a ser executada no servidor MCP' },
+            },
+          },
           source: 'community',
           author: 'Comunidade (ECC • Licença MIT)',
           license: 'MIT',
           icon: 'cable',
-          command_snippet: server.command ? `${server.command} ${(server.args || []).join(' ')}` : server.endpoint,
+          command_snippet: server.command
+            ? `${server.command} ${(server.args || []).join(' ')}`
+            : server.endpoint,
         });
       }
     }
@@ -439,9 +714,24 @@ ${installedAgent.system_prompt}
             let category = 'integration';
             const lowerDesc = (val.description || '').toLowerCase();
             if (lowerDesc.includes('memory') || key.includes('memory')) category = 'memory';
-            else if (lowerDesc.includes('search') || lowerDesc.includes('scrape') || lowerDesc.includes('docs')) category = 'search';
-            else if (lowerDesc.includes('deploy') || lowerDesc.includes('cloud') || lowerDesc.includes('workers')) category = 'devops';
-            else if (lowerDesc.includes('test') || lowerDesc.includes('eval') || lowerDesc.includes('quality')) category = 'quality';
+            else if (
+              lowerDesc.includes('search') ||
+              lowerDesc.includes('scrape') ||
+              lowerDesc.includes('docs')
+            )
+              category = 'search';
+            else if (
+              lowerDesc.includes('deploy') ||
+              lowerDesc.includes('cloud') ||
+              lowerDesc.includes('workers')
+            )
+              category = 'devops';
+            else if (
+              lowerDesc.includes('test') ||
+              lowerDesc.includes('eval') ||
+              lowerDesc.includes('quality')
+            )
+              category = 'quality';
 
             templatesMap.set(key, {
               id: key,
@@ -481,7 +771,10 @@ ${installedAgent.system_prompt}
     }
   }
 
-  public saveProjectMcpServer(repoName: string, server: MCPServerDefinition): { success: boolean; server: MCPServerDefinition } {
+  public saveProjectMcpServer(
+    repoName: string,
+    server: MCPServerDefinition
+  ): { success: boolean; server: MCPServerDefinition } {
     const repoDir = resolveRepoDir(repoName);
     if (!fs.existsSync(repoDir)) {
       fs.mkdirSync(repoDir, { recursive: true });
@@ -503,7 +796,10 @@ ${installedAgent.system_prompt}
     return { success: true, server };
   }
 
-  public removeProjectMcpServer(repoName: string, serverId: string): { success: boolean; message: string } {
+  public removeProjectMcpServer(
+    repoName: string,
+    serverId: string
+  ): { success: boolean; message: string } {
     const repoDir = resolveRepoDir(repoName);
     const mcpConfigPath = path.join(repoDir, '.mcp.json');
 
@@ -513,7 +809,9 @@ ${installedAgent.system_prompt}
 
     try {
       const parsed = JSON.parse(fs.readFileSync(mcpConfigPath, 'utf-8'));
-      const filtered = (parsed.mcpServers || []).filter((s: MCPServerDefinition) => s.id !== serverId);
+      const filtered = (parsed.mcpServers || []).filter(
+        (s: MCPServerDefinition) => s.id !== serverId
+      );
       fs.writeFileSync(mcpConfigPath, JSON.stringify({ mcpServers: filtered }, null, 2), 'utf-8');
       return { success: true, message: 'Servidor MCP removido com sucesso.' };
     } catch (e: unknown) {

@@ -5,7 +5,14 @@ import electronUpdater from 'electron-updater';
 const { autoUpdater } = electronUpdater;
 
 export interface UpdaterStatusPayload {
-  status: 'checking' | 'available' | 'available-manual' | 'up-to-date' | 'downloaded' | 'updating' | 'error';
+  status:
+    | 'checking'
+    | 'available'
+    | 'available-manual'
+    | 'up-to-date'
+    | 'downloaded'
+    | 'updating'
+    | 'error';
   version?: string;
   releaseDate?: string;
   downloadUrl?: string;
@@ -34,15 +41,20 @@ function isNewerVersion(latest: string, current: string): boolean {
 async function checkGitHubReleaseForMac(getMainWindow: () => BrowserWindow | null) {
   try {
     const currentVersion = app.getVersion();
-    console.log(`[AutoUpdater Mac] Verificando versão mais recente no GitHub Releases (atual: ${currentVersion})...`);
+    console.log(
+      `[AutoUpdater Mac] Verificando versão mais recente no GitHub Releases (atual: ${currentVersion})...`
+    );
     broadcastStatus(getMainWindow, { status: 'checking' });
 
-    const response = await fetch('https://api.github.com/repos/mBaiadori/contexos/releases/latest', {
-      headers: {
-        'User-Agent': 'Contexos-Desktop-Updater',
-        Accept: 'application/vnd.github.v3+json',
-      },
-    });
+    const response = await fetch(
+      'https://api.github.com/repos/mBaiadori/contexos/releases/latest',
+      {
+        headers: {
+          'User-Agent': 'Contexos-Desktop-Updater',
+          Accept: 'application/vnd.github.v3+json',
+        },
+      }
+    );
 
     if (!response.ok) {
       console.warn(`[AutoUpdater Mac] Resposta do GitHub Releases: HTTP ${response.status}`);
@@ -63,7 +75,9 @@ async function checkGitHubReleaseForMac(getMainWindow: () => BrowserWindow | nul
     const latestVersion = rawTag.replace(/^v/, '');
 
     if (isNewerVersion(latestVersion, currentVersion)) {
-      console.log(`[AutoUpdater Mac] Nova versão encontrada: ${latestVersion} (atual: ${currentVersion})`);
+      console.log(
+        `[AutoUpdater Mac] Nova versão encontrada: ${latestVersion} (atual: ${currentVersion})`
+      );
       const arch = process.arch;
       const zipAsset =
         release.assets?.find((a) => a.name?.includes(arch) && a.name?.endsWith('.zip')) ||
@@ -82,7 +96,9 @@ async function checkGitHubReleaseForMac(getMainWindow: () => BrowserWindow | nul
         downloadUrl,
       });
     } else {
-      console.log(`[AutoUpdater Mac] O aplicativo já está na versão mais recente: ${currentVersion}`);
+      console.log(
+        `[AutoUpdater Mac] O aplicativo já está na versão mais recente: ${currentVersion}`
+      );
       broadcastStatus(getMainWindow, {
         status: 'up-to-date',
         version: currentVersion,
@@ -140,7 +156,9 @@ export function setupAutoUpdater(
       console.log('[AutoUpdater Windows] Reiniciando aplicativo para aplicar atualização...');
       autoUpdater.quitAndInstall();
     } else if (process.platform === 'darwin') {
-      console.log('[AutoUpdater Mac] Disparando script de atualização automática com reinicialização...');
+      console.log(
+        '[AutoUpdater Mac] Disparando script de atualização automática com reinicialização...'
+      );
 
       // Script de atualização oficial que roda em background, substitui o .app e reabre
       const updaterScript = `

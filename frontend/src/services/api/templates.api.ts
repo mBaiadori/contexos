@@ -45,41 +45,51 @@ export const templatesApi = {
     const res = await fetch('/api/project/templates', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async updateProjectTemplate(id: string, payload: Partial<TemplateItem>): Promise<ApiResponse<{ success: boolean; template: TemplateItem }>> {
+  async updateProjectTemplate(
+    id: string,
+    payload: Partial<TemplateItem>
+  ): Promise<ApiResponse<{ success: boolean; template: TemplateItem }>> {
     const res = await fetch(`/api/project/templates/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async deleteProjectTemplate(id: string, repo?: string): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async deleteProjectTemplate(
+    id: string,
+    repo?: string
+  ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const url = `/api/project/templates/${encodeURIComponent(id)}${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`;
     const res = await fetch(url, {
-      method: 'DELETE'
+      method: 'DELETE',
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async deleteCommunityTemplate(id: string): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async deleteCommunityTemplate(
+    id: string
+  ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const url = `/api/templates/community/${encodeURIComponent(id)}`;
     const res = await fetch(url, {
-      method: 'DELETE'
+      method: 'DELETE',
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async importTemplateFromCommunity(id: string): Promise<ApiResponse<{ success: boolean; message: string; template: TemplateItem }>> {
+  async importTemplateFromCommunity(
+    id: string
+  ): Promise<ApiResponse<{ success: boolean; message: string; template: TemplateItem }>> {
     const res = await fetch(`/api/project/templates/${encodeURIComponent(id)}/import`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({})
+      body: JSON.stringify({}),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -88,7 +98,7 @@ export const templatesApi = {
     const res = await fetch('/api/project/templates/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({})
+      body: JSON.stringify({}),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -103,7 +113,7 @@ export const templatesApi = {
     const res = await fetch('/api/templates/install', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ template_id })
+      body: JSON.stringify({ template_id }),
     });
     return { ok: res.ok, data: await res.json() };
   },

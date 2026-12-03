@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
@@ -8,30 +8,26 @@ import {
   Check,
   Search,
   X,
-} from "lucide-react";
-import { useCopilotStore } from "../../stores/copilotStore";
-import { useAI } from "../../context/AIContext";
-import {
-  formatCostUsd,
-  formatTokenCount,
-  getPricingForModel,
-} from "../../utils/token-costs";
-import { RawCodeViewer } from "./RawCodeViewer";
-import { Badge, Button } from "../ui";
-import type { RawTurnTelemetry } from "../../types";
+} from 'lucide-react';
+import { useCopilotStore } from '../../stores/copilotStore';
+import { useAI } from '../../context/AIContext';
+import { formatCostUsd, formatTokenCount, getPricingForModel } from '../../utils/token-costs';
+import { RawCodeViewer } from './RawCodeViewer';
+import { Badge, Button } from '../ui';
+import type { RawTurnTelemetry } from '../../types';
 
 interface RawInspectorSidebarProps {
   isOpen: boolean;
   onClose: () => void;
   docPath?: string;
   rawPayload?: Record<string, unknown>;
-  rawResponse?: Record<string, unknown> | import("../../types").ChatMessage | null;
+  rawResponse?: Record<string, unknown> | import('../../types').ChatMessage | null;
 }
 
 export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
   isOpen,
   onClose,
-  docPath = "index.md",
+  docPath = 'index.md',
   rawPayload: fallbackPayload,
   rawResponse: fallbackResponse,
 }) => {
@@ -41,11 +37,9 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
   const setActiveRawTurnIndex = useCopilotStore((s) => s.setActiveRawTurnIndex);
 
   // Navegação: 'list' (visão de lista de mensagens) ou 'detail' (visão de raio-x da mensagem selecionada)
-  const [viewMode, setViewMode] = useState<"list" | "detail">("list");
-  const [detailTab, setDetailTab] = useState<
-    "request" | "response" | "costs" | "json"
-  >("request");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const [detailTab, setDetailTab] = useState<'request' | 'response' | 'costs' | 'json'>('request');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const currentTurns: RawTurnTelemetry[] = useMemo(() => {
@@ -55,7 +49,7 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
   // Se o usuário clicou no botão "Raio-X" de uma mensagem específica no chat, abre direto em 'detail'
   React.useEffect(() => {
     if (activeRawTurnIndex >= 0 && activeRawTurnIndex < currentTurns.length) {
-      setViewMode("detail");
+      setViewMode('detail');
     }
   }, [activeRawTurnIndex, currentTurns.length]);
 
@@ -78,9 +72,9 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
     if (!searchQuery.trim()) return currentTurns;
     const q = searchQuery.toLowerCase();
     return currentTurns.filter((turn) => {
-      const p = (turn.request?.prompt || "").toLowerCase();
-      const r = (turn.response?.reply || "").toLowerCase();
-      const m = (turn.model || "").toLowerCase();
+      const p = (turn.request?.prompt || '').toLowerCase();
+      const r = (turn.response?.reply || '').toLowerCase();
+      const m = (turn.model || '').toLowerCase();
       return p.includes(q) || r.includes(q) || m.includes(q);
     });
   }, [currentTurns, searchQuery]);
@@ -94,17 +88,14 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
     const totalTurns = currentTurns.length;
     const totalPromptTokens = currentTurns.reduce(
       (acc, t) => acc + (t.metrics?.prompt_tokens || 0),
-      0,
+      0
     );
     const totalCompletionTokens = currentTurns.reduce(
       (acc, t) => acc + (t.metrics?.completion_tokens || 0),
-      0,
+      0
     );
     const totalTokens = totalPromptTokens + totalCompletionTokens;
-    const totalCostUsd = currentTurns.reduce(
-      (acc, t) => acc + (t.metrics?.cost_usd || 0),
-      0,
-    );
+    const totalCostUsd = currentTurns.reduce((acc, t) => acc + (t.metrics?.cost_usd || 0), 0);
 
     return {
       totalTurns,
@@ -128,9 +119,9 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
       fallbackResponse,
     };
     const dataStr = JSON.stringify(dataToExport, null, 2);
-    const blob = new Blob([dataStr], { type: "application/json" });
+    const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
     a.download = `telemetria-mensagem-${selectedTurnIndex + 1}-${Date.now()}.json`;
     document.body.appendChild(a);
@@ -148,9 +139,9 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
       turns: currentTurns,
     };
     const dataStr = JSON.stringify(dataToExport, null, 2);
-    const blob = new Blob([dataStr], { type: "application/json" });
+    const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
     a.download = `telemetria-sessao-${currentSessionId}-${Date.now()}.json`;
     document.body.appendChild(a);
@@ -161,42 +152,41 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
   if (!isOpen) return null;
 
-  const currentModelName =
-    activeTurn?.model || aiSettings?.active_model || "gemini-2.5-flash";
+  const currentModelName = activeTurn?.model || aiSettings?.active_model || 'gemini-2.5-flash';
   const pricingInfo = getPricingForModel(currentModelName);
 
   return (
     <aside
       className="ai-copilot-prompt-sidebar ai-copilot-raw-sidebar ui-sidebar-drawer"
-      style={{ width: "460px", maxWidth: "60vw" }}
+      style={{ width: '460px', maxWidth: '60vw' }}
     >
       {/* Top Header */}
       <div className="ui-sidebar-drawer__header">
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "2px",
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
             minWidth: 0,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span
               style={{
-                fontSize: "13px",
+                fontSize: '13px',
                 fontWeight: 600,
-                color: "var(--color-text-primary, #0f172a)",
+                color: 'var(--color-text-primary, #0f172a)',
               }}
             >
               Telemetria & Logs
             </span>
           </div>
-          <span className="ui-text-muted" style={{ fontSize: "11px" }}>
-            Documento:{" "}
+          <span className="ui-text-muted" style={{ fontSize: '11px' }}>
+            Documento:{' '}
             <span
               style={{
-                fontFamily: "var(--font-family-mono)",
-                color: "var(--color-text-secondary)",
+                fontFamily: 'var(--font-family-mono)',
+                color: 'var(--color-text-secondary)',
               }}
             >
               {docPath}
@@ -204,7 +194,7 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Button
             variant="ghost"
             size="sm"
@@ -214,12 +204,7 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           >
             Exportar
           </Button>
-          <button
-            className="btn-icon"
-            type="button"
-            title="Fechar telemetria"
-            onClick={onClose}
-          >
+          <button className="btn-icon" type="button" title="Fechar telemetria" onClick={onClose}>
             <X size={15} />
           </button>
         </div>
@@ -228,20 +213,20 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
       {/* Session Overview Stats */}
       <div
         style={{
-          padding: "10px 16px",
-          background: "var(--color-surface, #ffffff)",
-          borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: "12px",
+          padding: '10px 16px',
+          background: 'var(--color-surface, #ffffff)',
+          borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: '12px',
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span
             className="ui-text-muted"
             style={{
-              fontSize: "10px",
-              textTransform: "uppercase",
+              fontSize: '10px',
+              textTransform: 'uppercase',
               fontWeight: 600,
             }}
           >
@@ -249,21 +234,21 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           </span>
           <span
             style={{
-              fontSize: "13px",
+              fontSize: '13px',
               fontWeight: 600,
-              color: "var(--color-text-primary, #0f172a)",
+              color: 'var(--color-text-primary, #0f172a)',
             }}
           >
-            {sessionAggregates.totalTurns}{" "}
-            {sessionAggregates.totalTurns === 1 ? "interação" : "interações"}
+            {sessionAggregates.totalTurns}{' '}
+            {sessionAggregates.totalTurns === 1 ? 'interação' : 'interações'}
           </span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span
             className="ui-text-muted"
             style={{
-              fontSize: "10px",
-              textTransform: "uppercase",
+              fontSize: '10px',
+              textTransform: 'uppercase',
               fontWeight: 600,
             }}
           >
@@ -271,20 +256,20 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           </span>
           <span
             style={{
-              fontSize: "13px",
+              fontSize: '13px',
               fontWeight: 600,
-              color: "var(--color-primary, #2563eb)",
+              color: 'var(--color-primary, #2563eb)',
             }}
           >
             {formatTokenCount(sessionAggregates.totalTokens)}
           </span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span
             className="ui-text-muted"
             style={{
-              fontSize: "10px",
-              textTransform: "uppercase",
+              fontSize: '10px',
+              textTransform: 'uppercase',
               fontWeight: 600,
             }}
           >
@@ -292,9 +277,9 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           </span>
           <span
             style={{
-              fontSize: "13px",
+              fontSize: '13px',
               fontWeight: 600,
-              color: "var(--color-success, #16a34a)",
+              color: 'var(--color-success, #16a34a)',
             }}
           >
             {formatCostUsd(sessionAggregates.totalCostUsd, pricingInfo.isLocal)}
@@ -303,32 +288,32 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
       </div>
 
       {/* VIEW 1: LISTA DE MENSAGENS / TURNOS */}
-      {viewMode === "list" && (
+      {viewMode === 'list' && (
         <div className="ui-sidebar-drawer__body" style={{ padding: 0 }}>
           <div
             style={{
-              padding: "10px 16px",
-              borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-              background: "var(--color-surface-subtle, #f8fafc)",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
+              padding: '10px 16px',
+              borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+              background: 'var(--color-surface-subtle, #f8fafc)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
             }}
           >
             <div
               style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
                 flex: 1,
               }}
             >
               <Search
                 size={13}
                 style={{
-                  position: "absolute",
-                  left: "10px",
-                  color: "var(--color-text-muted, #94a3b8)",
+                  position: 'absolute',
+                  left: '10px',
+                  color: 'var(--color-text-muted, #94a3b8)',
                 }}
               />
               <input
@@ -337,12 +322,12 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
-                  width: "100%",
-                  padding: "6px 10px 6px 30px",
-                  fontSize: "11.5px",
-                  borderRadius: "6px",
-                  border: "1px solid var(--color-border-subtle, #cbd5e1)",
-                  background: "var(--color-surface, #ffffff)",
+                  width: '100%',
+                  padding: '6px 10px 6px 30px',
+                  fontSize: '11.5px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--color-border-subtle, #cbd5e1)',
+                  background: 'var(--color-surface, #ffffff)',
                 }}
               />
             </div>
@@ -351,29 +336,25 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           <div
             style={{
               flex: 1,
-              overflowY: "auto",
-              padding: "12px 16px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
+              overflowY: 'auto',
+              padding: '12px 16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
             }}
           >
             {displayTurns.length > 0 ? (
               displayTurns.map((turn) => {
                 const originalIndex =
-                  currentTurns.findIndex((t) => t.turn_id === turn.turn_id) !==
-                  -1
+                  currentTurns.findIndex((t) => t.turn_id === turn.turn_id) !== -1
                     ? currentTurns.findIndex((t) => t.turn_id === turn.turn_id)
                     : turn.turn_index
                       ? turn.turn_index - 1
                       : 0;
                 const turnNumber = turn.turn_index || originalIndex + 1;
                 const isLatest = originalIndex === currentTurns.length - 1;
-                const promptSnippet =
-                  turn.request?.prompt || "Mensagem sem conteúdo de texto";
-                const hasTools =
-                  turn.response?.tool_calls &&
-                  turn.response.tool_calls.length > 0;
+                const promptSnippet = turn.request?.prompt || 'Mensagem sem conteúdo de texto';
+                const hasTools = turn.response?.tool_calls && turn.response.tool_calls.length > 0;
                 const isSelected = selectedTurnIndex === originalIndex;
 
                 return (
@@ -381,43 +362,43 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                     key={turn.turn_id || originalIndex}
                     onClick={() => {
                       setActiveRawTurnIndex(originalIndex);
-                      setViewMode("detail");
+                      setViewMode('detail');
                     }}
                     style={{
-                      padding: "12px",
-                      borderRadius: "8px",
+                      padding: '12px',
+                      borderRadius: '8px',
                       border: isSelected
-                        ? "1.5px solid var(--color-primary, #2563eb)"
-                        : "1px solid var(--color-border-subtle, #e2e8f0)",
+                        ? '1.5px solid var(--color-primary, #2563eb)'
+                        : '1px solid var(--color-border-subtle, #e2e8f0)',
                       background: isSelected
-                        ? "var(--color-primary-subtle, #eff6ff)"
-                        : "var(--color-surface, #ffffff)",
-                      cursor: "pointer",
-                      transition: "all 0.15s ease",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px",
+                        ? 'var(--color-primary-subtle, #eff6ff)'
+                        : 'var(--color-surface, #ffffff)',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
                     }}
                   >
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
                       }}
                     >
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
                         }}
                       >
                         <span
                           style={{
-                            fontSize: "11.5px",
+                            fontSize: '11.5px',
                             fontWeight: 700,
-                            color: "var(--color-text-primary, #0f172a)",
+                            color: 'var(--color-text-primary, #0f172a)',
                           }}
                         >
                           Mensagem #{turnNumber}
@@ -428,13 +409,10 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                           </Badge>
                         )}
                         {turn.timestamp && (
-                          <span
-                            className="ui-text-muted"
-                            style={{ fontSize: "10.5px" }}
-                          >
+                          <span className="ui-text-muted" style={{ fontSize: '10.5px' }}>
                             {new Date(turn.timestamp).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
+                              hour: '2-digit',
+                              minute: '2-digit',
                             })}
                           </span>
                         )}
@@ -442,9 +420,9 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
                         }}
                       >
                         <Badge
@@ -456,7 +434,7 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                         </Badge>
                         <ChevronRight
                           size={14}
-                          style={{ color: "var(--color-text-muted, #94a3b8)" }}
+                          style={{ color: 'var(--color-text-muted, #94a3b8)' }}
                         />
                       </div>
                     </div>
@@ -464,8 +442,8 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                     <p
                       style={{
                         margin: 0,
-                        fontSize: "11.5px",
-                        color: "var(--color-text-secondary, #334155)",
+                        fontSize: '11.5px',
+                        color: 'var(--color-text-secondary, #334155)',
                         lineHeight: 1.35,
                       }}
                     >
@@ -476,39 +454,33 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        fontSize: "10.5px",
-                        color: "var(--color-text-muted, #64748b)",
-                        marginTop: "2px",
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        fontSize: '10.5px',
+                        color: 'var(--color-text-muted, #64748b)',
+                        marginTop: '2px',
                       }}
                     >
                       <span>
-                        Entrada:{" "}
-                        <strong>
-                          {formatTokenCount(turn.metrics?.prompt_tokens)}
-                        </strong>{" "}
-                        · Saída:{" "}
-                        <strong>
-                          {formatTokenCount(turn.metrics?.completion_tokens)}
-                        </strong>
+                        Entrada: <strong>{formatTokenCount(turn.metrics?.prompt_tokens)}</strong> ·
+                        Saída: <strong>{formatTokenCount(turn.metrics?.completion_tokens)}</strong>
                       </span>
                       <span>
                         {hasTools
                           ? `${turn.response?.tool_calls?.length} ferramentas`
-                          : "Resposta direta"}
+                          : 'Resposta direta'}
                       </span>
                     </div>
                   </div>
                 );
               })
             ) : (
-              <div className="ui-empty-state" style={{ padding: "30px 16px" }}>
-                <span className="ui-text-muted" style={{ fontSize: "12px" }}>
+              <div className="ui-empty-state" style={{ padding: '30px 16px' }}>
+                <span className="ui-text-muted" style={{ fontSize: '12px' }}>
                   {currentTurns.length === 0
-                    ? "Nenhuma mensagem registrada nesta sessão do Nexos ainda."
-                    : "Nenhuma mensagem corresponde à busca."}
+                    ? 'Nenhuma mensagem registrada nesta sessão do Nexos ainda.'
+                    : 'Nenhuma mensagem corresponde à busca.'}
                 </span>
               </div>
             )}
@@ -517,45 +489,45 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
       )}
 
       {/* VIEW 2: DETALHES DA MENSAGEM SELECIONADA */}
-      {viewMode === "detail" && activeTurn && (
+      {viewMode === 'detail' && activeTurn && (
         <div className="ui-sidebar-drawer__body" style={{ padding: 0 }}>
           {/* Detail Sub-Header / Back & Navigation */}
           <div
             style={{
-              padding: "8px 16px",
-              borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-              background: "var(--color-surface-subtle, #f8fafc)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
+              padding: '8px 16px',
+              borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+              background: 'var(--color-surface-subtle, #f8fafc)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
             }}
           >
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setViewMode("list")}
+              onClick={() => setViewMode('list')}
               icon={<ArrowLeft size={13} />}
             >
               Voltar à lista
             </Button>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span
                 style={{
-                  fontSize: "11px",
+                  fontSize: '11px',
                   fontWeight: 600,
-                  color: "var(--color-text-primary, #0f172a)",
+                  color: 'var(--color-text-primary, #0f172a)',
                 }}
               >
                 Mensagem {selectedTurnIndex + 1} de {currentTurns.length}
               </span>
-              <div style={{ display: "flex", gap: "2px" }}>
+              <div style={{ display: 'flex', gap: '2px' }}>
                 <button
                   type="button"
                   className="btn-icon"
                   disabled={selectedTurnIndex <= 0}
                   onClick={() => setActiveRawTurnIndex(selectedTurnIndex - 1)}
-                  style={{ padding: "2px" }}
+                  style={{ padding: '2px' }}
                   title="Mensagem anterior"
                 >
                   <ChevronLeft size={14} />
@@ -565,7 +537,7 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                   className="btn-icon"
                   disabled={selectedTurnIndex >= currentTurns.length - 1}
                   onClick={() => setActiveRawTurnIndex(selectedTurnIndex + 1)}
-                  style={{ padding: "2px" }}
+                  style={{ padding: '2px' }}
                   title="Próxima mensagem"
                 >
                   <ChevronRight size={14} />
@@ -577,39 +549,39 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           {/* Segmented Control Tabs */}
           <div
             style={{
-              display: "flex",
-              borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-              background: "var(--color-surface, #ffffff)",
+              display: 'flex',
+              borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+              background: 'var(--color-surface, #ffffff)',
             }}
           >
             {[
-              { id: "request", label: "Enviado (Request)" },
-              { id: "response", label: "Recebido (Response)" },
-              { id: "costs", label: "Tokens & Preço" },
-              { id: "json", label: "Payload" },
+              { id: 'request', label: 'Enviado (Request)' },
+              { id: 'response', label: 'Recebido (Response)' },
+              { id: 'costs', label: 'Tokens & Preço' },
+              { id: 'json', label: 'Payload' },
             ].map((tab) => {
               const isActive = detailTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setDetailTab(tab.id as "costs" | "json" | "request" | "response")}
+                  onClick={() => setDetailTab(tab.id as 'costs' | 'json' | 'request' | 'response')}
                   style={{
                     flex: 1,
-                    padding: "8px 4px",
-                    fontSize: "11px",
+                    padding: '8px 4px',
+                    fontSize: '11px',
                     fontWeight: isActive ? 600 : 500,
-                    border: "none",
+                    border: 'none',
                     borderBottom: isActive
-                      ? "2px solid var(--color-primary, #2563eb)"
-                      : "2px solid transparent",
-                    background: "none",
+                      ? '2px solid var(--color-primary, #2563eb)'
+                      : '2px solid transparent',
+                    background: 'none',
                     color: isActive
-                      ? "var(--color-primary, #2563eb)"
-                      : "var(--color-text-muted, #64748b)",
-                    cursor: "pointer",
-                    textAlign: "center",
-                    transition: "all 0.1s ease",
+                      ? 'var(--color-primary, #2563eb)'
+                      : 'var(--color-text-muted, #64748b)',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    transition: 'all 0.1s ease',
                   }}
                 >
                   {tab.label}
@@ -622,20 +594,20 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
           <div
             style={{
               flex: 1,
-              overflowY: "auto",
-              padding: "14px 16px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "14px",
+              overflowY: 'auto',
+              padding: '14px 16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '14px',
             }}
           >
             {/* TAB 1: ENVIADO */}
-            {detailTab === "request" && (
+            {detailTab === 'request' && (
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
                 }}
               >
                 <RawCodeViewer
@@ -656,26 +628,22 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                   maxHeight="160px"
                 />
 
-                <div
-                  className="ui-card"
-                  style={{ padding: 0, overflow: "hidden" }}
-                >
+                <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
                   <div
                     style={{
-                      padding: "8px 12px",
-                      background: "var(--color-surface-subtle, #f8fafc)",
-                      borderBottom:
-                        "1px solid var(--color-border-subtle, #e2e8f0)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
+                      padding: '8px 12px',
+                      background: 'var(--color-surface-subtle, #f8fafc)',
+                      borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
                     }}
                   >
                     <span
                       style={{
-                        fontSize: "11.5px",
+                        fontSize: '11.5px',
                         fontWeight: 600,
-                        color: "var(--color-text-primary, #0f172a)",
+                        color: 'var(--color-text-primary, #0f172a)',
                       }}
                     >
                       Arquivos e Contexto Injetados
@@ -686,11 +654,11 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                   </div>
                   <div
                     style={{
-                      padding: "10px 12px",
-                      fontSize: "11px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px",
+                      padding: '10px 12px',
+                      fontSize: '11px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
                     }}
                   >
                     {activeTurn.request?.context_files &&
@@ -699,12 +667,11 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                         <div
                           key={idx}
                           style={{
-                            padding: "4px 8px",
-                            background: "var(--color-surface-subtle, #f8fafc)",
-                            borderRadius: "4px",
-                            border:
-                              "1px solid var(--color-border-subtle, #e2e8f0)",
-                            fontFamily: "var(--font-family-mono)",
+                            padding: '4px 8px',
+                            background: 'var(--color-surface-subtle, #f8fafc)',
+                            borderRadius: '4px',
+                            border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                            fontFamily: 'var(--font-family-mono)',
                           }}
                         >
                           {cf.path}
@@ -717,14 +684,14 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                     )}
 
                     {activeTurn.request?.dynamic_context && (
-                      <div style={{ marginTop: "4px" }}>
+                      <div style={{ marginTop: '4px' }}>
                         <span
                           style={{
-                            fontSize: "10.5px",
+                            fontSize: '10.5px',
                             fontWeight: 600,
-                            color: "var(--color-text-secondary)",
-                            display: "block",
-                            marginBottom: "2px",
+                            color: 'var(--color-text-secondary)',
+                            display: 'block',
+                            marginBottom: '2px',
                           }}
                         >
                           Fragmento Dinâmico Selecionado:
@@ -732,13 +699,13 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                         <pre
                           style={{
                             margin: 0,
-                            padding: "6px 8px",
-                            background: "var(--color-surface-subtle, #f1f5f9)",
-                            borderRadius: "4px",
-                            fontSize: "10px",
-                            fontFamily: "var(--font-family-mono)",
-                            maxHeight: "90px",
-                            overflowY: "auto",
+                            padding: '6px 8px',
+                            background: 'var(--color-surface-subtle, #f1f5f9)',
+                            borderRadius: '4px',
+                            fontSize: '10px',
+                            fontFamily: 'var(--font-family-mono)',
+                            maxHeight: '90px',
+                            overflowY: 'auto',
                           }}
                         >
                           {activeTurn.request.dynamic_context}
@@ -748,44 +715,39 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                   </div>
                 </div>
 
-                <div
-                  className="ui-card"
-                  style={{ padding: 0, overflow: "hidden" }}
-                >
+                <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
                   <div
                     style={{
-                      padding: "8px 12px",
-                      background: "var(--color-surface-subtle, #f8fafc)",
-                      borderBottom:
-                        "1px solid var(--color-border-subtle, #e2e8f0)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
+                      padding: '8px 12px',
+                      background: 'var(--color-surface-subtle, #f8fafc)',
+                      borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
                     }}
                   >
                     <span
                       style={{
-                        fontSize: "11.5px",
+                        fontSize: '11.5px',
                         fontWeight: 600,
-                        color: "var(--color-text-primary, #0f172a)",
+                        color: 'var(--color-text-primary, #0f172a)',
                       }}
                     >
                       Histórico Anterior Transmitido
                     </span>
                     <Badge variant="neutral" size="sm">
-                      {activeTurn.request?.history_messages?.length || 0}{" "}
-                      mensagens
+                      {activeTurn.request?.history_messages?.length || 0} mensagens
                     </Badge>
                   </div>
                   <div
                     style={{
-                      padding: "10px 12px",
-                      fontSize: "10.5px",
-                      maxHeight: "120px",
-                      overflowY: "auto",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
+                      padding: '10px 12px',
+                      fontSize: '10.5px',
+                      maxHeight: '120px',
+                      overflowY: 'auto',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
                     }}
                   >
                     {activeTurn.request?.history_messages &&
@@ -794,22 +756,17 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                         <div
                           key={idx}
                           style={{
-                            padding: "3px 6px",
-                            background: "var(--color-surface-subtle, #f8fafc)",
-                            borderRadius: "4px",
-                            border:
-                              "1px solid var(--color-border-subtle, #e2e8f0)",
+                            padding: '3px 6px',
+                            background: 'var(--color-surface-subtle, #f8fafc)',
+                            borderRadius: '4px',
+                            border: '1px solid var(--color-border-subtle, #e2e8f0)',
                           }}
                         >
                           <strong>
-                            {hm.role === "user" || hm.sender === "user"
-                              ? "Usuário"
-                              : "Assistente"}
-                            :{" "}
+                            {hm.role === 'user' || hm.sender === 'user' ? 'Usuário' : 'Assistente'}
+                            :{' '}
                           </strong>
-                          <span>
-                            {(hm.content || hm.text || "").slice(0, 70)}...
-                          </span>
+                          <span>{(hm.content || hm.text || '').slice(0, 70)}...</span>
                         </div>
                       ))
                     ) : (
@@ -823,12 +780,12 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
             )}
 
             {/* TAB 2: RECEBIDO */}
-            {detailTab === "response" && (
+            {detailTab === 'response' && (
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
                 }}
               >
                 <RawCodeViewer
@@ -840,120 +797,102 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                   maxHeight="200px"
                 />
 
-                <div
-                  className="ui-card"
-                  style={{ padding: 0, overflow: "hidden" }}
-                >
+                <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
                   <div
                     style={{
-                      padding: "8px 12px",
-                      background: "var(--color-surface-subtle, #f8fafc)",
-                      borderBottom:
-                        "1px solid var(--color-border-subtle, #e2e8f0)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
+                      padding: '8px 12px',
+                      background: 'var(--color-surface-subtle, #f8fafc)',
+                      borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
                     }}
                   >
                     <span
                       style={{
-                        fontSize: "11.5px",
+                        fontSize: '11.5px',
                         fontWeight: 600,
-                        color: "var(--color-text-primary, #0f172a)",
+                        color: 'var(--color-text-primary, #0f172a)',
                       }}
                     >
-                      Ferramentas Executadas (
-                      {activeTurn.response?.tool_calls?.length || 0})
+                      Ferramentas Executadas ({activeTurn.response?.tool_calls?.length || 0})
                     </span>
                   </div>
                   <div
                     style={{
-                      padding: "10px 12px",
-                      fontSize: "11px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px",
+                      padding: '10px 12px',
+                      fontSize: '11px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
                     }}
                   >
                     {activeTurn.response?.tool_calls &&
                     activeTurn.response.tool_calls.length > 0 ? (
-                      activeTurn.response.tool_calls.map(
-                        (tc, idx: number) => (
+                      activeTurn.response.tool_calls.map((tc, idx: number) => (
+                        <div
+                          key={idx}
+                          style={{
+                            background: 'var(--color-surface-subtle, #f8fafc)',
+                            border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                            borderRadius: '4px',
+                            padding: '8px',
+                          }}
+                        >
                           <div
-                            key={idx}
                             style={{
-                              background:
-                                "var(--color-surface-subtle, #f8fafc)",
-                              border:
-                                "1px solid var(--color-border-subtle, #e2e8f0)",
-                              borderRadius: "4px",
-                              padding: "8px",
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              marginBottom: '4px',
                             }}
                           >
-                            <div
+                            <span
                               style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                marginBottom: "4px",
+                                fontFamily: 'var(--font-family-mono)',
+                                fontWeight: 600,
+                                color: 'var(--color-text-primary, #0f172a)',
                               }}
                             >
-                              <span
-                                style={{
-                                  fontFamily: "var(--font-family-mono)",
-                                  fontWeight: 600,
-                                  color: "var(--color-text-primary, #0f172a)",
-                                }}
-                              >
-                                {tc.tool || tc.name}
-                              </span>
-                              <Badge
-                                variant={
-                                  tc.result?.success !== false
-                                    ? "success"
-                                    : "danger"
-                                }
-                                size="sm"
-                              >
-                                {tc.result?.success !== false
-                                  ? "Sucesso"
-                                  : "Erro"}
-                              </Badge>
-                            </div>
-                            <details
-                              style={{
-                                fontSize: "10.5px",
-                                color: "var(--color-text-secondary, #475569)",
-                              }}
+                              {tc.tool || tc.name}
+                            </span>
+                            <Badge
+                              variant={tc.result?.success !== false ? 'success' : 'danger'}
+                              size="sm"
                             >
-                              <summary style={{ cursor: "pointer" }}>
-                                Entrada e Retorno
-                              </summary>
-                              <pre
-                                style={{
-                                  margin: "4px 0 0 0",
-                                  padding: "6px",
-                                  background: "var(--color-surface, #ffffff)",
-                                  borderRadius: "4px",
-                                  border:
-                                    "1px solid var(--color-border-subtle, #e2e8f0)",
-                                  fontSize: "10px",
-                                  maxHeight: "100px",
-                                  overflowY: "auto",
-                                }}
-                              >
-                                {JSON.stringify(
-                                  {
-                                    args: tc.args || tc.input,
-                                    result: tc.result || tc.output,
-                                  },
-                                  null,
-                                  2,
-                                )}
-                              </pre>
-                            </details>
+                              {tc.result?.success !== false ? 'Sucesso' : 'Erro'}
+                            </Badge>
                           </div>
-                        ),
-                      )
+                          <details
+                            style={{
+                              fontSize: '10.5px',
+                              color: 'var(--color-text-secondary, #475569)',
+                            }}
+                          >
+                            <summary style={{ cursor: 'pointer' }}>Entrada e Retorno</summary>
+                            <pre
+                              style={{
+                                margin: '4px 0 0 0',
+                                padding: '6px',
+                                background: 'var(--color-surface, #ffffff)',
+                                borderRadius: '4px',
+                                border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                                fontSize: '10px',
+                                maxHeight: '100px',
+                                overflowY: 'auto',
+                              }}
+                            >
+                              {JSON.stringify(
+                                {
+                                  args: tc.args || tc.input,
+                                  result: tc.result || tc.output,
+                                },
+                                null,
+                                2
+                              )}
+                            </pre>
+                          </details>
+                        </div>
+                      ))
                     ) : (
                       <span className="ui-text-muted">
                         Nenhuma ferramenta executada neste turno.
@@ -964,52 +903,51 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                 {activeTurn.response?.stream_events &&
                   activeTurn.response.stream_events.length > 0 && (
-                    <div
-                      className="ui-card"
-                      style={{ padding: 0, overflow: "hidden" }}
-                    >
+                    <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
                       <div
                         style={{
-                          padding: "8px 12px",
-                          background: "var(--color-surface-subtle, #f8fafc)",
-                          borderBottom:
-                            "1px solid var(--color-border-subtle, #e2e8f0)",
+                          padding: '8px 12px',
+                          background: 'var(--color-surface-subtle, #f8fafc)',
+                          borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
                         }}
                       >
                         <span
                           style={{
-                            fontSize: "11.5px",
+                            fontSize: '11.5px',
                             fontWeight: 600,
-                            color: "var(--color-text-primary, #0f172a)",
+                            color: 'var(--color-text-primary, #0f172a)',
                           }}
                         >
-                          Linha do Tempo de Eventos SSE (
-                          {activeTurn.response.stream_events.length})
+                          Linha do Tempo de Eventos SSE ({activeTurn.response.stream_events.length})
                         </span>
                       </div>
                       <div
                         style={{
-                          padding: "8px 12px",
-                          fontSize: "10.5px",
-                          maxHeight: "120px",
-                          overflowY: "auto",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "3px",
+                          padding: '8px 12px',
+                          fontSize: '10.5px',
+                          maxHeight: '120px',
+                          overflowY: 'auto',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '3px',
                         }}
                       >
-                        {(activeTurn.response.stream_events as Array<{ type?: string; toolName?: string }>)
+                        {(
+                          activeTurn.response.stream_events as Array<{
+                            type?: string;
+                            toolName?: string;
+                          }>
+                        )
                           .slice(0, 15)
                           .map((ev, idx: number) => (
                             <div
                               key={idx}
                               style={{
-                                fontFamily: "var(--font-family-mono)",
-                                color: "var(--color-text-secondary, #475569)",
+                                fontFamily: 'var(--font-family-mono)',
+                                color: 'var(--color-text-secondary, #475569)',
                               }}
                             >
-                              [{ev.type}]{" "}
-                              {ev.toolName ? `tool: ${ev.toolName}` : ""}
+                              [{ev.type}] {ev.toolName ? `tool: ${ev.toolName}` : ''}
                             </div>
                           ))}
                       </div>
@@ -1019,22 +957,22 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
             )}
 
             {/* TAB 3: TOKENS & PRECIFICAÇÃO */}
-            {detailTab === "costs" && (
+            {detailTab === 'costs' && (
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "14px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '14px',
                 }}
               >
-                <div className="ui-card" style={{ padding: "12px" }}>
+                <div className="ui-card" style={{ padding: '12px' }}>
                   <span
                     style={{
-                      fontSize: "12px",
+                      fontSize: '12px',
                       fontWeight: 600,
-                      color: "var(--color-text-primary, #0f172a)",
-                      display: "block",
-                      marginBottom: "10px",
+                      color: 'var(--color-text-primary, #0f172a)',
+                      display: 'block',
+                      marginBottom: '10px',
                     }}
                   >
                     Contagem de Tokens Desta Mensagem
@@ -1042,35 +980,35 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                   <div
                     style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(3, 1fr)",
-                      gap: "8px",
-                      marginBottom: "12px",
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, 1fr)',
+                      gap: '8px',
+                      marginBottom: '12px',
                     }}
                   >
                     <div
                       style={{
-                        padding: "8px",
-                        background: "var(--color-surface-subtle, #f8fafc)",
-                        borderRadius: "6px",
-                        border: "1px solid var(--color-border-subtle, #e2e8f0)",
-                        textAlign: "center",
+                        padding: '8px',
+                        background: 'var(--color-surface-subtle, #f8fafc)',
+                        borderRadius: '6px',
+                        border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                        textAlign: 'center',
                       }}
                     >
                       <span
                         className="ui-text-muted"
                         style={{
-                          fontSize: "10px",
-                          textTransform: "uppercase",
-                          display: "block",
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          display: 'block',
                         }}
                       >
                         Entrada
                       </span>
                       <strong
                         style={{
-                          fontSize: "15px",
-                          color: "var(--color-text-primary, #0f172a)",
+                          fontSize: '15px',
+                          color: 'var(--color-text-primary, #0f172a)',
                         }}
                       >
                         {formatTokenCount(activeTurn.metrics?.prompt_tokens)}
@@ -1079,58 +1017,56 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                     <div
                       style={{
-                        padding: "8px",
-                        background: "var(--color-surface-subtle, #f8fafc)",
-                        borderRadius: "6px",
-                        border: "1px solid var(--color-border-subtle, #e2e8f0)",
-                        textAlign: "center",
+                        padding: '8px',
+                        background: 'var(--color-surface-subtle, #f8fafc)',
+                        borderRadius: '6px',
+                        border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                        textAlign: 'center',
                       }}
                     >
                       <span
                         className="ui-text-muted"
                         style={{
-                          fontSize: "10px",
-                          textTransform: "uppercase",
-                          display: "block",
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          display: 'block',
                         }}
                       >
                         Saída
                       </span>
                       <strong
                         style={{
-                          fontSize: "15px",
-                          color: "var(--color-text-primary, #0f172a)",
+                          fontSize: '15px',
+                          color: 'var(--color-text-primary, #0f172a)',
                         }}
                       >
-                        {formatTokenCount(
-                          activeTurn.metrics?.completion_tokens,
-                        )}
+                        {formatTokenCount(activeTurn.metrics?.completion_tokens)}
                       </strong>
                     </div>
 
                     <div
                       style={{
-                        padding: "8px",
-                        background: "var(--color-surface-subtle, #f8fafc)",
-                        borderRadius: "6px",
-                        border: "1px solid var(--color-border-subtle, #e2e8f0)",
-                        textAlign: "center",
+                        padding: '8px',
+                        background: 'var(--color-surface-subtle, #f8fafc)',
+                        borderRadius: '6px',
+                        border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                        textAlign: 'center',
                       }}
                     >
                       <span
                         className="ui-text-muted"
                         style={{
-                          fontSize: "10px",
-                          textTransform: "uppercase",
-                          display: "block",
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          display: 'block',
                         }}
                       >
                         Total
                       </span>
                       <strong
                         style={{
-                          fontSize: "15px",
-                          color: "var(--color-primary, #2563eb)",
+                          fontSize: '15px',
+                          color: 'var(--color-primary, #2563eb)',
                         }}
                       >
                         {formatTokenCount(activeTurn.metrics?.total_tokens)}
@@ -1140,32 +1076,29 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                   <div
                     style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "8px 10px",
-                      background: "var(--color-surface-subtle, #f1f5f9)",
-                      borderRadius: "4px",
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '8px 10px',
+                      background: 'var(--color-surface-subtle, #f1f5f9)',
+                      borderRadius: '4px',
                     }}
                   >
                     <span
                       style={{
-                        fontSize: "11px",
-                        color: "var(--color-text-secondary, #334155)",
+                        fontSize: '11px',
+                        color: 'var(--color-text-secondary, #334155)',
                       }}
                     >
                       Custo Estimado da Mensagem:
                     </span>
                     <strong
                       style={{
-                        fontSize: "13px",
-                        color: "var(--color-success, #16a34a)",
+                        fontSize: '13px',
+                        color: 'var(--color-success, #16a34a)',
                       }}
                     >
-                      {formatCostUsd(
-                        activeTurn.metrics?.cost_usd,
-                        pricingInfo.isLocal,
-                      )}
+                      {formatCostUsd(activeTurn.metrics?.cost_usd, pricingInfo.isLocal)}
                     </strong>
                   </div>
                 </div>
@@ -1174,17 +1107,17 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                 <div
                   className="ui-card"
                   style={{
-                    padding: "12px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
+                    padding: '12px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
                   }}
                 >
                   <span
                     style={{
-                      fontSize: "12px",
+                      fontSize: '12px',
                       fontWeight: 600,
-                      color: "var(--color-text-primary, #0f172a)",
+                      color: 'var(--color-text-primary, #0f172a)',
                     }}
                   >
                     Origem da Precificação & Modelo
@@ -1192,37 +1125,36 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
 
                   <p
                     className="ui-text-muted"
-                    style={{ margin: 0, fontSize: "11px", lineHeight: 1.4 }}
+                    style={{ margin: 0, fontSize: '11px', lineHeight: 1.4 }}
                   >
-                    Os valores são calculados com base nas tabelas públicas
-                    oficiais dos provedores de API por 1 milhão de tokens.
-                    Modelos locais ou CLIs executados no seu computador são
-                    computados como gratuitos ($0.00).
+                    Os valores são calculados com base nas tabelas públicas oficiais dos provedores
+                    de API por 1 milhão de tokens. Modelos locais ou CLIs executados no seu
+                    computador são computados como gratuitos ($0.00).
                   </p>
 
                   <div
                     style={{
-                      fontSize: "11px",
-                      background: "var(--color-surface-subtle, #f8fafc)",
-                      padding: "8px 10px",
-                      borderRadius: "4px",
-                      border: "1px solid var(--color-border-subtle, #e2e8f0)",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
+                      fontSize: '11px',
+                      background: 'var(--color-surface-subtle, #f8fafc)',
+                      padding: '8px 10px',
+                      borderRadius: '4px',
+                      border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
                     }}
                   >
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
+                        display: 'flex',
+                        justifyContent: 'space-between',
                       }}
                     >
                       <span className="ui-text-muted">Modelo Ativo:</span>
                       <span
                         style={{
-                          fontFamily: "var(--font-family-mono)",
-                          color: "var(--color-text-primary, #0f172a)",
+                          fontFamily: 'var(--font-family-mono)',
+                          color: 'var(--color-text-primary, #0f172a)',
                         }}
                       >
                         {currentModelName}
@@ -1230,31 +1162,27 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                     </div>
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
+                        display: 'flex',
+                        justifyContent: 'space-between',
                       }}
                     >
-                      <span className="ui-text-muted">
-                        Taxa Entrada (Prompt):
-                      </span>
+                      <span className="ui-text-muted">Taxa Entrada (Prompt):</span>
                       <span>
                         {pricingInfo.isLocal
-                          ? "$0.00 / 1M"
+                          ? '$0.00 / 1M'
                           : `$${pricingInfo.promptPerMillion} / 1M tokens`}
                       </span>
                     </div>
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
+                        display: 'flex',
+                        justifyContent: 'space-between',
                       }}
                     >
-                      <span className="ui-text-muted">
-                        Taxa Saída (Completion):
-                      </span>
+                      <span className="ui-text-muted">Taxa Saída (Completion):</span>
                       <span>
                         {pricingInfo.isLocal
-                          ? "$0.00 / 1M"
+                          ? '$0.00 / 1M'
                           : `$${pricingInfo.completionPerMillion} / 1M tokens`}
                       </span>
                     </div>
@@ -1264,44 +1192,36 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
             )}
 
             {/* TAB 4: PAYLOAD */}
-            {detailTab === "json" && (
+            {detailTab === 'json' && (
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
                 }}
               >
                 <div
                   style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    alignItems: "center",
-                    gap: "6px",
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    gap: '6px',
                   }}
                 >
                   <Button
                     variant="ghost"
                     size="xs"
-                    onClick={() =>
-                      copyToClipboard(
-                        JSON.stringify(activeTurn, null, 2),
-                        "raw-json",
-                      )
-                    }
+                    onClick={() => copyToClipboard(JSON.stringify(activeTurn, null, 2), 'raw-json')}
                     icon={
-                      copiedKey === "raw-json" ? (
-                        <Check
-                          size={13}
-                          style={{ color: "var(--color-success, #16a34a)" }}
-                        />
+                      copiedKey === 'raw-json' ? (
+                        <Check size={13} style={{ color: 'var(--color-success, #16a34a)' }} />
                       ) : (
                         <Copy size={13} />
                       )
                     }
                     title="Copiar JSON do payload"
                   >
-                    {copiedKey === "raw-json" ? "Copiado" : "Copiar"}
+                    {copiedKey === 'raw-json' ? 'Copiado' : 'Copiar'}
                   </Button>
                   <Button
                     variant="ghost"
@@ -1317,21 +1237,21 @@ export const RawInspectorSidebar: React.FC<RawInspectorSidebarProps> = ({
                 <pre
                   style={{
                     margin: 0,
-                    padding: "12px 14px",
-                    background: "var(--color-surface-subtle, #f8fafc)",
-                    borderRadius: "6px",
-                    border: "1px solid var(--color-border-subtle, #e2e8f0)",
-                    fontFamily: "var(--font-family-mono, monospace)",
-                    fontSize: "11px",
-                    lineHeight: "1.5",
-                    color: "var(--color-text-primary, #0f172a)",
-                    whiteSpace: "pre-wrap",
-                    wordBreak: "break-word",
-                    maxHeight: "calc(100vh - 280px)",
-                    overflowY: "auto",
+                    padding: '12px 14px',
+                    background: 'var(--color-surface-subtle, #f8fafc)',
+                    borderRadius: '6px',
+                    border: '1px solid var(--color-border-subtle, #e2e8f0)',
+                    fontFamily: 'var(--font-family-mono, monospace)',
+                    fontSize: '11px',
+                    lineHeight: '1.5',
+                    color: 'var(--color-text-primary, #0f172a)',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    maxHeight: 'calc(100vh - 280px)',
+                    overflowY: 'auto',
                   }}
                 >
-                  {activeTurn ? JSON.stringify(activeTurn, null, 2) : "{}"}
+                  {activeTurn ? JSON.stringify(activeTurn, null, 2) : '{}'}
                 </pre>
               </div>
             )}

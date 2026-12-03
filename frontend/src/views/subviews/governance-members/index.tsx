@@ -1,14 +1,14 @@
-import React from "react";
-import { CreateTeamModal } from "./components/CreateTeamModal";
-import { EditPermissionModal } from "./components/EditPermissionModal";
-import { GovernanceHeader } from "./components/GovernanceHeader";
-import { GovernanceTabs } from "./components/GovernanceTabs";
-import { InviteMemberModal } from "./components/InviteMemberModal";
-import { MembersTab } from "./components/MembersTab";
-import { NotificationsTab } from "./components/NotificationsTab";
-import { ProtectionTab } from "./components/ProtectionTab";
-import { TeamsTab } from "./components/TeamsTab";
-import { useGovernanceMembersData } from "./hooks/useGovernanceMembersData";
+import React from 'react';
+import { CreateTeamModal } from './components/CreateTeamModal';
+import { EditPermissionModal } from './components/EditPermissionModal';
+import { GovernanceHeader } from './components/GovernanceHeader';
+import { GovernanceTabs } from './components/GovernanceTabs';
+import { InviteMemberModal } from './components/InviteMemberModal';
+import { MembersTab } from './components/MembersTab';
+import { NotificationsTab } from './components/NotificationsTab';
+import { ProtectionTab } from './components/ProtectionTab';
+import { TeamsTab } from './components/TeamsTab';
+import { useGovernanceMembersData } from './hooks/useGovernanceMembersData';
 
 export const GovernanceMembersSubView: React.FC = () => {
   const {
@@ -65,7 +65,7 @@ export const GovernanceMembersSubView: React.FC = () => {
   } = useGovernanceMembersData();
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "24px 16px" }}>
+    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px' }}>
       <GovernanceHeader
         isSoloMode={isSoloMode}
         collaboratorsCount={collaborators.length}
@@ -85,7 +85,7 @@ export const GovernanceMembersSubView: React.FC = () => {
         isWorkflowInstalled={workflowStatus?.installed}
       />
 
-      {activeTab === "members" && (
+      {activeTab === 'members' && (
         <MembersTab
           githubAuthError={githubAuthError}
           isLoadingCollabs={isLoadingCollabs}
@@ -100,7 +100,7 @@ export const GovernanceMembersSubView: React.FC = () => {
         />
       )}
 
-      {activeTab === "teams" && (
+      {activeTab === 'teams' && (
         <TeamsTab
           orgLogin={orgLogin}
           isAdmin={isAdmin}
@@ -111,7 +111,7 @@ export const GovernanceMembersSubView: React.FC = () => {
         />
       )}
 
-      {activeTab === "protection" && (
+      {activeTab === 'protection' && (
         <ProtectionTab
           isSoloMode={isSoloMode}
           quorumRules={quorumRules}
@@ -129,9 +129,7 @@ export const GovernanceMembersSubView: React.FC = () => {
         />
       )}
 
-      {activeTab === "notifications" && (
-        <NotificationsTab repoName={repoName} isAdmin={isAdmin} />
-      )}
+      {activeTab === 'notifications' && <NotificationsTab repoName={repoName} isAdmin={isAdmin} />}
 
       <InviteMemberModal
         isOpen={isInviteModalOpen}

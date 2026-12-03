@@ -3,7 +3,10 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { executeGit } from './git.js';
-import type { SecretScanResult, SecretScanViolation } from '../modules/governance/governance.types.js';
+import type {
+  SecretScanResult,
+  SecretScanViolation,
+} from '../modules/governance/governance.types.js';
 
 export interface MergePlaintextResult {
   hasConflicts: boolean;
@@ -98,7 +101,7 @@ export function scanContentForSecrets(content: string, filePath: string): Secret
 
   // Ignore internal system memory, caches, dependencies and build artifacts
   const cleanPath = (filePath || '').replace(/\\/g, '/');
-  const isSystemFile = 
+  const isSystemFile =
     cleanPath.includes('.git/') ||
     cleanPath.includes('/node_modules/') ||
     cleanPath.includes('/dist/') ||
@@ -111,7 +114,10 @@ export function scanContentForSecrets(content: string, filePath: string): Secret
   }
 
   // Check 1: GitHub Tokens
-  if (/(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,255}/.test(content) || /github_pat_[A-Za-z0-9_]{50,255}/.test(content)) {
+  if (
+    /(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,255}/.test(content) ||
+    /github_pat_[A-Za-z0-9_]{50,255}/.test(content)
+  ) {
     violations.push({
       rule: 'GITHUB_PAT_DETECTED',
       file: filePath,
@@ -120,7 +126,10 @@ export function scanContentForSecrets(content: string, filePath: string): Secret
   }
 
   // Check 2: OpenAI / Anthropic / Generic AI API Keys
-  if (/\bsk-[A-Za-z0-9_-]{20,80}\b/.test(content) || /\bsk-ant-[A-Za-z0-9_-]{20,100}\b/.test(content)) {
+  if (
+    /\bsk-[A-Za-z0-9_-]{20,80}\b/.test(content) ||
+    /\bsk-ant-[A-Za-z0-9_-]{20,100}\b/.test(content)
+  ) {
     violations.push({
       rule: 'AI_API_KEY_DETECTED',
       file: filePath,
@@ -190,7 +199,10 @@ export async function mergePlaintext3Way(
   theirsText: string,
   labels: { ours?: string; base?: string; theirs?: string } = {}
 ): Promise<MergePlaintextResult> {
-  const secureTmpDir = path.join(os.tmpdir(), `ctx_merge_${crypto.randomBytes(12).toString('hex')}`);
+  const secureTmpDir = path.join(
+    os.tmpdir(),
+    `ctx_merge_${crypto.randomBytes(12).toString('hex')}`
+  );
   await fs.promises.mkdir(secureTmpDir, { recursive: true, mode: 0o700 });
 
   const fBase = path.join(secureTmpDir, 'base.tmp');
@@ -224,7 +236,9 @@ export async function mergePlaintext3Way(
       // Se houver conflito, o git merge-file sai com código > 0 e o stdout contém os marcadores!
       const outputWithMarkers = mergeRes.stdout ? String(mergeRes.stdout) : '';
       const escapedLbl = lblOurs.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
-      const conflictMarkers = (outputWithMarkers.match(new RegExp(`<<<<<<< ${escapedLbl}`, 'g')) || []).length;
+      const conflictMarkers = (
+        outputWithMarkers.match(new RegExp(`<<<<<<< ${escapedLbl}`, 'g')) || []
+      ).length;
 
       return {
         hasConflicts: true,

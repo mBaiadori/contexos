@@ -1,6 +1,6 @@
 ---
 description: Enforce Material Design 3 and Application Theme standards across all UI & Frontend files (React, TypeScript, CSS)
-globs: "{ui/**/*,frontend/**/*}"
+globs: '{ui/**/*,frontend/**/*}'
 ---
 
 # UI Design & Material Design 3 Standards

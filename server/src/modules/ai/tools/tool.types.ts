@@ -29,7 +29,10 @@ export interface AgentTool {
   name: string;
   description: string;
   parameters: ToolParametersSchema;
-  execute: (args: Record<string, any>, context: ToolExecutionContext) => Promise<ToolResult> | ToolResult;
+  execute: (
+    args: Record<string, any>,
+    context: ToolExecutionContext
+  ) => Promise<ToolResult> | ToolResult;
 }
 
 export interface ToolCallExecutionRecord {

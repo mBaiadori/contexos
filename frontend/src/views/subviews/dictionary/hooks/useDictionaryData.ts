@@ -1,28 +1,34 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useAI } from "../../../../context/AIContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import type { DictionaryTerm } from "../../../../types";
-import { DDD_CATEGORIES, type SortOption, type ViewMode } from "../types";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useAI } from '../../../../context/AIContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import type { DictionaryTerm } from '../../../../types';
+import { DDD_CATEGORIES, type SortOption, type ViewMode } from '../types';
 
 export function useDictionaryData() {
   const { setDynamicContext } = useAI();
-  const { projectMetaOptions, projectConfig, dictionaryTerms, loadDictionaryTerms, saveDictionaryTerms } = useWorkspace();
+  const {
+    projectMetaOptions,
+    projectConfig,
+    dictionaryTerms,
+    loadDictionaryTerms,
+    saveDictionaryTerms,
+  } = useWorkspace();
   const [searchParams, setSearchParams] = useSearchParams();
   const [terms, setTerms] = useState<DictionaryTerm[]>(dictionaryTerms || []);
-  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("search") || "");
-  const [selectedLetter, setSelectedLetter] = useState<string>("ALL");
-  const [selectedDomainFilter, setSelectedDomainFilter] = useState<string>("ALL");
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("ALL");
-  const [sortOption, setSortOption] = useState<SortOption>("name-asc");
-  const [viewMode, setViewMode] = useState<ViewMode>("table");
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '');
+  const [selectedLetter, setSelectedLetter] = useState<string>('ALL');
+  const [selectedDomainFilter, setSelectedDomainFilter] = useState<string>('ALL');
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('ALL');
+  const [sortOption, setSortOption] = useState<SortOption>('name-asc');
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [importJsonText, setImportJsonText] = useState("");
-  const [importError, setImportError] = useState("");
-  const [formError, setFormError] = useState("");
+  const [importJsonText, setImportJsonText] = useState('');
+  const [importError, setImportError] = useState('');
+  const [formError, setFormError] = useState('');
   const [copiedGeneral, setCopiedGeneral] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
 
@@ -35,7 +41,7 @@ export function useDictionaryData() {
 
   // Sincroniza com parâmetros de busca da URL
   useEffect(() => {
-    const q = searchParams.get("search");
+    const q = searchParams.get('search');
     if (q !== null && q !== searchTerm) {
       setSearchTerm(q);
     }
@@ -47,9 +53,9 @@ export function useDictionaryData() {
       (prev) => {
         const next = new URLSearchParams(prev);
         if (val.trim()) {
-          next.set("search", val);
+          next.set('search', val);
         } else {
-          next.delete("search");
+          next.delete('search');
         }
         return next;
       },
@@ -60,18 +66,18 @@ export function useDictionaryData() {
   // Dynamic Categories from .project.config.json
   const categories = useMemo(() => {
     const cats = projectMetaOptions?.categories || projectConfig?.categories || [];
-    return cats.length > 0 ? cats : [{ name: "geral", label: "Geral", color: "#3b82f6" }];
+    return cats.length > 0 ? cats : [{ name: 'geral', label: 'Geral', color: '#3b82f6' }];
   }, [projectMetaOptions, projectConfig]);
 
   // Form State
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [inputTerm, setInputTerm] = useState("");
-  const [inputCodename, setInputCodename] = useState("");
-  const [inputDomain, setInputDomain] = useState("geral");
-  const [inputCategory, setInputCategory] = useState("Entity");
-  const [inputContext, setInputContext] = useState("");
-  const [inputSynonyms, setInputSynonyms] = useState("");
-  const [inputDefinition, setInputDefinition] = useState("");
+  const [inputTerm, setInputTerm] = useState('');
+  const [inputCodename, setInputCodename] = useState('');
+  const [inputDomain, setInputDomain] = useState('geral');
+  const [inputCategory, setInputCategory] = useState('Entity');
+  const [inputContext, setInputContext] = useState('');
+  const [inputSynonyms, setInputSynonyms] = useState('');
+  const [inputDefinition, setInputDefinition] = useState('');
 
   const loadDictionary = useCallback(async () => {
     if (dictionaryTerms.length === 0) {
@@ -80,7 +86,7 @@ export function useDictionaryData() {
         const fetched = await loadDictionaryTerms();
         setTerms(fetched);
       } catch (err) {
-        console.error("[DictionarySubView] Erro ao buscar dicionário:", err);
+        console.error('[DictionarySubView] Erro ao buscar dicionário:', err);
       } finally {
         setIsLoading(false);
       }
@@ -95,9 +101,9 @@ export function useDictionaryData() {
   useEffect(() => {
     if (terms.length > 0) {
       setDynamicContext({
-        filePath: "dictionary.json",
+        filePath: 'dictionary.json',
         content: JSON.stringify(terms, null, 2),
-        badge: "📚 Dicionário de Dados",
+        badge: '📚 Dicionário de Dados',
       });
     }
     return () => {
@@ -108,29 +114,29 @@ export function useDictionaryData() {
   // Handle Opening Modal for New Term
   const handleOpenNewTerm = () => {
     setEditingIndex(null);
-    setInputTerm("");
-    setInputCodename("");
-    setInputDomain(categories[0]?.name || "geral");
-    setInputCategory("Entity");
-    setInputContext("");
-    setInputSynonyms("");
-    setInputDefinition("");
-    setFormError("");
+    setInputTerm('');
+    setInputCodename('');
+    setInputDomain(categories[0]?.name || 'geral');
+    setInputCategory('Entity');
+    setInputContext('');
+    setInputSynonyms('');
+    setInputDefinition('');
+    setFormError('');
     setIsModalOpen(true);
   };
 
   // Handle Opening Modal for Edit
   const handleEditTerm = (t: DictionaryTerm, idx: number) => {
     setEditingIndex(idx);
-    setInputTerm(t.term || "");
-    setInputCodename(t.codename || t.code_name || "");
-    setInputDomain(t.domain || categories[0]?.name || "geral");
-    setInputCategory(t.category || "Entity");
-    setInputContext(t.context || "");
+    setInputTerm(t.term || '');
+    setInputCodename(t.codename || t.code_name || '');
+    setInputDomain(t.domain || categories[0]?.name || 'geral');
+    setInputCategory(t.category || 'Entity');
+    setInputContext(t.context || '');
     const syns = t.synonyms || t.aliases || [];
-    setInputSynonyms(syns.join(", "));
-    setInputDefinition(t.definition || "");
-    setFormError("");
+    setInputSynonyms(syns.join(', '));
+    setInputDefinition(t.definition || '');
+    setFormError('');
     setIsModalOpen(true);
   };
 
@@ -139,7 +145,7 @@ export function useDictionaryData() {
     const target = terms[idx];
     if (
       !window.confirm(
-        `Tem certeza que deseja remover o termo "${target?.term || "selecionado"}" do dicionário?`
+        `Tem certeza que deseja remover o termo "${target?.term || 'selecionado'}" do dicionário?`
       )
     ) {
       return;
@@ -151,10 +157,10 @@ export function useDictionaryData() {
       if (res.success) {
         setTerms(updated);
       } else {
-        alert(res.error || "Erro ao remover termo do dicionário.");
+        alert(res.error || 'Erro ao remover termo do dicionário.');
       }
     } catch (err) {
-      console.error("Erro ao deletar termo:", err);
+      console.error('Erro ao deletar termo:', err);
     } finally {
       setIsSaving(false);
     }
@@ -163,11 +169,11 @@ export function useDictionaryData() {
   // Handle Saving Term
   const handleSaveTerm = async () => {
     if (!inputTerm.trim()) {
-      setFormError("O nome do termo é obrigatório.");
+      setFormError('O nome do termo é obrigatório.');
       return;
     }
     if (!inputDefinition.trim()) {
-      setFormError("A definição do termo é obrigatória para manter a precisão conceitual.");
+      setFormError('A definição do termo é obrigatória para manter a precisão conceitual.');
       return;
     }
 
@@ -184,12 +190,12 @@ export function useDictionaryData() {
         inputTerm
           .trim()
           .toUpperCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[\s-]+/g, "_")
-          .replace(/[^A-Z0-9_]/g, ""),
-      domain: inputDomain.trim() || "geral",
-      category: inputCategory.trim() || "Entity",
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[\s-]+/g, '_')
+          .replace(/[^A-Z0-9_]/g, ''),
+      domain: inputDomain.trim() || 'geral',
+      category: inputCategory.trim() || 'Entity',
       context: inputContext.trim() || undefined,
       definition: inputDefinition.trim(),
       synonyms: Array.from(new Set(syns)),
@@ -205,17 +211,17 @@ export function useDictionaryData() {
 
     try {
       setIsSaving(true);
-      setFormError("");
+      setFormError('');
       const res = await saveDictionaryTerms(updated);
       if (res.success) {
         setTerms(updated);
         setIsModalOpen(false);
       } else {
-        setFormError(res.error || "Erro ao salvar termo no dicionário.");
+        setFormError(res.error || 'Erro ao salvar termo no dicionário.');
       }
     } catch (err: unknown) {
-      console.error("[DictionarySubView] Erro ao salvar termo:", err);
-      setFormError(err instanceof Error ? err.message : "Erro inesperado ao salvar.");
+      console.error('[DictionarySubView] Erro ao salvar termo:', err);
+      setFormError(err instanceof Error ? err.message : 'Erro inesperado ao salvar.');
     } finally {
       setIsSaving(false);
     }
@@ -235,26 +241,26 @@ export function useDictionaryData() {
 
   // Export Markdown table
   const handleExportMarkdown = () => {
-    let md = "# 📚 Dicionário Ubíquo & Vocabulário Oficial\n\n";
-    md += "| Termo | Code Name | Domínio | Categoria DDD | Contexto | Sinônimos | Definição |\n";
-    md += "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n";
+    let md = '# 📚 Dicionário Ubíquo & Vocabulário Oficial\n\n';
+    md += '| Termo | Code Name | Domínio | Categoria DDD | Contexto | Sinônimos | Definição |\n';
+    md += '| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n';
     terms.forEach((t) => {
-      const syns = (t.synonyms || t.aliases || []).join(", ") || "-";
-      md += `| **${t.term.replace(/\|/g, "\\|")}** | \`${t.codename || t.code_name || "-"}\` | ${t.domain || "-"} | ${t.category || "-"} | ${t.context || "-"} | ${syns} | ${t.definition.replace(/\|/g, "\\|")} |\n`;
+      const syns = (t.synonyms || t.aliases || []).join(', ') || '-';
+      md += `| **${t.term.replace(/\|/g, '\\|')}** | \`${t.codename || t.code_name || '-'}\` | ${t.domain || '-'} | ${t.category || '-'} | ${t.context || '-'} | ${syns} | ${t.definition.replace(/\|/g, '\\|')} |\n`;
     });
 
-    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
-    a.download = "dictionary.md";
+    a.download = 'dictionary.md';
     a.click();
     URL.revokeObjectURL(url);
   };
 
   // Import JSON handler
   const handleApplyImport = async () => {
-    setImportError("");
+    setImportError('');
     try {
       const parsed = JSON.parse(importJsonText);
       let incomingTerms: Array<Record<string, unknown>> = [];
@@ -263,44 +269,52 @@ export function useDictionaryData() {
       } else if (parsed && Array.isArray(parsed.terms)) {
         incomingTerms = parsed.terms;
       } else {
-        throw new Error(
-          "O JSON deve ser um array de termos ou um objeto com a chave 'terms'."
-        );
+        throw new Error("O JSON deve ser um array de termos ou um objeto com a chave 'terms'.");
       }
 
       // Validate and normalize structure
       const valid: DictionaryTerm[] = incomingTerms
-        .filter((t): t is Record<string, unknown> => Boolean(t && typeof t === "object" && typeof (t as Record<string, unknown>).term === "string" && String((t as Record<string, unknown>).term).trim().length > 0))
+        .filter((t): t is Record<string, unknown> =>
+          Boolean(
+            t &&
+            typeof t === 'object' &&
+            typeof (t as Record<string, unknown>).term === 'string' &&
+            String((t as Record<string, unknown>).term).trim().length > 0
+          )
+        )
         .map((t) => {
           const termStr = String(t.term).trim();
           return {
             id: t.id ? String(t.id) : undefined,
             term: termStr,
             codename:
-              (typeof t.codename === "string" && t.codename) ||
-              (typeof t.code_name === "string" && t.code_name) ||
+              (typeof t.codename === 'string' && t.codename) ||
+              (typeof t.code_name === 'string' && t.code_name) ||
               termStr
                 .toUpperCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/[\s-]+/g, "_")
-                .replace(/[^A-Z0-9_]/g, ""),
-            domain: typeof t.domain === "string" && t.domain ? t.domain : "geral",
-            category: typeof t.category === "string" && t.category ? t.category : "Entity",
-            context: typeof t.context === "string" && t.context ? t.context : undefined,
-            definition: t.definition ? String(t.definition).trim() : "Definição não informada.",
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[\s-]+/g, '_')
+                .replace(/[^A-Z0-9_]/g, ''),
+            domain: typeof t.domain === 'string' && t.domain ? t.domain : 'geral',
+            category: typeof t.category === 'string' && t.category ? t.category : 'Entity',
+            context: typeof t.context === 'string' && t.context ? t.context : undefined,
+            definition: t.definition ? String(t.definition).trim() : 'Definição não informada.',
             synonyms: Array.isArray(t.synonyms)
               ? t.synonyms.map(String)
               : Array.isArray(t.aliases)
                 ? t.aliases.map(String)
-                : typeof t.synonyms === "string"
-                  ? t.synonyms.split(",").map((s: string) => s.trim()).filter(Boolean)
+                : typeof t.synonyms === 'string'
+                  ? t.synonyms
+                      .split(',')
+                      .map((s: string) => s.trim())
+                      .filter(Boolean)
                   : [],
           };
         });
 
       if (valid.length === 0) {
-        throw new Error("Nenhum termo válido encontrado no JSON.");
+        throw new Error('Nenhum termo válido encontrado no JSON.');
       }
 
       setIsSaving(true);
@@ -308,12 +322,12 @@ export function useDictionaryData() {
       if (res.success) {
         setTerms(valid);
         setIsImportModalOpen(false);
-        setImportJsonText("");
+        setImportJsonText('');
       } else {
-        setImportError(res.error || "Falha ao gravar termos importados.");
+        setImportError(res.error || 'Falha ao gravar termos importados.');
       }
     } catch (err: unknown) {
-      setImportError(err instanceof Error ? err.message : "Erro ao processar JSON.");
+      setImportError(err instanceof Error ? err.message : 'Erro ao processar JSON.');
     } finally {
       setIsSaving(false);
     }
@@ -322,24 +336,22 @@ export function useDictionaryData() {
   // Helper to get domain color
   const getDomainColor = useCallback(
     (domainName?: string) => {
-      if (!domainName) return "#64748b";
+      if (!domainName) return '#64748b';
       const cat = categories.find(
         (c: { name?: string; label?: string; color?: string }) =>
-          (c.name || "").toLowerCase() === domainName.toLowerCase() ||
-          (c.label || "").toLowerCase() === domainName.toLowerCase()
+          (c.name || '').toLowerCase() === domainName.toLowerCase() ||
+          (c.label || '').toLowerCase() === domainName.toLowerCase()
       );
-      return cat?.color || "#3b82f6";
+      return cat?.color || '#3b82f6';
     },
     [categories]
   );
 
   // Helper to get DDD category info
   const getDddCategoryInfo = useCallback((catName?: string) => {
-    if (!catName) return { label: "Entity", color: "#2563eb" };
-    const found = DDD_CATEGORIES.find(
-      (c) => c.id.toLowerCase() === catName.toLowerCase()
-    );
-    return found || { label: catName, color: "#6366f1" };
+    if (!catName) return { label: 'Entity', color: '#2563eb' };
+    const found = DDD_CATEGORIES.find((c) => c.id.toLowerCase() === catName.toLowerCase());
+    return found || { label: catName, color: '#6366f1' };
   }, []);
 
   // Available Alphabet Letters for fast filtering
@@ -350,7 +362,7 @@ export function useDictionaryData() {
       if (/[A-Z]/.test(first)) {
         set.add(first);
       } else {
-        set.add("#");
+        set.add('#');
       }
     });
     return Array.from(set).sort();
@@ -363,7 +375,7 @@ export function useDictionaryData() {
     return terms
       .filter((t) => {
         // Search Filter
-        const synsText = (t.synonyms || t.aliases || []).join(" ").toLowerCase();
+        const synsText = (t.synonyms || t.aliases || []).join(' ').toLowerCase();
         const matchesSearch =
           !q ||
           t.term.toLowerCase().includes(q) ||
@@ -379,24 +391,24 @@ export function useDictionaryData() {
 
         // Domain Filter
         if (
-          selectedDomainFilter !== "ALL" &&
-          (t.domain || "geral").toLowerCase() !== selectedDomainFilter.toLowerCase()
+          selectedDomainFilter !== 'ALL' &&
+          (t.domain || 'geral').toLowerCase() !== selectedDomainFilter.toLowerCase()
         ) {
           return false;
         }
 
         // Category DDD Filter
         if (
-          selectedCategoryFilter !== "ALL" &&
-          (t.category || "Entity").toLowerCase() !== selectedCategoryFilter.toLowerCase()
+          selectedCategoryFilter !== 'ALL' &&
+          (t.category || 'Entity').toLowerCase() !== selectedCategoryFilter.toLowerCase()
         ) {
           return false;
         }
 
         // Letter Filter
-        if (selectedLetter !== "ALL") {
+        if (selectedLetter !== 'ALL') {
           const first = t.term.trim().charAt(0).toUpperCase();
-          if (selectedLetter === "#") {
+          if (selectedLetter === '#') {
             return !/[A-Z]/.test(first);
           }
           return first === selectedLetter;
@@ -405,33 +417,33 @@ export function useDictionaryData() {
         return true;
       })
       .sort((a, b) => {
-        if (sortOption === "name-asc") {
-          return a.term.localeCompare(b.term, "pt", { sensitivity: "base" });
+        if (sortOption === 'name-asc') {
+          return a.term.localeCompare(b.term, 'pt', { sensitivity: 'base' });
         }
-        if (sortOption === "name-desc") {
-          return b.term.localeCompare(a.term, "pt", { sensitivity: "base" });
+        if (sortOption === 'name-desc') {
+          return b.term.localeCompare(a.term, 'pt', { sensitivity: 'base' });
         }
-        if (sortOption === "code-asc") {
-          return (a.codename || a.code_name || "").localeCompare(b.codename || b.code_name || "");
+        if (sortOption === 'code-asc') {
+          return (a.codename || a.code_name || '').localeCompare(b.codename || b.code_name || '');
         }
-        if (sortOption === "domain-asc") {
-          return (a.domain || "").localeCompare(b.domain || "");
+        if (sortOption === 'domain-asc') {
+          return (a.domain || '').localeCompare(b.domain || '');
         }
         return 0;
       });
   }, [terms, searchTerm, selectedLetter, selectedDomainFilter, selectedCategoryFilter, sortOption]);
 
   const hasActiveFilters =
-    searchTerm.trim() !== "" ||
-    selectedLetter !== "ALL" ||
-    selectedDomainFilter !== "ALL" ||
-    selectedCategoryFilter !== "ALL";
+    searchTerm.trim() !== '' ||
+    selectedLetter !== 'ALL' ||
+    selectedDomainFilter !== 'ALL' ||
+    selectedCategoryFilter !== 'ALL';
 
   const clearFilters = () => {
-    handleSearchChange("");
-    setSelectedLetter("ALL");
-    setSelectedDomainFilter("ALL");
-    setSelectedCategoryFilter("ALL");
+    handleSearchChange('');
+    setSelectedLetter('ALL');
+    setSelectedDomainFilter('ALL');
+    setSelectedCategoryFilter('ALL');
   };
 
   return {

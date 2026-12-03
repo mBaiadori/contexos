@@ -329,7 +329,8 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
     // Search filter matching
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchesSelf = node.name.toLowerCase().includes(q) || node.path.toLowerCase().includes(q);
+      const matchesSelf =
+        node.name.toLowerCase().includes(q) || node.path.toLowerCase().includes(q);
       const matchesChild = isDir && filesUnder.some((f) => f.toLowerCase().includes(q));
       if (!matchesSelf && !matchesChild) return null;
     }
@@ -347,13 +348,13 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
             background: isChecked
               ? 'var(--color-primary-subtle, rgba(37, 99, 235, 0.08))'
               : isIndeterminate
-              ? 'rgba(37, 99, 235, 0.04)'
-              : 'transparent',
+                ? 'rgba(37, 99, 235, 0.04)'
+                : 'transparent',
             border: isChecked
               ? '1px solid var(--color-primary, #2563eb)'
               : isIndeterminate
-              ? '1px dashed var(--color-primary-subtle, #93c5fd)'
-              : '1px solid transparent',
+                ? '1px dashed var(--color-primary-subtle, #93c5fd)'
+                : '1px solid transparent',
             marginBottom: '2px',
             cursor: 'pointer',
             transition: 'all 0.12s ease',
@@ -366,7 +367,16 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
             }
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              overflow: 'hidden',
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
             {/* Folder expansion toggle */}
             {isDir ? (
               <button
@@ -431,15 +441,16 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
                 color: isChecked
                   ? 'var(--color-primary, #1d4ed8)'
                   : isIndeterminate
-                  ? 'var(--color-text-primary, #1e40af)'
-                  : 'var(--color-text-primary, #1e293b)',
+                    ? 'var(--color-text-primary, #1e40af)'
+                    : 'var(--color-text-primary, #1e293b)',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
               }}
               title={node.path}
             >
-              {node.name}{isDir ? '/' : ''}
+              {node.name}
+              {isDir ? '/' : ''}
             </span>
           </div>
 
@@ -454,13 +465,13 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
                 background: isChecked
                   ? 'var(--color-primary, #2563eb)'
                   : isIndeterminate
-                  ? 'var(--color-primary-subtle, #dbeafe)'
-                  : 'var(--color-surface-container-high, #e2e8f0)',
+                    ? 'var(--color-primary-subtle, #dbeafe)'
+                    : 'var(--color-surface-container-high, #e2e8f0)',
                 color: isChecked
                   ? '#ffffff'
                   : isIndeterminate
-                  ? 'var(--color-primary, #1e40af)'
-                  : 'var(--color-text-secondary, #475569)',
+                    ? 'var(--color-primary, #1e40af)'
+                    : 'var(--color-text-secondary, #475569)',
                 flexShrink: 0,
               }}
               title={`${filesUnder.filter((f) => selectedFilePaths.has(f)).length} de ${filesUnder.length} arquivos selecionados`}
@@ -472,9 +483,7 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
 
         {/* Children if expanded */}
         {isDir && (isExpanded || Boolean(searchQuery.trim())) && node.children && (
-          <div>
-            {node.children.map((child) => renderTreeNode(child, depth + 1))}
-          </div>
+          <div>{node.children.map((child) => renderTreeNode(child, depth + 1))}</div>
         )}
       </div>
     );
@@ -506,11 +515,19 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
             </span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <strong style={{ fontSize: '12.5px', color: 'var(--color-text-primary, #0f172a)', whiteSpace: 'nowrap' }}>
+            <strong
+              style={{
+                fontSize: '12.5px',
+                color: 'var(--color-text-primary, #0f172a)',
+                whiteSpace: 'nowrap',
+              }}
+            >
               Gerenciar Contexto
             </strong>
             <span className="ui-text-muted" style={{ fontSize: '10.5px', whiteSpace: 'nowrap' }}>
-              {selectedFilePaths.size} {selectedFilePaths.size === 1 ? 'arquivo selecionado' : 'arquivos selecionados'} &bull; {collapsedReferences.length} refs
+              {selectedFilePaths.size}{' '}
+              {selectedFilePaths.size === 1 ? 'arquivo selecionado' : 'arquivos selecionados'}{' '}
+              &bull; {collapsedReferences.length} refs
             </span>
           </div>
         </div>
@@ -573,7 +590,11 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
                 {isAllFilesSelected ? 'deselect' : 'select_all'}
               </span>
             }
-            title={isAllFilesSelected ? 'Desmarcar todos os arquivos' : 'Selecionar todos os arquivos do workspace'}
+            title={
+              isAllFilesSelected
+                ? 'Desmarcar todos os arquivos'
+                : 'Selecionar todos os arquivos do workspace'
+            }
           >
             {isAllFilesSelected ? 'Desmarcar Tudo' : 'Selecionar Tudo'}
           </Button>
@@ -602,7 +623,11 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
               variant="danger"
               onClick={() => applySelection(new Set())}
               title="Limpar seleção de arquivos"
-              icon={<span className="material-symbols-outlined" style={{ fontSize: '14px' }}>clear_all</span>}
+              icon={
+                <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                  clear_all
+                </span>
+              }
             />
           )}
         </div>
@@ -622,7 +647,14 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
           flexShrink: 0,
         }}
       >
-        <span style={{ fontSize: '10.5px', fontWeight: 600, color: 'var(--color-text-secondary, #64748b)', flexShrink: 0 }}>
+        <span
+          style={{
+            fontSize: '10.5px',
+            fontWeight: 600,
+            color: 'var(--color-text-secondary, #64748b)',
+            flexShrink: 0,
+          }}
+        >
           Contexto Ativo:
         </span>
 
@@ -633,7 +665,9 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
         ) : (
           collapsedReferences.map((p) => {
             const node = findNodeByPath(tree, p);
-            const isDir = Boolean(node && (node.type === 'dir' || node.type === 'directory' || node.is_directory));
+            const isDir = Boolean(
+              node && (node.type === 'dir' || node.type === 'directory' || node.is_directory)
+            );
             const filesUnder = node && isDir ? getFilesUnderNode(node) : [];
             const label = p.split('/').pop() || p;
 
@@ -646,7 +680,9 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
                   gap: '4px',
                   padding: '2px 7px',
                   borderRadius: '10px',
-                  background: isDir ? 'var(--color-tertiary-subtle, #f3e8ff)' : 'var(--color-primary-subtle, #eff6ff)',
+                  background: isDir
+                    ? 'var(--color-tertiary-subtle, #f3e8ff)'
+                    : 'var(--color-primary-subtle, #eff6ff)',
                   border: `1px solid ${isDir ? 'var(--color-tertiary, #c084fc)' : 'var(--color-primary, #93c5fd)'}`,
                   fontSize: '10.5px',
                   color: isDir ? '#6b21a8' : 'var(--color-primary, #1d4ed8)',
@@ -654,12 +690,19 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                 }}
-                title={isDir ? `Diretório completo: ${p} (${filesUnder.length} arquivos)` : `Arquivo: ${p}`}
+                title={
+                  isDir
+                    ? `Diretório completo: ${p} (${filesUnder.length} arquivos)`
+                    : `Arquivo: ${p}`
+                }
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
                   {isDir ? 'folder' : 'description'}
                 </span>
-                <span>{label}{isDir ? '/' : ''}</span>
+                <span>
+                  {label}
+                  {isDir ? '/' : ''}
+                </span>
                 {isDir && (
                   <span style={{ fontSize: '9px', opacity: 0.85 }}>({filesUnder.length})</span>
                 )}
@@ -711,7 +754,10 @@ export const ContextSidebar: React.FC<ContextSidebarProps> = ({ isOpen, onClose 
           tree.map((node) => renderTreeNode(node, 0))
         ) : (
           <div className="ui-empty-state" style={{ padding: '32px 16px', margin: 'auto 0' }}>
-            <span className="material-symbols-outlined icon-md ui-text-muted" style={{ display: 'block', margin: '0 auto 8px auto' }}>
+            <span
+              className="material-symbols-outlined icon-md ui-text-muted"
+              style={{ display: 'block', margin: '0 auto 8px auto' }}
+            >
               folder_off
             </span>
             <span className="ui-text-muted" style={{ fontSize: '11.5px' }}>

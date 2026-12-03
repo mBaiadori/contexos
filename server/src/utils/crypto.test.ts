@@ -1,19 +1,28 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import {
-  canAccessDocument,
-  scanContentForSecrets,
-  mergePlaintext3Way,
-} from './crypto.js';
+import { canAccessDocument, scanContentForSecrets, mergePlaintext3Way } from './crypto.js';
 
 describe('Utilitários de Segurança e 3-Way Merge', () => {
   it('Deve verificar acesso a documentos com base em departamento e rotas', () => {
     const adminUser = { isOwner: true };
-    assert.strictEqual(canAccessDocument(adminUser, { department: 'finance', path: 'finance/plan.md' }), true);
+    assert.strictEqual(
+      canAccessDocument(adminUser, { department: 'finance', path: 'finance/plan.md' }),
+      true
+    );
 
-    const engUser = { departments: ['engineering'], allowed_paths: ['engineering/**'], isOwner: false };
-    assert.strictEqual(canAccessDocument(engUser, { department: 'engineering', path: 'engineering/arch.md' }), true);
-    assert.strictEqual(canAccessDocument(engUser, { department: 'finance', path: 'finance/plan.md' }), false);
+    const engUser = {
+      departments: ['engineering'],
+      allowed_paths: ['engineering/**'],
+      isOwner: false,
+    };
+    assert.strictEqual(
+      canAccessDocument(engUser, { department: 'engineering', path: 'engineering/arch.md' }),
+      true
+    );
+    assert.strictEqual(
+      canAccessDocument(engUser, { department: 'finance', path: 'finance/plan.md' }),
+      false
+    );
   });
 
   it('Deve detectar segredos reais em arquivos de código ou texto', () => {

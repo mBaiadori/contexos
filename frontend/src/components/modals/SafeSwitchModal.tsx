@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { Modal, Button, Badge, Input } from "../ui";
-import type { GitFileStatus } from "../../types";
+import React, { useEffect, useState } from 'react';
+import { Modal, Button, Badge, Input } from '../ui';
+import type { GitFileStatus } from '../../types';
 
 export interface SafeSwitchModalProps {
   isOpen: boolean;
@@ -31,13 +31,15 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
   onConfirmDiscard,
   isProcessing = false,
 }) => {
-  const [commitMsg, setCommitMsg] = useState("");
-  const [draftTitle, setDraftTitle] = useState("Rascunho de alterações");
+  const [commitMsg, setCommitMsg] = useState('');
+  const [draftTitle, setDraftTitle] = useState('Rascunho de alterações');
 
   useEffect(() => {
     if (isOpen) {
-      setCommitMsg("");
-      setDraftTitle(`Rascunho ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h")}`);
+      setCommitMsg('');
+      setDraftTitle(
+        `Rascunho ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}`
+      );
     }
   }, [isOpen]);
 
@@ -51,7 +53,7 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
 
   const handleCreateDraftAndSwitch = () => {
     if (!onConfirmCreateDraftAndSwitch) return;
-    onConfirmCreateDraftAndSwitch(draftTitle.trim() || "Rascunho de alterações");
+    onConfirmCreateDraftAndSwitch(draftTitle.trim() || 'Rascunho de alterações');
   };
 
   return (
@@ -62,24 +64,30 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
       title="Alterações sem Checkpoint"
       subtitle={`Você possui edições não salvas em "${currentBranch}". Como deseja prosseguir antes de mudar para "${targetBranch}"?`}
       footer={
-        <div style={{ display: "flex", justifyContent: "space-between", width: "100%", gap: "8px", flexWrap: "wrap" }}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onClose}
-            disabled={isProcessing}
-          >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            width: '100%',
+            gap: '8px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isProcessing}>
             Cancelar
           </Button>
 
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <Button
               variant="outline"
               size="sm"
               onClick={onConfirmDiscard}
               disabled={isProcessing}
               title="Descarta as alterações não salvas (movendo para a lixeira local)."
-              style={{ color: "var(--color-error, #ef4444)", borderColor: "rgba(239, 68, 68, 0.4)" }}
+              style={{
+                color: 'var(--color-error, #ef4444)',
+                borderColor: 'rgba(239, 68, 68, 0.4)',
+              }}
             >
               Descartar alterações e Trocar
             </Button>
@@ -102,7 +110,7 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
                 onClick={handleCreateDraftAndSwitch}
                 disabled={isProcessing || !draftTitle.trim()}
               >
-                {isProcessing ? "Salvando..." : "Salvar em Rascunho e Trocar"}
+                {isProcessing ? 'Salvando...' : 'Salvar em Rascunho e Trocar'}
               </Button>
             )}
 
@@ -113,39 +121,40 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
                 onClick={handleCommitAndSwitch}
                 disabled={isProcessing}
               >
-                {isProcessing ? "Salvando..." : "Criar Checkpoint e Trocar"}
+                {isProcessing ? 'Salvando...' : 'Criar Checkpoint e Trocar'}
               </Button>
             )}
           </div>
         </div>
       }
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {isProtectedSource ? (
           <div
             style={{
-              padding: "8px 10px",
-              borderRadius: "6px",
-              background: "rgba(245, 158, 11, 0.12)",
-              border: "1px solid rgba(245, 158, 11, 0.35)",
-              fontSize: "12px",
-              color: "#92400e",
+              padding: '8px 10px',
+              borderRadius: '6px',
+              background: 'rgba(245, 158, 11, 0.12)',
+              border: '1px solid rgba(245, 158, 11, 0.35)',
+              fontSize: '12px',
+              color: '#92400e',
               lineHeight: 1.45,
             }}
           >
             {isOfficialSource
-              ? "A Versão Oficial é protegida e não recebe checkpoints diretos. Você pode isolar suas alterações em um novo rascunho antes de trocar, guardá-las no stash ou descartá-las."
-              : "Esta visualização é somente leitura e não recebe checkpoints diretos. Guarde suas alterações no stash ou descarte antes de trocar."}
+              ? 'A Versão Oficial é protegida e não recebe checkpoints diretos. Você pode isolar suas alterações em um novo rascunho antes de trocar, guardá-las no stash ou descartá-las.'
+              : 'Esta visualização é somente leitura e não recebe checkpoints diretos. Guarde suas alterações no stash ou descarte antes de trocar.'}
           </div>
         ) : (
-          <p style={{ margin: 0, fontSize: "12px", color: "var(--text-secondary)" }}>
-            Para não perder o que você editou, salve um <strong>Checkpoint</strong> na versão atual antes de alternar, ou descarte essas alterações pendentes.
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)' }}>
+            Para não perder o que você editou, salve um <strong>Checkpoint</strong> na versão atual
+            antes de alternar, ou descarte essas alterações pendentes.
           </p>
         )}
 
         {isProtectedSource && isOfficialSource && onConfirmCreateDraftAndSwitch && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <label style={{ fontSize: "11px", fontWeight: 600, color: "var(--text-heading)" }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-heading)' }}>
               Nome do novo rascunho de versão:
             </label>
             <Input
@@ -153,14 +162,14 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
               placeholder="Ex: ajuste-documento"
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
-              style={{ height: "30px", fontSize: "12px" }}
+              style={{ height: '30px', fontSize: '12px' }}
             />
           </div>
         )}
 
         {!isProtectedSource && onConfirmCommit && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <label style={{ fontSize: "11px", fontWeight: 600, color: "var(--text-heading)" }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-heading)' }}>
               Descrição do checkpoint (opcional):
             </label>
             <Input
@@ -168,7 +177,7 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
               placeholder={`Checkpoint em ${currentBranch}`}
               value={commitMsg}
               onChange={(e) => setCommitMsg(e.target.value)}
-              style={{ height: "30px", fontSize: "12px" }}
+              style={{ height: '30px', fontSize: '12px' }}
             />
           </div>
         )}
@@ -176,47 +185,57 @@ export const SafeSwitchModal: React.FC<SafeSwitchModalProps> = ({
         {uncommittedFiles.length > 0 && (
           <div
             style={{
-              maxHeight: "150px",
-              overflowY: "auto",
-              border: "1px solid var(--border-color)",
-              borderRadius: "6px",
-              background: "var(--bg-surface)",
-              padding: "6px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
+              maxHeight: '150px',
+              overflowY: 'auto',
+              border: '1px solid var(--border-color)',
+              borderRadius: '6px',
+              background: 'var(--bg-surface)',
+              padding: '6px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
             }}
           >
             {uncommittedFiles.map((f, idx) => (
               <div
                 key={idx}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  fontSize: "11px",
-                  padding: "3px 6px",
-                  borderRadius: "4px",
-                  background: "var(--bg-main)",
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontSize: '11px',
+                  padding: '3px 6px',
+                  borderRadius: '4px',
+                  background: 'var(--bg-main)',
                 }}
               >
                 <span
                   style={{
-                    fontFamily: "monospace",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    maxWidth: "75%",
+                    fontFamily: 'monospace',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '75%',
                   }}
                   title={f.path}
                 >
                   {f.path}
                 </span>
                 <Badge
-                  variant={f.status === "M" ? "warning" : f.status === "A" || f.status === "??" ? "success" : "info"}
+                  variant={
+                    f.status === 'M'
+                      ? 'warning'
+                      : f.status === 'A' || f.status === '??'
+                        ? 'success'
+                        : 'info'
+                  }
                   size="sm"
                 >
-                  {f.status === "M" ? "Modificado" : f.status === "A" || f.status === "??" ? "Novo" : "Excluído"}
+                  {f.status === 'M'
+                    ? 'Modificado'
+                    : f.status === 'A' || f.status === '??'
+                      ? 'Novo'
+                      : 'Excluído'}
                 </Badge>
               </div>
             ))}

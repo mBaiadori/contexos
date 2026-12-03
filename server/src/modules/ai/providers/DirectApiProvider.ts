@@ -1,4 +1,14 @@
-import { IAgentProvider, ProviderCapabilities, ProviderId, ProviderMessage, ProviderMode, ProviderSessionConfig, ProviderStatus, ProviderStreamEvent, ChatMediaAttachment } from './provider.types.js';
+import {
+  IAgentProvider,
+  ProviderCapabilities,
+  ProviderId,
+  ProviderMessage,
+  ProviderMode,
+  ProviderSessionConfig,
+  ProviderStatus,
+  ProviderStreamEvent,
+  ChatMediaAttachment,
+} from './provider.types.js';
 import type { ToolCallExecutionRecord } from '../tools/tool.types.js';
 import { aiService } from '../ai.service.js';
 import { loadConfig } from '../../../config/storage.js';
@@ -6,7 +16,8 @@ import { loadConfig } from '../../../config/storage.js';
 export class DirectApiProvider implements IAgentProvider {
   readonly id: ProviderId = 'direct-api';
   readonly name = 'Direct API (Gemini / OpenAI / Anthropic)';
-  readonly description = 'Chamadas diretas de LLM via API Cloud com ferramentas e suporte a Modo RAW';
+  readonly description =
+    'Chamadas diretas de LLM via API Cloud com ferramentas e suporte a Modo RAW';
   readonly mode: ProviderMode = 'direct';
 
   readonly capabilities: ProviderCapabilities = {
@@ -22,7 +33,12 @@ export class DirectApiProvider implements IAgentProvider {
   async getStatus(): Promise<ProviderStatus> {
     const cfg = loadConfig();
     const aiSettings = cfg.ai_settings || {};
-    const hasKey = Boolean(aiSettings.api_key || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY);
+    const hasKey = Boolean(
+      aiSettings.api_key ||
+      process.env.GEMINI_API_KEY ||
+      process.env.OPENAI_API_KEY ||
+      process.env.ANTHROPIC_API_KEY
+    );
 
     return {
       id: this.id,
@@ -31,7 +47,9 @@ export class DirectApiProvider implements IAgentProvider {
       mode: this.mode,
       isAvailable: true,
       isAuthenticated: hasKey,
-      statusMessage: hasKey ? `Configurado (${aiSettings.provider || 'gemini'})` : 'Chave de API não informada',
+      statusMessage: hasKey
+        ? `Configurado (${aiSettings.provider || 'gemini'})`
+        : 'Chave de API não informada',
       capabilities: this.capabilities,
     };
   }
@@ -55,7 +73,11 @@ export class DirectApiProvider implements IAgentProvider {
     const session = this.sessions.get(sessionId);
     const repoName = session?.repoName || 'local';
     const cfg = loadConfig();
-    const aiSettings = cfg.ai_settings || { provider: 'gemini', model: 'gemini-2.5-flash', api_key: '' };
+    const aiSettings = cfg.ai_settings || {
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      api_key: '',
+    };
 
     onEvent({
       type: 'start',
@@ -68,8 +90,12 @@ export class DirectApiProvider implements IAgentProvider {
     const systemPrompt = [
       session?.systemPrompt || cfg.settings?.global_system_prompt || '',
       options?.briefing || '',
-      options?.contextPointers && options.contextPointers.length > 0 ? `\n\n### Diretrizes de Contexto:\n${options.contextPointers.join('\n')}` : '',
-    ].filter(Boolean).join('\n\n');
+      options?.contextPointers && options.contextPointers.length > 0
+        ? `\n\n### Diretrizes de Contexto:\n${options.contextPointers.join('\n')}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
 
     try {
       const result = await aiService.callLLM(

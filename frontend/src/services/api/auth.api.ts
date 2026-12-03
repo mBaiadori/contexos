@@ -7,46 +7,60 @@ export const authApi = {
     return safeParseJson(res, { authenticated: false } as WorkspaceStatus);
   },
 
-  async loginWithToken(token: string): Promise<ApiResponse<{ success?: boolean; user?: User; error?: string }>> {
+  async loginWithToken(
+    token: string
+  ): Promise<ApiResponse<{ success?: boolean; user?: User; error?: string }>> {
     const res = await fetch('/api/auth/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
+      body: JSON.stringify({ token }),
     });
     return { ok: res.ok, data: await safeParseJson(res) };
   },
 
-  async requestDeviceCode(clientId?: string): Promise<ApiResponse<{
-    success: boolean;
-    device_code?: string;
-    user_code?: string;
-    verification_uri?: string;
-    expires_in?: number;
-    interval?: number;
-    error?: string;
-  }>> {
+  async requestDeviceCode(clientId?: string): Promise<
+    ApiResponse<{
+      success: boolean;
+      device_code?: string;
+      user_code?: string;
+      verification_uri?: string;
+      expires_in?: number;
+      interval?: number;
+      error?: string;
+    }>
+  > {
     const res = await fetch('/api/auth/device/code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_id: clientId })
+      body: JSON.stringify({ client_id: clientId }),
     });
     return { ok: res.ok, data: await safeParseJson(res) };
   },
 
-  async pollDeviceToken(deviceCode: string, clientId?: string): Promise<ApiResponse<{
-    status: 'pending' | 'slow_down' | 'expired' | 'denied' | 'success' | 'error';
-    interval?: number;
-    error?: string;
-    message?: string;
-    authenticated?: boolean;
-    user?: User;
-    orgs?: Array<{ login?: string; avatar_url?: string; description?: string; id?: number | string }>;
-    accounts?: SavedAccount[];
-  }>> {
+  async pollDeviceToken(
+    deviceCode: string,
+    clientId?: string
+  ): Promise<
+    ApiResponse<{
+      status: 'pending' | 'slow_down' | 'expired' | 'denied' | 'success' | 'error';
+      interval?: number;
+      error?: string;
+      message?: string;
+      authenticated?: boolean;
+      user?: User;
+      orgs?: Array<{
+        login?: string;
+        avatar_url?: string;
+        description?: string;
+        id?: number | string;
+      }>;
+      accounts?: SavedAccount[];
+    }>
+  > {
     const res = await fetch('/api/auth/device/poll', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ device_code: deviceCode, client_id: clientId })
+      body: JSON.stringify({ device_code: deviceCode, client_id: clientId }),
     });
     return { ok: res.ok, data: await safeParseJson(res) };
   },
@@ -56,18 +70,29 @@ export const authApi = {
     return { ok: res.ok, data: await safeParseJson(res, { accounts: [] }) };
   },
 
-  async switchAccount(accountId: string): Promise<ApiResponse<{ success?: boolean; user?: User; error?: string; accounts?: SavedAccount[] }>> {
+  async switchAccount(
+    accountId: string
+  ): Promise<
+    ApiResponse<{ success?: boolean; user?: User; error?: string; accounts?: SavedAccount[] }>
+  > {
     const res = await fetch('/api/auth/accounts/switch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ account_id: accountId })
+      body: JSON.stringify({ account_id: accountId }),
     });
     return { ok: res.ok, data: await safeParseJson(res) };
   },
 
-  async removeAccount(accountId: string): Promise<ApiResponse<{ success?: boolean; accounts?: SavedAccount[]; user?: User; authenticated?: boolean }>> {
+  async removeAccount(accountId: string): Promise<
+    ApiResponse<{
+      success?: boolean;
+      accounts?: SavedAccount[];
+      user?: User;
+      authenticated?: boolean;
+    }>
+  > {
     const res = await fetch(`/api/auth/accounts/${encodeURIComponent(accountId)}`, {
-      method: 'DELETE'
+      method: 'DELETE',
     });
     return { ok: res.ok, data: await safeParseJson(res) };
   },

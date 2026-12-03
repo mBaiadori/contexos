@@ -5,6 +5,7 @@ Este documento estabelece o plano mestre para eliminação de estilos inline (`s
 ---
 
 ## 📊 Diagnóstico Atual
+
 - **Total de estilos inline identificados:** `2.108` ocorrências em `frontend/src/`.
 - **Top 5 arquivos mais afetados:**
   1. `AICenterSubView.tsx` (247 inlines)
@@ -18,6 +19,7 @@ Este documento estabelece o plano mestre para eliminação de estilos inline (`s
 ## 🗺️ As 4 Fases do Plano
 
 ### 🔹 Fase 1: Primitivas de Layout & Utilitários de CSS (Base Arquitetural) ✅ CONCLUÍDA
+
 - **Objetivo:** Fornecer aos desenvolvedores e agentes os blocos de construção estruturais para que nunca mais precisem escrever `display: flex`, `gap`, `padding` ou cores hexadecimais inline.
 - **Entregáveis Concluídos:**
   1. **Componentes de Layout em `src/components/ui/Layout.tsx`:**
@@ -29,6 +31,7 @@ Este documento estabelece o plano mestre para eliminação de estilos inline (`s
 ---
 
 ### 🔹 Fase 2: Refatoração dos Maiores Ofensores de Inlines 🚀 EM ANDAMENTO
+
 - **Objetivo:** Substituir sistematicamente os estilos inline nos componentes críticos pelas novas primitivas e componentes funcionais.
 - **Status das Etapas:**
   - **Etapa 2.1:** `SettingsSubView.tsx` ✅ **CONCLUÍDA** (154 inlines eliminados, tamanho reduzido de 3.023 para 1.480 linhas).
@@ -40,6 +43,7 @@ Este documento estabelece o plano mestre para eliminação de estilos inline (`s
 ---
 
 ### 🔹 Fase 3: Regra de Governança no Workspace (`.agents/rules/`) ✅ CONCLUÍDA
+
 - **Objetivo:** Garantir que novos códigos e alterações respeitem as diretrizes de design system e nunca reintroduzam inlines.
 - **Entregáveis Concluídos:**
   - Atualização do arquivo [`.agents/rules/ui-design-standards.md`](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/.agents/rules/ui-design-standards.md) com proibição estrita de estilos inline e matriz funcional de componentes obrigatória.
@@ -47,6 +51,7 @@ Este documento estabelece o plano mestre para eliminação de estilos inline (`s
 ---
 
 ### 🔹 Fase 4: Validação, Limpeza de CSS Legado & Build Final
+
 - **Objetivo:** Assegurar integridade total da aplicação.
 - **Entregáveis:**
   - Limpeza de classes legadas concorrentes em `dashboard.css`.
@@ -57,17 +62,17 @@ Este documento estabelece o plano mestre para eliminação de estilos inline (`s
 
 ## 📌 Matriz de Decisão: Função $\rightarrow$ Componente
 
-| O que você precisa fazer? | Componente / Classe Obrigatória |
-| :--- | :--- |
+| O que você precisa fazer?                 | Componente / Classe Obrigatória                   |
+| :---------------------------------------- | :------------------------------------------------ |
 | Criar uma tela/view com cabeçalho e corpo | `<PageContainer>` + `<PageHeader>` + `<PageBody>` |
-| Barra de pesquisa e botões no topo | `<Toolbar left={...} right={...} />` |
-| Lista de cards em grade | `<Grid minItemWidth={280}>` |
-| Agrupar itens verticalmente | `<Stack gap="md">` |
-| Agrupar itens lado a lado | `<Row align="center" gap="sm">` |
-| Bloco com título e borda | `<Card>` ou `<Section title="...">` |
-| Botão de ação ou ícone | `<Button variant="...">` / `<IconButton>` |
-| Campo de texto ou busca | `<Input>` / `<SearchInput>` / `<FormField>` |
-| Badge de status / tag | `<Badge>` / `<Chip>` / `<FilterChips>` |
-| Navegação por abas | `<Tabs>` |
-| Estado vazio | `<EmptyState>` |
-| Indicador de carregamento | `<Spinner>` |
+| Barra de pesquisa e botões no topo        | `<Toolbar left={...} right={...} />`              |
+| Lista de cards em grade                   | `<Grid minItemWidth={280}>`                       |
+| Agrupar itens verticalmente               | `<Stack gap="md">`                                |
+| Agrupar itens lado a lado                 | `<Row align="center" gap="sm">`                   |
+| Bloco com título e borda                  | `<Card>` ou `<Section title="...">`               |
+| Botão de ação ou ícone                    | `<Button variant="...">` / `<IconButton>`         |
+| Campo de texto ou busca                   | `<Input>` / `<SearchInput>` / `<FormField>`       |
+| Badge de status / tag                     | `<Badge>` / `<Chip>` / `<FilterChips>`            |
+| Navegação por abas                        | `<Tabs>`                                          |
+| Estado vazio                              | `<EmptyState>`                                    |
+| Indicador de carregamento                 | `<Spinner>`                                       |

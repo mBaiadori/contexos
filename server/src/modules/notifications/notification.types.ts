@@ -3,10 +3,7 @@ export type NotificationChannel = 'email' | 'webhook';
 export type NotificationProvider = 'resend' | 'sendgrid' | 'smtp';
 
 export type NotificationEvent =
-  | 'quorum_requested'
-  | 'quorum_approved'
-  | 'compliance_violation'
-  | 'clearance_changed';
+  'quorum_requested' | 'quorum_approved' | 'compliance_violation' | 'clearance_changed';
 
 export type NotificationSeverity = 'info' | 'warning' | 'critical';
 

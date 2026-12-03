@@ -1,15 +1,15 @@
-import fs from "node:fs";
-import path from "node:path";
-import { execFile, spawn } from "node:child_process";
-import { promisify } from "node:util";
-import { vaultService, VAULT_KEYS } from "../modules/vault/vault.service.js";
-import { loadConfig } from "../config/storage.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { vaultService, VAULT_KEYS } from '../modules/vault/vault.service.js';
+import { loadConfig } from '../config/storage.js';
 import {
   assertCommitish,
   assertRemoteName,
   assertBranchName,
   assertGitPath,
-} from "./git-validate.js";
+} from './git-validate.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -20,16 +20,18 @@ export interface GitProgressEvent {
 }
 
 export function parseGitProgress(line: string): GitProgressEvent | null {
-  const match = line.match(/(Receiving objects|Resolving deltas|Compressing objects|Counting objects|Updating files):\s+(\d+)%/i);
+  const match = line.match(
+    /(Receiving objects|Resolving deltas|Compressing objects|Counting objects|Updating files):\s+(\d+)%/i
+  );
   if (match) {
     const rawStage = match[1];
     const percent = parseInt(match[2], 10);
     let stageLabel = rawStage;
-    if (/receiving/i.test(rawStage)) stageLabel = "Recebendo objetos";
-    else if (/resolving/i.test(rawStage)) stageLabel = "Resolvendo deltas";
-    else if (/compressing/i.test(rawStage)) stageLabel = "Comprimindo";
-    else if (/counting/i.test(rawStage)) stageLabel = "Contando objetos";
-    else if (/updating/i.test(rawStage)) stageLabel = "Atualizando arquivos";
+    if (/receiving/i.test(rawStage)) stageLabel = 'Recebendo objetos';
+    else if (/resolving/i.test(rawStage)) stageLabel = 'Resolvendo deltas';
+    else if (/compressing/i.test(rawStage)) stageLabel = 'Comprimindo';
+    else if (/counting/i.test(rawStage)) stageLabel = 'Contando objetos';
+    else if (/updating/i.test(rawStage)) stageLabel = 'Atualizando arquivos';
     return {
       stage: stageLabel,
       percent,
@@ -47,23 +49,23 @@ export function buildGitEnv(token?: string): {
   const activeToken = getActiveBearerToken(token);
   const gitEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    GIT_TERMINAL_PROMPT: "0",
+    GIT_TERMINAL_PROMPT: '0',
   };
 
-  let base64Token = "";
+  let base64Token = '';
   if (activeToken) {
-    base64Token = Buffer.from(`x-access-token:${activeToken}`).toString("base64");
-    gitEnv.GIT_CONFIG_COUNT = "1";
-    gitEnv.GIT_CONFIG_KEY_0 = "http.extraHeader";
+    base64Token = Buffer.from(`x-access-token:${activeToken}`).toString('base64');
+    gitEnv.GIT_CONFIG_COUNT = '1';
+    gitEnv.GIT_CONFIG_KEY_0 = 'http.extraHeader';
     gitEnv.GIT_CONFIG_VALUE_0 = `AUTHORIZATION: basic ${base64Token}`;
   }
 
   const gitBin = resolveGitBinary();
-  if (gitBin !== "git") {
+  if (gitBin !== 'git') {
     const gitDir = path.dirname(path.dirname(gitBin));
-    const cmdDir = path.join(gitDir, "cmd");
-    const usrBinDir = path.join(gitDir, "usr", "bin");
-    const existingPath = gitEnv.PATH || gitEnv.Path || "";
+    const cmdDir = path.join(gitDir, 'cmd');
+    const usrBinDir = path.join(gitDir, 'usr', 'bin');
+    const existingPath = gitEnv.PATH || gitEnv.Path || '';
     gitEnv.PATH = `${cmdDir}${path.delimiter}${usrBinDir}${path.delimiter}${existingPath}`;
     gitEnv.Path = gitEnv.PATH;
   }
@@ -74,14 +76,14 @@ export function buildGitEnv(token?: string): {
 export function redactTokens(
   text: string,
   activeToken: string | null,
-  base64Token: string,
+  base64Token: string
 ): string {
   let safe = text;
   if (activeToken) {
-    safe = safe.replaceAll(activeToken, "[REDACTED_TOKEN]");
+    safe = safe.replaceAll(activeToken, '[REDACTED_TOKEN]');
   }
   if (base64Token) {
-    safe = safe.replaceAll(base64Token, "[REDACTED_TOKEN]");
+    safe = safe.replaceAll(base64Token, '[REDACTED_TOKEN]');
   }
   return safe;
 }
@@ -96,11 +98,13 @@ export function setGitExecutionHook(hook: GitExecutionHook | null): void {
  * Localiza o executável do Git, priorizando o MinGit embutido no pacote do Electron (Windows)
  */
 export function resolveGitBinary(): string {
-  const resourcesDir = process.env.CONTEXT_OS_RESOURCES || (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
+  const resourcesDir =
+    process.env.CONTEXT_OS_RESOURCES ||
+    (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
   if (resourcesDir) {
     const candidates = [
-      path.join(resourcesDir, "git", "cmd", "git.exe"),
-      path.join(resourcesDir, "git", "bin", "git.exe"),
+      path.join(resourcesDir, 'git', 'cmd', 'git.exe'),
+      path.join(resourcesDir, 'git', 'bin', 'git.exe'),
     ];
     for (const c of candidates) {
       if (fs.existsSync(c)) {
@@ -109,11 +113,11 @@ export function resolveGitBinary(): string {
     }
   }
 
-  if (process.platform === "win32") {
+  if (process.platform === 'win32') {
     const devCandidates = [
-      path.resolve(process.cwd(), "desktop", "resources", "git-win", "cmd", "git.exe"),
-      path.resolve(process.cwd(), "resources", "git-win", "cmd", "git.exe"),
-      path.resolve(process.cwd(), "..", "desktop", "resources", "git-win", "cmd", "git.exe"),
+      path.resolve(process.cwd(), 'desktop', 'resources', 'git-win', 'cmd', 'git.exe'),
+      path.resolve(process.cwd(), 'resources', 'git-win', 'cmd', 'git.exe'),
+      path.resolve(process.cwd(), '..', 'desktop', 'resources', 'git-win', 'cmd', 'git.exe'),
     ];
     for (const dev of devCandidates) {
       if (fs.existsSync(dev)) {
@@ -122,7 +126,7 @@ export function resolveGitBinary(): string {
     }
   }
 
-  return "git";
+  return 'git';
 }
 
 export function executeGitCommandWithProgress(
@@ -130,7 +134,7 @@ export function executeGitCommandWithProgress(
   cwd: string,
   token?: string,
   onProgress?: (p: GitProgressEvent) => void,
-  timeoutMs: number = 60000,
+  timeoutMs: number = 60000
 ): Promise<{ stdout: string; stderr: string; success: boolean }> {
   if (gitExecutionHook) {
     try {
@@ -141,8 +145,8 @@ export function executeGitCommandWithProgress(
     const finalArgs = [...args];
     const { env, activeToken, base64Token } = buildGitEnv(token);
 
-    let stdout = "";
-    let stderr = "";
+    let stdout = '';
+    let stderr = '';
     let timedOut = false;
 
     const gitBin = resolveGitBinary();
@@ -155,7 +159,7 @@ export function executeGitCommandWithProgress(
     const timer = setTimeout(() => {
       timedOut = true;
       try {
-        child.kill("SIGTERM");
+        child.kill('SIGTERM');
       } catch {}
     }, timeoutMs);
 
@@ -171,26 +175,26 @@ export function executeGitCommandWithProgress(
       }
     };
 
-    child.stdout.on("data", (data) => {
+    child.stdout.on('data', (data) => {
       stdout += data.toString();
     });
 
-    child.stderr.on("data", (data) => {
+    child.stderr.on('data', (data) => {
       stderr += data.toString();
       handleData(data);
     });
 
-    child.on("close", (code) => {
+    child.on('close', (code) => {
       clearTimeout(timer);
       let safeStdout = stdout;
       let safeStderr = stderr;
       if (activeToken) {
-        safeStdout = safeStdout.replaceAll(activeToken, "[REDACTED_TOKEN]");
-        safeStderr = safeStderr.replaceAll(activeToken, "[REDACTED_TOKEN]");
+        safeStdout = safeStdout.replaceAll(activeToken, '[REDACTED_TOKEN]');
+        safeStderr = safeStderr.replaceAll(activeToken, '[REDACTED_TOKEN]');
       }
       if (base64Token) {
-        safeStdout = safeStdout.replaceAll(base64Token, "[REDACTED_TOKEN]");
-        safeStderr = safeStderr.replaceAll(base64Token, "[REDACTED_TOKEN]");
+        safeStdout = safeStdout.replaceAll(base64Token, '[REDACTED_TOKEN]');
+        safeStderr = safeStderr.replaceAll(base64Token, '[REDACTED_TOKEN]');
       }
       if (timedOut) {
         safeStderr += `\nOperação Git abortada por timeout após ${timeoutMs}ms.`;
@@ -202,11 +206,11 @@ export function executeGitCommandWithProgress(
       });
     });
 
-    child.on("error", (err: NodeJS.ErrnoException) => {
+    child.on('error', (err: NodeJS.ErrnoException) => {
       clearTimeout(timer);
-      const isMissingGit = err.code === "ENOENT" || err.message?.includes("ENOENT");
+      const isMissingGit = err.code === 'ENOENT' || err.message?.includes('ENOENT');
       const errorMsg = isMissingGit
-        ? "Git não encontrado no sistema operacional. Instale o Git para Windows (https://git-scm.com) e reinicie o aplicativo."
+        ? 'Git não encontrado no sistema operacional. Instale o Git para Windows (https://git-scm.com) e reinicie o aplicativo.'
         : err.message;
       resolve({
         stdout,
@@ -221,29 +225,39 @@ export function executeGitCommandWithProgress(
  * Obtém o Bearer Token ativo do cofre nativo de senhas ou configuração
  */
 export function getActiveBearerToken(explicitToken?: string): string | null {
-  if (explicitToken === "local_mode") {
+  if (explicitToken === 'local_mode') {
     return null;
   }
-  if (explicitToken && typeof explicitToken === "string" && explicitToken.trim() && explicitToken !== "local_mode") {
+  if (
+    explicitToken &&
+    typeof explicitToken === 'string' &&
+    explicitToken.trim() &&
+    explicitToken !== 'local_mode'
+  ) {
     return explicitToken.trim();
   }
   try {
     const vaultToken = vaultService.getSecret(VAULT_KEYS.GITHUB_TOKEN);
-    if (vaultToken && vaultToken.trim() && vaultToken !== "local_mode") {
+    if (vaultToken && vaultToken.trim() && vaultToken !== 'local_mode') {
       return vaultToken.trim();
     }
   } catch {}
   try {
     const cfg = loadConfig();
-    if (cfg?.token && cfg.token.trim() && cfg.token !== "local_mode") {
+    if (cfg?.token && cfg.token.trim() && cfg.token !== 'local_mode') {
       return cfg.token.trim();
     }
     if (Array.isArray(cfg?.accounts) && cfg.accounts.length > 0) {
-      const active = cfg.accounts.find((a: { isActive?: boolean; token?: string }) => a.isActive && a.token);
-      if (active?.token && active.token.trim() && active.token !== "local_mode") {
+      const active = cfg.accounts.find(
+        (a: { isActive?: boolean; token?: string }) => a.isActive && a.token
+      );
+      if (active?.token && active.token.trim() && active.token !== 'local_mode') {
         return active.token.trim();
       }
-      const firstWithToken = cfg.accounts.find((a: { isActive?: boolean; token?: string }) => a.token && a.token.trim() && a.token !== "local_mode");
+      const firstWithToken = cfg.accounts.find(
+        (a: { isActive?: boolean; token?: string }) =>
+          a.token && a.token.trim() && a.token !== 'local_mode'
+      );
       if (firstWithToken?.token) {
         return firstWithToken.token.trim();
       }
@@ -260,7 +274,7 @@ export async function executeGit(
   args: string[],
   cwd: string,
   explicitToken?: string,
-  options: { timeout?: number; maxBuffer?: number; trimStdout?: boolean } = {},
+  options: { timeout?: number; maxBuffer?: number; trimStdout?: boolean } = {}
 ): Promise<{ stdout: string; stderr: string; success: boolean }> {
   if (gitExecutionHook) {
     try {
@@ -289,7 +303,7 @@ export async function executeGit(
     const execErr = error as { stdout?: unknown; stderr?: unknown; message?: string };
     const stdout = execErr.stdout
       ? redactTokens(String(execErr.stdout), activeToken, base64Token).trim()
-      : "";
+      : '';
     const stderr = execErr.stderr
       ? redactTokens(String(execErr.stderr), activeToken, base64Token).trim()
       : redactTokens(execErr.message || String(error), activeToken, base64Token).trim();
@@ -304,13 +318,14 @@ export async function executeGit(
 export async function callGitHubAPI(
   endpoint: string,
   token?: string,
-  method: string = "GET",
+  method: string = 'GET',
   data: unknown = null,
-  requestOptions?: { silentStatuses?: number[]; timeoutMs?: number },
+  requestOptions?: { silentStatuses?: number[]; timeoutMs?: number }
 ): Promise<{ statusCode: number; data: Record<string, any> }> {
-  const url = endpoint.startsWith("http://") || endpoint.startsWith("https://")
-    ? endpoint
-    : `https://api.github.com${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
+  const url =
+    endpoint.startsWith('http://') || endpoint.startsWith('https://')
+      ? endpoint
+      : `https://api.github.com${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
   let parsedUrl: URL;
   try {
@@ -319,11 +334,13 @@ export async function callGitHubAPI(
     throw new Error(`URL de destino inválida para a API Git: ${url}`);
   }
 
-  if (parsedUrl.protocol !== "https:") {
-    throw new Error("Destino da API Git não autorizado para envio de credenciais Bearer: requer HTTPS");
+  if (parsedUrl.protocol !== 'https:') {
+    throw new Error(
+      'Destino da API Git não autorizado para envio de credenciais Bearer: requer HTTPS'
+    );
   }
 
-  const allowedHosts = new Set(["api.github.com", "raw.githubusercontent.com", "github.com"]);
+  const allowedHosts = new Set(['api.github.com', 'raw.githubusercontent.com', 'github.com']);
   const cfg = loadConfig() as Record<string, any>;
   if (cfg?.github_enterprise_api_url) {
     try {
@@ -336,18 +353,18 @@ export async function callGitHubAPI(
   }
 
   if (!allowedHosts.has(parsedUrl.hostname.toLowerCase())) {
-    throw new Error("Destino da API Git não autorizado para envio de credenciais Bearer");
+    throw new Error('Destino da API Git não autorizado para envio de credenciais Bearer');
   }
 
   const headers: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "Context-OS-Spec-Driven",
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'Context-OS-Spec-Driven',
   };
 
   const activeToken = getActiveBearerToken(token);
   if (activeToken) {
-    headers["Authorization"] = `Bearer ${activeToken}`;
+    headers['Authorization'] = `Bearer ${activeToken}`;
   }
 
   const timeoutMs = requestOptions?.timeoutMs ?? 10000;
@@ -360,8 +377,8 @@ export async function callGitHubAPI(
     signal: controller.signal,
   };
 
-  if (data && (method === "POST" || method === "PUT" || method === "PATCH")) {
-    headers["Content-Type"] = "application/json";
+  if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+    headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(data);
   }
 
@@ -375,10 +392,11 @@ export async function callGitHubAPI(
     } catch {
       resData = { message: text };
     }
-    const oauthScopes = res.headers.get("x-oauth-scopes");
-    const acceptedScopes = res.headers.get("x-accepted-oauth-scopes");
+    const oauthScopes = res.headers.get('x-oauth-scopes');
+    const acceptedScopes = res.headers.get('x-accepted-oauth-scopes');
 
-    const isProtection404 = res.status === 404 && endpoint.includes("/branches/") && endpoint.includes("/protection");
+    const isProtection404 =
+      res.status === 404 && endpoint.includes('/branches/') && endpoint.includes('/protection');
     const isSilenced = requestOptions?.silentStatuses?.includes(res.status) || isProtection404;
 
     if (res.status >= 400 && !isSilenced) {
@@ -395,7 +413,7 @@ export async function callGitHubAPI(
   } catch (err: unknown) {
     clearTimeout(timer);
     const errObj = err as { name?: string; message?: string };
-    const isTimeout = errObj.name === "AbortError" || errObj.message?.includes("aborted");
+    const isTimeout = errObj.name === 'AbortError' || errObj.message?.includes('aborted');
     if (isTimeout) {
       console.warn(`[GitHub API Timeout] ${method} ${url} excedeu ${timeoutMs}ms.`);
       return {
@@ -405,7 +423,7 @@ export async function callGitHubAPI(
     }
     return {
       statusCode: 500,
-      data: { message: errObj.message || "Erro de conexão com o GitHub" },
+      data: { message: errObj.message || 'Erro de conexão com o GitHub' },
     };
   }
 }
@@ -416,7 +434,7 @@ export async function applyBranchProtection(
   repoFullName: string,
   branch: string,
   token: string,
-  requiredApprovals: number = 1,
+  requiredApprovals: number = 1
 ): Promise<{ statusCode: number; data: Record<string, any> }> {
   const endpoint = `/repos/${repoFullName}/branches/${branch}/protection`;
   const body = {
@@ -430,93 +448,97 @@ export async function applyBranchProtection(
     restrictions: null,
   };
 
-  return await callGitHubAPI(endpoint, token, "PUT", body);
+  return await callGitHubAPI(endpoint, token, 'PUT', body);
 }
 
 export async function checkBranchProtection(
   repoFullName: string,
   branch: string,
-  token: string,
+  token: string
 ): Promise<{ isProtected: boolean; details?: string }> {
   if (!token || !repoFullName) {
     return { isProtected: false };
   }
   try {
     const endpoint = `/repos/${repoFullName}/branches/${branch}/protection`;
-    const res = await callGitHubAPI(endpoint, token, "GET", null, { silentStatuses: [404] });
+    const res = await callGitHubAPI(endpoint, token, 'GET', null, { silentStatuses: [404] });
     if (res.statusCode === 200) {
-      return { isProtected: true, details: "Proteção ativa no GitHub" };
+      return { isProtected: true, details: 'Proteção ativa no GitHub' };
     }
-    return { isProtected: false, details: "Sem proteção ativa" };
+    return { isProtected: false, details: 'Sem proteção ativa' };
   } catch (e: unknown) {
-    return { isProtected: false, details: e instanceof Error ? e.message : "Não foi possível verificar" };
+    return {
+      isProtected: false,
+      details: e instanceof Error ? e.message : 'Não foi possível verificar',
+    };
   }
 }
 
 export async function isGitRepo(repoDir: string): Promise<boolean> {
   if (!fs.existsSync(repoDir)) return false;
-  const gitDir = path.join(repoDir, ".git");
+  const gitDir = path.join(repoDir, '.git');
   return fs.existsSync(gitDir);
 }
 
 export const TRANSIENT_INDEX_PATHS = [
-  ".docs.metadata.json",
-  ".prs.json",
-  ".rag",
-  ".workspace_changes.json",
-  ".sessions",
-  ".drafts-trash",
-  ".worktrees",
+  '.docs.metadata.json',
+  '.prs.json',
+  '.rag',
+  '.workspace_changes.json',
+  '.sessions',
+  '.drafts-trash',
+  '.worktrees',
 ];
 
 export function isTransientGitPath(filePath: string): boolean {
-  const clean = (filePath || "").trim().replace(/^\/+/, "").replace(/\\/g, "/");
+  const clean = (filePath || '').trim().replace(/^\/+/, '').replace(/\\/g, '/');
   if (!clean) return false;
-  return TRANSIENT_INDEX_PATHS.some(
-    (p) => clean === p || clean.startsWith(`${p}/`),
-  );
+  return TRANSIENT_INDEX_PATHS.some((p) => clean === p || clean.startsWith(`${p}/`));
 }
 
 export function ensureGitIgnore(repoDir: string): void {
-  const gitignorePath = path.join(repoDir, ".gitignore");
+  const gitignorePath = path.join(repoDir, '.gitignore');
   const requiredPatterns = [
-    ".DS_Store",
-    "node_modules/",
-    "*.log",
-    ".env",
-    ".docs.metadata.json",
-    ".prs.json",
-    ".rag/",
-    ".workspace_changes.json",
-    ".sessions/",
-    ".drafts-trash/",
-    ".worktrees/",
+    '.DS_Store',
+    'node_modules/',
+    '*.log',
+    '.env',
+    '.docs.metadata.json',
+    '.prs.json',
+    '.rag/',
+    '.workspace_changes.json',
+    '.sessions/',
+    '.drafts-trash/',
+    '.worktrees/',
   ];
 
   const systemPatternsToUnignore = [
-    ".templates/",
-    ".hidden_files.json",
-    ".dictionary.json",
-    ".templates.json",
-    ".templates.metadata.json",
-    ".project.config.json",
-    ".skills/",
-    ".agents/",
-    ".tools/",
+    '.templates/',
+    '.hidden_files.json',
+    '.dictionary.json',
+    '.templates.json',
+    '.templates.metadata.json',
+    '.project.config.json',
+    '.skills/',
+    '.agents/',
+    '.tools/',
   ];
 
-  let currentContent = "";
+  let currentContent = '';
   if (fs.existsSync(gitignorePath)) {
     try {
-      currentContent = fs.readFileSync(gitignorePath, "utf-8");
+      currentContent = fs.readFileSync(gitignorePath, 'utf-8');
     } catch {
-      currentContent = "";
+      currentContent = '';
     }
   }
 
-  let lines = currentContent.split("\n").map((l) => l.trim()).filter((l) => {
-    return l && !systemPatternsToUnignore.includes(l) && l !== "# Context OS Internal Metadata";
-  });
+  let lines = currentContent
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => {
+      return l && !systemPatternsToUnignore.includes(l) && l !== '# Context OS Internal Metadata';
+    });
 
   for (const pattern of requiredPatterns) {
     if (!lines.includes(pattern)) {
@@ -524,10 +546,10 @@ export function ensureGitIgnore(repoDir: string): void {
     }
   }
 
-  const newContent = lines.join("\n") + "\n";
+  const newContent = lines.join('\n') + '\n';
   if (newContent !== currentContent) {
     try {
-      fs.writeFileSync(gitignorePath, newContent, "utf-8");
+      fs.writeFileSync(gitignorePath, newContent, 'utf-8');
     } catch (e) {
       console.warn(`[Git] Falha ao atualizar .gitignore em ${repoDir}:`, e);
     }
@@ -540,10 +562,10 @@ export async function ensureGitRepo(
   _remoteUrl?: string,
   _token?: string,
   _repoName?: string,
-  _pullLatest: boolean = false,
+  _pullLatest: boolean = false
 ): Promise<{ success: boolean; message: string }> {
   if (await isGitRepo(repoDir)) {
-    return { success: true, message: "Repositório pronto." };
+    return { success: true, message: 'Repositório pronto.' };
   }
-  return { success: false, message: "Repositório não está clonado localmente." };
+  return { success: false, message: 'Repositório não está clonado localmente.' };
 }

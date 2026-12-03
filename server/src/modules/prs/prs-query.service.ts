@@ -1,18 +1,11 @@
-import { loadConfig } from "../../config/storage.js";
-import {
-  callGitHubAPI,
-  executeGit,
-  getGitLog,
-} from "../../utils/git.js";
-import {
-  assertBranchName,
-  assertCommitish,
-} from "../../utils/git-validate.js";
-import { computeDiff } from "../../utils/diff.js";
-import { prSecurityService } from "./pr-security.service.js";
-import { prsStorageService } from "./prs-storage.service.js";
-import { prsLifecycleService } from "./prs-lifecycle.service.js";
-import type { PRFileItem, PRRecord } from "./prs-types.js";
+import { loadConfig } from '../../config/storage.js';
+import { callGitHubAPI, executeGit, getGitLog } from '../../utils/git.js';
+import { assertBranchName, assertCommitish } from '../../utils/git-validate.js';
+import { computeDiff } from '../../utils/diff.js';
+import { prSecurityService } from './pr-security.service.js';
+import { prsStorageService } from './prs-storage.service.js';
+import { prsLifecycleService } from './prs-lifecycle.service.js';
+import type { PRFileItem, PRRecord } from './prs-types.js';
 
 export class PRsQueryService {
   private lastGitHubSyncTime: Record<string, number> = {};
@@ -26,13 +19,13 @@ export class PRsQueryService {
       limit?: number;
       status?: string;
       search?: string;
-    },
+    }
   ) {
     const cfg = loadConfig();
     const activeRepo = cfg.active_repo;
-    const isAll = (targetRepoQuery || "").toLowerCase() === "all";
-    const repoName = isAll ? "all" : (targetRepoQuery || activeRepo?.name || "local");
-    const login = userLogin || cfg.user?.login || "local_user";
+    const isAll = (targetRepoQuery || '').toLowerCase() === 'all';
+    const repoName = isAll ? 'all' : targetRepoQuery || activeRepo?.name || 'local';
+    const login = userLogin || cfg.user?.login || 'local_user';
 
     const allRepos = prsStorageService.getAllLocalRepos();
     const repoOpenCounts: Record<string, number> = {};
@@ -41,8 +34,8 @@ export class PRsQueryService {
     for (const r of allRepos) {
       const rPRs = prsStorageService.loadRepoPRs(r.name);
       const openCount = rPRs.filter((p: { status?: string }) => {
-        const s = (p.status || "").toLowerCase();
-        return s === "open" || s === "in_review";
+        const s = (p.status || '').toLowerCase();
+        return s === 'open' || s === 'in_review';
       }).length;
       repoOpenCounts[r.name] = openCount;
     }
@@ -61,16 +54,14 @@ export class PRsQueryService {
         try {
           const gitCommits = await getGitLog(r.dir, 15);
           const existingHashes = new Set(
-            rPRs.map((p) => String(p.commit_hash || p.github_number || p.id)),
+            rPRs.map((p) => String(p.commit_hash || p.github_number || p.id))
           );
-          const existingTitles = new Set(
-            rPRs.map((p) => (p.title || "").trim().toLowerCase()),
-          );
+          const existingTitles = new Set(rPRs.map((p) => (p.title || '').trim().toLowerCase()));
           for (const c of gitCommits) {
             if (
               existingHashes.has(c.hash) ||
               existingHashes.has(c.shortHash) ||
-              existingTitles.has((c.message || "").trim().toLowerCase())
+              existingTitles.has((c.message || '').trim().toLowerCase())
             ) {
               continue;
             }
@@ -82,32 +73,32 @@ export class PRsQueryService {
               repo_name: r.name,
               title: c.message,
               description: `Revisão oficial comitada diretamente na branch main de ${r.name} em ${c.date}`,
-              branch: "main",
-              target_branch: "main",
-              status: "MERGED",
+              branch: 'main',
+              target_branch: 'main',
+              status: 'MERGED',
               created_at: c.date,
               merged_at: c.date,
               author: c.author
-                ? c.author.startsWith("@")
+                ? c.author.startsWith('@')
                   ? c.author
                   : `@${c.author}`
-                : "Git Committer",
+                : 'Git Committer',
               approvals: [
                 {
-                  user: "Oficial (main)",
-                  role: "Sistema Git",
+                  user: 'Oficial (main)',
+                  role: 'Sistema Git',
                   timestamp: c.date,
                   commit_hash: c.hash,
-                  status: "APPROVED",
+                  status: 'APPROVED',
                 },
               ],
-              type: c.message.startsWith("feat")
-                ? "feat"
-                : c.message.startsWith("fix")
-                  ? "fix"
-                  : "docs",
+              type: c.message.startsWith('feat')
+                ? 'feat'
+                : c.message.startsWith('fix')
+                  ? 'fix'
+                  : 'docs',
               layer: `Versão Oficial (${r.name})`,
-              domain: "",
+              domain: '',
               is_direct_commit: true,
               files: [],
             });
@@ -123,39 +114,46 @@ export class PRsQueryService {
 
       const countAll = combinedAll.length;
       const countOpen = combinedAll.filter((p: { status?: string }) => {
-        const s = (p.status || "").toLowerCase();
-        return s === "open" || s === "in_review";
+        const s = (p.status || '').toLowerCase();
+        return s === 'open' || s === 'in_review';
       }).length;
       const countMerged = combinedAll.filter(
-        (p: { status?: string }) => (p.status || "").toLowerCase() === "merged",
+        (p: { status?: string }) => (p.status || '').toLowerCase() === 'merged'
       ).length;
       const countClosed = combinedAll.filter(
-        (p: { status?: string }) => (p.status || "").toLowerCase() === "closed",
+        (p: { status?: string }) => (p.status || '').toLowerCase() === 'closed'
       ).length;
 
-      const activeStatus = (paginationOptions?.status || "all").toLowerCase();
-      const searchQuery = (paginationOptions?.search || "").toLowerCase().trim();
+      const activeStatus = (paginationOptions?.status || 'all').toLowerCase();
+      const searchQuery = (paginationOptions?.search || '').toLowerCase().trim();
 
-      const filteredList = combinedAll.filter((pr: { status?: string; title?: string; author?: string; description?: string; repo_name?: string; id?: string | number }) => {
-        const statusLower = (pr.status || "").toLowerCase();
-        const matchesStatus =
-          activeStatus === "all" ||
-          (activeStatus === "open" &&
-            (statusLower === "open" || statusLower === "in_review")) ||
-          (activeStatus === "merged" && statusLower === "merged") ||
-          (activeStatus === "closed" && statusLower === "closed");
+      const filteredList = combinedAll.filter(
+        (pr: {
+          status?: string;
+          title?: string;
+          author?: string;
+          description?: string;
+          repo_name?: string;
+          id?: string | number;
+        }) => {
+          const statusLower = (pr.status || '').toLowerCase();
+          const matchesStatus =
+            activeStatus === 'all' ||
+            (activeStatus === 'open' && (statusLower === 'open' || statusLower === 'in_review')) ||
+            (activeStatus === 'merged' && statusLower === 'merged') ||
+            (activeStatus === 'closed' && statusLower === 'closed');
 
-        const matchesSearch =
-          !searchQuery ||
-          (pr.title && pr.title.toLowerCase().includes(searchQuery)) ||
-          (pr.author && pr.author.toLowerCase().includes(searchQuery)) ||
-          (pr.description &&
-            pr.description.toLowerCase().includes(searchQuery)) ||
-          (pr.repo_name && pr.repo_name.toLowerCase().includes(searchQuery)) ||
-          String(pr.id).includes(searchQuery);
+          const matchesSearch =
+            !searchQuery ||
+            (pr.title && pr.title.toLowerCase().includes(searchQuery)) ||
+            (pr.author && pr.author.toLowerCase().includes(searchQuery)) ||
+            (pr.description && pr.description.toLowerCase().includes(searchQuery)) ||
+            (pr.repo_name && pr.repo_name.toLowerCase().includes(searchQuery)) ||
+            String(pr.id).includes(searchQuery);
 
-        return matchesStatus && matchesSearch;
-      });
+          return matchesStatus && matchesSearch;
+        }
+      );
 
       const page = Math.max(1, paginationOptions?.page || 1);
       const limit = Math.max(1, paginationOptions?.limit || 15);
@@ -166,7 +164,7 @@ export class PRsQueryService {
 
       const sanitizedPageItems = await Promise.all(
         pageItems.map(async (p) => {
-          const itemRepo = p.repo_name || "local";
+          const itemRepo = p.repo_name || 'local';
           const govRules = prsStorageService.getGovernanceRules(itemRepo);
           const rawFiles = Array.isArray(p.files) ? p.files : [];
           return {
@@ -177,12 +175,12 @@ export class PRsQueryService {
             min_approvals: p.min_approvals || govRules.min_approvals,
             is_solo_mode: govRules.is_solo,
           };
-        }),
+        })
       );
 
       return {
         repo: activeRepo,
-        repo_name: "all",
+        repo_name: 'all',
         prs: sanitizedPageItems,
         count: sanitizedPageItems.length,
         total,
@@ -225,7 +223,7 @@ export class PRsQueryService {
       try {
         const ghRes = await callGitHubAPI(
           `/repos/${targetRepoObj.full_name}/pulls?state=all&per_page=50`,
-          cfg.token,
+          cfg.token
         );
         if (ghRes.statusCode === 200 && Array.isArray(ghRes.data)) {
           let modified = false;
@@ -248,14 +246,9 @@ export class PRsQueryService {
               (p) =>
                 (p.github_number && p.github_number === ghPR.number) ||
                 (p.github_id && p.github_id === ghPR.id) ||
-                (p.repo_name === repoName &&
-                  String(p.id) === String(ghPR.number)),
+                (p.repo_name === repoName && String(p.id) === String(ghPR.number))
             );
-            const status = ghPR.merged_at
-              ? "MERGED"
-              : ghPR.state === "closed"
-                ? "CLOSED"
-                : "OPEN";
+            const status = ghPR.merged_at ? 'MERGED' : ghPR.state === 'closed' ? 'CLOSED' : 'OPEN';
             if (existingIdx >= 0) {
               const existing = allPRs[existingIdx];
               if (existing.status !== status || !existing.html_url) {
@@ -272,20 +265,18 @@ export class PRsQueryService {
                 github_number: ghPR.number,
                 repo_name: repoName,
                 title: ghPR.title || `PR #${ghPR.number}`,
-                description: ghPR.body || "",
-                branch: ghPR.head?.ref || "",
-                target_branch: ghPR.base?.ref || "main",
+                description: ghPR.body || '',
+                branch: ghPR.head?.ref || '',
+                target_branch: ghPR.base?.ref || 'main',
                 status,
                 created_at: ghPR.created_at,
                 merged_at: ghPR.merged_at,
                 closed_at: ghPR.closed_at,
-                author: ghPR.user?.login
-                  ? `@${ghPR.user.login}`
-                  : "GitHub User",
+                author: ghPR.user?.login ? `@${ghPR.user.login}` : 'GitHub User',
                 approvals: [],
-                type: "docs",
-                layer: "Geral",
-                domain: "",
+                type: 'docs',
+                layer: 'Geral',
+                domain: '',
                 files: [],
                 html_url: ghPR.html_url,
               });
@@ -297,52 +288,51 @@ export class PRsQueryService {
           }
         }
       } catch (ghErr) {
-        console.warn("[PRsService] Aviso ao sincronizar PRs do GitHub:", ghErr);
+        console.warn('[PRsService] Aviso ao sincronizar PRs do GitHub:', ghErr);
       }
     }
 
     // 1. STRICT ISOLATION: Filter PRs belonging to this specific repository
     const repoPRs = allPRs.filter(
       (p: { repo_name?: string }) =>
-        p.repo_name === repoName || (!p.repo_name && repoName === "local"),
+        p.repo_name === repoName || (!p.repo_name && repoName === 'local')
     );
     const repoDir = prsStorageService.getRepoDir(repoName);
 
     // 2. INVARIANCE CHECK: Verify if branch HEAD changed externally and invalidate approvals accordingly (in parallel)
     const openPRsWithBranch = repoPRs.filter(
-      (pr: { status?: string; branch?: string }) => pr.status === "OPEN" && pr.branch,
+      (pr: { status?: string; branch?: string }) => pr.status === 'OPEN' && pr.branch
     );
     if (openPRsWithBranch.length > 0) {
       await Promise.all(
         openPRsWithBranch.map(async (pr) => {
           try {
-            const revRes = await executeGit(
-              ["rev-parse", assertBranchName(pr.branch)],
-              repoDir,
-            );
+            const revRes = await executeGit(['rev-parse', assertBranchName(pr.branch)], repoDir);
             if (revRes.success && revRes.stdout) {
               const currentHead = revRes.stdout.trim();
               if (!pr.head_sha) {
                 pr.head_sha = currentHead;
               } else if (pr.head_sha !== currentHead) {
                 prsLifecycleService.afterPRHeadChanged(repoName, pr, {
-                  actor: "Git (Sync / Push Externo)",
+                  actor: 'Git (Sync / Push Externo)',
                   newHead: currentHead,
                 });
               }
             }
           } catch {}
-        }),
+        })
       );
     }
 
     // 3. Fetch Git Commits on main as Official Revisions
     const gitCommits = await getGitLog(repoDir, 50);
     const existingHashes = new Set(
-      repoPRs.map((p: { commit_hash?: string; github_number?: number; id?: string | number }) => String(p.commit_hash || p.github_number || p.id)),
+      repoPRs.map((p: { commit_hash?: string; github_number?: number; id?: string | number }) =>
+        String(p.commit_hash || p.github_number || p.id)
+      )
     );
     const existingTitles = new Set(
-      repoPRs.map((p: { title?: string }) => (p.title || "").trim().toLowerCase()),
+      repoPRs.map((p: { title?: string }) => (p.title || '').trim().toLowerCase())
     );
 
     const commitRevisions: PRRecord[] = [];
@@ -350,7 +340,7 @@ export class PRsQueryService {
       if (
         existingHashes.has(c.hash) ||
         existingHashes.has(c.shortHash) ||
-        existingTitles.has((c.message || "").trim().toLowerCase())
+        existingTitles.has((c.message || '').trim().toLowerCase())
       ) {
         continue;
       }
@@ -363,37 +353,27 @@ export class PRsQueryService {
         repo_name: repoName,
         title: c.message,
         description: `Revisão oficial comitada diretamente na branch main em ${c.date}`,
-        branch: "main",
-        target_branch: "main",
-        status: "MERGED",
+        branch: 'main',
+        target_branch: 'main',
+        status: 'MERGED',
         created_at: c.date,
         merged_at: c.date,
-        author: c.author
-          ? c.author.startsWith("@")
-            ? c.author
-            : `@${c.author}`
-          : "Git Committer",
+        author: c.author ? (c.author.startsWith('@') ? c.author : `@${c.author}`) : 'Git Committer',
         approvals: [
           {
-            user: "Oficial (main)",
-            role: "Sistema Git",
+            user: 'Oficial (main)',
+            role: 'Sistema Git',
             timestamp: c.date,
             commit_hash: c.hash,
-            status: "APPROVED",
+            status: 'APPROVED',
           },
         ],
-        type: c.message.startsWith("feat")
-          ? "feat"
-          : c.message.startsWith("fix")
-            ? "fix"
-            : "docs",
-        layer: "Versão Oficial (main)",
-        domain: "",
+        type: c.message.startsWith('feat') ? 'feat' : c.message.startsWith('fix') ? 'fix' : 'docs',
+        layer: 'Versão Oficial (main)',
+        domain: '',
         is_direct_commit: true,
         files: [], // Preenchido sob demanda apenas para os itens da página atual
-        html_url: activeRepo?.html_url
-          ? `${activeRepo.html_url}/commit/${c.hash}`
-          : "",
+        html_url: activeRepo?.html_url ? `${activeRepo.html_url}/commit/${c.hash}` : '',
       });
     }
 
@@ -408,39 +388,45 @@ export class PRsQueryService {
     // 5. Global counts for filters (before search/status pagination)
     const countAll = combinedAll.length;
     const countOpen = combinedAll.filter((p: { status?: string }) => {
-      const s = (p.status || "").toLowerCase();
-      return s === "open" || s === "in_review";
+      const s = (p.status || '').toLowerCase();
+      return s === 'open' || s === 'in_review';
     }).length;
     const countMerged = combinedAll.filter(
-      (p: { status?: string }) => (p.status || "").toLowerCase() === "merged",
+      (p: { status?: string }) => (p.status || '').toLowerCase() === 'merged'
     ).length;
     const countClosed = combinedAll.filter(
-      (p: { status?: string }) => (p.status || "").toLowerCase() === "closed",
+      (p: { status?: string }) => (p.status || '').toLowerCase() === 'closed'
     ).length;
 
     // 6. Filter by Status & Search Query
-    const activeStatus = (paginationOptions?.status || "all").toLowerCase();
-    const searchQuery = (paginationOptions?.search || "").toLowerCase().trim();
+    const activeStatus = (paginationOptions?.status || 'all').toLowerCase();
+    const searchQuery = (paginationOptions?.search || '').toLowerCase().trim();
 
-    const filteredList = combinedAll.filter((pr: { status?: string; title?: string; author?: string; description?: string; id?: string | number }) => {
-      const statusLower = (pr.status || "").toLowerCase();
-      const matchesStatus =
-        activeStatus === "all" ||
-        (activeStatus === "open" &&
-          (statusLower === "open" || statusLower === "in_review")) ||
-        (activeStatus === "merged" && statusLower === "merged") ||
-        (activeStatus === "closed" && statusLower === "closed");
+    const filteredList = combinedAll.filter(
+      (pr: {
+        status?: string;
+        title?: string;
+        author?: string;
+        description?: string;
+        id?: string | number;
+      }) => {
+        const statusLower = (pr.status || '').toLowerCase();
+        const matchesStatus =
+          activeStatus === 'all' ||
+          (activeStatus === 'open' && (statusLower === 'open' || statusLower === 'in_review')) ||
+          (activeStatus === 'merged' && statusLower === 'merged') ||
+          (activeStatus === 'closed' && statusLower === 'closed');
 
-      const matchesSearch =
-        !searchQuery ||
-        (pr.title && pr.title.toLowerCase().includes(searchQuery)) ||
-        (pr.author && pr.author.toLowerCase().includes(searchQuery)) ||
-        (pr.description &&
-          pr.description.toLowerCase().includes(searchQuery)) ||
-        String(pr.id).includes(searchQuery);
+        const matchesSearch =
+          !searchQuery ||
+          (pr.title && pr.title.toLowerCase().includes(searchQuery)) ||
+          (pr.author && pr.author.toLowerCase().includes(searchQuery)) ||
+          (pr.description && pr.description.toLowerCase().includes(searchQuery)) ||
+          String(pr.id).includes(searchQuery);
 
-      return matchesStatus && matchesSearch;
-    });
+        return matchesStatus && matchesSearch;
+      }
+    );
 
     // 7. Pagination slice (Sempre paginado para máxima performance e proteção contra travamentos)
     const page = Math.max(1, paginationOptions?.page || 1);
@@ -463,20 +449,15 @@ export class PRsQueryService {
           } else {
             try {
               const numStatRes = await executeGit(
-                [
-                  "show",
-                  "--numstat",
-                  "--pretty=",
-                  assertCommitish(p.commit_hash),
-                ],
-                repoDir,
+                ['show', '--numstat', '--pretty=', assertCommitish(p.commit_hash)],
+                repoDir
               );
               if (numStatRes.success && numStatRes.stdout) {
                 rawFiles = numStatRes.stdout
-                  .split("\n")
+                  .split('\n')
                   .filter(Boolean)
                   .map((line): PRFileItem | null => {
-                    const parts = line.split("\t");
+                    const parts = line.split('\t');
                     if (parts.length >= 3) {
                       const additions = parseInt(parts[0], 10) || 0;
                       const deletions = parseInt(parts[1], 10) || 0;
@@ -485,10 +466,10 @@ export class PRsQueryService {
                         path: filePath,
                         type:
                           additions > 0 && deletions === 0
-                            ? "ADDED"
+                            ? 'ADDED'
                             : deletions > 0 && additions === 0
-                              ? "DELETED"
-                              : "MODIFIED",
+                              ? 'DELETED'
+                              : 'MODIFIED',
                         additions,
                         deletions,
                         is_encrypted: false,
@@ -509,21 +490,20 @@ export class PRsQueryService {
 
         const sanitizedFiles = await Promise.all(
           filesToProcess.map(async (f) => {
-            const rawPath = f.path || "";
-            const branchOrCommit =
-              p.head_sha || p.commit_hash || p.branch || "HEAD";
+            const rawPath = f.path || '';
+            const branchOrCommit = p.head_sha || p.commit_hash || p.branch || 'HEAD';
             const clearance = await prSecurityService.resolveDocClearance(
               repoName,
               login,
               rawPath,
-              branchOrCommit,
+              branchOrCommit
             );
 
             if (!clearance.allowed) {
               return {
                 path: prSecurityService.maskPath(rawPath),
                 original_path_masked: true,
-                type: f.type || "MODIFIED",
+                type: f.type || 'MODIFIED',
                 additions: 0,
                 deletions: 0,
                 restricted: true,
@@ -533,13 +513,13 @@ export class PRsQueryService {
 
             return {
               path: rawPath,
-              type: f.type || "MODIFIED",
+              type: f.type || 'MODIFIED',
               additions: f.additions || 0,
               deletions: f.deletions || 0,
               restricted: false,
               is_encrypted: false,
             };
-          }),
+          })
         );
 
         return {
@@ -550,7 +530,7 @@ export class PRsQueryService {
           min_approvals: p.min_approvals || govRules.min_approvals,
           is_solo_mode: govRules.is_solo,
         };
-      }),
+      })
     );
 
     return {
@@ -583,13 +563,13 @@ export class PRsQueryService {
     filePath: string,
     commitHash?: string,
     prId?: string | number,
-    userLogin?: string,
+    userLogin?: string
   ) {
     const cfg = loadConfig();
-    const login = userLogin || cfg.user?.login || "local_user";
+    const login = userLogin || cfg.user?.login || 'local_user';
 
     let pr: PRRecord | null = null;
-    let effectiveRepo = repoName || cfg.active_repo?.name || "local";
+    let effectiveRepo = repoName || cfg.active_repo?.name || 'local';
     if (prId) {
       const foundData = prsStorageService.findPRAcrossRepos(prId, repoName);
       if (foundData) {
@@ -598,52 +578,52 @@ export class PRsQueryService {
       }
     }
 
-    const branchOrHead = commitHash || pr?.head_sha || pr?.branch || "HEAD";
+    const branchOrHead = commitHash || pr?.head_sha || pr?.branch || 'HEAD';
     const clearance = await prSecurityService.resolveDocClearance(
       effectiveRepo,
       login,
       filePath,
-      branchOrHead,
+      branchOrHead
     );
 
     if (!clearance.allowed) {
       return {
         restricted: true,
-        diff: "",
-        old_content: "",
-        new_content: "",
-        error: "DOCUMENTO_RESTRITO",
+        diff: '',
+        old_content: '',
+        new_content: '',
+        error: 'DOCUMENTO_RESTRITO',
         message:
-          "Você não possui permissão de segurança para visualizar as alterações deste documento.",
+          'Você não possui permissão de segurança para visualizar as alterações deste documento.',
       };
     }
 
-    let oldContent = "";
-    let newContent = "";
+    let oldContent = '';
+    let newContent = '';
 
     if (pr) {
-      const baseRef = pr.base_sha || pr.target_branch || "main";
+      const baseRef = pr.base_sha || pr.target_branch || 'main';
       const headRef = pr.head_sha || pr.branch || branchOrHead;
       oldContent = await prSecurityService
         .readPlainAtRef(effectiveRepo, baseRef, filePath, login)
-        .catch(() => "");
+        .catch(() => '');
       newContent = await prSecurityService
         .readPlainAtRef(effectiveRepo, headRef, filePath, login)
-        .catch(() => "");
+        .catch(() => '');
     } else if (commitHash) {
       newContent = await prSecurityService
         .readPlainAtRef(effectiveRepo, commitHash, filePath, login)
-        .catch(() => "");
+        .catch(() => '');
       oldContent = await prSecurityService
         .readPlainAtRef(effectiveRepo, `${commitHash}~1`, filePath, login)
-        .catch(() => "");
+        .catch(() => '');
     }
 
     const diffData = computeDiff(oldContent, newContent, filePath);
 
     return {
       restricted: false,
-      diff: diffData.diff_text || "",
+      diff: diffData.diff_text || '',
       old_content: oldContent,
       new_content: newContent,
       additions: diffData.additions,
@@ -655,10 +635,10 @@ export class PRsQueryService {
     repoName: string,
     prId: number | string,
     filePath: string,
-    userLogin?: string,
+    userLogin?: string
   ) {
     const cfg = loadConfig();
-    const login = userLogin || cfg.user?.login || "local_user";
+    const login = userLogin || cfg.user?.login || 'local_user';
     const foundData = prsStorageService.findPRAcrossRepos(prId, repoName);
 
     if (!foundData) {
@@ -671,11 +651,11 @@ export class PRsQueryService {
       effectiveRepo,
       login,
       filePath,
-      pr.branch,
+      pr.branch
     );
     if (!clearance.allowed) {
       throw new Error(
-        `Acesso negado: Você não possui autorização para abrir o documento confidencial '${filePath}'.`,
+        `Acesso negado: Você não possui autorização para abrir o documento confidencial '${filePath}'.`
       );
     }
 
@@ -683,13 +663,13 @@ export class PRsQueryService {
       effectiveRepo,
       pr.branch,
       filePath,
-      login,
+      login
     );
 
     return {
       pr_id: pr.id,
       branch: pr.branch,
-      head_sha: pr.head_sha || "",
+      head_sha: pr.head_sha || '',
       filePath,
       content,
     };

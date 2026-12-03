@@ -1,6 +1,6 @@
-import React from "react";
-import type { VersionNode } from "../../types";
-import { Badge, Button } from "../ui";
+import React from 'react';
+import type { VersionNode } from '../../types';
+import { Badge, Button } from '../ui';
 
 export interface VersionGraphRendererProps {
   nodes: VersionNode[];
@@ -23,7 +23,7 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
 }) => {
   if (!nodes || nodes.length === 0) {
     return (
-      <div style={{ padding: "32px", textAlign: "center", color: "var(--text-secondary)" }}>
+      <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-secondary)' }}>
         Nenhuma versão encontrada no repositório.
       </div>
     );
@@ -37,10 +37,10 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        flexDirection: "column",
-        width: "100%",
-        gap: "4px",
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        gap: '4px',
       }}
     >
       {nodes.map((node, index) => {
@@ -49,11 +49,11 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
         const cx = isMain ? MAIN_X : BRANCH_X;
 
         // Cor do nó
-        let nodeColor = "var(--color-primary, #2563eb)";
-        if (node.type === "proposal") {
-          nodeColor = "#f59e0b"; // âmbar para propostas em revisão
-        } else if (node.type === "draft") {
-          nodeColor = "#8b5cf6"; // violeta para rascunhos locais
+        let nodeColor = 'var(--color-primary, #2563eb)';
+        if (node.type === 'proposal') {
+          nodeColor = '#f59e0b'; // âmbar para propostas em revisão
+        } else if (node.type === 'draft') {
+          nodeColor = '#8b5cf6'; // violeta para rascunhos locais
         }
 
         return (
@@ -61,34 +61,30 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
             key={node.name}
             onClick={() => onSelectNode?.(node)}
             style={{
-              display: "flex",
-              alignItems: "stretch",
+              display: 'flex',
+              alignItems: 'stretch',
               minHeight: `${ROW_HEIGHT}px`,
               border: node.isCurrent
-                ? "1px solid var(--color-primary, #2563eb)"
-                : "1px solid var(--border-color)",
-              borderRadius: "8px",
+                ? '1px solid var(--color-primary, #2563eb)'
+                : '1px solid var(--border-color)',
+              borderRadius: '8px',
               background: node.isCurrent
-                ? "var(--color-primary-subtle, rgba(37, 99, 235, 0.04))"
-                : "var(--bg-surface)",
-              transition: "all 0.15s ease",
+                ? 'var(--color-primary-subtle, rgba(37, 99, 235, 0.04))'
+                : 'var(--bg-surface)',
+              transition: 'all 0.15s ease',
             }}
           >
             {/* Coluna Visual do Grafo (SVG) */}
             <div
               style={{
                 width: `${SVG_WIDTH}px`,
-                position: "relative",
+                position: 'relative',
                 flexShrink: 0,
-                display: "flex",
-                justifyContent: "center",
+                display: 'flex',
+                justifyContent: 'center',
               }}
             >
-              <svg
-                width={SVG_WIDTH}
-                height={ROW_HEIGHT}
-                style={{ overflow: "visible" }}
-              >
+              <svg width={SVG_WIDTH} height={ROW_HEIGHT} style={{ overflow: 'visible' }}>
                 {/* Linha vertical contínua da Principal */}
                 <line
                   x1={MAIN_X}
@@ -107,7 +103,7 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
                     fill="none"
                     stroke={nodeColor}
                     strokeWidth="2.5"
-                    strokeDasharray={node.type === "draft" ? "4 3" : undefined}
+                    strokeDasharray={node.type === 'draft' ? '4 3' : undefined}
                   />
                 )}
 
@@ -139,23 +135,35 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
             {/* Coluna de Informações e Ações da Versão */}
             <div
               style={{
-                display: "flex",
+                display: 'flex',
                 flex: 1,
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "12px 16px",
-                flexWrap: "wrap",
-                gap: "12px",
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '12px 16px',
+                flexWrap: 'wrap',
+                gap: '12px',
               }}
             >
               {/* Detalhes da Versão */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "240px", flex: 1 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-heading)" }}>
-                    {isMain ? "Versão Oficial" : (node.displayName || node.proposal?.title || node.name)}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                  minWidth: '240px',
+                  flex: 1,
+                }}
+              >
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
+                >
+                  <span style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-heading)' }}>
+                    {isMain
+                      ? 'Versão Oficial'
+                      : node.displayName || node.proposal?.title || node.name}
                   </span>
                   {!isMain && node.displayName && node.displayName !== node.name && (
-                    <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
+                    <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                       ({node.name})
                     </span>
                   )}
@@ -168,11 +176,9 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
                   )}
 
                   {node.proposal && (
-                    <Badge
-                      variant={node.proposal.status === "OPEN" ? "warning" : "info"}
-                      size="sm"
-                    >
-                      Proposta #{node.proposal.id} · {node.proposal.status === "OPEN" ? "Em revisão" : node.proposal.status}
+                    <Badge variant={node.proposal.status === 'OPEN' ? 'warning' : 'info'} size="sm">
+                      Proposta #{node.proposal.id} ·{' '}
+                      {node.proposal.status === 'OPEN' ? 'Em revisão' : node.proposal.status}
                     </Badge>
                   )}
 
@@ -185,12 +191,12 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
                   {node.isCurrent && (
                     <span
                       style={{
-                        fontSize: "11px",
+                        fontSize: '11px',
                         fontWeight: 600,
-                        padding: "2px 8px",
-                        borderRadius: "9999px",
-                        background: "rgba(37, 99, 235, 0.12)",
-                        color: "var(--color-primary, #2563eb)",
+                        padding: '2px 8px',
+                        borderRadius: '9999px',
+                        background: 'rgba(37, 99, 235, 0.12)',
+                        color: 'var(--color-primary, #2563eb)',
                       }}
                     >
                       Você está aqui
@@ -199,9 +205,18 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
                 </div>
 
                 {/* Resumo do Último Marco e Proposta */}
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--text-secondary)", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '12px',
+                    color: 'var(--text-secondary)',
+                    flexWrap: 'wrap',
+                  }}
+                >
                   {node.proposal?.title && (
-                    <span style={{ fontWeight: 500, color: "var(--text-primary)" }}>
+                    <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
                       {node.proposal.title}
                     </span>
                   )}
@@ -213,15 +228,16 @@ export const VersionGraphRenderer: React.FC<VersionGraphRendererProps> = ({
                   )}
 
                   {!isMain && (node.ahead > 0 || node.behind > 0) && (
-                    <span style={{ fontFamily: "monospace", fontSize: "11px" }}>
-                      ({node.ahead > 0 ? `+${node.ahead}` : ""}{node.behind > 0 ? ` -${node.behind}` : ""})
+                    <span style={{ fontFamily: 'monospace', fontSize: '11px' }}>
+                      ({node.ahead > 0 ? `+${node.ahead}` : ''}
+                      {node.behind > 0 ? ` -${node.behind}` : ''})
                     </span>
                   )}
                 </div>
               </div>
 
               {/* Botões de Ação Direta */}
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                 {node.proposal && onEditProposal && (
                   <Button
                     variant="outline"

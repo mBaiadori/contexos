@@ -5,7 +5,8 @@ import { loadConfig } from '../../../config/storage.js';
 export class AiContextualProvider implements ITranslationProvider {
   id = 'ai-contextual';
   name = 'IA Contextual & Semântica (LLM)';
-  description = 'Tradução profunda adaptada ao contexto de engenharia de software com alinhamento terminológico.';
+  description =
+    'Tradução profunda adaptada ao contexto de engenharia de software com alinhamento terminológico.';
   isLocal = false;
 
   async translate(markdownContent: string, options: TranslationOptions): Promise<string> {
@@ -16,11 +17,12 @@ export class AiContextualProvider implements ITranslationProvider {
     const sourceLang = options.sourceLang || 'Português (pt-BR)';
     const targetLang = options.targetLang;
 
-    const glossarySection = options.glossary && Object.keys(options.glossary).length > 0
-      ? `\nGLOSSÁRIO TÉCNICO OBRIGATÓRIO:\n${Object.entries(options.glossary)
-          .map(([term, desc]) => `- "${term}": ${desc}`)
-          .join('\n')}\n`
-      : '';
+    const glossarySection =
+      options.glossary && Object.keys(options.glossary).length > 0
+        ? `\nGLOSSÁRIO TÉCNICO OBRIGATÓRIO:\n${Object.entries(options.glossary)
+            .map(([term, desc]) => `- "${term}": ${desc}`)
+            .join('\n')}\n`
+        : '';
 
     const systemPrompt = `Você é um tradutor técnico sênior e especialista em documentação de software e arquitetura.
 Sua missão é traduzir com máxima fidelidade o documento Markdown de "${sourceLang}" para "${targetLang}".
@@ -69,7 +71,9 @@ IMPORTANTE: Retorne EXCLUSIVAMENTE o documento Markdown traduzido, sem introduç
       return rawReply;
     } catch (err) {
       console.error('[AiContextualProvider] Erro ao traduzir via IA:', err);
-      throw new Error(`Falha na tradução via IA: ${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(
+        `Falha na tradução via IA: ${err instanceof Error ? err.message : String(err)}`
+      );
     }
   }
 }

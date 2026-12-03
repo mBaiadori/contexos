@@ -1,1 +1,1 @@
-export { DictionarySubView, default } from "./dictionary";
+export { DictionarySubView, default } from './dictionary';

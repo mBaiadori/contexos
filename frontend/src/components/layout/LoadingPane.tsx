@@ -15,7 +15,7 @@ export const LoadingPane: React.FC<LoadingPaneProps> = ({ message = 'Carregando 
         height: '100%',
         width: '100%',
         padding: '32px',
-        color: 'var(--text-muted, #888)'
+        color: 'var(--text-muted, #888)',
       }}
     >
       <Spinner size="md" message={message} />

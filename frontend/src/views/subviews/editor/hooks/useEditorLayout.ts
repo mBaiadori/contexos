@@ -1,9 +1,5 @@
 import { useState, useRef } from 'react';
-import {
-  TREE_WIDTH_STORAGE_KEY,
-  TREE_COLLAPSED_STORAGE_KEY,
-  DEFAULT_TREE_WIDTH,
-} from '../types';
+import { TREE_WIDTH_STORAGE_KEY, TREE_COLLAPSED_STORAGE_KEY, DEFAULT_TREE_WIDTH } from '../types';
 
 export function useEditorLayout() {
   const [isTreeCollapsed, setIsTreeCollapsed] = useState<boolean>(() => {

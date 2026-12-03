@@ -1,15 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useAI } from "../../context/AIContext";
-import { API } from "../../services/api";
-import { SelectDropdown, type SelectOption } from "../common/SelectDropdown";
-import {
-  Modal,
-  Button,
-  FormField,
-  Input,
-  Badge,
-  AlertBanner,
-} from "../ui";
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useAI } from '../../context/AIContext';
+import { API } from '../../services/api';
+import { SelectDropdown, type SelectOption } from '../common/SelectDropdown';
+import { Modal, Button, FormField, Input, Badge, AlertBanner } from '../ui';
 import {
   RefreshCw,
   Edit2,
@@ -20,9 +13,9 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
-} from "lucide-react";
+} from 'lucide-react';
 
-type ConnectionTab = "cli" | "api";
+type ConnectionTab = 'cli' | 'api';
 
 interface DetectedProvider {
   id: string;
@@ -36,66 +29,66 @@ interface DetectedProvider {
 
 const CLI_OPTIONS = [
   {
-    id: "antigravity",
-    name: "Antigravity CLI",
-    command: "agy",
-    badge: "Testado",
-    desc: "Usa o agente e harness do Antigravity instalados no computador.",
-    installUrl: "https://antigravity.google",
-    authHint: "Se já instalou, autentique no terminal antes de usar.",
+    id: 'antigravity',
+    name: 'Antigravity CLI',
+    command: 'agy',
+    badge: 'Testado',
+    desc: 'Usa o agente e harness do Antigravity instalados no computador.',
+    installUrl: 'https://antigravity.google',
+    authHint: 'Se já instalou, autentique no terminal antes de usar.',
   },
   {
-    id: "claude-code",
-    name: "Claude Code CLI",
-    command: "claude",
-    badge: "CLI",
-    desc: "Usa o agente oficial Claude Code instalado no computador.",
-    installUrl: "https://docs.anthropic.com/en/docs/claude-code/overview",
-    authHint: "Execute `claude` no terminal para concluir o login.",
+    id: 'claude-code',
+    name: 'Claude Code CLI',
+    command: 'claude',
+    badge: 'CLI',
+    desc: 'Usa o agente oficial Claude Code instalado no computador.',
+    installUrl: 'https://docs.anthropic.com/en/docs/claude-code/overview',
+    authHint: 'Execute `claude` no terminal para concluir o login.',
   },
 ];
 
 const API_PROVIDERS = [
   {
-    id: "gemini",
-    name: "Google Gemini",
-    desc: "Flash & Pro",
+    id: 'gemini',
+    name: 'Google Gemini',
+    desc: 'Flash & Pro',
     needsKey: true,
     hasEndpoint: false,
-    keyUrl: "https://aistudio.google.com/apikey",
+    keyUrl: 'https://aistudio.google.com/apikey',
   },
   {
-    id: "openai",
-    name: "OpenAI",
-    desc: "GPT-4o & o-series",
+    id: 'openai',
+    name: 'OpenAI',
+    desc: 'GPT-4o & o-series',
     needsKey: true,
     hasEndpoint: false,
-    keyUrl: "https://platform.openai.com/api-keys",
+    keyUrl: 'https://platform.openai.com/api-keys',
   },
   {
-    id: "anthropic",
-    name: "Anthropic Claude",
-    desc: "Claude Sonnet & Opus",
+    id: 'anthropic',
+    name: 'Anthropic Claude',
+    desc: 'Claude Sonnet & Opus',
     needsKey: true,
     hasEndpoint: false,
-    keyUrl: "https://console.anthropic.com/settings/keys",
+    keyUrl: 'https://console.anthropic.com/settings/keys',
   },
   {
-    id: "deepseek",
-    name: "DeepSeek API",
-    desc: "DeepSeek Chat & R1",
+    id: 'deepseek',
+    name: 'DeepSeek API',
+    desc: 'DeepSeek Chat & R1',
     needsKey: true,
     hasEndpoint: false,
-    keyUrl: "https://platform.deepseek.com/api_keys",
+    keyUrl: 'https://platform.deepseek.com/api_keys',
   },
   {
-    id: "local",
-    name: "Ollama Local",
-    desc: "Offline & Sem Chave",
+    id: 'local',
+    name: 'Ollama Local',
+    desc: 'Offline & Sem Chave',
     needsKey: false,
     hasEndpoint: true,
-    defaultEndpoint: "http://localhost:11434/v1",
-    keyUrl: "https://ollama.com",
+    defaultEndpoint: 'http://localhost:11434/v1',
+    keyUrl: 'https://ollama.com',
   },
 ];
 
@@ -115,17 +108,17 @@ export const AISettingsModal: React.FC = () => {
     setActiveProviderId,
   } = useAI();
 
-  const [activeTab, setActiveTab] = useState<ConnectionTab>("cli");
-  const [selectedHarness, setSelectedHarness] = useState<string>("antigravity");
-  const [antigravityCliPath, setAntigravityCliPath] = useState("");
-  const [claudeCliPath, setClaudeCliPath] = useState("");
+  const [activeTab, setActiveTab] = useState<ConnectionTab>('cli');
+  const [selectedHarness, setSelectedHarness] = useState<string>('antigravity');
+  const [antigravityCliPath, setAntigravityCliPath] = useState('');
+  const [claudeCliPath, setClaudeCliPath] = useState('');
   const [detectedProviders, setDetectedProviders] = useState<DetectedProvider[]>([]);
   const [isCheckingCli, setIsCheckingCli] = useState(false);
 
-  const [selectedProvider, setSelectedProvider] = useState("gemini");
-  const [model, setModel] = useState("gemini-2.5-flash");
-  const [apiKey, setApiKey] = useState("");
-  const [endpoint, setEndpoint] = useState("");
+  const [selectedProvider, setSelectedProvider] = useState('gemini');
+  const [model, setModel] = useState('gemini-2.5-flash');
+  const [apiKey, setApiKey] = useState('');
+  const [endpoint, setEndpoint] = useState('');
   const [modelsList, setModelsList] = useState<DetailedModelItem[]>([]);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
   const [isDynamicList, setIsDynamicList] = useState(false);
@@ -133,7 +126,7 @@ export const AISettingsModal: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     text: string;
-    type: "success" | "error" | "info";
+    type: 'success' | 'error' | 'info';
   } | null>(null);
 
   const checkCliProviders = useCallback(async () => {
@@ -144,7 +137,7 @@ export const AISettingsModal: React.FC = () => {
         setDetectedProviders(res.data.providers);
       }
     } catch (err) {
-      console.warn("[AISettingsModal] Erro ao detectar CLIs:", err);
+      console.warn('[AISettingsModal] Erro ao detectar CLIs:', err);
     } finally {
       setIsCheckingCli(false);
     }
@@ -156,28 +149,26 @@ export const AISettingsModal: React.FC = () => {
     setStatusMessage(null);
     checkCliProviders();
 
-    const currentHarness =
-      activeProviderId || aiSettings?.default_provider || "antigravity";
-    if (currentHarness === "direct-api") {
-      setActiveTab("api");
+    const currentHarness = activeProviderId || aiSettings?.default_provider || 'antigravity';
+    if (currentHarness === 'direct-api') {
+      setActiveTab('api');
     } else {
-      setActiveTab("cli");
+      setActiveTab('cli');
       setSelectedHarness(currentHarness);
     }
 
     if (aiSettings) {
-      const activeProv =
-        aiSettings.active_provider || aiSettings.provider || "gemini";
+      const activeProv = aiSettings.active_provider || aiSettings.provider || 'gemini';
       setSelectedProvider(activeProv);
       setModel(
         aiSettings.active_model ||
           aiSettings.model ||
-          (activeProv === "gemini" ? "gemini-2.5-flash" : "gpt-4o"),
+          (activeProv === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o')
       );
-      setAntigravityCliPath(aiSettings.antigravity_cli_path || "");
-      setClaudeCliPath(aiSettings.claude_cli_path || "");
+      setAntigravityCliPath(aiSettings.antigravity_cli_path || '');
+      setClaudeCliPath(aiSettings.claude_cli_path || '');
       const prov = aiSettings.providers?.[activeProv];
-      setEndpoint(prov?.custom_endpoint || aiSettings.custom_endpoint || "");
+      setEndpoint(prov?.custom_endpoint || aiSettings.custom_endpoint || '');
     }
   }, [aiSettings, activeProviderId, isSettingsModalOpen, checkCliProviders]);
 
@@ -197,7 +188,7 @@ export const AISettingsModal: React.FC = () => {
             items = res.data.detailedModels;
           } else if (res.data.models && res.data.models.length > 0) {
             items = res.data.models.map((m: string | DetailedModelItem) =>
-              typeof m === "string" ? { id: m, name: m } : m,
+              typeof m === 'string' ? { id: m, name: m } : m
             );
           }
 
@@ -211,52 +202,45 @@ export const AISettingsModal: React.FC = () => {
           }
         }
       } catch (err) {
-        console.warn("[AISettingsModal] Erro ao buscar modelos:", err);
+        console.warn('[AISettingsModal] Erro ao buscar modelos:', err);
       } finally {
         setIsLoadingModels(false);
       }
     },
-    [apiKey, endpoint, model],
+    [apiKey, endpoint, model]
   );
 
   useEffect(() => {
-    if (isSettingsModalOpen && activeTab === "api") {
+    if (isSettingsModalOpen && activeTab === 'api') {
       fetchModelsForProvider(selectedProvider);
     }
   }, [selectedProvider, isSettingsModalOpen, activeTab]);
 
   const selectOptions: SelectOption[] = useMemo(() => {
     if (modelsList.length === 0) {
-      return [
-        { value: model, label: model, description: "Modelo ativo selecionado" },
-      ];
+      return [{ value: model, label: model, description: 'Modelo ativo selecionado' }];
     }
 
     return modelsList.map((m) => {
       let badge: string | undefined;
-      let badgeType:
-        | "primary"
-        | "success"
-        | "warning"
-        | "neutral"
-        | "info" = "primary";
+      let badgeType: 'primary' | 'success' | 'warning' | 'neutral' | 'info' = 'primary';
 
-      if (m.id.includes("pro")) {
-        badge = "Pro";
-        badgeType = "warning";
-      } else if (m.id.includes("flash")) {
-        badge = "Flash";
-        badgeType = "success";
-      } else if (m.id.includes("reason") || m.id.includes("r1")) {
-        badge = "Reasoner";
-        badgeType = "info";
+      if (m.id.includes('pro')) {
+        badge = 'Pro';
+        badgeType = 'warning';
+      } else if (m.id.includes('flash')) {
+        badge = 'Flash';
+        badgeType = 'success';
+      } else if (m.id.includes('reason') || m.id.includes('r1')) {
+        badge = 'Reasoner';
+        badgeType = 'info';
       }
 
       return {
         value: m.id,
         label: m.name !== m.id ? m.name : m.id,
         description: m.description || m.id,
-        icon: "smart_toy",
+        icon: 'smart_toy',
         badge,
         badgeType,
       };
@@ -272,8 +256,7 @@ export const AISettingsModal: React.FC = () => {
     setIsSaving(true);
     setStatusMessage(null);
 
-    const targetDefaultProvider =
-      activeTab === "cli" ? selectedHarness : "direct-api";
+    const targetDefaultProvider = activeTab === 'cli' ? selectedHarness : 'direct-api';
 
     const success = await saveAISettings(
       selectedProvider,
@@ -284,26 +267,23 @@ export const AISettingsModal: React.FC = () => {
         default_provider: targetDefaultProvider,
         antigravity_cli_path: antigravityCliPath || undefined,
         claude_cli_path: claudeCliPath || undefined,
-      },
+      }
     );
 
     setIsSaving(false);
     if (success) {
       setActiveProviderId(targetDefaultProvider);
       setStatusMessage({
-        text:
-          activeTab === "cli"
-            ? "Conexão com CLI ativada!"
-            : "Chave de API e modelo salvos!",
-        type: "success",
+        text: activeTab === 'cli' ? 'Conexão com CLI ativada!' : 'Chave de API e modelo salvos!',
+        type: 'success',
       });
       setTimeout(() => {
         closeSettingsModal();
       }, 600);
     } else {
       setStatusMessage({
-        text: "Erro ao salvar configurações.",
-        type: "error",
+        text: 'Erro ao salvar configurações.',
+        type: 'error',
       });
     }
   };
@@ -315,8 +295,8 @@ export const AISettingsModal: React.FC = () => {
         onClose={closeSettingsModal}
         size="lg"
         title={
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Cpu size={20} style={{ color: "#10b981" }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Cpu size={20} style={{ color: '#10b981' }} />
             <span>Conectar IA do Copilot</span>
           </div>
         }
@@ -324,63 +304,55 @@ export const AISettingsModal: React.FC = () => {
         footer={
           <div
             style={{
-              display: "flex",
+              display: 'flex',
               gap: 8,
-              justifyContent: "flex-end",
-              width: "100%",
+              justifyContent: 'flex-end',
+              width: '100%',
             }}
           >
             <Button variant="secondary" size="sm" onClick={closeSettingsModal}>
               Cancelar
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSave}
-              isLoading={isSaving}
-            >
+            <Button variant="primary" size="sm" onClick={handleSave} isLoading={isSaving}>
               Salvar & Ativar
             </Button>
           </div>
         }
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Seletor de Modo: CLI vs API Key */}
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
               gap: 8,
               padding: 4,
               borderRadius: 10,
-              background: "var(--md-sys-color-surface-container, #f1f5f9)",
-              border: "1px solid var(--md-sys-color-outline-variant, #e2e8f0)",
+              background: 'var(--md-sys-color-surface-container, #f1f5f9)',
+              border: '1px solid var(--md-sys-color-outline-variant, #e2e8f0)',
             }}
           >
             <button
               type="button"
-              onClick={() => setActiveTab("cli")}
+              onClick={() => setActiveTab('cli')}
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 gap: 6,
-                padding: "8px 12px",
+                padding: '8px 12px',
                 borderRadius: 8,
-                border: "none",
-                cursor: "pointer",
-                fontSize: "13px",
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '13px',
                 fontWeight: 600,
                 background:
-                  activeTab === "cli"
-                    ? "var(--md-sys-color-surface, #ffffff)"
-                    : "transparent",
+                  activeTab === 'cli' ? 'var(--md-sys-color-surface, #ffffff)' : 'transparent',
                 color:
-                  activeTab === "cli"
-                    ? "var(--md-sys-color-primary, #0f172a)"
-                    : "var(--md-sys-color-on-surface-variant, #64748b)",
-                boxShadow:
-                  activeTab === "cli" ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
+                  activeTab === 'cli'
+                    ? 'var(--md-sys-color-primary, #0f172a)'
+                    : 'var(--md-sys-color-on-surface-variant, #64748b)',
+                boxShadow: activeTab === 'cli' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
               }}
             >
               <Terminal size={15} />
@@ -388,28 +360,25 @@ export const AISettingsModal: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("api")}
+              onClick={() => setActiveTab('api')}
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 gap: 6,
-                padding: "8px 12px",
+                padding: '8px 12px',
                 borderRadius: 8,
-                border: "none",
-                cursor: "pointer",
-                fontSize: "13px",
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '13px',
                 fontWeight: 600,
                 background:
-                  activeTab === "api"
-                    ? "var(--md-sys-color-surface, #ffffff)"
-                    : "transparent",
+                  activeTab === 'api' ? 'var(--md-sys-color-surface, #ffffff)' : 'transparent',
                 color:
-                  activeTab === "api"
-                    ? "var(--md-sys-color-primary, #0f172a)"
-                    : "var(--md-sys-color-on-surface-variant, #64748b)",
-                boxShadow:
-                  activeTab === "api" ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
+                  activeTab === 'api'
+                    ? 'var(--md-sys-color-primary, #0f172a)'
+                    : 'var(--md-sys-color-on-surface-variant, #64748b)',
+                boxShadow: activeTab === 'api' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
               }}
             >
               <KeyRound size={15} />
@@ -417,20 +386,20 @@ export const AISettingsModal: React.FC = () => {
             </button>
           </div>
 
-          {activeTab === "cli" ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {activeTab === 'cli' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 8,
                 }}
               >
                 <span
                   style={{
-                    fontSize: "12px",
-                    color: "var(--md-sys-color-on-surface-variant, #64748b)",
+                    fontSize: '12px',
+                    color: 'var(--md-sys-color-on-surface-variant, #64748b)',
                   }}
                 >
                   Conecte-se às CLIs instaladas para aproveitar agentes e harness dedicados.
@@ -441,18 +410,13 @@ export const AISettingsModal: React.FC = () => {
                   size="sm"
                   onClick={checkCliProviders}
                   disabled={isCheckingCli}
-                  leftIcon={
-                    <RefreshCw
-                      size={13}
-                      className={isCheckingCli ? "spinning" : ""}
-                    />
-                  }
+                  leftIcon={<RefreshCw size={13} className={isCheckingCli ? 'spinning' : ''} />}
                 >
-                  {isCheckingCli ? "Verificando..." : "Verificar"}
+                  {isCheckingCli ? 'Verificando...' : 'Verificar'}
                 </Button>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {CLI_OPTIONS.map((cli) => {
                   const detected = detectedProviders.find((p) => p.id === cli.id);
                   const isAvailable = detected?.isAvailable ?? false;
@@ -464,43 +428,42 @@ export const AISettingsModal: React.FC = () => {
                       key={cli.id}
                       onClick={() => setSelectedHarness(cli.id)}
                       style={{
-                        padding: "12px 14px",
+                        padding: '12px 14px',
                         borderRadius: 10,
                         border: isSelected
-                          ? "2px solid #10b981"
-                          : "1px solid var(--md-sys-color-outline-variant, #cbd5e1)",
+                          ? '2px solid #10b981'
+                          : '1px solid var(--md-sys-color-outline-variant, #cbd5e1)',
                         background: isSelected
-                          ? "rgba(16, 185, 129, 0.06)"
-                          : "var(--md-sys-color-surface, #ffffff)",
-                        cursor: "pointer",
-                        display: "flex",
-                        flexDirection: "column",
+                          ? 'rgba(16, 185, 129, 0.06)'
+                          : 'var(--md-sys-color-surface, #ffffff)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
                         gap: 8,
                       }}
                     >
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
                           gap: 8,
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <strong style={{ fontSize: "14px" }}>{cli.name}</strong>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <strong style={{ fontSize: '14px' }}>{cli.name}</strong>
                           <code
                             style={{
-                              fontSize: "11px",
-                              padding: "1px 6px",
+                              fontSize: '11px',
+                              padding: '1px 6px',
                               borderRadius: 4,
-                              background:
-                                "var(--md-sys-color-surface-container, #f1f5f9)",
+                              background: 'var(--md-sys-color-surface-container, #f1f5f9)',
                             }}
                           >
                             {cli.command}
                           </code>
                           <Badge
-                            variant={cli.id === "antigravity" ? "success" : "neutral"}
+                            variant={cli.id === 'antigravity' ? 'success' : 'neutral'}
                             size="sm"
                           >
                             {cli.badge}
@@ -531,8 +494,8 @@ export const AISettingsModal: React.FC = () => {
 
                       <span
                         style={{
-                          fontSize: "12px",
-                          color: "var(--md-sys-color-on-surface-variant, #64748b)",
+                          fontSize: '12px',
+                          color: 'var(--md-sys-color-on-surface-variant, #64748b)',
                         }}
                       >
                         {cli.desc}
@@ -541,17 +504,16 @@ export const AISettingsModal: React.FC = () => {
                       {!isCheckingCli && (!isAvailable || !isAuthenticated) && (
                         <div
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
                             gap: 8,
                             paddingTop: 4,
-                            borderTop:
-                              "1px dashed var(--md-sys-color-outline-variant, #e2e8f0)",
-                            fontSize: "11.5px",
+                            borderTop: '1px dashed var(--md-sys-color-outline-variant, #e2e8f0)',
+                            fontSize: '11.5px',
                           }}
                         >
-                          <span style={{ color: "#64748b" }}>
+                          <span style={{ color: '#64748b' }}>
                             {!isAvailable
                               ? detected?.statusMessage ||
                                 `Comando "${cli.command}" não encontrado no computador.`
@@ -563,13 +525,13 @@ export const AISettingsModal: React.FC = () => {
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             style={{
-                              display: "inline-flex",
-                              alignItems: "center",
+                              display: 'inline-flex',
+                              alignItems: 'center',
                               gap: 4,
-                              color: "#059669",
+                              color: '#059669',
                               fontWeight: 600,
-                              textDecoration: "none",
-                              whiteSpace: "nowrap",
+                              textDecoration: 'none',
+                              whiteSpace: 'nowrap',
                             }}
                           >
                             Site oficial
@@ -582,14 +544,14 @@ export const AISettingsModal: React.FC = () => {
                 })}
               </div>
 
-              <details style={{ fontSize: "12px", color: "#64748b" }}>
-                <summary style={{ cursor: "pointer", fontWeight: 500 }}>
+              <details style={{ fontSize: '12px', color: '#64748b' }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 500 }}>
                   Avançado: caminho personalizado do executável (opcional)
                 </summary>
                 <div
                   style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
                     gap: 10,
                     marginTop: 10,
                   }}
@@ -612,12 +574,12 @@ export const AISettingsModal: React.FC = () => {
               </details>
             </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Grade de Seleção de Provedor */}
               <div
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
                   gap: 10,
                 }}
               >
@@ -631,33 +593,32 @@ export const AISettingsModal: React.FC = () => {
                       key={p.id}
                       onClick={() => {
                         setSelectedProvider(p.id);
-                        if (p.id === "local" && !endpoint)
-                          setEndpoint(p.defaultEndpoint || "");
+                        if (p.id === 'local' && !endpoint) setEndpoint(p.defaultEndpoint || '');
                       }}
                       style={{
-                        padding: "10px 12px",
+                        padding: '10px 12px',
                         borderRadius: 8,
                         border: isSelected
-                          ? "2px solid #10b981"
-                          : "1px solid var(--md-sys-color-outline-variant, #dadce0)",
+                          ? '2px solid #10b981'
+                          : '1px solid var(--md-sys-color-outline-variant, #dadce0)',
                         background: isSelected
-                          ? "rgba(16, 185, 129, 0.08)"
-                          : "var(--md-sys-color-surface, #ffffff)",
-                        cursor: "pointer",
-                        transition: "all 0.16s ease",
+                          ? 'rgba(16, 185, 129, 0.08)'
+                          : 'var(--md-sys-color-surface, #ffffff)',
+                        cursor: 'pointer',
+                        transition: 'all 0.16s ease',
                       }}
                     >
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
                         }}
                       >
                         <strong
                           style={{
-                            fontSize: "13px",
-                            color: isSelected ? "#059669" : "inherit",
+                            fontSize: '13px',
+                            color: isSelected ? '#059669' : 'inherit',
                           }}
                         >
                           {p.name}
@@ -668,26 +629,22 @@ export const AISettingsModal: React.FC = () => {
                           value={p.id}
                           checked={isSelected}
                           onChange={() => setSelectedProvider(p.id)}
-                          style={{ accentColor: "#10b981" }}
+                          style={{ accentColor: '#10b981' }}
                         />
                       </div>
                       <span
                         style={{
-                          fontSize: "11px",
-                          color: "var(--md-sys-color-on-surface-variant, #5f6368)",
+                          fontSize: '11px',
+                          color: 'var(--md-sys-color-on-surface-variant, #5f6368)',
                           marginTop: 2,
-                          display: "block",
+                          display: 'block',
                         }}
                       >
                         {p.desc}
                       </span>
                       <div style={{ marginTop: 6 }}>
-                        <Badge
-                          variant={isConfigured ? "success" : "neutral"}
-                          size="sm"
-                          hasDot
-                        >
-                          {isConfigured ? "Configurado" : "Pendente"}
+                        <Badge variant={isConfigured ? 'success' : 'neutral'} size="sm" hasDot>
+                          {isConfigured ? 'Configurado' : 'Pendente'}
                         </Badge>
                       </div>
                     </div>
@@ -701,27 +658,24 @@ export const AISettingsModal: React.FC = () => {
                 helperText={
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
                       marginTop: 2,
                     }}
                   >
                     <span>
                       {isDynamicList
-                        ? "Modelos carregados dinamicamente da API"
-                        : "Lista padrão de modelos"}
+                        ? 'Modelos carregados dinamicamente da API'
+                        : 'Lista padrão de modelos'}
                     </span>
-                    <div style={{ display: "flex", gap: 6 }}>
+                    <div style={{ display: 'flex', gap: 6 }}>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         leftIcon={
-                          <RefreshCw
-                            size={12}
-                            className={isLoadingModels ? "spinning" : ""}
-                          />
+                          <RefreshCw size={12} className={isLoadingModels ? 'spinning' : ''} />
                         }
                         onClick={() => {
                           setStatusMessage(null);
@@ -729,7 +683,7 @@ export const AISettingsModal: React.FC = () => {
                         }}
                         disabled={isLoadingModels}
                       >
-                        {isLoadingModels ? "Consultando..." : "Atualizar"}
+                        {isLoadingModels ? 'Consultando...' : 'Atualizar'}
                       </Button>
                       <Button
                         type="button"
@@ -738,7 +692,7 @@ export const AISettingsModal: React.FC = () => {
                         leftIcon={<Edit2 size={12} />}
                         onClick={() => setIsCustomModelInput(!isCustomModelInput)}
                       >
-                        {isCustomModelInput ? "Usar Lista" : "Digitar"}
+                        {isCustomModelInput ? 'Usar Lista' : 'Digitar'}
                       </Button>
                     </div>
                   </div>
@@ -770,10 +724,10 @@ export const AISettingsModal: React.FC = () => {
                   label={
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        width: "100%",
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
                       }}
                     >
                       <span>Chave de API ({currentProviderConfig.name}):</span>
@@ -782,12 +736,12 @@ export const AISettingsModal: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
-                          display: "inline-flex",
-                          alignItems: "center",
+                          display: 'inline-flex',
+                          alignItems: 'center',
                           gap: 3,
-                          fontSize: "11px",
-                          color: "#059669",
-                          textDecoration: "none",
+                          fontSize: '11px',
+                          color: '#059669',
+                          textDecoration: 'none',
                           fontWeight: 600,
                         }}
                       >
@@ -819,9 +773,7 @@ export const AISettingsModal: React.FC = () => {
                     placeholder="http://localhost:11434/v1"
                     value={endpoint}
                     onChange={(e) => setEndpoint(e.target.value)}
-                    onBlur={() =>
-                      fetchModelsForProvider(selectedProvider, apiKey, endpoint)
-                    }
+                    onBlur={() => fetchModelsForProvider(selectedProvider, apiKey, endpoint)}
                   />
                 </FormField>
               )}
@@ -830,7 +782,7 @@ export const AISettingsModal: React.FC = () => {
 
           {statusMessage && (
             <AlertBanner
-              type={statusMessage.type === "success" ? "success" : "error"}
+              type={statusMessage.type === 'success' ? 'success' : 'error'}
               message={statusMessage.text}
               onClose={() => setStatusMessage(null)}
             />

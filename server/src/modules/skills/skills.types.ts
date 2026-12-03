@@ -3,7 +3,16 @@ export interface SkillMetadata {
   name: string;
   title?: string;
   description: string;
-  category: 'governance' | 'architecture' | 'quality' | 'engineering' | 'memory' | 'general' | 'testing' | 'security' | 'database';
+  category:
+    | 'governance'
+    | 'architecture'
+    | 'quality'
+    | 'engineering'
+    | 'memory'
+    | 'general'
+    | 'testing'
+    | 'security'
+    | 'database';
   version: string;
   source: 'system' | 'community' | 'project';
   sourceUrl?: string;
@@ -45,7 +54,8 @@ export interface AgentDefinition {
   system_prompt: string;
   skills: string[];
   tools: string[];
-  category: 'architecture' | 'governance' | 'quality' | 'engineering' | 'review' | 'security' | 'general';
+  category:
+    'architecture' | 'governance' | 'quality' | 'engineering' | 'review' | 'security' | 'general';
   recommended_model?: string;
   temperature?: number;
   source: 'system' | 'community' | 'project';
@@ -136,5 +146,3 @@ export interface ProjectToolsManifest {
   project_repo: string;
   tools: CustomToolDefinition[];
 }
-
-

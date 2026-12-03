@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import { BASE_DIR, resolveRepoDir } from '../../config/constants.js';
 import { loadConfig } from '../../config/storage.js';
-import type { RawTurnTelemetryRecord, SessionDataRecord, SessionEventRecord } from './ai.service.js';
+import type {
+  RawTurnTelemetryRecord,
+  SessionDataRecord,
+  SessionEventRecord,
+} from './ai.service.js';
 
 const require = createRequire(import.meta.url);
 
@@ -81,7 +85,13 @@ function sanitizeEvents(events: SessionEventRecord[]): SessionEventRecord[] {
   });
 }
 
-function deterministicEventId(sessionId: string, seq: number, timestamp: string, role: string, text: string): string {
+function deterministicEventId(
+  sessionId: string,
+  seq: number,
+  timestamp: string,
+  role: string,
+  text: string
+): string {
   return crypto
     .createHash('sha256')
     .update(`${sessionId}|${seq}|${timestamp}|${role}|${text}`)
@@ -107,8 +117,14 @@ function buildPreview(events: Array<{ role: string; text: string }>): string {
 function computeMetrics(events: Array<{ text: string }>, telemetryTurns: RawTurnTelemetryRecord[]) {
   const rounds = Math.ceil(events.length / 2);
   const approxTokens = events.reduce((acc, ev) => acc + Math.ceil((ev.text?.length || 0) / 4), 0);
-  const totalPromptTokens = telemetryTurns.reduce((acc, t) => acc + (t.metrics?.prompt_tokens || 0), 0);
-  const totalCompletionTokens = telemetryTurns.reduce((acc, t) => acc + (t.metrics?.completion_tokens || 0), 0);
+  const totalPromptTokens = telemetryTurns.reduce(
+    (acc, t) => acc + (t.metrics?.prompt_tokens || 0),
+    0
+  );
+  const totalCompletionTokens = telemetryTurns.reduce(
+    (acc, t) => acc + (t.metrics?.completion_tokens || 0),
+    0
+  );
   const totalTokens = totalPromptTokens + totalCompletionTokens || approxTokens;
   const totalCostUsd = telemetryTurns.reduce((acc, t) => acc + (t.metrics?.cost_usd || 0), 0);
 
@@ -138,7 +154,11 @@ async function loadSqlJs(): Promise<SqlJsStatic> {
   return sharedSqlJsPromise;
 }
 
-function queryAll<T = Record<string, unknown>>(db: Database, sql: string, params: unknown[] = []): T[] {
+function queryAll<T = Record<string, unknown>>(
+  db: Database,
+  sql: string,
+  params: unknown[] = []
+): T[] {
   const stmt = db.prepare(sql);
   try {
     if (params.length > 0) stmt.bind(params as (string | number | Uint8Array | null)[]);
@@ -152,7 +172,11 @@ function queryAll<T = Record<string, unknown>>(db: Database, sql: string, params
   }
 }
 
-function queryOne<T = Record<string, unknown>>(db: Database, sql: string, params: unknown[] = []): T | undefined {
+function queryOne<T = Record<string, unknown>>(
+  db: Database,
+  sql: string,
+  params: unknown[] = []
+): T | undefined {
   const rows = queryAll<T>(db, sql, params);
   return rows[0];
 }
@@ -296,7 +320,9 @@ export class SessionStoreService {
     if (this.migratedRepos.has(resolvedRepo)) return;
 
     const db = this.getDb();
-    const already = queryOne(db, 'SELECT 1 AS ok FROM migrated_repos WHERE repo = ?', [resolvedRepo]);
+    const already = queryOne(db, 'SELECT 1 AS ok FROM migrated_repos WHERE repo = ?', [
+      resolvedRepo,
+    ]);
     if (already) {
       this.migratedRepos.add(resolvedRepo);
       return;
@@ -311,7 +337,9 @@ export class SessionStoreService {
         try {
           for (const f of files) {
             try {
-              const raw = JSON.parse(fs.readFileSync(path.join(sessionsDir, f), 'utf-8')) as SessionDataRecord;
+              const raw = JSON.parse(
+                fs.readFileSync(path.join(sessionsDir, f), 'utf-8')
+              ) as SessionDataRecord;
               const sessionId = raw.session_id || f.replace(/\.json$/, '');
               this.upsertLegacySessionTx(db, resolvedRepo, sessionId, raw);
               importedAny = true;
@@ -342,7 +370,12 @@ export class SessionStoreService {
     this.migratedRepos.add(resolvedRepo);
   }
 
-  private upsertLegacySessionTx(db: Database, repo: string, sessionId: string, raw: SessionDataRecord): void {
+  private upsertLegacySessionTx(
+    db: Database,
+    repo: string,
+    sessionId: string,
+    raw: SessionDataRecord
+  ): void {
     const events = sanitizeEvents(Array.isArray(raw.events) ? raw.events : []);
     const telemetry = Array.isArray(raw.telemetry_turns) ? raw.telemetry_turns : [];
     const now = new Date().toISOString();
@@ -428,19 +461,25 @@ export class SessionStoreService {
             now,
             JSON.stringify({ name: metadata?.author || 'Developer', role: 'Developer' }),
             metadata?.model || 'gemini',
-            JSON.stringify({ rounds: 0, total_tokens: 0, total_cost_usd: 0, event_count: 0, turns_count: 0 }),
+            JSON.stringify({
+              rounds: 0,
+              total_tokens: 0,
+              total_cost_usd: 0,
+              event_count: 0,
+              turns_count: 0,
+            }),
             buildPreview([{ role, text }]),
           ]
         );
       } else {
         const nextModel = metadata?.model || existing.model;
-        const nextPath = filePath && (!existing.path || existing.path === 'Global') ? filePath : existing.path;
-        runStmt(db, 'UPDATE chat_sessions SET updated_at = ?, model = ?, path = ? WHERE session_id = ?', [
-          now,
-          nextModel,
-          nextPath,
-          sessionId,
-        ]);
+        const nextPath =
+          filePath && (!existing.path || existing.path === 'Global') ? filePath : existing.path;
+        runStmt(
+          db,
+          'UPDATE chat_sessions SET updated_at = ?, model = ?, path = ? WHERE session_id = ?',
+          [now, nextModel, nextPath, sessionId]
+        );
       }
 
       const maxSeqRow = queryOne<{ max_seq: number }>(
@@ -465,7 +504,12 @@ export class SessionStoreService {
            ON CONFLICT(turn_id) DO UPDATE SET
              timestamp = excluded.timestamp,
              payload_json = excluded.payload_json`,
-          [telemetryTurn.turn_id, sessionId, telemetryTurn.timestamp || now, JSON.stringify(telemetryTurn)]
+          [
+            telemetryTurn.turn_id,
+            sessionId,
+            telemetryTurn.timestamp || now,
+            JSON.stringify(telemetryTurn),
+          ]
         );
       }
 
@@ -488,7 +532,9 @@ export class SessionStoreService {
     if (!row?.cli_sessions_json) return null;
     try {
       const map = JSON.parse(row.cli_sessions_json) as Record<string, string>;
-      return typeof map[providerId] === 'string' && map[providerId].trim() ? map[providerId].trim() : null;
+      return typeof map[providerId] === 'string' && map[providerId].trim()
+        ? map[providerId].trim()
+        : null;
     } catch {
       return null;
     }
@@ -559,17 +605,20 @@ export class SessionStoreService {
 
     const metrics = computeMetrics(events, telemetryTurns);
     const preview = buildPreview(events);
-    const lastTs = events.length > 0 ? events[events.length - 1].timestamp : new Date().toISOString();
+    const lastTs =
+      events.length > 0 ? events[events.length - 1].timestamp : new Date().toISOString();
 
-    runStmt(db, 'UPDATE chat_sessions SET metrics_json = ?, preview = ?, updated_at = ? WHERE session_id = ?', [
-      JSON.stringify(metrics),
-      preview,
-      lastTs,
-      sessionId,
-    ]);
+    runStmt(
+      db,
+      'UPDATE chat_sessions SET metrics_json = ?, preview = ?, updated_at = ? WHERE session_id = ?',
+      [JSON.stringify(metrics), preview, lastTs, sessionId]
+    );
   }
 
-  getChatHistory(repoName: string, sessionId?: string): { session?: SessionDataRecord | null; sessions: SessionListItem[] } {
+  getChatHistory(
+    repoName: string,
+    sessionId?: string
+  ): { session?: SessionDataRecord | null; sessions: SessionListItem[] } {
     const resolvedRepo = this.resolveEffectiveRepo(repoName);
     this.migrateLegacyRepoSessions(resolvedRepo);
 
@@ -652,7 +701,9 @@ export class SessionStoreService {
     this.migrateLegacyRepoSessions(resolvedRepo);
 
     const db = this.getDb();
-    const row = queryOne<SessionRow>(db, 'SELECT * FROM chat_sessions WHERE session_id = ?', [sessionId]);
+    const row = queryOne<SessionRow>(db, 'SELECT * FROM chat_sessions WHERE session_id = ?', [
+      sessionId,
+    ]);
     if (!row) return null;
 
     const eventRows = queryAll<EventRow>(
@@ -701,7 +752,10 @@ export class SessionStoreService {
     };
   }
 
-  deleteSession(repoName: string, sessionId: string): { success: boolean; message?: string; error?: string } {
+  deleteSession(
+    repoName: string,
+    sessionId: string
+  ): { success: boolean; message?: string; error?: string } {
     const resolvedRepo = this.resolveEffectiveRepo(repoName);
     this.migrateLegacyRepoSessions(resolvedRepo);
 
@@ -724,12 +778,20 @@ export class SessionStoreService {
 
     const db = this.getDb();
     const cleanTitle = title.trim().slice(0, 140) || null;
-    const changes = runStmt(db, 'UPDATE chat_sessions SET title = ? WHERE session_id = ?', [cleanTitle, sessionId]);
+    const changes = runStmt(db, 'UPDATE chat_sessions SET title = ? WHERE session_id = ?', [
+      cleanTitle,
+      sessionId,
+    ]);
     if (changes > 0) {
       this.persistToDisk();
       return { success: true, session_id: sessionId, title: cleanTitle };
     }
-    return { success: false, session_id: sessionId, title: cleanTitle, error: 'Sessão não encontrada.' };
+    return {
+      success: false,
+      session_id: sessionId,
+      title: cleanTitle,
+      error: 'Sessão não encontrada.',
+    };
   }
 
   resetRepo(repoName: string): { success: boolean; message: string } {
@@ -751,7 +813,8 @@ export class SessionStoreService {
     const db = this.getDb();
     if (!this.SQL) throw new Error('SQL.js não inicializado.');
 
-    const resolvedRepo = repoName && repoName !== 'all' ? this.resolveEffectiveRepo(repoName) : null;
+    const resolvedRepo =
+      repoName && repoName !== 'all' ? this.resolveEffectiveRepo(repoName) : null;
     if (resolvedRepo) {
       this.migrateLegacyRepoSessions(resolvedRepo);
     }
@@ -806,11 +869,16 @@ export class SessionStoreService {
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('chat_sessions', 'chat_events')"
       );
       if (tables.length < 2) {
-        throw new Error('Schema incompatível: o banco SQLite não contém as tabelas de histórico do Context OS.');
+        throw new Error(
+          'Schema incompatível: o banco SQLite não contém as tabelas de histórico do Context OS.'
+        );
       }
 
       const hasTelemetryTable = Boolean(
-        queryOne(importedDb, "SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'chat_telemetry'")
+        queryOne(
+          importedDb,
+          "SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'chat_telemetry'"
+        )
       );
       const importedSessions = queryAll<SessionRow>(importedDb, 'SELECT * FROM chat_sessions');
 
@@ -837,7 +905,12 @@ export class SessionStoreService {
             [imp.session_id]
           );
           const importedTelemetry = hasTelemetryTable
-            ? queryAll<{ turn_id: string; session_id: string; timestamp: string; payload_json: string }>(
+            ? queryAll<{
+                turn_id: string;
+                session_id: string;
+                timestamp: string;
+                payload_json: string;
+              }>(
                 importedDb,
                 'SELECT turn_id, session_id, timestamp, payload_json FROM chat_telemetry WHERE session_id = ?',
                 [imp.session_id]

@@ -1,13 +1,10 @@
-import React, { useState, useMemo } from "react";
-import { marked } from "marked";
-import { sanitizeHtml } from "../../utils/sanitize";
-import { generateSideBySideMarkdownHtml } from "../../utils/rich-diff";
-import {
-  parseFrontmatter,
-  type DocumentMetadata,
-} from "../../services/frontmatter";
-import { useTemplateStore } from "../../stores/templateStore";
-import { useGovernanceStore } from "../../stores/governanceStore";
+import React, { useState, useMemo } from 'react';
+import { marked } from 'marked';
+import { sanitizeHtml } from '../../utils/sanitize';
+import { generateSideBySideMarkdownHtml } from '../../utils/rich-diff';
+import { parseFrontmatter, type DocumentMetadata } from '../../services/frontmatter';
+import { useTemplateStore } from '../../stores/templateStore';
+import { useGovernanceStore } from '../../stores/governanceStore';
 
 interface VisualMarkdownDiffProps {
   oldContent: string;
@@ -16,7 +13,7 @@ interface VisualMarkdownDiffProps {
   newTitle?: string;
   fileName?: string;
   hideHeader?: boolean;
-  initialViewMode?: "split" | "lines" | "inline";
+  initialViewMode?: 'split' | 'lines' | 'inline';
   blameData?: Array<{
     line: number;
     author: string;
@@ -32,8 +29,8 @@ interface VisualMarkdownDiffProps {
 export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
   oldContent,
   newContent,
-  oldTitle = "Versão Base",
-  newTitle = "Rascunho Atual",
+  oldTitle = 'Versão Base',
+  newTitle = 'Rascunho Atual',
   fileName,
   hideHeader = true,
   blameData,
@@ -46,24 +43,18 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
   const projectMetaOptions = useGovernanceStore((s) => s.projectMetaOptions);
 
   // Parse frontmatter metadata and extract the pure document body for both versions
-  const oldParsed = useMemo(
-    () => parseFrontmatter(oldContent || ""),
-    [oldContent],
-  );
-  const newParsed = useMemo(
-    () => parseFrontmatter(newContent || ""),
-    [newContent],
-  );
+  const oldParsed = useMemo(() => parseFrontmatter(oldContent || ''), [oldContent]);
+  const newParsed = useMemo(() => parseFrontmatter(newContent || ''), [newContent]);
 
   const hasMetadata = oldParsed.hasFrontmatter || newParsed.hasFrontmatter;
 
   const oldBody = useMemo(
-    () => (oldParsed.hasFrontmatter ? oldParsed.body : oldContent || ""),
-    [oldParsed, oldContent],
+    () => (oldParsed.hasFrontmatter ? oldParsed.body : oldContent || ''),
+    [oldParsed, oldContent]
   );
   const newBody = useMemo(
-    () => (newParsed.hasFrontmatter ? newParsed.body : newContent || ""),
-    [newParsed, newContent],
+    () => (newParsed.hasFrontmatter ? newParsed.body : newContent || ''),
+    [newParsed, newContent]
   );
 
   const isNewDocument = useMemo(() => {
@@ -90,18 +81,18 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
 
   const sideBySideHtml = useMemo(() => {
     if (isNewDocument || isDeletedDocument) {
-      return { oldHtml: "", newHtml: "" };
+      return { oldHtml: '', newHtml: '' };
     }
     return generateSideBySideMarkdownHtml(oldBody, newBody);
   }, [oldBody, newBody, isNewDocument, isDeletedDocument]);
 
   const renderedNewHtml = useMemo(() => {
-    if (!newBody.trim()) return "";
+    if (!newBody.trim()) return '';
     return marked.parse(newBody) as string;
   }, [newBody]);
 
   const renderedOldHtml = useMemo(() => {
-    if (!oldBody.trim()) return "";
+    if (!oldBody.trim()) return '';
     return marked.parse(oldBody) as string;
   }, [oldBody]);
 
@@ -109,22 +100,19 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
   const renderMetadataPills = (
     currentMeta: DocumentMetadata,
     otherMeta: DocumentMetadata,
-    side: "old" | "new",
+    side: 'old' | 'new'
   ) => {
     const keys = Array.from(
-      new Set([
-        ...Object.keys(currentMeta || {}),
-        ...Object.keys(otherMeta || {}),
-      ]),
-    ).filter((k) => k !== "extra");
+      new Set([...Object.keys(currentMeta || {}), ...Object.keys(otherMeta || {})])
+    ).filter((k) => k !== 'extra');
 
     if (keys.length === 0) {
       return (
         <span
           style={{
-            color: "var(--color-outline, #64748b)",
-            fontStyle: "italic",
-            fontSize: "11px",
+            color: 'var(--color-outline, #64748b)',
+            fontStyle: 'italic',
+            fontSize: '11px',
           }}
         >
           Sem metadados adicionais.
@@ -137,31 +125,27 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       const otherVal = (otherMeta as Record<string, unknown> | undefined)?.[key];
       let curStr =
         curVal !== undefined && curVal !== null
-          ? typeof curVal === "object"
+          ? typeof curVal === 'object'
             ? JSON.stringify(curVal)
             : String(curVal)
-          : "";
+          : '';
       let otherStr =
         otherVal !== undefined && otherVal !== null
-          ? typeof otherVal === "object"
+          ? typeof otherVal === 'object'
             ? JSON.stringify(otherVal)
             : String(otherVal)
-          : "";
+          : '';
 
       let displayLabel = key;
-      if (key === "templateId") {
-        displayLabel = "template";
+      if (key === 'templateId') {
+        displayLabel = 'template';
         const tplCur = templates?.find(
-          (t) =>
-            t.id === curStr || t.templateName === curStr || t.title === curStr,
+          (t) => t.id === curStr || t.templateName === curStr || t.title === curStr
         );
         if (tplCur?.title) curStr = tplCur.title;
 
         const tplOther = templates?.find(
-          (t) =>
-            t.id === otherStr ||
-            t.templateName === otherStr ||
-            t.title === otherStr,
+          (t) => t.id === otherStr || t.templateName === otherStr || t.title === otherStr
         );
         if (tplOther?.title) otherStr = tplOther.title;
       }
@@ -169,74 +153,73 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       const isDiff = curStr !== otherStr;
 
       let customColor: string | null = null;
-      if (curStr && curStr !== "<vazio>") {
-        if (key === "categories" || key === "category") {
+      if (curStr && curStr !== '<vazio>') {
+        if (key === 'categories' || key === 'category') {
           const match = projectMetaOptions?.categories?.find((c) => {
-            const name = typeof c === "object" ? c.name || c.label : c;
+            const name = typeof c === 'object' ? c.name || c.label : c;
             return name?.toLowerCase() === curStr.toLowerCase();
           });
-          if (typeof match === "object" && match?.color) customColor = match.color;
-        } else if (key === "status") {
+          if (typeof match === 'object' && match?.color) customColor = match.color;
+        } else if (key === 'status') {
           const match = projectMetaOptions?.statuses?.find(
-            (s) =>
-              (s.name || s.key || s.label)?.toLowerCase() === curStr.toLowerCase(),
+            (s) => (s.name || s.key || s.label)?.toLowerCase() === curStr.toLowerCase()
           );
           if (match?.color) customColor = match.color;
-        } else if (key === "tags" || key === "tag") {
+        } else if (key === 'tags' || key === 'tag') {
           const match = projectMetaOptions?.tags?.find((t) => {
-            const name = typeof t === "object" ? t.name || t.label : t;
+            const name = typeof t === 'object' ? t.name || t.label : t;
             return name?.toLowerCase() === curStr.toLowerCase();
           });
-          if (typeof match === "object" && match?.color) customColor = match.color;
-        } else if (key === "badge" || key === "badges") {
+          if (typeof match === 'object' && match?.color) customColor = match.color;
+        } else if (key === 'badge' || key === 'badges') {
           const match = projectMetaOptions?.badges?.find((b) => {
-            const name = typeof b === "object" ? b.name : b;
+            const name = typeof b === 'object' ? b.name : b;
             return name?.toLowerCase() === curStr.toLowerCase();
           });
-          if (typeof match === "object" && match?.color) customColor = match.color;
+          if (typeof match === 'object' && match?.color) customColor = match.color;
         }
       }
 
       const bg = isDiff
-        ? side === "old"
-          ? "rgba(239, 68, 68, 0.15)"
-          : "rgba(34, 197, 94, 0.15)"
+        ? side === 'old'
+          ? 'rgba(239, 68, 68, 0.15)'
+          : 'rgba(34, 197, 94, 0.15)'
         : customColor
           ? `${customColor}18`
-          : "var(--color-surface-container, #e2e8f0)";
+          : 'var(--color-surface-container, #e2e8f0)';
 
       const color = isDiff
-        ? side === "old"
-          ? "#991b1b"
-          : "#166534"
-        : customColor || "var(--color-on-surface, #1e293b)";
+        ? side === 'old'
+          ? '#991b1b'
+          : '#166534'
+        : customColor || 'var(--color-on-surface, #1e293b)';
 
       const border = isDiff
-        ? side === "old"
-          ? "1px solid rgba(239, 68, 68, 0.3)"
-          : "1px solid rgba(34, 197, 94, 0.3)"
+        ? side === 'old'
+          ? '1px solid rgba(239, 68, 68, 0.3)'
+          : '1px solid rgba(34, 197, 94, 0.3)'
         : customColor
           ? `1px solid ${customColor}40`
-          : "1px solid var(--color-border-subtle, #e2e8f0)";
+          : '1px solid var(--color-border-subtle, #e2e8f0)';
 
       return (
         <div
           key={key}
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "4px",
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
             background: bg,
             color: color,
             border: border,
-            padding: "2px 8px",
-            borderRadius: "4px",
-            fontSize: "11px",
+            padding: '2px 8px',
+            borderRadius: '4px',
+            fontSize: '11px',
             fontWeight: 500,
           }}
         >
           <span style={{ opacity: 0.7, fontWeight: 600 }}>{displayLabel}:</span>
-          <span>{curStr || "<vazio>"}</span>
+          <span>{curStr || '<vazio>'}</span>
         </div>
       );
     });
@@ -246,41 +229,41 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
     <div
       className="visual-markdown-diff-container"
       style={{
-        display: "flex",
-        flexDirection: "column",
-        width: "100%",
-        background: "var(--color-surface, #ffffff)",
-        overflow: "hidden",
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        background: 'var(--color-surface, #ffffff)',
+        overflow: 'hidden',
       }}
     >
       {/* Action Bar (rendered when standalone or explicit actions exist) */}
       {((!hideHeader && fileName) || onRestoreOldVersion || onClose) && (
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "8px 16px",
-            borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-            background: "var(--color-surface-container-low, #f8fafc)",
-            gap: "12px",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '8px 16px',
+            borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+            background: 'var(--color-surface-container-low, #f8fafc)',
+            gap: '12px',
           }}
         >
           {fileName && (
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                fontSize: "13px",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '13px',
                 fontWeight: 600,
               }}
             >
               <span
                 className="material-symbols-outlined"
                 style={{
-                  fontSize: "18px",
-                  color: "var(--color-primary, #2563eb)",
+                  fontSize: '18px',
+                  color: 'var(--color-primary, #2563eb)',
                 }}
               >
                 description
@@ -291,10 +274,10 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
 
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              marginLeft: "auto",
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              marginLeft: 'auto',
             }}
           >
             {onRestoreOldVersion && (
@@ -302,11 +285,9 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
                 type="button"
                 className="btn btn-secondary btn-xs"
                 onClick={onRestoreOldVersion}
-                style={{ display: "flex", alignItems: "center", gap: "4px" }}
+                style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
               >
-                <span className="material-symbols-outlined icon-xs">
-                  history_toggle_off
-                </span>
+                <span className="material-symbols-outlined icon-xs">history_toggle_off</span>
                 Restaurar
               </button>
             )}
@@ -328,101 +309,82 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       {hasMetadata && (
         <div
           style={{
-            padding: "8px 16px",
-            background: "var(--color-surface-container-lowest, #ffffff)",
-            borderBottom: hasBodyChanges
-              ? "1px solid var(--color-border-subtle, #e2e8f0)"
-              : "none",
+            padding: '8px 16px',
+            background: 'var(--color-surface-container-lowest, #ffffff)',
+            borderBottom: hasBodyChanges ? '1px solid var(--color-border-subtle, #e2e8f0)' : 'none',
           }}
         >
           <button
             type="button"
             onClick={() => setShowMetadata(!isMetaExpanded)}
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              background: "transparent",
-              border: "none",
-              padding: "2px 0",
-              cursor: "pointer",
-              color: "var(--color-primary, #2563eb)",
-              fontSize: "11.5px",
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'transparent',
+              border: 'none',
+              padding: '2px 0',
+              cursor: 'pointer',
+              color: 'var(--color-primary, #2563eb)',
+              fontSize: '11.5px',
               fontWeight: 600,
             }}
           >
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "16px" }}
-            >
-              {isMetaExpanded ? "expand_less" : "expand_more"}
+            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+              {isMetaExpanded ? 'expand_less' : 'expand_more'}
             </span>
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "14px" }}
-            >
+            <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
               tune
             </span>
-            <span>
-              {isMetaExpanded ? "Ocultar Metadados" : "Mostrar Metadados"}
-            </span>
+            <span>{isMetaExpanded ? 'Ocultar Metadados' : 'Mostrar Metadados'}</span>
           </button>
 
-          {isMetaExpanded && (
-            isNewDocument ? (
+          {isMetaExpanded &&
+            (isNewDocument ? (
               <div
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "6px",
-                  marginTop: "8px",
-                  paddingTop: "8px",
-                  borderTop: "1px dashed var(--color-border-subtle, #e2e8f0)",
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px',
+                  marginTop: '8px',
+                  paddingTop: '8px',
+                  borderTop: '1px dashed var(--color-border-subtle, #e2e8f0)',
                 }}
               >
-                {renderMetadataPills(newParsed.metadata, {}, "new")}
+                {renderMetadataPills(newParsed.metadata, {}, 'new')}
               </div>
             ) : isDeletedDocument ? (
               <div
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "6px",
-                  marginTop: "8px",
-                  paddingTop: "8px",
-                  borderTop: "1px dashed var(--color-border-subtle, #e2e8f0)",
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px',
+                  marginTop: '8px',
+                  paddingTop: '8px',
+                  borderTop: '1px dashed var(--color-border-subtle, #e2e8f0)',
                 }}
               >
-                {renderMetadataPills(oldParsed.metadata, {}, "old")}
+                {renderMetadataPills(oldParsed.metadata, {}, 'old')}
               </div>
             ) : (
               <div
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "16px",
-                  marginTop: "8px",
-                  paddingTop: "8px",
-                  borderTop: "1px dashed var(--color-border-subtle, #e2e8f0)",
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '16px',
+                  marginTop: '8px',
+                  paddingTop: '8px',
+                  borderTop: '1px dashed var(--color-border-subtle, #e2e8f0)',
                 }}
               >
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  {renderMetadataPills(
-                    oldParsed.metadata,
-                    newParsed.metadata,
-                    "old",
-                  )}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {renderMetadataPills(oldParsed.metadata, newParsed.metadata, 'old')}
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  {renderMetadataPills(
-                    newParsed.metadata,
-                    oldParsed.metadata,
-                    "new",
-                  )}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {renderMetadataPills(newParsed.metadata, oldParsed.metadata, 'new')}
                 </div>
               </div>
-            )
-          )}
+            ))}
         </div>
       )}
 
@@ -430,49 +392,49 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       {isNewDocument ? (
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            minHeight: "320px",
-            width: "100%",
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: '320px',
+            width: '100%',
           }}
         >
           {/* Header Centralizado para Documento Novo */}
           <div
             style={{
-              padding: "6px 20px",
-              background: "var(--color-surface-container-low, #f8fafc)",
-              borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
+              padding: '6px 20px',
+              background: 'var(--color-surface-container-low, #f8fafc)',
+              borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span
                 className="material-symbols-outlined"
-                style={{ fontSize: "16px", color: "#16a34a" }}
+                style={{ fontSize: '16px', color: '#16a34a' }}
               >
                 note_add
               </span>
               <span
                 style={{
                   fontWeight: 600,
-                  fontSize: "12px",
-                  color: "var(--color-on-surface, #1e293b)",
+                  fontSize: '12px',
+                  color: 'var(--color-on-surface, #1e293b)',
                 }}
               >
-                {newTitle || "Documento Novo"}
+                {newTitle || 'Documento Novo'}
               </span>
             </div>
             <span
               style={{
-                fontSize: "11px",
-                color: "#166534",
+                fontSize: '11px',
+                color: '#166534',
                 fontWeight: 600,
-                background: "rgba(34, 197, 94, 0.12)",
-                padding: "2px 8px",
-                borderRadius: "12px",
-                border: "1px solid rgba(34, 197, 94, 0.3)",
+                background: 'rgba(34, 197, 94, 0.12)',
+                padding: '2px 8px',
+                borderRadius: '12px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
               }}
             >
               Documento Novo
@@ -482,20 +444,20 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
           {/* Conteúdo Centralizado */}
           <div
             style={{
-              padding: "24px 32px",
-              overflowY: "auto",
+              padding: '24px 32px',
+              overflowY: 'auto',
               flex: 1,
-              background: "var(--color-surface, #ffffff)",
+              background: 'var(--color-surface, #ffffff)',
             }}
           >
             <div
               className="notion-diff-canvas prose markdown-rendered"
               style={{
-                maxWidth: "860px",
-                margin: "0 auto",
-                fontSize: "14.5px",
+                maxWidth: '860px',
+                margin: '0 auto',
+                fontSize: '14.5px',
                 lineHeight: 1.7,
-                color: "var(--color-on-surface, #1e293b)",
+                color: 'var(--color-on-surface, #1e293b)',
               }}
               dangerouslySetInnerHTML={{
                 __html: sanitizeHtml(renderedNewHtml),
@@ -506,49 +468,49 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       ) : isDeletedDocument ? (
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            minHeight: "320px",
-            width: "100%",
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: '320px',
+            width: '100%',
           }}
         >
           {/* Header Centralizado para Documento Removido */}
           <div
             style={{
-              padding: "6px 20px",
-              background: "var(--color-surface-container-low, #f8fafc)",
-              borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
+              padding: '6px 20px',
+              background: 'var(--color-surface-container-low, #f8fafc)',
+              borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span
                 className="material-symbols-outlined"
-                style={{ fontSize: "16px", color: "#dc2626" }}
+                style={{ fontSize: '16px', color: '#dc2626' }}
               >
                 delete
               </span>
               <span
                 style={{
                   fontWeight: 600,
-                  fontSize: "12px",
-                  color: "var(--color-on-surface, #1e293b)",
+                  fontSize: '12px',
+                  color: 'var(--color-on-surface, #1e293b)',
                 }}
               >
-                {oldTitle || "Documento Removido"}
+                {oldTitle || 'Documento Removido'}
               </span>
             </div>
             <span
               style={{
-                fontSize: "11px",
-                color: "#991b1b",
+                fontSize: '11px',
+                color: '#991b1b',
                 fontWeight: 600,
-                background: "rgba(239, 68, 68, 0.12)",
-                padding: "2px 8px",
-                borderRadius: "12px",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
+                background: 'rgba(239, 68, 68, 0.12)',
+                padding: '2px 8px',
+                borderRadius: '12px',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
               }}
             >
               Documento Removido
@@ -557,20 +519,20 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
 
           <div
             style={{
-              padding: "24px 32px",
-              overflowY: "auto",
+              padding: '24px 32px',
+              overflowY: 'auto',
               flex: 1,
-              background: "var(--color-surface, #ffffff)",
+              background: 'var(--color-surface, #ffffff)',
             }}
           >
             <div
               className="notion-diff-canvas prose markdown-rendered"
               style={{
-                maxWidth: "860px",
-                margin: "0 auto",
-                fontSize: "14.5px",
+                maxWidth: '860px',
+                margin: '0 auto',
+                fontSize: '14.5px',
                 lineHeight: 1.7,
-                color: "var(--color-on-surface, #1e293b)",
+                color: 'var(--color-on-surface, #1e293b)',
                 opacity: 0.85,
               }}
               dangerouslySetInnerHTML={{
@@ -582,49 +544,44 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       ) : hasBodyChanges ? (
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            minHeight: "320px",
-            width: "100%",
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            minHeight: '320px',
+            width: '100%',
           }}
         >
           {/* Left Column: Old Version (Base) */}
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              borderRight: "1px solid var(--color-border-subtle, #e2e8f0)",
+              display: 'flex',
+              flexDirection: 'column',
+              borderRight: '1px solid var(--color-border-subtle, #e2e8f0)',
               minWidth: 0,
             }}
           >
             <div
               style={{
-                padding: "6px 16px",
-                background: "var(--color-surface-container-low, #f8fafc)",
-                borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-                color: "var(--color-on-surface-variant, #475569)",
+                padding: '6px 16px',
+                background: 'var(--color-surface-container-low, #f8fafc)',
+                borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+                color: 'var(--color-on-surface-variant, #475569)',
                 fontWeight: 600,
-                fontSize: "12px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                fontSize: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
               }}
             >
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "6px" }}
-              >
-                <span
-                  className="material-symbols-outlined"
-                  style={{ fontSize: "15px" }}
-                >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                   history
                 </span>
                 <span>{oldTitle}</span>
               </div>
               <span
                 style={{
-                  fontSize: "11px",
-                  color: "var(--color-outline, #64748b)",
+                  fontSize: '11px',
+                  color: 'var(--color-outline, #64748b)',
                 }}
               >
                 Base
@@ -633,12 +590,12 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
             <div
               className="notion-diff-canvas prose markdown-rendered"
               style={{
-                padding: "16px 20px",
-                overflowY: "auto",
+                padding: '16px 20px',
+                overflowY: 'auto',
                 flex: 1,
-                fontSize: "14.5px",
+                fontSize: '14.5px',
                 lineHeight: 1.7,
-                color: "var(--color-on-surface, #1e293b)",
+                color: 'var(--color-on-surface, #1e293b)',
               }}
               dangerouslySetInnerHTML={{
                 __html: sanitizeHtml(sideBySideHtml.oldHtml),
@@ -649,50 +606,44 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
           {/* Right Column: New Version (Draft) */}
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
+              display: 'flex',
+              flexDirection: 'column',
               minWidth: 0,
             }}
           >
             <div
               style={{
-                padding: "6px 16px",
-                background: "var(--color-surface-container-low, #f8fafc)",
-                borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-                color: "var(--color-on-surface-variant, #475569)",
+                padding: '6px 16px',
+                background: 'var(--color-surface-container-low, #f8fafc)',
+                borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+                color: 'var(--color-on-surface-variant, #475569)',
                 fontWeight: 600,
-                fontSize: "12px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                fontSize: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
               }}
             >
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "6px" }}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span
                   className="material-symbols-outlined"
-                  style={{ fontSize: "15px", color: "#16a34a" }}
+                  style={{ fontSize: '15px', color: '#16a34a' }}
                 >
                   edit_note
                 </span>
                 <span>{newTitle}</span>
               </div>
-              <span
-                style={{ fontSize: "11px", color: "#16a34a", fontWeight: 600 }}
-              >
-                Rascunho
-              </span>
+              <span style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600 }}>Rascunho</span>
             </div>
             <div
               className="notion-diff-canvas prose markdown-rendered"
               style={{
-                padding: "16px 20px",
-                overflowY: "auto",
+                padding: '16px 20px',
+                overflowY: 'auto',
                 flex: 1,
-                fontSize: "14.5px",
+                fontSize: '14.5px',
                 lineHeight: 1.7,
-                color: "var(--color-on-surface, #1e293b)",
+                color: 'var(--color-on-surface, #1e293b)',
               }}
               dangerouslySetInnerHTML={{
                 __html: sanitizeHtml(sideBySideHtml.newHtml),
@@ -703,19 +654,19 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       ) : !hasMetadata ? (
         <div
           style={{
-            padding: "24px 16px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            color: "var(--color-outline, #64748b)",
-            fontSize: "12.5px",
-            background: "var(--color-surface-container-lowest, #ffffff)",
+            padding: '24px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            color: 'var(--color-outline, #64748b)',
+            fontSize: '12.5px',
+            background: 'var(--color-surface-container-lowest, #ffffff)',
           }}
         >
           <span
             className="material-symbols-outlined"
-            style={{ fontSize: "18px", color: "#16a34a" }}
+            style={{ fontSize: '18px', color: '#16a34a' }}
           >
             check_circle
           </span>
@@ -727,79 +678,72 @@ export const VisualMarkdownDiff: React.FC<VisualMarkdownDiffProps> = ({
       {showAuthorship && blameData && blameData.length > 0 && (
         <div
           style={{
-            marginTop: "16px",
-            borderTop: "1px solid var(--color-border-subtle, #e2e8f0)",
-            padding: "12px 16px",
+            marginTop: '16px',
+            borderTop: '1px solid var(--color-border-subtle, #e2e8f0)',
+            padding: '12px 16px',
           }}
         >
           <h4
             style={{
-              margin: "0 0 8px 0",
-              fontSize: "12px",
+              margin: '0 0 8px 0',
+              fontSize: '12px',
               fontWeight: 600,
-              color: "var(--color-on-surface)",
+              color: 'var(--color-on-surface)',
             }}
           >
             Anotações de Autoria & Contribuidores
           </h4>
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-              maxHeight: "180px",
-              overflowY: "auto",
-              fontFamily: "var(--font-mono)",
-              fontSize: "11.5px",
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              maxHeight: '180px',
+              overflowY: 'auto',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11.5px',
             }}
           >
             {blameData.map((b, idx) => (
               <div
                 key={idx}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "3px 8px",
-                  borderRadius: "4px",
-                  background: "var(--color-surface-container-low, #f8fafc)",
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '3px 8px',
+                  borderRadius: '4px',
+                  background: 'var(--color-surface-container-low, #f8fafc)',
                 }}
               >
-                <span
-                  style={{ color: "var(--color-outline)", width: "32px" }}
-                >
-                  L{b.line}
-                </span>
-                <span
-                  className="badge badge-neutral"
-                  style={{ fontSize: "10.5px" }}
-                >
+                <span style={{ color: 'var(--color-outline)', width: '32px' }}>L{b.line}</span>
+                <span className="badge badge-neutral" style={{ fontSize: '10.5px' }}>
                   #{b.commit.slice(0, 7)}
                 </span>
                 <strong
                   style={{
-                    color: "var(--color-on-surface)",
-                    minWidth: "110px",
+                    color: 'var(--color-on-surface)',
+                    minWidth: '110px',
                   }}
                 >
                   {b.author}
                 </strong>
                 <span
                   style={{
-                    color: "var(--color-outline)",
-                    fontSize: "11px",
-                    minWidth: "70px",
+                    color: 'var(--color-outline)',
+                    fontSize: '11px',
+                    minWidth: '70px',
                   }}
                 >
                   {b.date}
                 </span>
                 <span
                   style={{
-                    color: "var(--color-on-surface-variant)",
+                    color: 'var(--color-on-surface-variant)',
                     flex: 1,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                   }}
                 >
                   {b.content}

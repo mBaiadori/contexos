@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useTemplate } from "../../hooks/useTemplate";
-import type { TemplateItem } from "../../types";
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useTemplate } from '../../hooks/useTemplate';
+import type { TemplateItem } from '../../types';
 import {
   Modal,
   Button,
@@ -11,15 +11,8 @@ import {
   EmptyState,
   Spinner,
   FilterChips,
-} from "../ui";
-import {
-  BookTemplate,
-  Globe,
-  FolderGit2,
-  FileText,
-  Check,
-  Download,
-} from "lucide-react";
+} from '../ui';
+import { BookTemplate, Globe, FolderGit2, FileText, Check, Download } from 'lucide-react';
 
 interface TemplatePickerModalProps {
   isOpen: boolean;
@@ -28,7 +21,7 @@ interface TemplatePickerModalProps {
   onSelect: (template: TemplateItem) => void;
 }
 
-type TabMode = "projeto" | "comunidade";
+type TabMode = 'projeto' | 'comunidade';
 
 export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
   isOpen,
@@ -45,9 +38,9 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
     fetchCommunityTemplates,
     importFromCommunity,
   } = useTemplate();
-  const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string>("Todos");
-  const [tab, setTab] = useState<TabMode>("projeto");
+  const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string>('Todos');
+  const [tab, setTab] = useState<TabMode>('projeto');
   const [importFeedback, setImportFeedback] = useState<{
     id: string;
     ok: boolean;
@@ -59,16 +52,16 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
     if (isOpen) {
       fetchTemplates();
       fetchCommunityTemplates();
-      setSearch("");
-      setActiveCategory("Todos");
-      setTab("projeto");
+      setSearch('');
+      setActiveCategory('Todos');
+      setTab('projeto');
       setImportFeedback(null);
       setTimeout(() => searchRef.current?.focus(), 50);
     }
   }, [isOpen, fetchTemplates, fetchCommunityTemplates]);
 
   // Active list depending on tab
-  const activeList = tab === "comunidade" ? communityTemplates : templates;
+  const activeList = tab === 'comunidade' ? communityTemplates : templates;
 
   // Derive unique categories from active list
   const categories = useMemo(() => {
@@ -76,7 +69,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
     activeList.forEach((t) => {
       if (t.category) cats.add(t.category);
     });
-    return ["Todos", ...Array.from(cats).sort()];
+    return ['Todos', ...Array.from(cats).sort()];
   }, [activeList]);
 
   // Filter by search and category
@@ -86,10 +79,9 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
       const matchesSearch =
         !q ||
         t.title.toLowerCase().includes(q) ||
-        (t.description || "").toLowerCase().includes(q) ||
+        (t.description || '').toLowerCase().includes(q) ||
         (t.tags || []).some((tag) => tag.toLowerCase().includes(q));
-      const matchesCategory =
-        activeCategory === "Todos" || t.category === activeCategory;
+      const matchesCategory = activeCategory === 'Todos' || t.category === activeCategory;
       return matchesSearch && matchesCategory;
     });
   }, [activeList, search, activeCategory]);
@@ -100,7 +92,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
     if (result.success) {
       // Auto-switch to project tab to show it
       setTimeout(() => {
-        setTab("projeto");
+        setTab('projeto');
         setImportFeedback(null);
       }, 1400);
     }
@@ -114,8 +106,8 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
       onClose={onClose}
       size="lg"
       title={
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <BookTemplate size={20} style={{ color: "var(--md-sys-color-primary, #1a73e8)" }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <BookTemplate size={20} style={{ color: 'var(--md-sys-color-primary, #1a73e8)' }} />
           <span>Escolher Template</span>
         </div>
       }
@@ -123,14 +115,16 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
       footer={
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            width: "100%",
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
           }}
         >
-          <span style={{ fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant, #5f6368)" }}>
-            {filtered.length} template{filtered.length !== 1 ? "s" : ""} encontrado(s)
+          <span
+            style={{ fontSize: '12.5px', color: 'var(--md-sys-color-on-surface-variant, #5f6368)' }}
+          >
+            {filtered.length} template{filtered.length !== 1 ? 's' : ''} encontrado(s)
           </span>
           <Button variant="secondary" size="sm" onClick={onClose}>
             Cancelar
@@ -138,30 +132,30 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
         </div>
       }
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {/* Abas */}
         <Tabs<TabMode>
           activeTab={tab}
           onChange={(newTab) => {
             setTab(newTab);
-            setActiveCategory("Todos");
-            setSearch("");
+            setActiveCategory('Todos');
+            setSearch('');
           }}
           variant="underline"
           tabs={[
             {
-              id: "projeto",
-              label: "Do Projeto",
+              id: 'projeto',
+              label: 'Do Projeto',
               icon: <FolderGit2 size={15} />,
               count: templates.length,
-              badgeVariant: "primary",
+              badgeVariant: 'primary',
             },
             {
-              id: "comunidade",
-              label: "Da Comunidade",
+              id: 'comunidade',
+              label: 'Da Comunidade',
               icon: <Globe size={15} />,
               count: communityTemplates.length,
-              badgeVariant: "purple",
+              badgeVariant: 'purple',
             },
           ]}
         />
@@ -173,7 +167,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
           placeholder="Pesquisar templates por título, descrição ou tags..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          onClear={() => setSearch("")}
+          onClear={() => setSearch('')}
         />
 
         {/* Chips de Categoria */}
@@ -185,7 +179,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
         />
 
         {/* Info Banner Comunidade */}
-        {tab === "comunidade" && (
+        {tab === 'comunidade' && (
           <AlertBanner
             type="info"
             message="Templates da comunidade são somente-leitura. Importe-os para o projeto para poder utilizá-los no editor."
@@ -197,11 +191,11 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
         {/* Lista de Templates */}
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
+            display: 'flex',
+            flexDirection: 'column',
             gap: 8,
-            maxHeight: "360px",
-            overflowY: "auto",
+            maxHeight: '360px',
+            overflowY: 'auto',
           }}
         >
           {loading ? (
@@ -213,28 +207,27 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
               description={
                 search
                   ? `Nenhum resultado para "${search}".`
-                  : "Nenhum template disponível nesta categoria."
+                  : 'Nenhum template disponível nesta categoria.'
               }
             />
           ) : (
             filtered.map((tpl) => {
               const isImporting = importingId === tpl.id;
-              const feedback =
-                importFeedback?.id === tpl.id ? importFeedback : null;
+              const feedback = importFeedback?.id === tpl.id ? importFeedback : null;
               const alreadyImported =
-                tab === "comunidade" && templates.some((t) => t.id === tpl.id);
+                tab === 'comunidade' && templates.some((t) => t.id === tpl.id);
 
               return (
                 <div
                   key={tpl.id}
                   style={{
-                    display: "flex",
-                    alignItems: "flex-start",
+                    display: 'flex',
+                    alignItems: 'flex-start',
                     gap: 12,
-                    padding: "12px 14px",
+                    padding: '12px 14px',
                     borderRadius: 10,
-                    border: "1px solid var(--md-sys-color-outline-variant, #dadce0)",
-                    background: "var(--md-sys-color-surface, #ffffff)",
+                    border: '1px solid var(--md-sys-color-outline-variant, #dadce0)',
+                    background: 'var(--md-sys-color-surface, #ffffff)',
                   }}
                 >
                   <div
@@ -243,11 +236,11 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                       height: 36,
                       borderRadius: 8,
                       flexShrink: 0,
-                      background: "var(--md-sys-color-surface-container, #f1f3f4)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "var(--md-sys-color-primary, #1a73e8)",
+                      background: 'var(--md-sys-color-surface-container, #f1f3f4)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--md-sys-color-primary, #1a73e8)',
                     }}
                   >
                     <FileText size={18} />
@@ -256,19 +249,17 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
+                        display: 'flex',
+                        alignItems: 'center',
                         gap: 8,
                         marginBottom: 2,
-                        flexWrap: "wrap",
+                        flexWrap: 'wrap',
                       }}
                     >
-                      <strong style={{ fontSize: "13.5px" }}>{tpl.title}</strong>
+                      <strong style={{ fontSize: '13.5px' }}>{tpl.title}</strong>
                       {tpl.badge && (
                         <Badge
-                          variant={
-                            tpl.source === "community" ? "purple" : "neutral"
-                          }
+                          variant={tpl.source === 'community' ? 'purple' : 'neutral'}
                           size="sm"
                         >
                           {tpl.badge}
@@ -283,8 +274,8 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                     <p
                       style={{
                         margin: 0,
-                        fontSize: "12px",
-                        color: "var(--md-sys-color-on-surface-variant, #5f6368)",
+                        fontSize: '12px',
+                        color: 'var(--md-sys-color-on-surface-variant, #5f6368)',
                         lineHeight: 1.4,
                       }}
                     >
@@ -293,21 +284,21 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                     {(tpl.tags || []).length > 0 && (
                       <div
                         style={{
-                          display: "flex",
+                          display: 'flex',
                           gap: 4,
                           marginTop: 6,
-                          flexWrap: "wrap",
+                          flexWrap: 'wrap',
                         }}
                       >
                         {(tpl.tags || []).slice(0, 5).map((tag) => (
                           <span
                             key={tag}
                             style={{
-                              fontSize: "10.5px",
-                              padding: "1px 6px",
+                              fontSize: '10.5px',
+                              padding: '1px 6px',
                               borderRadius: 4,
-                              background: "var(--md-sys-color-surface-container-high, #e8eaed)",
-                              color: "var(--md-sys-color-on-surface-variant, #5f6368)",
+                              background: 'var(--md-sys-color-surface-container-high, #e8eaed)',
+                              color: 'var(--md-sys-color-on-surface-variant, #5f6368)',
                             }}
                           >
                             {tag}
@@ -318,20 +309,20 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                     {feedback && (
                       <p
                         style={{
-                          margin: "4px 0 0",
-                          fontSize: "11px",
-                          color: feedback.ok ? "#137333" : "#c5221f",
+                          margin: '4px 0 0',
+                          fontSize: '11px',
+                          color: feedback.ok ? '#137333' : '#c5221f',
                           fontWeight: 500,
                         }}
                       >
-                        {feedback.ok ? "✓ " : "✗ "}
+                        {feedback.ok ? '✓ ' : '✗ '}
                         {feedback.msg}
                       </p>
                     )}
                   </div>
 
                   <div style={{ flexShrink: 0 }}>
-                    {tab === "projeto" ? (
+                    {tab === 'projeto' ? (
                       <Button
                         id={`btn-select-tpl-${tpl.id}`}
                         type="button"
@@ -348,13 +339,13 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                       <Button
                         id={`btn-import-tpl-${tpl.id}`}
                         type="button"
-                        variant={alreadyImported ? "secondary" : "primary"}
+                        variant={alreadyImported ? 'secondary' : 'primary'}
                         size="sm"
                         leftIcon={<Download size={13} />}
                         isLoading={isImporting}
                         onClick={() => handleImport(tpl)}
                       >
-                        {alreadyImported ? "Reimportar" : "Importar"}
+                        {alreadyImported ? 'Reimportar' : 'Importar'}
                       </Button>
                     )}
                   </div>

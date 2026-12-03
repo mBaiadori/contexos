@@ -76,7 +76,10 @@ describe('Fase 7: Server Hardening & Security Gates', () => {
 
       assert.strictEqual(res.statusCode, 400);
       const body = JSON.parse(res.body);
-      assert.ok(body.error.toLowerCase().includes('restrito') || body.error.toLowerCase().includes('inválid'));
+      assert.ok(
+        body.error.toLowerCase().includes('restrito') ||
+          body.error.toLowerCase().includes('inválid')
+      );
     });
 
     it('deve rejeitar endereços IP de redes privadas (10.0.0.1)', async () => {
@@ -95,7 +98,10 @@ describe('Fase 7: Server Hardening & Security Gates', () => {
 
       assert.strictEqual(res.statusCode, 400);
       const body = JSON.parse(res.body);
-      assert.ok(body.error.toLowerCase().includes('restrito') || body.error.toLowerCase().includes('inválid'));
+      assert.ok(
+        body.error.toLowerCase().includes('restrito') ||
+          body.error.toLowerCase().includes('inválid')
+      );
     });
 
     it('deve rejeitar esquemas não HTTP (file://)', async () => {

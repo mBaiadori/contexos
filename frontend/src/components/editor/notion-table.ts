@@ -70,21 +70,27 @@ export class NotionTable {
   static fromMarkdownLines(tableLines: string[]): string {
     if (!tableLines || tableLines.length < 2) return '';
 
-    const cleanLines = tableLines.filter(l => !l.match(/^\s*\|\s*[-:\s|]+\s*\|\s*$/));
+    const cleanLines = tableLines.filter((l) => !l.match(/^\s*\|\s*[-:\s|]+\s*\|\s*$/));
     if (cleanLines.length === 0) return '';
 
     const headerLine = cleanLines[0];
-    const headerCells = headerLine.split('|').slice(1, -1).map(c => c.trim());
+    const headerCells = headerLine
+      .split('|')
+      .slice(1, -1)
+      .map((c) => c.trim());
 
     let thead = '<tr>';
-    headerCells.forEach(c => {
+    headerCells.forEach((c) => {
       thead += `<th contenteditable="true" spellcheck="false">${parseInline(c)}</th>`;
     });
     thead += '</tr>';
 
     let tbody = '';
     for (let r = 1; r < cleanLines.length; r++) {
-      const rowCells = cleanLines[r].split('|').slice(1, -1).map(c => c.trim());
+      const rowCells = cleanLines[r]
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.trim());
       tbody += '<tr>';
       for (let c = 0; c < headerCells.length; c++) {
         const val = rowCells[c] || '';
@@ -134,7 +140,7 @@ export class NotionTable {
 
     this.table.addEventListener('contextmenu', (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
-      const cell = target ? target.closest('th, td') as HTMLElement | null : null;
+      const cell = target ? (target.closest('th, td') as HTMLElement | null) : null;
       if (cell) {
         e.preventDefault();
         this.activeCell = cell;
@@ -168,7 +174,7 @@ export class NotionTable {
       `;
       document.body.appendChild(menu);
 
-      menu.querySelectorAll('.table-menu-item').forEach(item => {
+      menu.querySelectorAll('.table-menu-item').forEach((item) => {
         item.addEventListener('click', (e) => {
           e.stopPropagation();
           const action = (item as HTMLElement).dataset.action;
@@ -211,7 +217,7 @@ export class NotionTable {
 
     switch (action) {
       case 'insert-col-left':
-        allRows.forEach(row => {
+        allRows.forEach((row) => {
           const isHeader = row.parentElement?.tagName.toLowerCase() === 'thead';
           const newCell = document.createElement(isHeader ? 'th' : 'td');
           newCell.setAttribute('contenteditable', 'true');
@@ -222,7 +228,7 @@ export class NotionTable {
         break;
 
       case 'insert-col-right':
-        allRows.forEach(row => {
+        allRows.forEach((row) => {
           const isHeader = row.parentElement?.tagName.toLowerCase() === 'thead';
           const newCell = document.createElement(isHeader ? 'th' : 'td');
           newCell.setAttribute('contenteditable', 'true');
@@ -236,7 +242,7 @@ export class NotionTable {
         if (tr.children.length <= 1) {
           this.wrapper.remove();
         } else {
-          allRows.forEach(row => {
+          allRows.forEach((row) => {
             row.children[cellIndex]?.remove();
           });
         }
@@ -299,7 +305,7 @@ export class NotionTable {
     const allRows = Array.from(this.table.querySelectorAll('tr'));
     const colsCount = allRows[0]?.children.length || 0;
 
-    allRows.forEach(row => {
+    allRows.forEach((row) => {
       const isHeader = row.parentElement?.tagName.toLowerCase() === 'thead';
       const newCell = document.createElement(isHeader ? 'th' : 'td');
       newCell.setAttribute('contenteditable', 'true');

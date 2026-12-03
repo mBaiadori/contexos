@@ -1,7 +1,7 @@
-import React from "react";
-import { BookOpen, Plus } from "lucide-react";
-import { Button, EmptyState } from "../../../../components/ui";
-import { STARTER_TEMPLATES } from "../types";
+import React from 'react';
+import { BookOpen, Plus } from 'lucide-react';
+import { Button, EmptyState } from '../../../../components/ui';
+import { STARTER_TEMPLATES } from '../types';
 
 interface WikiEmptyStateProps {
   onStartNewEntry: () => void;
@@ -13,7 +13,7 @@ export const WikiEmptyState: React.FC<WikiEmptyStateProps> = ({
   onInstallStarter,
 }) => {
   return (
-    <div style={{ maxWidth: "600px", margin: "60px auto", textAlign: "center" }}>
+    <div style={{ maxWidth: '600px', margin: '60px auto', textAlign: 'center' }}>
       <EmptyState
         icon={<BookOpen size={48} />}
         title="Wiki & Memória Contínua"
@@ -22,7 +22,15 @@ export const WikiEmptyState: React.FC<WikiEmptyStateProps> = ({
         onAction={onStartNewEntry}
       />
 
-      <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginTop: "24px" }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: '8px',
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          marginTop: '24px',
+        }}
+      >
         {STARTER_TEMPLATES.map((starter, i) => (
           <Button
             key={i}
@@ -31,7 +39,7 @@ export const WikiEmptyState: React.FC<WikiEmptyStateProps> = ({
             onClick={() => onInstallStarter(starter)}
             icon={<Plus size={13} />}
           >
-            Adicionar {starter.title.split(":")[0]}
+            Adicionar {starter.title.split(':')[0]}
           </Button>
         ))}
       </div>

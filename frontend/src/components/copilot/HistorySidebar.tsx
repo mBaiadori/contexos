@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { API } from "../../services/api";
-import { useAI } from "../../context/AIContext";
-import { useWorkspace } from "../../context/WorkspaceContext";
-import { useCopilotStore } from "../../stores/copilotStore";
-import { Badge, Button, IconButton, SearchInput } from "../ui";
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { API } from '../../services/api';
+import { useAI } from '../../context/AIContext';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import { useCopilotStore } from '../../stores/copilotStore';
+import { Badge, Button, IconButton, SearchInput } from '../ui';
 
 interface HistorySessionItem {
   id?: string;
@@ -36,79 +36,77 @@ interface HistorySidebarProps {
 }
 
 function formatRelativeTime(dateStr?: string | number): string {
-  if (!dateStr) return "";
-  const date =
-    typeof dateStr === "number" ? new Date(dateStr) : new Date(dateStr);
-  if (isNaN(date.getTime())) return "";
+  if (!dateStr) return '';
+  const date = typeof dateStr === 'number' ? new Date(dateStr) : new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
 
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffSec = Math.floor(diffMs / 1000);
   const diffMin = Math.floor(diffSec / 60);
 
-  if (diffSec < 45) return "Agora mesmo";
+  if (diffSec < 45) return 'Agora mesmo';
   if (diffMin < 60) return `Há ${diffMin} min`;
 
   const isToday = now.toDateString() === date.toDateString();
   const timeStr = date.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
+    hour: '2-digit',
+    minute: '2-digit',
   });
   if (isToday) return `Hoje às ${timeStr}`;
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (yesterday.toDateString() === date.toDateString())
-    return `Ontem às ${timeStr}`;
+  if (yesterday.toDateString() === date.toDateString()) return `Ontem às ${timeStr}`;
 
-  return `${date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} às ${timeStr}`;
+  return `${date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} às ${timeStr}`;
 }
 
 function formatCompactTime(dateStr?: string | number): string {
-  if (!dateStr) return "";
-  const date = typeof dateStr === "number" ? new Date(dateStr) : new Date(dateStr);
-  if (isNaN(date.getTime())) return "";
+  if (!dateStr) return '';
+  const date = typeof dateStr === 'number' ? new Date(dateStr) : new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
 
   const diffMs = Math.max(0, Date.now() - date.getTime());
   const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "agora";
+  if (diffMin < 1) return 'agora';
   if (diffMin < 60) return `${diffMin}m`;
   const diffHours = Math.floor(diffMin / 60);
   if (diffHours < 24) return `${diffHours}h`;
   const diffDays = Math.floor(diffHours / 24);
   if (diffDays < 7) return `${diffDays}d`;
 
-  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
 }
 
 function getDateGroupLabel(dateStr?: string | number): string {
-  if (!dateStr) return "Anteriores";
-  const date = typeof dateStr === "number" ? new Date(dateStr) : new Date(dateStr);
-  if (isNaN(date.getTime())) return "Anteriores";
+  if (!dateStr) return 'Anteriores';
+  const date = typeof dateStr === 'number' ? new Date(dateStr) : new Date(dateStr);
+  if (isNaN(date.getTime())) return 'Anteriores';
 
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const diffDays = Math.round((startOfToday - startOfDate) / 86400000);
 
-  if (diffDays <= 0) return "Hoje";
-  if (diffDays === 1) return "Ontem";
-  if (diffDays <= 7) return "Últimos 7 dias";
-  return "Anteriores";
+  if (diffDays <= 0) return 'Hoje';
+  if (diffDays === 1) return 'Ontem';
+  if (diffDays <= 7) return 'Últimos 7 dias';
+  return 'Anteriores';
 }
 
 function getSessionDisplayTitle(s: HistorySessionItem): string {
-  if (typeof s.title === "string" && s.title.trim()) {
+  if (typeof s.title === 'string' && s.title.trim()) {
     return s.title.trim();
   }
-  if (typeof s.preview === "string" && s.preview.trim()) {
-    return s.preview.trim().replace(/\s+/g, " ");
+  if (typeof s.preview === 'string' && s.preview.trim()) {
+    return s.preview.trim().replace(/\s+/g, ' ');
   }
-  return "Nova Conversa";
+  return 'Nova Conversa';
 }
 
 function formatTokenCount(tokens?: number): string {
-  if (!tokens || tokens <= 0) return "";
+  if (!tokens || tokens <= 0) return '';
   if (tokens >= 1000) return `${(tokens / 1000).toFixed(1)}k`;
   return String(tokens);
 }
@@ -119,23 +117,24 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
   repo,
   docPath,
 }) => {
-  const { restoreSession, currentSessionId, newChatSession, resetMemory } =
-    useAI();
+  const { restoreSession, currentSessionId, newChatSession, resetMemory } = useAI();
   const { projectConfig, activeRepo } = useWorkspace();
   const historyVersion = useCopilotStore((s) => s.historyVersion);
   const [sessions, setSessions] = useState<any[]>([]);
-  const [briefing, setBriefing] = useState<string>("");
+  const [briefing, setBriefing] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const [selectedSession, setSelectedSession] = useState<any | null>(null);
   const [isConsolidating, setIsConsolidating] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>('');
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [isHandoffExpanded, setIsHandoffExpanded] = useState<boolean>(false);
-  const [wikiCategory, setWikiCategory] = useState<"handoffs" | "decisions" | "architecture">("handoffs");
+  const [wikiCategory, setWikiCategory] = useState<'handoffs' | 'decisions' | 'architecture'>(
+    'handoffs'
+  );
   const [isTransferring, setIsTransferring] = useState<boolean>(false);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
-  const [editingTitle, setEditingTitle] = useState<string>("");
+  const [editingTitle, setEditingTitle] = useState<string>('');
   const [hoveredSession, setHoveredSession] = useState<HistorySessionItem | null>(null);
   const [popoverPos, setPopoverPos] = useState<{ top: number; left: number } | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
@@ -144,9 +143,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const effectiveRepo =
-    repo && repo !== "default" && repo !== "local"
-      ? repo
-      : activeRepo?.name || "default";
+    repo && repo !== 'default' && repo !== 'local' ? repo : activeRepo?.name || 'default';
 
   useEffect(() => {
     if (isOpen) {
@@ -194,12 +191,10 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       const estimatedHeight = 165;
       const gap = 10;
       const fitsRight = rect.right + gap + popoverWidth <= window.innerWidth - 12;
-      const left = fitsRight
-        ? rect.right + gap
-        : Math.max(12, rect.left - popoverWidth - gap);
+      const left = fitsRight ? rect.right + gap : Math.max(12, rect.left - popoverWidth - gap);
       const top = Math.min(
         Math.max(12, rect.top),
-        Math.max(12, window.innerHeight - estimatedHeight - 12),
+        Math.max(12, window.innerHeight - estimatedHeight - 12)
       );
       setPopoverPos({ top, left });
       setHoveredSession(session);
@@ -225,33 +220,24 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
 
         // Ordenação: mais recente sempre primeiro
         rawSessions.sort((a, b) => {
-          const timeA =
-            a.timestamp ||
-            new Date(a.updated_at || a.created_at || 0).getTime() ||
-            0;
-          const timeB =
-            b.timestamp ||
-            new Date(b.updated_at || b.created_at || 0).getTime() ||
-            0;
+          const timeA = a.timestamp || new Date(a.updated_at || a.created_at || 0).getTime() || 0;
+          const timeB = b.timestamp || new Date(b.updated_at || b.created_at || 0).getTime() || 0;
           return timeB - timeA;
         });
 
         setSessions(rawSessions);
       }
       if (briefRes.ok && briefRes.data) {
-        setBriefing(briefRes.data.briefing || "");
+        setBriefing(briefRes.data.briefing || '');
       }
     } catch (err) {
-      console.error("[HistorySidebar] Erro ao carregar histórico:", err);
+      console.error('[HistorySidebar] Erro ao carregar histórico:', err);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleStartRename = (
-    session: HistorySessionItem,
-    e?: React.MouseEvent,
-  ) => {
+  const handleStartRename = (session: HistorySessionItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (!session.session_id) return;
     clearHoverPopover();
@@ -263,7 +249,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
   const handleCancelRename = () => {
     renameCancelledRef.current = true;
     setEditingSessionId(null);
-    setEditingTitle("");
+    setEditingTitle('');
   };
 
   const handleCommitRename = async (sessionId: string) => {
@@ -284,46 +270,38 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       if (res.ok) {
         setSessions((prev) =>
           prev.map((item) =>
-            item.session_id === sessionId
-              ? { ...item, title: res.data?.title || undefined }
-              : item,
-          ),
+            item.session_id === sessionId ? { ...item, title: res.data?.title || undefined } : item
+          )
         );
-        setFeedback("Título atualizado!");
+        setFeedback('Título atualizado!');
         setTimeout(() => setFeedback(null), 1500);
       }
     } catch (err) {
-      console.error("[HistorySidebar] Erro ao renomear sessão:", err);
-      setFeedback("Erro ao renomear sessão.");
+      console.error('[HistorySidebar] Erro ao renomear sessão:', err);
+      setFeedback('Erro ao renomear sessão.');
       setTimeout(() => setFeedback(null), 2000);
     }
   };
 
-  const handleRestoreToChat = async (
-    sessionId: string,
-    e?: React.MouseEvent,
-  ) => {
+  const handleRestoreToChat = async (sessionId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     clearHoverPopover();
     const success = await restoreSession(sessionId);
     if (success) {
-      showTransientFeedback("Conversa aberta em aba! ✨", 1200);
+      showTransientFeedback('Conversa aberta em aba! ✨', 1200);
     } else {
-      showTransientFeedback("Erro ao restaurar sessão.", 2500);
+      showTransientFeedback('Erro ao restaurar sessão.', 2500);
     }
   };
 
   const handleNewChat = () => {
     newChatSession();
-    showTransientFeedback("Nova conversa iniciada! 🚀", 1200);
+    showTransientFeedback('Nova conversa iniciada! 🚀', 1200);
   };
 
-  const handleDeleteSession = async (
-    sessionId: string,
-    e?: React.MouseEvent,
-  ) => {
+  const handleDeleteSession = async (sessionId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!window.confirm("Deseja excluir esta conversa do histórico?")) return;
+    if (!window.confirm('Deseja excluir esta conversa do histórico?')) return;
     try {
       const res = await API.deleteMemorySession({
         repo: effectiveRepo,
@@ -334,11 +312,11 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
           setSelectedSession(null);
         }
         await loadHistory();
-        setFeedback("Conversa excluída.");
+        setFeedback('Conversa excluída.');
         setTimeout(() => setFeedback(null), 1500);
       }
     } catch (err) {
-      console.error("Erro ao excluir sessão:", err);
+      console.error('Erro ao excluir sessão:', err);
     }
   };
 
@@ -358,13 +336,13 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
         setFeedback(
           wikiPage
             ? `Salvo na Wiki (${wikiPage.category}/${wikiPage.slug})!`
-            : "Documento salvo na Wiki!"
+            : 'Documento salvo na Wiki!'
         );
         setTimeout(() => setFeedback(null), 3000);
       }
     } catch (err) {
-      console.error("Erro ao documentar sessão na Wiki:", err);
-      setFeedback("Erro ao gerar documento na Wiki.");
+      console.error('Erro ao documentar sessão na Wiki:', err);
+      setFeedback('Erro ao gerar documento na Wiki.');
       setTimeout(() => setFeedback(null), 2500);
     } finally {
       setIsConsolidating(false);
@@ -372,17 +350,12 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
   };
 
   const handleResetMemory = async () => {
-    if (
-      !window.confirm(
-        "Tem certeza que deseja limpar a memória consolidada?",
-      )
-    )
-      return;
-    await resetMemory("repo");
-    setBriefing("");
+    if (!window.confirm('Tem certeza que deseja limpar a memória consolidada?')) return;
+    await resetMemory('repo');
+    setBriefing('');
     setSessions([]);
     setSelectedSession(null);
-    setFeedback("Memória reiniciada.");
+    setFeedback('Memória reiniciada.');
     setTimeout(() => setFeedback(null), 2000);
   };
 
@@ -395,25 +368,25 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
   const handleExportSqlite = async () => {
     setIsTransferring(true);
     try {
-      const res = await API.exportMemoryDatabase({ repo: effectiveRepo, scope: "repo" });
+      const res = await API.exportMemoryDatabase({ repo: effectiveRepo, scope: 'repo' });
       if (!res.ok || !res.blob) {
-        setFeedback(res.error || "Erro ao exportar histórico.");
+        setFeedback(res.error || 'Erro ao exportar histórico.');
         setTimeout(() => setFeedback(null), 3000);
         return;
       }
       const url = URL.createObjectURL(res.blob);
-      const a = document.createElement("a");
+      const a = document.createElement('a');
       a.href = url;
       a.download = res.filename || `contexos-history-${effectiveRepo}.sqlite`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setFeedback("Histórico exportado (.sqlite)!");
+      setFeedback('Histórico exportado (.sqlite)!');
       setTimeout(() => setFeedback(null), 2500);
     } catch (err) {
-      console.error("[HistorySidebar] Erro ao exportar SQLite:", err);
-      setFeedback("Erro ao exportar histórico.");
+      console.error('[HistorySidebar] Erro ao exportar SQLite:', err);
+      setFeedback('Erro ao exportar histórico.');
       setTimeout(() => setFeedback(null), 3000);
     } finally {
       setIsTransferring(false);
@@ -422,17 +395,17 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
 
   const handleImportSqlite = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    e.target.value = "";
+    e.target.value = '';
     if (!file) return;
 
     setIsTransferring(true);
     try {
       const res = await API.importMemoryDatabase(file, {
         repo: effectiveRepo,
-        strategy: "merge",
+        strategy: 'merge',
       });
       if (!res.ok || !res.data?.success) {
-        setFeedback(res.data?.error || "Arquivo .sqlite inválido ou incompatível.");
+        setFeedback(res.data?.error || 'Arquivo .sqlite inválido ou incompatível.');
         setTimeout(() => setFeedback(null), 3500);
         return;
       }
@@ -443,8 +416,8 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       );
       setTimeout(() => setFeedback(null), 4000);
     } catch (err) {
-      console.error("[HistorySidebar] Erro ao importar SQLite:", err);
-      setFeedback("Erro ao importar arquivo .sqlite.");
+      console.error('[HistorySidebar] Erro ao importar SQLite:', err);
+      setFeedback('Erro ao importar arquivo .sqlite.');
       setTimeout(() => setFeedback(null), 3500);
     } finally {
       setIsTransferring(false);
@@ -456,12 +429,12 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
     if (!searchTerm.trim()) return sessions;
     const term = searchTerm.toLowerCase();
     return sessions.filter((s) => {
-      const title = (s.title || "").toLowerCase();
-      const preview = (s.preview || "").toLowerCase();
-      const path = (s.path || "").toLowerCase();
-      const model = (s.model || "").toLowerCase();
-      const author = (s.author?.name || "").toLowerCase();
-      const id = (s.session_id || "").toLowerCase();
+      const title = (s.title || '').toLowerCase();
+      const preview = (s.preview || '').toLowerCase();
+      const path = (s.path || '').toLowerCase();
+      const model = (s.model || '').toLowerCase();
+      const author = (s.author?.name || '').toLowerCase();
+      const id = (s.session_id || '').toLowerCase();
       return (
         title.includes(term) ||
         preview.includes(term) ||
@@ -488,57 +461,51 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
     return groups;
   }, [filteredSessions]);
 
-  const projectColor =
-    projectConfig?.primary_color || "var(--color-primary, #2563eb)";
+  const projectColor = projectConfig?.primary_color || 'var(--color-primary, #2563eb)';
 
   if (!isOpen) return null;
 
   return (
     <aside className="ai-copilot-prompt-sidebar ai-copilot-history-sidebar ui-sidebar-drawer">
       {/* 1. Header do Painel */}
-      <div className="ui-sidebar-drawer__header" style={{ gap: "8px" }}>
+      <div className="ui-sidebar-drawer__header" style={{ gap: '8px' }}>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
             flex: 1,
             minWidth: 0,
-            overflow: "hidden",
+            overflow: 'hidden',
           }}
         >
           <div
             style={{
-              width: "28px",
-              height: "28px",
-              borderRadius: "7px",
+              width: '28px',
+              height: '28px',
+              borderRadius: '7px',
               background: `${projectColor}18`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               color: projectColor,
               flexShrink: 0,
             }}
           >
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "18px" }}
-            >
+            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
               history
             </span>
           </div>
-          <div
-            style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}
-          >
+          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
             <strong
               title="Histórico de Conversas"
               style={{
-                fontSize: "12.5px",
-                color: "var(--color-text-primary, #0f172a)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                display: "block",
+                fontSize: '12.5px',
+                color: 'var(--color-text-primary, #0f172a)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: 'block',
               }}
             >
               Histórico de Conversas
@@ -548,9 +515,9 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
 
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "2px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '2px',
             flexShrink: 0,
           }}
         >
@@ -559,19 +526,13 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             variant="ghost"
             title="Iniciar novo chat limpo"
             onClick={handleNewChat}
-            icon={
-              <span
-                className="material-symbols-outlined icon-xs"
-              >
-                add_comment
-              </span>
-            }
+            icon={<span className="material-symbols-outlined icon-xs">add_comment</span>}
           />
           <input
             ref={importInputRef}
             type="file"
             accept=".sqlite,.db,.sqlite3"
-            style={{ display: "none" }}
+            style={{ display: 'none' }}
             onChange={handleImportSqlite}
           />
           <IconButton
@@ -580,9 +541,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             title="Exportar histórico (.sqlite)"
             disabled={isTransferring}
             onClick={handleExportSqlite}
-            icon={
-              <span className="material-symbols-outlined icon-xs">download</span>
-            }
+            icon={<span className="material-symbols-outlined icon-xs">download</span>}
           />
           <IconButton
             size="sm"
@@ -590,27 +549,21 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             title="Importar e mesclar histórico (.sqlite)"
             disabled={isTransferring}
             onClick={() => importInputRef.current?.click()}
-            icon={
-              <span className="material-symbols-outlined icon-xs">upload</span>
-            }
+            icon={<span className="material-symbols-outlined icon-xs">upload</span>}
           />
           <IconButton
             size="sm"
             variant="ghost"
             title="Recarregar histórico"
             onClick={loadHistory}
-            icon={
-              <span className="material-symbols-outlined icon-xs">refresh</span>
-            }
+            icon={<span className="material-symbols-outlined icon-xs">refresh</span>}
           />
           <IconButton
             size="sm"
             variant="ghost"
             title="Fechar painel de histórico"
             onClick={onClose}
-            icon={
-              <span className="material-symbols-outlined icon-sm">close</span>
-            }
+            icon={<span className="material-symbols-outlined icon-sm">close</span>}
           />
         </div>
       </div>
@@ -619,13 +572,13 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       {feedback && (
         <div
           style={{
-            padding: "7px 12px",
-            background: "var(--color-success-subtle, #dcfce7)",
-            color: "var(--color-success, #15803d)",
-            fontSize: "11px",
+            padding: '7px 12px',
+            background: 'var(--color-success-subtle, #dcfce7)',
+            color: 'var(--color-success, #15803d)',
+            fontSize: '11px',
             fontWeight: 600,
-            textAlign: "center",
-            borderBottom: "1px solid var(--color-border-subtle, #bbf7d0)",
+            textAlign: 'center',
+            borderBottom: '1px solid var(--color-border-subtle, #bbf7d0)',
             flexShrink: 0,
           }}
         >
@@ -637,31 +590,31 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       <div
         className="ui-sidebar-drawer__body"
         style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          padding: "12px",
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+          padding: '12px',
         }}
       >
         {selectedSession ? (
           /* ================= VISUALIZAÇÃO DETALHADA DA SESSÃO ================= */
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              height: "100%",
+              display: 'flex',
+              flexDirection: 'column',
+              height: '100%',
               minHeight: 0,
-              gap: "10px",
+              gap: '10px',
             }}
           >
             {/* Header com Ações de Restauração */}
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                borderBottom: "1px solid var(--color-border-subtle, #e2e8f0)",
-                paddingBottom: "8px",
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderBottom: '1px solid var(--color-border-subtle, #e2e8f0)',
+                paddingBottom: '8px',
                 flexShrink: 0,
               }}
             >
@@ -670,28 +623,20 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                 size="sm"
                 onClick={() => setSelectedSession(null)}
                 icon={
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ fontSize: "15px" }}
-                  >
+                  <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                     arrow_back
                   </span>
                 }
               >
                 Voltar à lista
               </Button>
-              <div style={{ display: "flex", gap: "6px" }}>
+              <div style={{ display: 'flex', gap: '6px' }}>
                 <Button
                   variant="primary"
                   size="sm"
-                  onClick={() =>
-                    handleRestoreToChat(selectedSession.session_id)
-                  }
+                  onClick={() => handleRestoreToChat(selectedSession.session_id)}
                   icon={
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ fontSize: "14px" }}
-                    >
+                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                       restore
                     </span>
                   }
@@ -705,10 +650,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                   title="Documentar esta conversa na Wiki"
                   onClick={() => handleConsolidateMemory(selectedSession.session_id)}
                   icon={
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ fontSize: "15px" }}
-                    >
+                    <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                       post_add
                     </span>
                   }
@@ -717,14 +659,9 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                   size="sm"
                   variant="danger"
                   title="Excluir sessão"
-                  onClick={() =>
-                    handleDeleteSession(selectedSession.session_id)
-                  }
+                  onClick={() => handleDeleteSession(selectedSession.session_id)}
                   icon={
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ fontSize: "15px" }}
-                    >
+                    <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                       delete
                     </span>
                   }
@@ -733,45 +670,40 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             </div>
 
             {/* Metadados da Sessão */}
-            <div
-              className="ui-card"
-              style={{ padding: "9px 12px", flexShrink: 0 }}
-            >
+            <div className="ui-card" style={{ padding: '9px 12px', flexShrink: 0 }}>
               <div
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: "4px",
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '4px',
                 }}
               >
                 <strong
                   style={{
-                    fontSize: "12px",
-                    color: "var(--color-text-primary, #0f172a)",
+                    fontSize: '12px',
+                    color: 'var(--color-text-primary, #0f172a)',
                   }}
                 >
-                  {selectedSession.author?.name || "Developer"}
+                  {selectedSession.author?.name || 'Developer'}
                 </strong>
-                <span className="ui-text-muted" style={{ fontSize: "10.5px" }}>
-                  {formatRelativeTime(
-                    selectedSession.updated_at || selectedSession.created_at,
-                  )}
+                <span className="ui-text-muted" style={{ fontSize: '10.5px' }}>
+                  {formatRelativeTime(selectedSession.updated_at || selectedSession.created_at)}
                 </span>
               </div>
               <div
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "6px",
-                  marginTop: "4px",
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px',
+                  marginTop: '4px',
                 }}
               >
                 <Badge variant="neutral" size="sm">
-                  🤖 {selectedSession.model || "AI Assistant"}
+                  🤖 {selectedSession.model || 'AI Assistant'}
                 </Badge>
                 <Badge variant="neutral" size="sm">
-                  📄 {selectedSession.path || "Global"}
+                  📄 {selectedSession.path || 'Global'}
                 </Badge>
                 {selectedSession.metrics?.total_tokens ? (
                   <Badge variant="neutral" size="sm">
@@ -787,120 +719,115 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
               style={{
                 flex: 1,
                 minHeight: 0,
-                overflowY: "auto",
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px",
-                paddingRight: "2px",
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                paddingRight: '2px',
               }}
             >
               {selectedSession.events && selectedSession.events.length > 0 ? (
-                selectedSession.events.map((ev: { role?: string; text?: string; content?: string; timestamp?: string }, i: number) => {
-                  const isUser = ev.role === "user";
-                  return (
-                    <div
-                      key={i}
-                      style={{
-                        position: "relative",
-                        padding: "9px 11px",
-                        borderRadius: "9px",
-                        background: isUser
-                          ? "var(--color-primary-subtle, #eff6ff)"
-                          : "var(--color-surface-subtle, #f8fafc)",
-                        border: `1px solid ${isUser ? "var(--color-primary-subtle, #bfdbfe)" : "var(--color-border-subtle, #e2e8f0)"}`,
-                        fontSize: "11.5px",
-                        lineHeight: 1.45,
-                      }}
-                    >
+                selectedSession.events.map(
+                  (
+                    ev: { role?: string; text?: string; content?: string; timestamp?: string },
+                    i: number
+                  ) => {
+                    const isUser = ev.role === 'user';
+                    return (
                       <div
+                        key={i}
                         style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          marginBottom: "4px",
+                          position: 'relative',
+                          padding: '9px 11px',
+                          borderRadius: '9px',
+                          background: isUser
+                            ? 'var(--color-primary-subtle, #eff6ff)'
+                            : 'var(--color-surface-subtle, #f8fafc)',
+                          border: `1px solid ${isUser ? 'var(--color-primary-subtle, #bfdbfe)' : 'var(--color-border-subtle, #e2e8f0)'}`,
+                          fontSize: '11.5px',
+                          lineHeight: 1.45,
                         }}
                       >
-                        <strong
-                          style={{
-                            fontSize: "10.5px",
-                            color: isUser
-                              ? "var(--color-primary, #1d4ed8)"
-                              : "var(--color-text-secondary, #475569)",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px",
-                          }}
-                        >
-                          <span
-                            className="material-symbols-outlined"
-                            style={{ fontSize: "13px" }}
-                          >
-                            {isUser ? "person" : "smart_toy"}
-                          </span>
-                          {isUser
-                            ? "Você"
-                            : selectedSession.model || "Assistente"}
-                        </strong>
                         <div
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "6px",
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            marginBottom: '4px',
                           }}
                         >
-                          <span
-                            className="ui-text-muted"
-                            style={{ fontSize: "10px" }}
+                          <strong
+                            style={{
+                              fontSize: '10.5px',
+                              color: isUser
+                                ? 'var(--color-primary, #1d4ed8)'
+                                : 'var(--color-text-secondary, #475569)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
                           >
-                            {ev.timestamp
-                              ? new Date(ev.timestamp).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : ""}
-                          </span>
-                          <IconButton
-                            size="xs"
-                            variant="ghost"
-                            onClick={() =>
-                              handleCopyMessage(ev.text || ev.content || "", i)
-                            }
-                            title="Copiar mensagem"
-                            icon={
-                              <span
-                                className="material-symbols-outlined"
-                                style={{
-                                  fontSize: "13px",
-                                  color:
-                                    copiedIndex === i
-                                      ? "var(--color-success, #10b981)"
-                                      : undefined,
-                                }}
-                              >
-                                {copiedIndex === i ? "check" : "content_copy"}
-                              </span>
-                            }
-                          />
+                            <span
+                              className="material-symbols-outlined"
+                              style={{ fontSize: '13px' }}
+                            >
+                              {isUser ? 'person' : 'smart_toy'}
+                            </span>
+                            {isUser ? 'Você' : selectedSession.model || 'Assistente'}
+                          </strong>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                            }}
+                          >
+                            <span className="ui-text-muted" style={{ fontSize: '10px' }}>
+                              {ev.timestamp
+                                ? new Date(ev.timestamp).toLocaleTimeString([], {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })
+                                : ''}
+                            </span>
+                            <IconButton
+                              size="xs"
+                              variant="ghost"
+                              onClick={() => handleCopyMessage(ev.text || ev.content || '', i)}
+                              title="Copiar mensagem"
+                              icon={
+                                <span
+                                  className="material-symbols-outlined"
+                                  style={{
+                                    fontSize: '13px',
+                                    color:
+                                      copiedIndex === i
+                                        ? 'var(--color-success, #10b981)'
+                                        : undefined,
+                                  }}
+                                >
+                                  {copiedIndex === i ? 'check' : 'content_copy'}
+                                </span>
+                              }
+                            />
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            whiteSpace: 'pre-wrap',
+                            color: 'var(--color-text-primary, #1e293b)',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {ev.text || ev.content}
                         </div>
                       </div>
-                      <div
-                        style={{
-                          whiteSpace: "pre-wrap",
-                          color: "var(--color-text-primary, #1e293b)",
-                          wordBreak: "break-word",
-                        }}
-                      >
-                        {ev.text || ev.content}
-                      </div>
-                    </div>
-                  );
-                })
+                    );
+                  }
+                )
               ) : (
-                <div
-                  className="ui-empty-state"
-                  style={{ padding: "24px 16px" }}
-                >
-                  <span className="ui-text-muted" style={{ fontSize: "11px" }}>
+                <div className="ui-empty-state" style={{ padding: '24px 16px' }}>
+                  <span className="ui-text-muted" style={{ fontSize: '11px' }}>
                     Nenhuma mensagem registrada nesta sessão.
                   </span>
                 </div>
@@ -914,71 +841,65 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             <div
               className="ui-card"
               style={{
-                padding: "9px 12px",
-                background:
-                  "var(--color-primary-subtle, rgba(37, 99, 235, 0.03))",
-                borderColor:
-                  "var(--color-primary-subtle, rgba(37, 99, 235, 0.16))",
+                padding: '9px 12px',
+                background: 'var(--color-primary-subtle, rgba(37, 99, 235, 0.03))',
+                borderColor: 'var(--color-primary-subtle, rgba(37, 99, 235, 0.16))',
                 flexShrink: 0,
               }}
             >
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  cursor: "pointer",
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer',
                 }}
                 onClick={() => setIsHandoffExpanded(!isHandoffExpanded)}
               >
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "6px" }}
-                >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span
                     className="material-symbols-outlined icon-xs"
-                    style={{ color: "var(--color-primary, #2563eb)" }}
+                    style={{ color: 'var(--color-primary, #2563eb)' }}
                   >
                     menu_book
                   </span>
                   <strong
                     style={{
-                      fontSize: "11.5px",
-                      color: "var(--color-primary, #2563eb)",
+                      fontSize: '11.5px',
+                      color: 'var(--color-primary, #2563eb)',
                     }}
                   >
                     Documentar na Wiki
                   </strong>
                 </div>
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "4px" }}
-                >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <span
                     className="material-symbols-outlined"
                     style={{
-                      fontSize: "15px",
-                      color: "var(--color-text-muted)",
+                      fontSize: '15px',
+                      color: 'var(--color-text-muted)',
                     }}
                   >
-                    {isHandoffExpanded ? "expand_less" : "expand_more"}
+                    {isHandoffExpanded ? 'expand_less' : 'expand_more'}
                   </span>
                 </div>
               </div>
 
               {isHandoffExpanded && (
-                <div style={{ marginTop: "8px" }}>
+                <div style={{ marginTop: '8px' }}>
                   <div
                     style={{
-                      fontSize: "11px",
-                      lineHeight: "1.4",
-                      color: "var(--color-text-primary)",
-                      maxHeight: "130px",
-                      overflowY: "auto",
-                      whiteSpace: "pre-wrap",
-                      fontFamily: "var(--font-family-mono)",
-                      background: "var(--color-surface, #fff)",
-                      padding: "6px 8px",
-                      borderRadius: "5px",
-                      border: "1px solid var(--color-border-subtle, #e2e8f0)",
+                      fontSize: '11px',
+                      lineHeight: '1.4',
+                      color: 'var(--color-text-primary)',
+                      maxHeight: '130px',
+                      overflowY: 'auto',
+                      whiteSpace: 'pre-wrap',
+                      fontFamily: 'var(--font-family-mono)',
+                      background: 'var(--color-surface, #fff)',
+                      padding: '6px 8px',
+                      borderRadius: '5px',
+                      border: '1px solid var(--color-border-subtle, #e2e8f0)',
                     }}
                   >
                     {briefing ||
@@ -987,28 +908,26 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
 
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      marginTop: "7px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      marginTop: '7px',
                     }}
                   >
                     <select
                       value={wikiCategory}
                       onChange={(e) =>
-                        setWikiCategory(
-                          e.target.value as "handoffs" | "decisions" | "architecture"
-                        )
+                        setWikiCategory(e.target.value as 'handoffs' | 'decisions' | 'architecture')
                       }
                       title="Categoria da Wiki"
                       style={{
-                        height: "28px",
-                        fontSize: "11px",
-                        padding: "0 6px",
-                        borderRadius: "6px",
-                        border: "1px solid var(--color-border-subtle, #cbd5e1)",
-                        background: "var(--color-surface, #fff)",
-                        color: "var(--color-text-primary)",
+                        height: '28px',
+                        fontSize: '11px',
+                        padding: '0 6px',
+                        borderRadius: '6px',
+                        border: '1px solid var(--color-border-subtle, #cbd5e1)',
+                        background: 'var(--color-surface, #fff)',
+                        color: 'var(--color-text-primary)',
                       }}
                     >
                       <option value="handoffs">Handoffs</option>
@@ -1022,17 +941,12 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                       disabled={isConsolidating}
                       onClick={() => handleConsolidateMemory()}
                       icon={
-                        <span
-                          className="material-symbols-outlined"
-                          style={{ fontSize: "13px" }}
-                        >
+                        <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
                           post_add
                         </span>
                       }
                     >
-                      {isConsolidating
-                        ? "Gerando..."
-                        : "Gerar na Wiki"}
+                      {isConsolidating ? 'Gerando...' : 'Gerar na Wiki'}
                     </Button>
                     {briefing && (
                       <IconButton
@@ -1041,10 +955,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                         onClick={handleResetMemory}
                         title="Limpar memória"
                         icon={
-                          <span
-                            className="material-symbols-outlined"
-                            style={{ fontSize: "15px" }}
-                          >
+                          <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                             delete_sweep
                           </span>
                         }
@@ -1061,7 +972,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                 placeholder={`Buscar em ${sessions.length} conversas...`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                onClear={() => setSearchTerm("")}
+                onClear={() => setSearchTerm('')}
               />
             )}
 
@@ -1069,20 +980,20 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             {isLoading ? (
               <div
                 style={{
-                  textAlign: "center",
-                  padding: "30px 16px",
-                  color: "var(--color-text-muted)",
-                  fontSize: "11.5px",
+                  textAlign: 'center',
+                  padding: '30px 16px',
+                  color: 'var(--color-text-muted)',
+                  fontSize: '11.5px',
                 }}
               >
                 <span
                   className="material-symbols-outlined"
                   style={{
-                    fontSize: "24px",
-                    animation: "spin 1s infinite linear",
-                    color: "var(--color-primary, #2563eb)",
-                    display: "block",
-                    margin: "0 auto 8px auto",
+                    fontSize: '24px',
+                    animation: 'spin 1s infinite linear',
+                    color: 'var(--color-primary, #2563eb)',
+                    display: 'block',
+                    margin: '0 auto 8px auto',
                   }}
                 >
                   sync
@@ -1092,35 +1003,35 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
             ) : filteredSessions.length > 0 ? (
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "8px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
                   flex: 1,
                   minHeight: 0,
-                  overflowY: "auto",
+                  overflowY: 'auto',
                 }}
               >
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "0 2px",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '0 2px',
                     flexShrink: 0,
                   }}
                 >
                   <span
                     style={{
-                      fontSize: "11px",
+                      fontSize: '11px',
                       fontWeight: 600,
-                      color: "var(--color-text-primary)",
+                      color: 'var(--color-text-primary)',
                     }}
                   >
                     {searchTerm
                       ? `Resultados (${filteredSessions.length} de ${sessions.length})`
                       : `Conversas Recentes (${sessions.length})`}
                   </span>
-                  <span className="ui-text-muted" style={{ fontSize: "10px" }}>
+                  <span className="ui-text-muted" style={{ fontSize: '10px' }}>
                     Mais recente primeiro
                   </span>
                 </div>
@@ -1134,13 +1045,13 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                       const isEditing = editingSessionId === sessionId;
                       const displayTitle = getSessionDisplayTitle(s);
                       const compactTime = formatCompactTime(
-                        s.timestamp || s.updated_at || s.created_at,
+                        s.timestamp || s.updated_at || s.created_at
                       );
 
                       return (
                         <div
                           key={sessionId}
-                          className={`ai-history-row ${isActive ? "ai-history-row--active" : ""}`}
+                          className={`ai-history-row ${isActive ? 'ai-history-row--active' : ''}`}
                           onClick={() => {
                             if (!isEditing && s.session_id) {
                               handleRestoreToChat(s.session_id);
@@ -1161,27 +1072,23 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                 onChange={(e) => setEditingTitle(e.target.value)}
                                 onBlur={() => handleCommitRename(sessionId)}
                                 onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
+                                  if (e.key === 'Enter') {
                                     e.preventDefault();
                                     handleCommitRename(sessionId);
-                                  } else if (e.key === "Escape") {
+                                  } else if (e.key === 'Escape') {
                                     e.preventDefault();
                                     handleCancelRename();
                                   }
                                 }}
                               />
                             ) : (
-                              <span className="ai-history-row__title">
-                                {displayTitle}
-                              </span>
+                              <span className="ai-history-row__title">{displayTitle}</span>
                             )}
                           </div>
 
                           {!isEditing && (
                             <div className="ai-history-row__right">
-                              <span className="ai-history-row__time">
-                                {compactTime}
-                              </span>
+                              <span className="ai-history-row__time">{compactTime}</span>
                               <div className="ai-history-row__actions">
                                 <IconButton
                                   size="xs"
@@ -1191,7 +1098,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                   icon={
                                     <span
                                       className="material-symbols-outlined"
-                                      style={{ fontSize: "14px" }}
+                                      style={{ fontSize: '14px' }}
                                     >
                                       edit
                                     </span>
@@ -1209,7 +1116,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                   icon={
                                     <span
                                       className="material-symbols-outlined"
-                                      style={{ fontSize: "14px" }}
+                                      style={{ fontSize: '14px' }}
                                     >
                                       post_add
                                     </span>
@@ -1226,7 +1133,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                   icon={
                                     <span
                                       className="material-symbols-outlined"
-                                      style={{ fontSize: "14px" }}
+                                      style={{ fontSize: '14px' }}
                                     >
                                       delete
                                     </span>
@@ -1243,55 +1150,48 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
               </div>
             ) : (
               /* Estado Vazio */
-              <div className="ui-empty-state" style={{ margin: "auto 0" }}>
+              <div className="ui-empty-state" style={{ margin: 'auto 0' }}>
                 <div
                   style={{
-                    width: "42px",
-                    height: "42px",
-                    margin: "0 auto 10px auto",
-                    borderRadius: "50%",
-                    background:
-                      "var(--color-primary-subtle, rgba(37, 99, 235, 0.08))",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "var(--color-primary, #2563eb)",
+                    width: '42px',
+                    height: '42px',
+                    margin: '0 auto 10px auto',
+                    borderRadius: '50%',
+                    background: 'var(--color-primary-subtle, rgba(37, 99, 235, 0.08))',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--color-primary, #2563eb)',
                   }}
                 >
                   <span className="material-symbols-outlined icon-md">
-                    {searchTerm ? "search_off" : "forum"}
+                    {searchTerm ? 'search_off' : 'forum'}
                   </span>
                 </div>
                 <strong
                   style={{
-                    display: "block",
-                    fontSize: "12.5px",
-                    color: "var(--color-text-primary, #0f172a)",
-                    marginBottom: "4px",
+                    display: 'block',
+                    fontSize: '12.5px',
+                    color: 'var(--color-text-primary, #0f172a)',
+                    marginBottom: '4px',
                   }}
                 >
-                  {searchTerm
-                    ? "Nenhuma conversa encontrada"
-                    : "Nenhum histórico arquivado ainda"}
+                  {searchTerm ? 'Nenhuma conversa encontrada' : 'Nenhum histórico arquivado ainda'}
                 </strong>
                 <p
                   className="ui-text-muted"
                   style={{
-                    margin: "0 0 12px 0",
-                    fontSize: "11px",
+                    margin: '0 0 12px 0',
+                    fontSize: '11px',
                     lineHeight: 1.4,
                   }}
                 >
                   {searchTerm
                     ? `Nenhum resultado corresponde ao termo "${searchTerm}".`
-                    : "Todas as suas mensagens no Nexos são gravadas e versionadas automaticamente no histórico seguro."}
+                    : 'Todas as suas mensagens no Nexos são gravadas e versionadas automaticamente no histórico seguro.'}
                 </p>
                 {searchTerm ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setSearchTerm("")}
-                  >
+                  <Button variant="secondary" size="sm" onClick={() => setSearchTerm('')}>
                     Limpar Filtro
                   </Button>
                 ) : (
@@ -1300,10 +1200,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                     size="sm"
                     onClick={handleNewChat}
                     icon={
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ fontSize: "13px" }}
-                      >
+                      <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
                         add
                       </span>
                     }
@@ -1318,68 +1215,59 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       </div>
 
       {hoveredSession && popoverPos && (
-        <div
-          className="ai-history-popover"
-          style={{ top: popoverPos.top, left: popoverPos.left }}
-        >
-          <div className="ai-history-popover__title">
-            {getSessionDisplayTitle(hoveredSession)}
-          </div>
+        <div className="ai-history-popover" style={{ top: popoverPos.top, left: popoverPos.left }}>
+          <div className="ai-history-popover__title">{getSessionDisplayTitle(hoveredSession)}</div>
 
           {hoveredSession.preview &&
             hoveredSession.title &&
             hoveredSession.preview.trim() !== hoveredSession.title.trim() && (
-              <p className="ai-history-popover__preview">
-                {hoveredSession.preview}
-              </p>
+              <p className="ai-history-popover__preview">{hoveredSession.preview}</p>
             )}
 
           <div className="ai-history-popover__meta">
             <div className="ai-history-popover__meta-row">
-              <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                 folder
               </span>
               <span>
                 {hoveredSession.repo || effectiveRepo}
-                {hoveredSession.path && hoveredSession.path !== "Global"
+                {hoveredSession.path && hoveredSession.path !== 'Global'
                   ? ` · ${hoveredSession.path}`
-                  : ""}
+                  : ''}
               </span>
             </div>
 
             <div className="ai-history-popover__meta-row">
-              <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                 smart_toy
               </span>
-              <span>{hoveredSession.model || "AI Assistant"}</span>
+              <span>{hoveredSession.model || 'AI Assistant'}</span>
             </div>
 
             <div className="ai-history-popover__meta-row">
-              <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                 chat_bubble_outline
               </span>
               <span>
                 {hoveredSession.event_count || hoveredSession.metrics?.rounds || 1} msgs
                 {hoveredSession.metrics?.total_tokens
                   ? ` · ${formatTokenCount(hoveredSession.metrics.total_tokens)} tokens`
-                  : ""}
+                  : ''}
                 {hoveredSession.metrics?.total_cost_usd && hoveredSession.metrics.total_cost_usd > 0
                   ? ` · $${hoveredSession.metrics.total_cost_usd.toFixed(4)}`
-                  : ""}
+                  : ''}
               </span>
             </div>
 
             <div className="ai-history-popover__meta-row">
-              <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                 schedule
               </span>
               <span>
                 {formatRelativeTime(
-                  hoveredSession.timestamp ||
-                    hoveredSession.updated_at ||
-                    hoveredSession.created_at,
+                  hoveredSession.timestamp || hoveredSession.updated_at || hoveredSession.created_at
                 )}
-                {hoveredSession.author?.name ? ` · ${hoveredSession.author.name}` : ""}
+                {hoveredSession.author?.name ? ` · ${hoveredSession.author.name}` : ''}
               </span>
             </div>
           </div>

@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "../../../../context/AuthContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { API } from "../../../../services/api";
-import type { CollaboratorInfo, OrganizationTeamInfo } from "../../../../types";
-import type { GovernanceTab } from "../types";
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '../../../../context/AuthContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { API } from '../../../../services/api';
+import type { CollaboratorInfo, OrganizationTeamInfo } from '../../../../types';
+import type { GovernanceTab } from '../types';
 
 export function useGovernanceMembersData() {
   const { user } = useAuth();
   const { activeRepo, activeOrg } = useWorkspace();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<GovernanceTab>("members");
+  const [activeTab, setActiveTab] = useState<GovernanceTab>('members');
 
   // Collaborators State
   const [collaborators, setCollaborators] = useState<CollaboratorInfo[]>([]);
@@ -21,9 +21,9 @@ export function useGovernanceMembersData() {
   const [teams, setTeams] = useState<OrganizationTeamInfo[]>([]);
   const [isLoadingTeams, setIsLoadingTeams] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
-  const [newTeamName, setNewTeamName] = useState("");
-  const [newTeamDesc, setNewTeamDesc] = useState("");
-  const [newTeamPrivacy, setNewTeamPrivacy] = useState<"closed" | "secret">("closed");
+  const [newTeamName, setNewTeamName] = useState('');
+  const [newTeamDesc, setNewTeamDesc] = useState('');
+  const [newTeamPrivacy, setNewTeamPrivacy] = useState<'closed' | 'secret'>('closed');
 
   // Branch Protection & Quorum State
   const [branchProtection, setBranchProtection] = useState<{
@@ -35,7 +35,7 @@ export function useGovernanceMembersData() {
   } | null>(null);
   const [isApplyingProtection, setIsApplyingProtection] = useState(false);
   const [protectionFeedback, setProtectionFeedback] = useState<{
-    type: "success" | "error";
+    type: 'success' | 'error';
     message: string;
   } | null>(null);
 
@@ -54,36 +54,36 @@ export function useGovernanceMembersData() {
   } | null>(null);
   const [isInstallingWorkflow, setIsInstallingWorkflow] = useState(false);
   const [workflowFeedback, setWorkflowFeedback] = useState<{
-    type: "success" | "error";
+    type: 'success' | 'error';
     message: string;
   } | null>(null);
 
   // Modals State
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [inviteUsername, setInviteUsername] = useState("");
-  const [invitePermission, setInvitePermission] = useState<string>("push");
+  const [inviteUsername, setInviteUsername] = useState('');
+  const [invitePermission, setInvitePermission] = useState<string>('push');
   const [isInviting, setIsInviting] = useState(false);
   const [inviteFeedback, setInviteFeedback] = useState<{
-    type: "success" | "error";
+    type: 'success' | 'error';
     message: string;
   } | null>(null);
 
   const [editingCollab, setEditingCollab] = useState<CollaboratorInfo | null>(null);
-  const [editPermission, setEditPermission] = useState<string>("push");
+  const [editPermission, setEditPermission] = useState<string>('push');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [editFeedback, setEditFeedback] = useState<{
-    type: "success" | "error";
+    type: 'success' | 'error';
     message: string;
   } | null>(null);
 
   const orgLogin =
     activeOrg?.login ||
-    (typeof activeRepo?.owner === "string"
+    (typeof activeRepo?.owner === 'string'
       ? activeRepo.owner
       : (activeRepo?.owner as { login?: string } | undefined)?.login) ||
     user?.login ||
-    "";
-  const repoName = activeRepo?.name || "";
+    '';
+  const repoName = activeRepo?.name || '';
 
   const isAdmin = Boolean(
     activeRepo?.permissions?.admin ??
@@ -91,8 +91,7 @@ export function useGovernanceMembersData() {
       activeRepo?.is_local ||
       (user?.login &&
         collaborators.some(
-          (c) =>
-            c.login === user.login && (c.is_owner || c.permission === "admin")
+          (c) => c.login === user.login && (c.is_owner || c.permission === 'admin')
         )) ||
       false)
   );
@@ -113,8 +112,8 @@ export function useGovernanceMembersData() {
         setGithubAuthError(res.data.githubAuthError);
       }
     } catch (err: unknown) {
-      console.error("Erro ao carregar colaboradores:", err);
-      setGithubAuthError(err instanceof Error ? err.message : "Erro ao conectar com o GitHub.");
+      console.error('Erro ao carregar colaboradores:', err);
+      setGithubAuthError(err instanceof Error ? err.message : 'Erro ao conectar com o GitHub.');
     } finally {
       setIsLoadingCollabs(false);
     }
@@ -130,7 +129,7 @@ export function useGovernanceMembersData() {
         setTeams(res.data.teams as unknown as OrganizationTeamInfo[]);
       }
     } catch (err) {
-      console.error("Erro ao carregar equipes da org:", err);
+      console.error('Erro ao carregar equipes da org:', err);
     } finally {
       setIsLoadingTeams(false);
     }
@@ -145,7 +144,7 @@ export function useGovernanceMembersData() {
         setBranchProtection(res.data);
       }
     } catch (err) {
-      console.warn("Branch protection status unavailable:", err);
+      console.warn('Branch protection status unavailable:', err);
     }
   }, [repoName]);
 
@@ -158,7 +157,7 @@ export function useGovernanceMembersData() {
         setWorkflowStatus(res.data);
       }
     } catch (err) {
-      console.warn("Workflow status unavailable:", err);
+      console.warn('Workflow status unavailable:', err);
     }
   }, [repoName]);
 
@@ -173,7 +172,7 @@ export function useGovernanceMembersData() {
         });
       }
     } catch (err) {
-      console.warn("Quorum unavailable:", err);
+      console.warn('Quorum unavailable:', err);
     }
   }, [repoName]);
 
@@ -183,13 +182,7 @@ export function useGovernanceMembersData() {
     fetchProtection();
     fetchWorkflowStatus();
     fetchQuorum();
-  }, [
-    fetchCollaborators,
-    fetchTeams,
-    fetchProtection,
-    fetchWorkflowStatus,
-    fetchQuorum,
-  ]);
+  }, [fetchCollaborators, fetchTeams, fetchProtection, fetchWorkflowStatus, fetchQuorum]);
 
   // Salvar Quorum
   const handleSaveQuorum = async (minApprovals: number) => {
@@ -201,7 +194,7 @@ export function useGovernanceMembersData() {
       });
       setQuorumRules({ min_approvals_default: minApprovals });
     } catch (err) {
-      console.error("Erro ao salvar quórum:", err);
+      console.error('Erro ao salvar quórum:', err);
     } finally {
       setIsSavingQuorum(false);
     }
@@ -220,17 +213,18 @@ export function useGovernanceMembersData() {
       });
       if (res.ok && res.data?.success) {
         setProtectionFeedback({
-          type: "success",
+          type: 'success',
           message: "Regras de proteção da branch 'main' aplicadas com sucesso no GitHub!",
         });
         await fetchProtection();
       } else {
-        throw new Error(res.data?.error || "Falha ao aplicar proteção.");
+        throw new Error(res.data?.error || 'Falha ao aplicar proteção.');
       }
     } catch (err: unknown) {
       setProtectionFeedback({
-        type: "error",
-        message: err instanceof Error ? err.message : "Erro ao aplicar proteção de branch no GitHub.",
+        type: 'error',
+        message:
+          err instanceof Error ? err.message : 'Erro ao aplicar proteção de branch no GitHub.',
       });
     } finally {
       setIsApplyingProtection(false);
@@ -245,17 +239,19 @@ export function useGovernanceMembersData() {
       const res = await API.installGovernanceWorkflow(repoName);
       if (res.ok && res.data?.success) {
         setWorkflowFeedback({
-          type: "success",
-          message: "Workflow de Governança instalado em .github/workflows/governance-check.yml com sucesso!",
+          type: 'success',
+          message:
+            'Workflow de Governança instalado em .github/workflows/governance-check.yml com sucesso!',
         });
         await fetchWorkflowStatus();
       } else {
-        throw new Error("Falha ao instalar workflow.");
+        throw new Error('Falha ao instalar workflow.');
       }
     } catch (err: unknown) {
       setWorkflowFeedback({
-        type: "error",
-        message: err instanceof Error ? err.message : "Erro ao instalar workflow do GitHub Actions.",
+        type: 'error',
+        message:
+          err instanceof Error ? err.message : 'Erro ao instalar workflow do GitHub Actions.',
       });
     } finally {
       setIsInstallingWorkflow(false);
@@ -275,22 +271,22 @@ export function useGovernanceMembersData() {
       });
       if (res.ok && res.data?.success) {
         setInviteFeedback({
-          type: "success",
+          type: 'success',
           message: `Convite enviado para @${inviteUsername} com permissão ${invitePermission.toUpperCase()}!`,
         });
-        setInviteUsername("");
+        setInviteUsername('');
         await fetchCollaborators();
         setTimeout(() => {
           setIsInviteModalOpen(false);
           setInviteFeedback(null);
         }, 1500);
       } else {
-        throw new Error(res.data?.error || "Erro ao enviar convite.");
+        throw new Error(res.data?.error || 'Erro ao enviar convite.');
       }
     } catch (err: unknown) {
       setInviteFeedback({
-        type: "error",
-        message: err instanceof Error ? err.message : "Erro ao enviar convite.",
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Erro ao enviar convite.',
       });
     } finally {
       setIsInviting(false);
@@ -310,7 +306,7 @@ export function useGovernanceMembersData() {
       });
       if (res.ok && res.data?.success) {
         setEditFeedback({
-          type: "success",
+          type: 'success',
           message: `Permissão de @${editingCollab.login} atualizada para ${editPermission.toUpperCase()}!`,
         });
         await fetchCollaborators();
@@ -319,12 +315,12 @@ export function useGovernanceMembersData() {
           setEditFeedback(null);
         }, 1200);
       } else {
-        throw new Error("Erro ao atualizar permissão.");
+        throw new Error('Erro ao atualizar permissão.');
       }
     } catch (err: unknown) {
       setEditFeedback({
-        type: "error",
-        message: err instanceof Error ? err.message : "Erro ao atualizar permissão.",
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Erro ao atualizar permissão.',
       });
     } finally {
       setIsSavingEdit(false);
@@ -340,7 +336,7 @@ export function useGovernanceMembersData() {
       await API.removeCollaborator(username, repoName);
       await fetchCollaborators();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Erro ao remover colaborador.");
+      alert(err instanceof Error ? err.message : 'Erro ao remover colaborador.');
     }
   };
 
@@ -356,14 +352,14 @@ export function useGovernanceMembersData() {
       });
       if (res.ok && res.data?.success) {
         setIsCreateTeamModalOpen(false);
-        setNewTeamName("");
-        setNewTeamDesc("");
+        setNewTeamName('');
+        setNewTeamDesc('');
         await fetchTeams();
       } else {
-        throw new Error(res.data?.message || "Falha ao criar equipe.");
+        throw new Error(res.data?.message || 'Falha ao criar equipe.');
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Erro ao criar equipe.");
+      alert(err instanceof Error ? err.message : 'Erro ao criar equipe.');
     }
   };
 
@@ -376,7 +372,7 @@ export function useGovernanceMembersData() {
       await API.deleteOrgTeam(orgLogin, teamSlug);
       await fetchTeams();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Erro ao excluir equipe.");
+      alert(err instanceof Error ? err.message : 'Erro ao excluir equipe.');
     }
   };
 

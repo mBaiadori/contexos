@@ -1,7 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { governanceService } from './governance.service.js';
 
-
 function getErrMsg(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
@@ -31,7 +30,9 @@ export async function governanceRoutes(fastify: FastifyInstance) {
 
   // 2.1 Update Collaborator Clearance & Permissions
   fastify.post('/api/governance/clearance', async (request, reply) => {
-    const body = request.body as Parameters<typeof governanceService.updateCollaboratorClearance>[0];
+    const body = request.body as Parameters<
+      typeof governanceService.updateCollaboratorClearance
+    >[0];
     try {
       const result = await governanceService.updateCollaboratorClearance(body);
       return reply.send(result);
@@ -203,7 +204,11 @@ export async function governanceRoutes(fastify: FastifyInstance) {
   // 14. Add/Update Team on Repo
   fastify.put('/api/governance/repos/:owner/:repo/teams/:team_slug', async (request, reply) => {
     const params = request.params as { owner: string; repo: string; team_slug: string };
-    const body = (request.body as { org?: string; permission?: 'pull' | 'triage' | 'push' | 'maintain' | 'admin' }) || {};
+    const body =
+      (request.body as {
+        org?: string;
+        permission?: 'pull' | 'triage' | 'push' | 'maintain' | 'admin';
+      }) || {};
     try {
       const result = await governanceService.addTeamToRepo({
         org: body.org || params.owner,
@@ -238,7 +243,11 @@ export async function governanceRoutes(fastify: FastifyInstance) {
   // 16. Create Organization Team
   fastify.post('/api/governance/orgs/:org/teams', async (request, reply) => {
     const params = request.params as { org: string };
-    const body = request.body as { name: string; description?: string; privacy?: 'secret' | 'closed' };
+    const body = request.body as {
+      name: string;
+      description?: string;
+      privacy?: 'secret' | 'closed';
+    };
     try {
       const result = await governanceService.createOrgTeam({
         org: params.org,
@@ -275,36 +284,42 @@ export async function governanceRoutes(fastify: FastifyInstance) {
   });
 
   // 19. Add Member to Team
-  fastify.put('/api/governance/orgs/:org/teams/:team_slug/members/:username', async (request, reply) => {
-    const params = request.params as { org: string; team_slug: string; username: string };
-    const body = (request.body as { role?: 'member' | 'maintainer' }) || {};
-    try {
-      const result = await governanceService.addMemberToOrgTeam(
-        params.org,
-        params.team_slug,
-        params.username,
-        body.role
-      );
-      return reply.send(result);
-    } catch (err: unknown) {
-      return reply.status(400).send({ error: getErrMsg(err) });
+  fastify.put(
+    '/api/governance/orgs/:org/teams/:team_slug/members/:username',
+    async (request, reply) => {
+      const params = request.params as { org: string; team_slug: string; username: string };
+      const body = (request.body as { role?: 'member' | 'maintainer' }) || {};
+      try {
+        const result = await governanceService.addMemberToOrgTeam(
+          params.org,
+          params.team_slug,
+          params.username,
+          body.role
+        );
+        return reply.send(result);
+      } catch (err: unknown) {
+        return reply.status(400).send({ error: getErrMsg(err) });
+      }
     }
-  });
+  );
 
   // 20. Remove Member from Team
-  fastify.delete('/api/governance/orgs/:org/teams/:team_slug/members/:username', async (request, reply) => {
-    const params = request.params as { org: string; team_slug: string; username: string };
-    try {
-      const result = await governanceService.removeMemberFromOrgTeam(
-        params.org,
-        params.team_slug,
-        params.username
-      );
-      return reply.send(result);
-    } catch (err: unknown) {
-      return reply.status(400).send({ error: getErrMsg(err) });
+  fastify.delete(
+    '/api/governance/orgs/:org/teams/:team_slug/members/:username',
+    async (request, reply) => {
+      const params = request.params as { org: string; team_slug: string; username: string };
+      try {
+        const result = await governanceService.removeMemberFromOrgTeam(
+          params.org,
+          params.team_slug,
+          params.username
+        );
+        return reply.send(result);
+      } catch (err: unknown) {
+        return reply.status(400).send({ error: getErrMsg(err) });
+      }
     }
-  });
+  );
 
   // 21. Invite Member to Organization
   fastify.post('/api/governance/orgs/:org/invitations', async (request, reply) => {
@@ -372,5 +387,3 @@ export async function governanceRoutes(fastify: FastifyInstance) {
     }
   });
 }
-
-

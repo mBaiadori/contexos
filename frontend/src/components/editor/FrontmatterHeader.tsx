@@ -1,32 +1,29 @@
-import { FolderLock, Tag } from "lucide-react";
-import React from "react";
-import { useSecurity } from "../../context/SecurityContext";
-import { useWorkspace } from "../../context/WorkspaceContext";
-import type { DocumentMetadata } from "../../services/frontmatter";
-import { Badge, Input } from "../ui";
+import { FolderLock, Tag } from 'lucide-react';
+import React from 'react';
+import { useSecurity } from '../../context/SecurityContext';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import type { DocumentMetadata } from '../../services/frontmatter';
+import { Badge, Input } from '../ui';
 
 interface FrontmatterHeaderProps {
   metadata: DocumentMetadata;
   onChange: (updated: DocumentMetadata) => void;
 }
 
-export const FrontmatterHeader: React.FC<FrontmatterHeaderProps> = ({
-  metadata,
-  onChange,
-}) => {
+export const FrontmatterHeader: React.FC<FrontmatterHeaderProps> = ({ metadata, onChange }) => {
   const { departments } = useSecurity();
   const { projectMetaOptions } = useWorkspace();
 
-  const statusOptions: string[] = ((projectMetaOptions?.statuses || []) as Array<
-    string | { key?: string; name?: string; label?: string }
-  >)
-    .map((s) =>
-      typeof s === "string" ? s : s.key || s.name || s.label || "",
-    )
+  const statusOptions: string[] = (
+    (projectMetaOptions?.statuses || []) as Array<
+      string | { key?: string; name?: string; label?: string }
+    >
+  )
+    .map((s) => (typeof s === 'string' ? s : s.key || s.name || s.label || ''))
     .filter(Boolean);
 
   if (statusOptions.length === 0) {
-    statusOptions.push(metadata.status || "-");
+    statusOptions.push(metadata.status || '-');
   } else if (metadata.status && !statusOptions.includes(metadata.status)) {
     statusOptions.unshift(metadata.status);
   }
@@ -39,64 +36,64 @@ export const FrontmatterHeader: React.FC<FrontmatterHeaderProps> = ({
   };
 
   const currentDept = departments.find(
-    (d) => d.id === metadata.department || d.folder === metadata.department,
+    (d) => d.id === metadata.department || d.folder === metadata.department
   );
 
-  const categoryLabel = String(metadata.categories || metadata.category || "");
+  const categoryLabel = String(metadata.categories || metadata.category || '');
 
   return (
     <div
       className="frontmatter-header-box"
       style={{
-        background: "var(--color-surface-container-low)",
-        border: "1px solid var(--color-outline-variant)",
-        borderRadius: "var(--radius-md, 8px)",
-        padding: "12px 16px",
-        marginBottom: "20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "10px",
+        background: 'var(--color-surface-container-low)',
+        border: '1px solid var(--color-outline-variant)',
+        borderRadius: 'var(--radius-md, 8px)',
+        padding: '12px 16px',
+        marginBottom: '20px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
       }}
     >
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
         }}
       >
         <span
           style={{
-            fontSize: "11px",
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-            color: "var(--color-outline)",
+            fontSize: '11px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+            color: 'var(--color-outline)',
             fontWeight: 700,
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
           }}
         >
           <Tag size={12} />
           Metadados Estruturados (Frontmatter)
         </span>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {currentDept && (
             <span
               style={{
-                fontSize: "11px",
+                fontSize: '11px',
                 fontWeight: 600,
-                padding: "2px 8px",
-                borderRadius: "12px",
-                backgroundColor: currentDept.color + "15",
-                borderColor: currentDept.color + "40",
-                borderWidth: "1px",
-                borderStyle: "solid",
+                padding: '2px 8px',
+                borderRadius: '12px',
+                backgroundColor: currentDept.color + '15',
+                borderColor: currentDept.color + '40',
+                borderWidth: '1px',
+                borderStyle: 'solid',
                 color: currentDept.color,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
               }}
             >
               <FolderLock size={11} />
@@ -114,34 +111,34 @@ export const FrontmatterHeader: React.FC<FrontmatterHeaderProps> = ({
 
       <div
         style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "12px",
-          alignItems: "center",
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '12px',
+          alignItems: 'center',
         }}
       >
         {/* Status */}
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span
             style={{
-              fontSize: "12px",
-              color: "var(--color-outline)",
+              fontSize: '12px',
+              color: 'var(--color-outline)',
               fontWeight: 600,
             }}
           >
             Status:
           </span>
           <select
-            value={metadata.status || "-"}
-            onChange={(e) => handleFieldChange("status", e.target.value)}
+            value={metadata.status || '-'}
+            onChange={(e) => handleFieldChange('status', e.target.value)}
             style={{
-              fontSize: "12px",
-              padding: "4px 8px",
-              borderRadius: "var(--radius-md, 6px)",
-              border: "1px solid var(--color-outline-variant)",
-              background: "var(--color-surface-container)",
-              color: "var(--color-on-surface)",
-              outline: "none",
+              fontSize: '12px',
+              padding: '4px 8px',
+              borderRadius: 'var(--radius-md, 6px)',
+              border: '1px solid var(--color-outline-variant)',
+              background: 'var(--color-surface-container)',
+              color: 'var(--color-on-surface)',
+              outline: 'none',
             }}
           >
             {statusOptions.map((opt) => (
@@ -153,22 +150,22 @@ export const FrontmatterHeader: React.FC<FrontmatterHeaderProps> = ({
         </div>
 
         {/* Categoria */}
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span
             style={{
-              fontSize: "12px",
-              color: "var(--color-outline)",
+              fontSize: '12px',
+              color: 'var(--color-outline)',
               fontWeight: 600,
             }}
           >
             Categoria:
           </span>
-          <div style={{ width: "130px" }}>
+          <div style={{ width: '130px' }}>
             <Input
               value={categoryLabel}
-              onChange={(e) => handleFieldChange("categories", e.target.value)}
+              onChange={(e) => handleFieldChange('categories', e.target.value)}
               placeholder="geral..."
-              style={{ fontSize: "12px", padding: "4px 8px" }}
+              style={{ fontSize: '12px', padding: '4px 8px' }}
             />
           </div>
         </div>

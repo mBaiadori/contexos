@@ -1,7 +1,7 @@
-import React from "react";
-import { Folder, Globe, Settings } from "lucide-react";
-import { FilterChips, SearchInput, Tabs } from "../../../../components/ui";
-import { CATEGORY_CHIPS, type ScopeFilter } from "../types";
+import React from 'react';
+import { Folder, Globe, Settings } from 'lucide-react';
+import { FilterChips, SearchInput, Tabs } from '../../../../components/ui';
+import { CATEGORY_CHIPS, type ScopeFilter } from '../types';
 
 interface SkillsToolbarProps {
   scopeFilter: ScopeFilter;
@@ -28,20 +28,20 @@ export const SkillsToolbar: React.FC<SkillsToolbarProps> = ({
 }) => {
   const tabList = [
     {
-      id: "installed",
-      label: "Instaladas no Projeto",
+      id: 'installed',
+      label: 'Instaladas no Projeto',
       badge: installedCount,
       icon: <Folder size={14} />,
     },
     {
-      id: "system",
-      label: "Sistema (Oficiais)",
+      id: 'system',
+      label: 'Sistema (Oficiais)',
       badge: systemCount,
       icon: <Settings size={14} />,
     },
     {
-      id: "community",
-      label: "Comunidade",
+      id: 'community',
+      label: 'Comunidade',
       badge: communityCount,
       icon: <Globe size={14} />,
     },
@@ -50,19 +50,19 @@ export const SkillsToolbar: React.FC<SkillsToolbarProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "12px",
-        marginBottom: "24px",
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        marginBottom: '24px',
       }}
     >
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "12px",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
         }}
       >
         <Tabs
@@ -72,13 +72,13 @@ export const SkillsToolbar: React.FC<SkillsToolbarProps> = ({
           variant="pills"
         />
 
-        <div style={{ width: "320px" }}>
+        <div style={{ width: '320px' }}>
           <SearchInput
             id="skills-search-input"
             placeholder="Buscar skills por título, tags ou ferramentas..."
             value={searchQuery}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value)}
-            onClear={() => onSearchChange("")}
+            onClear={() => onSearchChange('')}
           />
         </div>
       </div>

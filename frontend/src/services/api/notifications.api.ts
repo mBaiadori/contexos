@@ -57,7 +57,9 @@ export const notificationsApi = {
    * Obtém as configurações de notificações e o status de chaves no Vault
    */
   async getConfig(repo?: string): Promise<ApiResponse<NotificationConfigResponse>> {
-    const res = await fetch(`/api/notifications/config${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`);
+    const res = await fetch(
+      `/api/notifications/config${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`
+    );
     return { ok: res.ok, data: await res.json() };
   },
 
@@ -67,7 +69,14 @@ export const notificationsApi = {
   async saveConfig(
     repo: string | undefined,
     notifications: NotificationProjectConfigData
-  ): Promise<ApiResponse<{ success: boolean; message: string; config?: NotificationProjectConfigData; error?: string }>> {
+  ): Promise<
+    ApiResponse<{
+      success: boolean;
+      message: string;
+      config?: NotificationProjectConfigData;
+      error?: string;
+    }>
+  > {
     const res = await fetch('/api/notifications/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -82,7 +91,9 @@ export const notificationsApi = {
   async sendTestNotification(
     repo?: string,
     email?: string
-  ): Promise<ApiResponse<{ success: boolean; message: string; details?: unknown; error?: string }>> {
+  ): Promise<
+    ApiResponse<{ success: boolean; message: string; details?: unknown; error?: string }>
+  > {
     const res = await fetch('/api/notifications/test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

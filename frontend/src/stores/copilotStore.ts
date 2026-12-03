@@ -25,7 +25,7 @@ const DEFAULT_TAB_TITLE = 'Nova conversa';
 
 function createEmptyTabSession(
   id: string,
-  overrides: Partial<CopilotTabSession> = {},
+  overrides: Partial<CopilotTabSession> = {}
 ): CopilotTabSession {
   return {
     id,
@@ -70,7 +70,8 @@ function loadPersistedTabsState(): {
       if (typeof tabId !== 'string' || !tabId) continue;
       const saved = parsed.sessions?.[tabId];
       sessions[tabId] = createEmptyTabSession(tabId, {
-        title: typeof saved?.title === 'string' && saved.title.trim() ? saved.title : DEFAULT_TAB_TITLE,
+        title:
+          typeof saved?.title === 'string' && saved.title.trim() ? saved.title : DEFAULT_TAB_TITLE,
         messages: Array.isArray(saved?.messages) ? saved.messages : [],
         referencedDocs: Array.isArray(saved?.referencedDocs) ? saved.referencedDocs : [],
         isGlobalScope: Boolean(saved?.isGlobalScope),
@@ -119,7 +120,7 @@ function persistTabsState(state: {
         currentSessionId: state.currentSessionId,
         openTabIds: state.openTabIds,
         sessions: compactSessions,
-      }),
+      })
     );
   } catch {
     // ignore storage quota errors
@@ -152,14 +153,17 @@ export interface CopilotStoreState {
   // Session-scoped updaters (for parallel background execution)
   setSessionTitle: (sessionId: string, title: string) => void;
   addMessageToSession: (sessionId: string, msg: ChatMessage) => void;
-  setSessionMessages: (sessionId: string, messages: ChatMessage[] | ((prev: ChatMessage[]) => ChatMessage[])) => void;
+  setSessionMessages: (
+    sessionId: string,
+    messages: ChatMessage[] | ((prev: ChatMessage[]) => ChatMessage[])
+  ) => void;
   setSessionThinking: (sessionId: string, isThinking: boolean) => void;
   setSessionThinkingStep: (sessionId: string, step: string) => void;
   addSessionThinkingLog: (sessionId: string, log: string) => void;
   clearSessionThinkingLogs: (sessionId: string) => void;
   setSessionPendingApproval: (
     sessionId: string,
-    approval: { prompt: string; sessionId: string; providerId?: string } | null,
+    approval: { prompt: string; sessionId: string; providerId?: string } | null
   ) => void;
 
   // Multi-Document References & Global Scope
@@ -178,7 +182,13 @@ export interface CopilotStoreState {
   isSkillsModalOpen: boolean;
 
   // Local RAG References & Search
-  ragReferences: Array<{ id: string; relativePath: string; sectionTitle: string; snippet: string; score?: number }>;
+  ragReferences: Array<{
+    id: string;
+    relativePath: string;
+    sectionTitle: string;
+    snippet: string;
+    score?: number;
+  }>;
   isRagModalOpen: boolean;
   isAutoRagEnabled: boolean;
 
@@ -193,7 +203,9 @@ export interface CopilotStoreState {
   activeProviderId: string;
   setActiveProviderId: (id: string) => void;
   pendingApproval: { prompt: string; sessionId: string; providerId?: string } | null;
-  setPendingApproval: (approval: { prompt: string; sessionId: string; providerId?: string } | null) => void;
+  setPendingApproval: (
+    approval: { prompt: string; sessionId: string; providerId?: string } | null
+  ) => void;
 
   // Live Progress & Stream Logs
   thinkingStep: string;
@@ -232,14 +244,25 @@ export interface CopilotStoreState {
   closeSkillsModal: () => void;
 
   // RAG Actions
-  addRagReference: (ref: { id: string; relativePath: string; sectionTitle: string; snippet: string; score?: number }) => void;
+  addRagReference: (ref: {
+    id: string;
+    relativePath: string;
+    sectionTitle: string;
+    snippet: string;
+    score?: number;
+  }) => void;
   removeRagReference: (id: string) => void;
   clearRagReferences: () => void;
   openRagModal: () => void;
   closeRagModal: () => void;
   toggleAutoRag: () => void;
 
-  setTemplateContext: (data: { id: string | null; title: string | null; prompt: string | null; skills?: string[] }) => void;
+  setTemplateContext: (data: {
+    id: string | null;
+    title: string | null;
+    prompt: string | null;
+    skills?: string[];
+  }) => void;
   toggleTemplatePrompt: () => void;
   setIsTemplatePromptEnabled: (val: boolean) => void;
 
@@ -270,7 +293,7 @@ function updateSessionHelper(
   state: CopilotStoreState,
   sessionId: string,
   updater: (session: CopilotTabSession) => CopilotTabSession,
-  shouldPersist = true,
+  shouldPersist = true
 ): Partial<CopilotStoreState> {
   const existing = state.sessions[sessionId] || createEmptyTabSession(sessionId);
   const updated = updater(existing);
@@ -328,23 +351,13 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
   pendingApproval: initialActiveSession.pendingApproval,
   setPendingApproval: (pendingApproval) =>
     set((state) =>
-      updateSessionHelper(
-        state,
-        state.currentSessionId,
-        (s) => ({ ...s, pendingApproval }),
-        false,
-      ),
+      updateSessionHelper(state, state.currentSessionId, (s) => ({ ...s, pendingApproval }), false)
     ),
 
   thinkingStep: initialActiveSession.thinkingStep,
   setThinkingStep: (thinkingStep) =>
     set((state) =>
-      updateSessionHelper(
-        state,
-        state.currentSessionId,
-        (s) => ({ ...s, thinkingStep }),
-        false,
-      ),
+      updateSessionHelper(state, state.currentSessionId, (s) => ({ ...s, thinkingStep }), false)
     ),
   thinkingLogs: initialActiveSession.thinkingLogs,
   addThinkingLog: (log) =>
@@ -353,17 +366,12 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         state,
         state.currentSessionId,
         (s) => ({ ...s, thinkingLogs: [...s.thinkingLogs.slice(-20), log] }),
-        false,
-      ),
+        false
+      )
     ),
   clearThinkingLogs: () =>
     set((state) =>
-      updateSessionHelper(
-        state,
-        state.currentSessionId,
-        (s) => ({ ...s, thinkingLogs: [] }),
-        false,
-      ),
+      updateSessionHelper(state, state.currentSessionId, (s) => ({ ...s, thinkingLogs: [] }), false)
     ),
 
   templatePrompt: null,
@@ -482,7 +490,8 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
       let nextCurrentId = state.currentSessionId;
       if (state.currentSessionId === sessionId) {
         const closedIdx = state.openTabIds.indexOf(sessionId);
-        nextCurrentId = remainingIds[Math.min(closedIdx, remainingIds.length - 1)] || remainingIds[0];
+        nextCurrentId =
+          remainingIds[Math.min(closedIdx, remainingIds.length - 1)] || remainingIds[0];
       }
 
       persistTabsState({
@@ -547,7 +556,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         title: title.trim() || DEFAULT_TAB_TITLE,
         updatedAt: Date.now(),
-      })),
+      }))
     );
   },
 
@@ -557,7 +566,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         messages: [...s.messages, msg],
         updatedAt: Date.now(),
-      })),
+      }))
     );
   },
 
@@ -567,30 +576,16 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         messages: typeof messages === 'function' ? messages(s.messages) : messages,
         updatedAt: Date.now(),
-      })),
+      }))
     );
   },
 
   setSessionThinking: (sessionId, isThinking) => {
-    set((state) =>
-      updateSessionHelper(
-        state,
-        sessionId,
-        (s) => ({ ...s, isThinking }),
-        false,
-      ),
-    );
+    set((state) => updateSessionHelper(state, sessionId, (s) => ({ ...s, isThinking }), false));
   },
 
   setSessionThinkingStep: (sessionId, thinkingStep) => {
-    set((state) =>
-      updateSessionHelper(
-        state,
-        sessionId,
-        (s) => ({ ...s, thinkingStep }),
-        false,
-      ),
-    );
+    set((state) => updateSessionHelper(state, sessionId, (s) => ({ ...s, thinkingStep }), false));
   },
 
   addSessionThinkingLog: (sessionId, log) => {
@@ -599,30 +594,20 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         state,
         sessionId,
         (s) => ({ ...s, thinkingLogs: [...s.thinkingLogs.slice(-20), log] }),
-        false,
-      ),
+        false
+      )
     );
   },
 
   clearSessionThinkingLogs: (sessionId) => {
     set((state) =>
-      updateSessionHelper(
-        state,
-        sessionId,
-        (s) => ({ ...s, thinkingLogs: [] }),
-        false,
-      ),
+      updateSessionHelper(state, sessionId, (s) => ({ ...s, thinkingLogs: [] }), false)
     );
   },
 
   setSessionPendingApproval: (sessionId, pendingApproval) => {
     set((state) =>
-      updateSessionHelper(
-        state,
-        sessionId,
-        (s) => ({ ...s, pendingApproval }),
-        false,
-      ),
+      updateSessionHelper(state, sessionId, (s) => ({ ...s, pendingApproval }), false)
     );
   },
 
@@ -667,13 +652,14 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         referencedDocs,
         isGlobalScope: referencedDocs.length === 0,
-      })),
+      }))
     );
   },
 
   addReferencedDoc: (path) => {
     set((state) => {
-      const currentDocs = state.sessions[state.currentSessionId]?.referencedDocs ?? state.referencedDocs;
+      const currentDocs =
+        state.sessions[state.currentSessionId]?.referencedDocs ?? state.referencedDocs;
       if (currentDocs.includes(path)) return state;
       return updateSessionHelper(state, state.currentSessionId, (s) => ({
         ...s,
@@ -692,7 +678,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
           referencedDocs: nextDocs,
           isGlobalScope: nextDocs.length === 0,
         };
-      }),
+      })
     );
   },
 
@@ -702,7 +688,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         isGlobalScope,
         referencedDocs: isGlobalScope ? [] : s.referencedDocs,
-      })),
+      }))
     );
   },
 
@@ -712,7 +698,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         messages: typeof messages === 'function' ? messages(s.messages) : messages,
         updatedAt: Date.now(),
-      })),
+      }))
     );
   },
 
@@ -722,7 +708,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         ...s,
         messages: [...s.messages, msg],
         updatedAt: Date.now(),
-      })),
+      }))
     );
   },
 
@@ -733,18 +719,13 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
         messages: [],
         title: DEFAULT_TAB_TITLE,
         updatedAt: Date.now(),
-      })),
+      }))
     );
   },
 
   setIsThinking: (isThinking) => {
     set((state) =>
-      updateSessionHelper(
-        state,
-        state.currentSessionId,
-        (s) => ({ ...s, isThinking }),
-        false,
-      ),
+      updateSessionHelper(state, state.currentSessionId, (s) => ({ ...s, isThinking }), false)
     );
   },
 

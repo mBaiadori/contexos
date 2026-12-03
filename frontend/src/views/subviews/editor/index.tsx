@@ -30,7 +30,10 @@ export const EditorSubView: React.FC<EditorSubViewProps> = ({
   const isDetached = Boolean(versionGraph?.isDetached);
   const isOfficial = !isDetached && currentBranch === defaultBranch;
   const activeNode = versionGraph?.nodes?.find((n) => n.name === currentBranch);
-  const isPublished = !isDetached && !isOfficial && Boolean(activeNode?.isMerged || activeNode?.publicationStatus === 'published');
+  const isPublished =
+    !isDetached &&
+    !isOfficial &&
+    Boolean(activeNode?.isMerged || activeNode?.publicationStatus === 'published');
 
   useEffect(() => {
     dismissedForBranchRef.current = null;
@@ -47,23 +50,28 @@ export const EditorSubView: React.FC<EditorSubViewProps> = ({
     }
   };
 
-  const {
-    isTreeCollapsed,
-    handleToggleTreeCollapse,
-    treeWidth,
-    handleStartResize,
-  } = useEditorLayout();
+  const { isTreeCollapsed, handleToggleTreeCollapse, treeWidth, handleStartResize } =
+    useEditorLayout();
 
   const handleSendSelectionToCopilot = (text: string) => {
     sendMessage(`Analise a seguinte seção selecionada no documento:\n\n${text}`);
   };
 
   const suggestedName = activeFile
-    ? `edicao-${activeFile.split('/').pop()?.replace(/\.[^.]+$/, '') || 'documento'}`
+    ? `edicao-${
+        activeFile
+          .split('/')
+          .pop()
+          ?.replace(/\.[^.]+$/, '') || 'documento'
+      }`
     : 'nova-edicao';
 
   return (
-    <div id="subview-editor" className="dash-subview" style={{ display: 'flex', width: '100%', height: '100%' }}>
+    <div
+      id="subview-editor"
+      className="dash-subview"
+      style={{ display: 'flex', width: '100%', height: '100%' }}
+    >
       <div className="workbench-layout">
         {/* PANEL 1: DOCUMENT TREE EXPLORER (DOCKABLE / RESIZABLE) */}
         <FileTree
@@ -87,7 +95,10 @@ export const EditorSubView: React.FC<EditorSubViewProps> = ({
         )}
 
         {/* PANEL 2: EDITOR & LIVE PREVIEW CANVAS */}
-        <section className="workbench-editor-pane" style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
+        <section
+          className="workbench-editor-pane"
+          style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}
+        >
           <EditorVersionBar
             isDraftPromptOpen={isDraftPromptOpen}
             onCloseDraftPrompt={() => setIsDraftPromptOpen(false)}
@@ -96,7 +107,15 @@ export const EditorSubView: React.FC<EditorSubViewProps> = ({
           />
           {isLoadingFile && <EditorLoadingBar />}
           {isLoadingFile && !activeFile ? (
-            <div className="loading-state" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div
+              className="loading-state"
+              style={{
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               Carregando documento...
             </div>
           ) : (

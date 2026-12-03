@@ -45,12 +45,14 @@ Antes de gerar a tag de release:
    - `APPLE_TEAM_ID`: Team ID de 10 caracteres no Apple Developer Portal.
 
 2. **Geração e Notarização**:
+
    ```bash
    cd desktop
    npm run build:ts
    npm run package:mac
    ```
-   O `electron-builder` dispara a notarização via `notarytool` da Apple e efetua o *stapling* do ticket no arquivo `.dmg` e no `.app`.
+
+   O `electron-builder` dispara a notarização via `notarytool` da Apple e efetua o _stapling_ do ticket no arquivo `.dmg` e no `.app`.
 
 3. **Validação da Notarização**:
    ```bash
@@ -78,6 +80,7 @@ Antes de gerar a tag de release:
 ## 4. Atualizações Automáticas (Auto-Update)
 
 O mecanismo de atualização automática via `electron-updater` utiliza canais seguros:
+
 - Todos os pacotes de atualização (`latest.yml`, `latest-mac.yml`, instaladores) são validados contra o hash SHA-512 assinado.
 - Atualizações são baixadas exclusivamente via conexões HTTPS seguras.
 - Se a assinatura do arquivo baixado divergir do manifesto, o instalador é descartado imediatamente antes de qualquer execução.

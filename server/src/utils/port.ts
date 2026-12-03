@@ -47,7 +47,10 @@ export function isPortFreeOnHost(port: number, host: string): Promise<boolean> {
  * 4. Fechamento Síncrono / TIME_WAIT: Aguarda o callback `server.close()` finalizar
  *    antes de declarar a porta livre, prevenindo condições de corrida na inicialização do Fastify.
  */
-export async function findAvailablePort(startPort: number = 4100, maxAttempts: number = 50): Promise<number> {
+export async function findAvailablePort(
+  startPort: number = 4100,
+  maxAttempts: number = 50
+): Promise<number> {
   for (let i = 0; i < maxAttempts; i++) {
     const port = startPort + i;
 

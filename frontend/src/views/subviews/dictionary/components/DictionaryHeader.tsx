@@ -1,6 +1,6 @@
-import React from "react";
-import { BookA, Check, Copy, Download, Plus, Upload } from "lucide-react";
-import { Button } from "../../../../components/ui";
+import React from 'react';
+import { BookA, Check, Copy, Download, Plus, Upload } from 'lucide-react';
+import { Button } from '../../../../components/ui';
 
 interface DictionaryHeaderProps {
   termsCount: number;
@@ -22,60 +22,60 @@ export const DictionaryHeader: React.FC<DictionaryHeaderProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        marginBottom: "20px",
-        flexWrap: "wrap",
-        gap: "16px",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: '20px',
+        flexWrap: 'wrap',
+        gap: '16px',
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div
           style={{
-            width: "36px",
-            height: "36px",
-            borderRadius: "8px",
-            background: "var(--color-surface-container, #f1f5f9)",
-            color: "var(--color-primary, #1a73e8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            width: '36px',
+            height: '36px',
+            borderRadius: '8px',
+            background: 'var(--color-surface-container, #f1f5f9)',
+            color: 'var(--color-primary, #1a73e8)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <BookA size={20} />
         </div>
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <h1
               style={{
                 margin: 0,
-                fontSize: "20px",
+                fontSize: '20px',
                 fontWeight: 700,
-                color: "var(--color-on-surface, #0f172a)",
-                letterSpacing: "-0.01em",
+                color: 'var(--color-on-surface, #0f172a)',
+                letterSpacing: '-0.01em',
               }}
             >
               Dicionário Ubíquo
             </h1>
             <span
               style={{
-                fontSize: "12px",
+                fontSize: '12px',
                 fontWeight: 600,
-                color: "var(--color-on-surface-variant, #64748b)",
-                background: "var(--color-surface-container, #f1f5f9)",
-                padding: "2px 8px",
-                borderRadius: "12px",
+                color: 'var(--color-on-surface-variant, #64748b)',
+                background: 'var(--color-surface-container, #f1f5f9)',
+                padding: '2px 8px',
+                borderRadius: '12px',
               }}
             >
-              {termsCount} {termsCount === 1 ? "termo" : "termos"}
+              {termsCount} {termsCount === 1 ? 'termo' : 'termos'}
             </span>
           </div>
           <p
             style={{
-              margin: "2px 0 0 0",
-              fontSize: "12.5px",
-              color: "var(--color-on-surface-variant, #64748b)",
+              margin: '2px 0 0 0',
+              fontSize: '12.5px',
+              color: 'var(--color-on-surface-variant, #64748b)',
             }}
           >
             Vocabulário canônico consumido pelo Copilot, editores e agentes em tempo real.
@@ -86,10 +86,10 @@ export const DictionaryHeader: React.FC<DictionaryHeaderProps> = ({
       {/* Action Buttons */}
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          flexWrap: "wrap",
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexWrap: 'wrap',
         }}
       >
         <Button
@@ -98,17 +98,14 @@ export const DictionaryHeader: React.FC<DictionaryHeaderProps> = ({
           size="sm"
           onClick={onCopyJson}
           icon={
-            copiedGeneral === "json" ? (
-              <Check
-                size={14}
-                style={{ color: "var(--color-success, #16a34a)" }}
-              />
+            copiedGeneral === 'json' ? (
+              <Check size={14} style={{ color: 'var(--color-success, #16a34a)' }} />
             ) : (
               <Copy size={14} />
             )
           }
         >
-          {copiedGeneral === "json" ? "Copiado!" : "Copiar JSON"}
+          {copiedGeneral === 'json' ? 'Copiado!' : 'Copiar JSON'}
         </Button>
 
         <Button

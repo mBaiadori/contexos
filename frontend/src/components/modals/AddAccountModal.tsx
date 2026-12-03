@@ -10,11 +10,7 @@ interface AddAccountModalProps {
   onSuccess?: () => void;
 }
 
-export const AddAccountModal: React.FC<AddAccountModalProps> = ({
-  isOpen,
-  onClose,
-  onSuccess,
-}) => {
+export const AddAccountModal: React.FC<AddAccountModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const { t } = useTranslation(['common', 'repos', 'auth']);
   const { loginWithToken } = useAuth();
 
@@ -78,8 +74,10 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
         </div>
       }
     >
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      >
         <FormField label="Personal Access Token do GitHub:" required>
           <Input
             type="password"

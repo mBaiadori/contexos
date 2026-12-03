@@ -1,9 +1,9 @@
-import React, { useMemo, useState, useEffect, useRef } from "react";
-import type { TreeNode } from "../../types";
-import type { InlineCreatingState } from "./types";
-import { flattenTree, type FlatTreeItem } from "./utils/flatTreeUtils";
-import { FileTreeNode } from "./FileTreeNode";
-import { InlineCreateRow } from "./InlineCreateRow";
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import type { TreeNode } from '../../types';
+import type { InlineCreatingState } from './types';
+import { flattenTree, type FlatTreeItem } from './utils/flatTreeUtils';
+import { FileTreeNode } from './FileTreeNode';
+import { InlineCreateRow } from './InlineCreateRow';
 
 const ITEM_HEIGHT = 30;
 const OVERSCAN = 12;
@@ -15,7 +15,7 @@ interface FlatTreeListProps {
   expandedFolders: Record<string, boolean>;
   inlineCreating: InlineCreatingState | null;
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
-  treeNodeProps: Omit<React.ComponentProps<typeof FileTreeNode>, "node" | "depth">;
+  treeNodeProps: Omit<React.ComponentProps<typeof FileTreeNode>, 'node' | 'depth'>;
 }
 
 export const FlatTreeList: React.FC<FlatTreeListProps> = ({
@@ -59,12 +59,12 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
     updateHeight();
     setScrollTop(container.scrollTop);
 
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", updateHeight);
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', updateHeight);
 
     return () => {
-      container.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", updateHeight);
+      container.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateHeight);
     };
   }, [scrollContainerRef, flatItems.length]);
 
@@ -73,12 +73,9 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
     return (
       <div ref={listRef} className="tree-flat-list">
         {flatItems.map((item) => {
-          if (item.type === "inline-create") {
+          if (item.type === 'inline-create') {
             return (
-              <div
-                key={item.id}
-                style={{ paddingLeft: `${item.depth * 14 + 8}px` }}
-              >
+              <div key={item.id} style={{ paddingLeft: `${item.depth * 14 + 8}px` }}>
                 <InlineCreateRow
                   inlineCreating={treeNodeProps.inlineCreating}
                   inlineValue={treeNodeProps.inlineValue}
@@ -95,15 +92,15 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
             );
           }
 
-          if (item.type === "empty-folder") {
+          if (item.type === 'empty-folder') {
             return (
               <div
                 key={item.id}
                 style={{
                   padding: `4px 12px 4px ${item.depth * 14 + 28}px`,
-                  fontSize: "11px",
-                  color: "var(--text-muted)",
-                  fontStyle: "italic",
+                  fontSize: '11px',
+                  color: 'var(--text-muted)',
+                  fontStyle: 'italic',
                 }}
               >
                 (pasta vazia)
@@ -140,7 +137,7 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
   const startIndex = Math.max(0, Math.floor(relativeScroll / ITEM_HEIGHT) - OVERSCAN);
   const endIndex = Math.min(
     flatItems.length,
-    Math.ceil((relativeScroll + viewportHeight) / ITEM_HEIGHT) + OVERSCAN,
+    Math.ceil((relativeScroll + viewportHeight) / ITEM_HEIGHT) + OVERSCAN
   );
 
   const visibleItems = flatItems.slice(startIndex, endIndex);
@@ -148,16 +145,16 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
   const bottomSpacerHeight = (flatItems.length - endIndex) * ITEM_HEIGHT;
 
   return (
-    <div ref={listRef} className="tree-flat-list-virtualized" style={{ width: "100%" }}>
+    <div ref={listRef} className="tree-flat-list-virtualized" style={{ width: '100%' }}>
       {topSpacerHeight > 0 && (
         <div
           aria-hidden="true"
-          style={{ height: `${topSpacerHeight}px`, width: "100%", pointerEvents: "none" }}
+          style={{ height: `${topSpacerHeight}px`, width: '100%', pointerEvents: 'none' }}
         />
       )}
 
       {visibleItems.map((item) => {
-        if (item.type === "inline-create") {
+        if (item.type === 'inline-create') {
           return (
             <div
               key={item.id}
@@ -182,18 +179,18 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
           );
         }
 
-        if (item.type === "empty-folder") {
+        if (item.type === 'empty-folder') {
           return (
             <div
               key={item.id}
               style={{
                 height: `${ITEM_HEIGHT}px`,
-                display: "flex",
-                alignItems: "center",
+                display: 'flex',
+                alignItems: 'center',
                 paddingLeft: `${item.depth * 14 + 28}px`,
-                fontSize: "11px",
-                color: "var(--text-muted)",
-                fontStyle: "italic",
+                fontSize: '11px',
+                color: 'var(--text-muted)',
+                fontStyle: 'italic',
               }}
             >
               (pasta vazia)
@@ -216,7 +213,7 @@ export const FlatTreeList: React.FC<FlatTreeListProps> = ({
       {bottomSpacerHeight > 0 && (
         <div
           aria-hidden="true"
-          style={{ height: `${bottomSpacerHeight}px`, width: "100%", pointerEvents: "none" }}
+          style={{ height: `${bottomSpacerHeight}px`, width: '100%', pointerEvents: 'none' }}
         />
       )}
     </div>

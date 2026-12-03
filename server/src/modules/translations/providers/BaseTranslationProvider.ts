@@ -19,7 +19,12 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
   abstract description: string;
   abstract isLocal: boolean;
 
-  abstract executeRawTranslation(text: string, sourceLang: string, targetLang: string, glossary?: Record<string, string>): Promise<string>;
+  abstract executeRawTranslation(
+    text: string,
+    sourceLang: string,
+    targetLang: string,
+    glossary?: Record<string, string>
+  ): Promise<string>;
 
   /**
    * Executa a tradução de um documento Markdown completo preservando frontmatter, blocos de código e elementos de formatação
@@ -37,10 +42,16 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
     }
 
     // 1. Extrair e mascarar partes estruturais
-    const { rawFrontmatter, frontmatterLines, maskedBody, placeholders } = this.extractAndMask(markdownContent);
+    const { rawFrontmatter, frontmatterLines, maskedBody, placeholders } =
+      this.extractAndMask(markdownContent);
 
     // 2. Traduzir o corpo mascarado
-    let translatedBody = await this.executeRawTranslation(maskedBody, sourceLang, targetLang, options.glossary);
+    let translatedBody = await this.executeRawTranslation(
+      maskedBody,
+      sourceLang,
+      targetLang,
+      options.glossary
+    );
 
     // 3. Restaurar placeholders de forma ultra-resiliente
     // Motores de tradução automáticos costumam inserir espaços ou alterar a caixa dos delimitadores:
@@ -75,12 +86,20 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
             const rawTitle = titleMatch[3].trim() || options.documentTitle || '';
             if (rawTitle) {
               try {
-                const transTitle = await this.executeRawTranslation(rawTitle, sourceLang, targetLang, options.glossary);
+                const transTitle = await this.executeRawTranslation(
+                  rawTitle,
+                  sourceLang,
+                  targetLang,
+                  options.glossary
+                );
                 const safeTitle = transTitle.trim().replace(/"/g, '\\"');
                 translatedLines.push(`${titleMatch[1]}"${safeTitle}"${titleMatch[4]}`);
                 continue;
               } catch (e) {
-                console.warn('[BaseTranslationProvider] Falha ao traduzir title do frontmatter:', e);
+                console.warn(
+                  '[BaseTranslationProvider] Falha ao traduzir title do frontmatter:',
+                  e
+                );
               }
             }
           }
@@ -88,12 +107,20 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
           if (descMatch && descMatch[3].trim()) {
             try {
               const rawDesc = descMatch[3].trim();
-              const transDesc = await this.executeRawTranslation(rawDesc, sourceLang, targetLang, options.glossary);
+              const transDesc = await this.executeRawTranslation(
+                rawDesc,
+                sourceLang,
+                targetLang,
+                options.glossary
+              );
               const safeDesc = transDesc.trim().replace(/"/g, '\\"');
               translatedLines.push(`${descMatch[1]}"${safeDesc}"${descMatch[4]}`);
               continue;
             } catch (e) {
-              console.warn('[BaseTranslationProvider] Falha ao traduzir description do frontmatter:', e);
+              console.warn(
+                '[BaseTranslationProvider] Falha ao traduzir description do frontmatter:',
+                e
+              );
             }
           }
 
@@ -103,7 +130,12 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
 
         if (!hasTitle && options.documentTitle) {
           try {
-            const transTitle = await this.executeRawTranslation(options.documentTitle, sourceLang, targetLang, options.glossary);
+            const transTitle = await this.executeRawTranslation(
+              options.documentTitle,
+              sourceLang,
+              targetLang,
+              options.glossary
+            );
             const safeTitle = transTitle.trim().replace(/"/g, '\\"');
             translatedLines.unshift(`title: "${safeTitle}"`);
           } catch {}
@@ -112,7 +144,12 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
         translatedFrontmatter = `---\n${translatedLines.join('\n')}\n---\n\n`;
       } else if (options.documentTitle) {
         try {
-          const transTitle = await this.executeRawTranslation(options.documentTitle, sourceLang, targetLang, options.glossary);
+          const transTitle = await this.executeRawTranslation(
+            options.documentTitle,
+            sourceLang,
+            targetLang,
+            options.glossary
+          );
           const safeTitle = transTitle.trim().replace(/"/g, '\\"');
           translatedFrontmatter = `---\ntitle: "${safeTitle}"\n---\n\n`;
         } catch (e) {
@@ -166,27 +203,38 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
     // 4. Mascarar cabeçalhos de Callouts / Alertas
     // Suporta tanto GFM: > [!NOTE], > [!TIP], > [!WARNING], > [!DANGER], > [!CAUTION], > [!INFO], > [!SUCCESS]
     // quanto variantes em português: > [!NOTA], > [!DICA], > [!AVISO], etc.
-    body = body.replace(/^>\s*\[!\s*([a-zA-ZÀ-ÿ0-9_-]+)\s*\]/gmi, (_match, rawType) => {
-      const norm = rawType.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    body = body.replace(/^>\s*\[!\s*([a-zA-ZÀ-ÿ0-9_-]+)\s*\]/gim, (_match, rawType) => {
+      const norm = rawType
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
       let canonical = 'NOTE';
       if (['tip', 'dica', 'success', 'sucesso'].includes(norm)) canonical = 'TIP';
-      else if (['warning', 'aviso', 'atencao', 'important', 'importante'].includes(norm)) canonical = 'WARNING';
+      else if (['warning', 'aviso', 'atencao', 'important', 'importante'].includes(norm))
+        canonical = 'WARNING';
       else if (['danger', 'perigo', 'caution', 'cuidado'].includes(norm)) canonical = 'DANGER';
       else if (['info', 'informacao'].includes(norm)) canonical = 'INFO';
       return createPlaceholder('CALLOUT', `> [!${canonical}]`);
     });
 
     // Mascarar containers estilo :::note ... :::
-    body = body.replace(/^:::\s*([a-zA-ZÀ-ÿ0-9_-]+)(?:\s+(.*))?$/gmi, (_match, rawType, extraTitle) => {
-      const norm = rawType.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      let canonical = 'NOTE';
-      if (['tip', 'dica', 'success', 'sucesso'].includes(norm)) canonical = 'TIP';
-      else if (['warning', 'aviso', 'atencao', 'important', 'importante'].includes(norm)) canonical = 'WARNING';
-      else if (['danger', 'perigo', 'caution', 'cuidado'].includes(norm)) canonical = 'DANGER';
-      else if (['info', 'informacao'].includes(norm)) canonical = 'INFO';
-      const heading = extraTitle ? ` ${extraTitle.trim()}` : '';
-      return createPlaceholder('CALLOUT', `> [!${canonical}]${heading}`);
-    });
+    body = body.replace(
+      /^:::\s*([a-zA-ZÀ-ÿ0-9_-]+)(?:\s+(.*))?$/gim,
+      (_match, rawType, extraTitle) => {
+        const norm = rawType
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        let canonical = 'NOTE';
+        if (['tip', 'dica', 'success', 'sucesso'].includes(norm)) canonical = 'TIP';
+        else if (['warning', 'aviso', 'atencao', 'important', 'importante'].includes(norm))
+          canonical = 'WARNING';
+        else if (['danger', 'perigo', 'caution', 'cuidado'].includes(norm)) canonical = 'DANGER';
+        else if (['info', 'informacao'].includes(norm)) canonical = 'INFO';
+        const heading = extraTitle ? ` ${extraTitle.trim()}` : '';
+        return createPlaceholder('CALLOUT', `> [!${canonical}]${heading}`);
+      }
+    );
     body = body.replace(/^:::\s*$/gm, '');
 
     // 5. Mascarar prefixos de Checkbox / To-Do (- [ ] , - [x] , * [ ] , – [ ])
@@ -240,9 +288,8 @@ export abstract class BaseTranslationProvider implements ITranslationProvider {
     result = result.replace(/~~\s+([^~]+?)\s+~~/g, '~~$1~~');
 
     // Normalizar espaçamento pós-blockquote de callout
-    result = result.replace(/^>\s*\[!\s*(NOTE|TIP|WARNING|DANGER|INFO)\s*\]\s*$/gmi, '> [!$1]');
+    result = result.replace(/^>\s*\[!\s*(NOTE|TIP|WARNING|DANGER|INFO)\s*\]\s*$/gim, '> [!$1]');
 
     return result;
   }
 }
-

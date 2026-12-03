@@ -50,11 +50,7 @@ class EventsService {
     }
   }
 
-  public emitGitChanged(
-    repo: string,
-    action: string,
-    details: Record<string, any> = {},
-  ): void {
+  public emitGitChanged(repo: string, action: string, details: Record<string, any> = {}): void {
     const payload = {
       repo,
       action,
@@ -170,11 +166,14 @@ class EventsService {
           }, 150);
 
           this.debounceTimers.set(relPath, timer);
-        },
+        }
       );
 
       this.nativeWatcher.on('error', (err: unknown) => {
-        console.warn('[Events] Aviso no file watcher:', (err as NodeJS.ErrnoException)?.code || err);
+        console.warn(
+          '[Events] Aviso no file watcher:',
+          (err as NodeJS.ErrnoException)?.code || err
+        );
       });
     } catch (err) {
       console.warn('[Events] Não foi possível iniciar o file watcher nativo:', err);

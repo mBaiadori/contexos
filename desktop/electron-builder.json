@@ -6,10 +6,7 @@
     "output": "release",
     "buildResources": "resources"
   },
-  "files": [
-    "dist/**/*",
-    "package.json"
-  ],
+  "files": ["dist/**/*", "package.json"],
   "extraResources": [
     {
       "from": "../server/dist",
@@ -23,10 +20,7 @@
     }
   ],
   "asar": true,
-  "asarUnpack": [
-    "**/node_modules/bytenode/**/*",
-    "**/node_modules/@napi-rs/**/*"
-  ],
+  "asarUnpack": ["**/node_modules/bytenode/**/*", "**/node_modules/@napi-rs/**/*"],
   "mac": {
     "icon": "resources/icon.icns",
     "category": "public.app-category.developer-tools",
@@ -70,10 +64,7 @@
   },
   "linux": {
     "icon": "resources/icon.png",
-    "target": [
-      "AppImage",
-      "deb"
-    ],
+    "target": ["AppImage", "deb"],
     "category": "Development"
   },
   "publish": {

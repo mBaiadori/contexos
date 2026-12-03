@@ -128,7 +128,10 @@ describe('Notificações - Fase 2: Engine, Provedores & Anti-Fadiga', () => {
     assert.equal(antiFatigueService.isAllowed(repo, event, prNumber, email, 15), false);
 
     // Destinatário diferente: permitido
-    assert.equal(antiFatigueService.isAllowed(repo, event, prNumber, 'outro@empresa.com', 15), true);
+    assert.equal(
+      antiFatigueService.isAllowed(repo, event, prNumber, 'outro@empresa.com', 15),
+      true
+    );
 
     // PR diferente: permitido
     assert.equal(antiFatigueService.isAllowed(repo, event, 43, email, 15), true);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   KeyRound,
   Bot,
@@ -15,12 +15,12 @@ import {
   Check,
   AlertTriangle,
   Link2,
-} from "lucide-react";
-import { Button, Input, FormField, Badge, Spinner } from "../ui";
-import { API } from "../../services/api";
-import { CreateOrgModal } from "../modals/CreateOrgModal";
-import { LinkOrgModal } from "../modals/LinkOrgModal";
-import { useWorkspace } from "../../context/WorkspaceContext";
+} from 'lucide-react';
+import { Button, Input, FormField, Badge, Spinner } from '../ui';
+import { API } from '../../services/api';
+import { CreateOrgModal } from '../modals/CreateOrgModal';
+import { LinkOrgModal } from '../modals/LinkOrgModal';
+import { useWorkspace } from '../../context/WorkspaceContext';
 
 interface FirstRunWizardProps {
   isOpen: boolean;
@@ -28,26 +28,22 @@ interface FirstRunWizardProps {
   onCancel?: () => void;
 }
 
-export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
-  isOpen,
-  onComplete,
-  onCancel,
-}) => {
+export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({ isOpen, onComplete, onCancel }) => {
   const { selectOrg } = useWorkspace();
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Step 1: License
-  const [licenseKey, setLicenseKey] = useState("");
+  const [licenseKey, setLicenseKey] = useState('');
   const [isTrial, setIsTrial] = useState(true);
   const [isActivatingLicense, setIsActivatingLicense] = useState(false);
   const [licenseSuccess, setLicenseSuccess] = useState(false);
 
   // Step 2: AI Provider & Key
-  const [aiProvider, setAiProvider] = useState<
-    "gemini" | "openai" | "anthropic" | "ollama"
-  >("gemini");
-  const [aiApiKey, setAiApiKey] = useState("");
-  const [aiModel, setAiModel] = useState("gemini-2.5-flash");
+  const [aiProvider, setAiProvider] = useState<'gemini' | 'openai' | 'anthropic' | 'ollama'>(
+    'gemini'
+  );
+  const [aiApiKey, setAiApiKey] = useState('');
+  const [aiModel, setAiModel] = useState('gemini-2.5-flash');
   const [isTestingAi, setIsTestingAi] = useState(false);
   const [aiTestResult, setAiTestResult] = useState<{
     success: boolean;
@@ -63,14 +59,12 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
       description?: string;
     }>
   >([]);
-  const [selectedOrgLogin, setSelectedOrgLogin] = useState<string>("");
+  const [selectedOrgLogin, setSelectedOrgLogin] = useState<string>('');
   const [isLoadingOrgs, setIsLoadingOrgs] = useState<boolean>(false);
-  const [isCreateOrgModalOpen, setIsCreateOrgModalOpen] =
-    useState<boolean>(false);
-  const [isLinkOrgModalOpen, setIsLinkOrgModalOpen] =
-    useState<boolean>(false);
+  const [isCreateOrgModalOpen, setIsCreateOrgModalOpen] = useState<boolean>(false);
+  const [isLinkOrgModalOpen, setIsLinkOrgModalOpen] = useState<boolean>(false);
   const [createDemo, setCreateDemo] = useState(true);
-  const [workspaceName, setWorkspaceName] = useState("context-os-demo");
+  const [workspaceName, setWorkspaceName] = useState('context-os-demo');
 
   // Submitting state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -86,20 +80,20 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
             setSelectedOrgLogin(res.data.orgs[0].login);
           } else {
             const fallbackOrg = {
-              login: "principal",
-              full_name: "Organização Principal",
+              login: 'principal',
+              full_name: 'Organização Principal',
             };
             setOrgs([fallbackOrg]);
-            setSelectedOrgLogin("principal");
+            setSelectedOrgLogin('principal');
           }
         })
         .catch(() => {
           const fallbackOrg = {
-            login: "principal",
-            full_name: "Organização Principal",
+            login: 'principal',
+            full_name: 'Organização Principal',
           };
           setOrgs([fallbackOrg]);
-          setSelectedOrgLogin("principal");
+          setSelectedOrgLogin('principal');
         })
         .finally(() => {
           setIsLoadingOrgs(false);
@@ -110,10 +104,10 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
   if (!isOpen) return null;
 
   const handleTestAi = async () => {
-    if (!aiApiKey.trim() && aiProvider !== "ollama") {
+    if (!aiApiKey.trim() && aiProvider !== 'ollama') {
       setAiTestResult({
         success: false,
-        message: "Insira sua chave de API para testar.",
+        message: 'Insira sua chave de API para testar.',
       });
       return;
     }
@@ -138,15 +132,13 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
       } else {
         setAiTestResult({
           success: false,
-          message:
-            res.data?.error ||
-            "Não foi possível validar a chave com o provedor.",
+          message: res.data?.error || 'Não foi possível validar a chave com o provedor.',
         });
       }
     } catch {
       setAiTestResult({
         success: false,
-        message: "Erro ao conectar ao servidor de validação.",
+        message: 'Erro ao conectar ao servidor de validação.',
       });
     } finally {
       setIsTestingAi(false);
@@ -188,105 +180,101 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
         ai_model: aiModel,
         ai_api_key: aiApiKey.trim() || undefined,
         create_demo_workspace: createDemo,
-        workspace_name: workspaceName.trim() || "context-os-demo",
+        workspace_name: workspaceName.trim() || 'context-os-demo',
       });
 
-      const activeRepo =
-        res.data?.active_repo || workspaceName || "context-os-demo";
+      const activeRepo = res.data?.active_repo || workspaceName || 'context-os-demo';
       onComplete(activeRepo);
     } catch (err) {
-      console.error("Erro ao finalizar onboarding:", err);
-      onComplete("context-os-demo");
+      console.error('Erro ao finalizar onboarding:', err);
+      onComplete('context-os-demo');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const providerLinks: Record<
-    string,
-    { url: string; label: string; defaultModel: string }
-  > = {
+  const providerLinks: Record<string, { url: string; label: string; defaultModel: string }> = {
     gemini: {
-      url: "https://aistudio.google.com/app/apikey",
-      label: "Obter Chave no Google AI Studio (Grátis)",
-      defaultModel: "gemini-2.5-flash",
+      url: 'https://aistudio.google.com/app/apikey',
+      label: 'Obter Chave no Google AI Studio (Grátis)',
+      defaultModel: 'gemini-2.5-flash',
     },
     openai: {
-      url: "https://platform.openai.com/api-keys",
-      label: "Obter Chave na OpenAI Platform",
-      defaultModel: "gpt-4o-mini",
+      url: 'https://platform.openai.com/api-keys',
+      label: 'Obter Chave na OpenAI Platform',
+      defaultModel: 'gpt-4o-mini',
     },
     anthropic: {
-      url: "https://console.anthropic.com/settings/keys",
-      label: "Obter Chave no Console Anthropic",
-      defaultModel: "claude-3-7-sonnet-20250219",
+      url: 'https://console.anthropic.com/settings/keys',
+      label: 'Obter Chave no Console Anthropic',
+      defaultModel: 'claude-3-7-sonnet-20250219',
     },
     ollama: {
-      url: "https://ollama.com",
-      label: "Download do Ollama (Local/Offline)",
-      defaultModel: "llama3:latest",
+      url: 'https://ollama.com',
+      label: 'Download do Ollama (Local/Offline)',
+      defaultModel: 'llama3:latest',
     },
   };
 
   return (
     <div
       style={{
-        position: "fixed",
+        position: 'fixed',
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.75)",
-        backdropFilter: "blur(8px)",
+        backgroundColor: 'rgba(15, 23, 42, 0.75)',
+        backdropFilter: 'blur(8px)',
         zIndex: 9999,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-        boxSizing: "border-box",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px',
+        boxSizing: 'border-box',
       }}
     >
       <div
         style={{
-          width: "100%",
-          maxWidth: "700px",
-          backgroundColor: "var(--color-surface, #ffffff)",
-          color: "var(--color-on-surface, #1e293b)",
-          borderRadius: "16px",
-          border: "1px solid var(--color-outline-variant, #e2e8f0)",
-          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-          animation: "fadeIn 0.25s ease-out",
+          width: '100%',
+          maxWidth: '700px',
+          backgroundColor: 'var(--color-surface, #ffffff)',
+          color: 'var(--color-on-surface, #1e293b)',
+          borderRadius: '16px',
+          border: '1px solid var(--color-outline-variant, #e2e8f0)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          animation: 'fadeIn 0.25s ease-out',
         }}
       >
         {/* Header com Stepper */}
         <div
           style={{
-            padding: "24px 32px 18px",
-            borderBottom: "1px solid var(--color-outline-variant, #e2e8f0)",
-            backgroundColor: "var(--color-surface-container-low, #f8fafc)",
+            padding: '24px 32px 18px',
+            borderBottom: '1px solid var(--color-outline-variant, #e2e8f0)',
+            backgroundColor: 'var(--color-surface-container-low, #f8fafc)',
           }}
         >
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: "20px",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '20px',
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div
                 style={{
-                  width: "40px",
-                  height: "40px",
-                  borderRadius: "12px",
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
                   background:
-                    "linear-gradient(135deg, var(--color-primary, #1a73e8) 0%, #6366f1 100%)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#ffffff",
-                  boxShadow: "0 4px 12px rgba(26, 115, 232, 0.25)",
+                    'linear-gradient(135deg, var(--color-primary, #1a73e8) 0%, #6366f1 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  boxShadow: '0 4px 12px rgba(26, 115, 232, 0.25)',
                 }}
               >
                 <Sparkles size={22} />
@@ -295,17 +283,17 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <h2
                   style={{
                     margin: 0,
-                    fontSize: "18px",
+                    fontSize: '18px',
                     fontWeight: 600,
-                    color: "var(--color-on-surface, #0f172a)",
+                    color: 'var(--color-on-surface, #0f172a)',
                   }}
                 >
                   Configuração Inicial do Contexos
                 </h2>
                 <span
                   style={{
-                    fontSize: "12px",
-                    color: "var(--color-on-surface-variant, #64748b)",
+                    fontSize: '12px',
+                    color: 'var(--color-on-surface-variant, #64748b)',
                   }}
                 >
                   Assistente de primeiros passos para uso imediato
@@ -316,12 +304,12 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
           </div>
 
           {/* Stepper Visual */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {[
-              { step: 1, label: "Licença", icon: KeyRound },
-              { step: 2, label: "Inteligência Artificial", icon: Bot },
-              { step: 3, label: "Workspace", icon: FolderPlus },
-              { step: 4, label: "Pronto", icon: CheckCircle2 },
+              { step: 1, label: 'Licença', icon: KeyRound },
+              { step: 2, label: 'Inteligência Artificial', icon: Bot },
+              { step: 3, label: 'Workspace', icon: FolderPlus },
+              { step: 4, label: 'Pronto', icon: CheckCircle2 },
             ].map(({ step, label, icon: Icon }) => {
               const isDone = currentStep > step;
               const isActive = currentStep === step;
@@ -329,44 +317,42 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <div
                   key={step}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
+                    display: 'flex',
+                    alignItems: 'center',
                     flex: 1,
-                    gap: "6px",
+                    gap: '6px',
                   }}
                 >
                   <div
                     style={{
-                      width: "28px",
-                      height: "28px",
-                      borderRadius: "50%",
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
                       backgroundColor: isDone
-                        ? "#10b981"
+                        ? '#10b981'
                         : isActive
-                          ? "var(--color-primary, #1a73e8)"
-                          : "var(--color-surface-container-high, #e2e8f0)",
+                          ? 'var(--color-primary, #1a73e8)'
+                          : 'var(--color-surface-container-high, #e2e8f0)',
                       color:
-                        isDone || isActive
-                          ? "#ffffff"
-                          : "var(--color-on-surface-variant, #64748b)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "12px",
+                        isDone || isActive ? '#ffffff' : 'var(--color-on-surface-variant, #64748b)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '12px',
                       fontWeight: 600,
-                      transition: "all 0.2s",
+                      transition: 'all 0.2s',
                     }}
                   >
                     {isDone ? <Check size={14} /> : <Icon size={14} />}
                   </div>
                   <span
                     style={{
-                      fontSize: "12px",
+                      fontSize: '12px',
                       fontWeight: isActive ? 600 : 500,
                       color: isActive
-                        ? "var(--color-on-surface, #0f172a)"
-                        : "var(--color-on-surface-variant, #64748b)",
-                      whiteSpace: "nowrap",
+                        ? 'var(--color-on-surface, #0f172a)'
+                        : 'var(--color-on-surface-variant, #64748b)',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     {label}
@@ -375,11 +361,11 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                     <div
                       style={{
                         flex: 1,
-                        height: "2px",
+                        height: '2px',
                         backgroundColor: isDone
-                          ? "#10b981"
-                          : "var(--color-outline-variant, #e2e8f0)",
-                        margin: "0 4px",
+                          ? '#10b981'
+                          : 'var(--color-outline-variant, #e2e8f0)',
+                        margin: '0 4px',
                       }}
                     />
                   )}
@@ -392,23 +378,21 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
         {/* Conteúdo do Passo */}
         <div
           style={{
-            padding: "28px 32px",
-            minHeight: "340px",
-            overflowY: "auto",
+            padding: '28px 32px',
+            minHeight: '340px',
+            overflowY: 'auto',
           }}
         >
           {/* PASSO 1: Licença */}
           {currentStep === 1 && (
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
-            >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
                 <h3
                   style={{
-                    margin: "0 0 6px",
-                    fontSize: "16px",
+                    margin: '0 0 6px',
+                    fontSize: '16px',
                     fontWeight: 600,
-                    color: "var(--color-on-surface, #0f172a)",
+                    color: 'var(--color-on-surface, #0f172a)',
                   }}
                 >
                   Ativação de Licença ou Modo Avaliação
@@ -416,57 +400,56 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "13px",
-                    color: "var(--color-on-surface-variant, #64748b)",
+                    fontSize: '13px',
+                    color: 'var(--color-on-surface-variant, #64748b)',
                     lineHeight: 1.5,
                   }}
                 >
-                  Insira sua chave de licença comercial do Contexos ou utilize
-                  o modo gratuito de avaliação com todos os recursos
-                  habilitados.
+                  Insira sua chave de licença comercial do Contexos ou utilize o modo gratuito de
+                  avaliação com todos os recursos habilitados.
                 </p>
               </div>
 
               <div
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "12px",
-                  marginBottom: "10px",
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '12px',
+                  marginBottom: '10px',
                 }}
               >
                 <div
                   onClick={() => setIsTrial(true)}
                   style={{
-                    padding: "16px",
-                    borderRadius: "12px",
+                    padding: '16px',
+                    borderRadius: '12px',
                     border: isTrial
-                      ? "2px solid var(--color-primary, #1a73e8)"
-                      : "1px solid var(--color-outline-variant, #e2e8f0)",
+                      ? '2px solid var(--color-primary, #1a73e8)'
+                      : '1px solid var(--color-outline-variant, #e2e8f0)',
                     backgroundColor: isTrial
-                      ? "var(--color-primary-container, #e8f0fe)"
-                      : "var(--color-surface-container-low, #f8fafc)",
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "6px",
-                    transition: "all 0.15s ease",
+                      ? 'var(--color-primary-container, #e8f0fe)'
+                      : 'var(--color-surface-container-low, #f8fafc)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    transition: 'all 0.15s ease',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
                     }}
                   >
                     <span
                       style={{
                         fontWeight: 600,
-                        fontSize: "14px",
+                        fontSize: '14px',
                         color: isTrial
-                          ? "var(--color-primary, #1a73e8)"
-                          : "var(--color-on-surface, #0f172a)",
+                          ? 'var(--color-primary, #1a73e8)'
+                          : 'var(--color-on-surface, #0f172a)',
                       }}
                     >
                       Modo Avaliação
@@ -475,47 +458,46 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                   </div>
                   <span
                     style={{
-                      fontSize: "12px",
-                      color: "var(--color-on-surface-variant, #64748b)",
+                      fontSize: '12px',
+                      color: 'var(--color-on-surface-variant, #64748b)',
                     }}
                   >
-                    Acesso imediato para teste sem necessidade de cartão ou
-                    chave.
+                    Acesso imediato para teste sem necessidade de cartão ou chave.
                   </span>
                 </div>
 
                 <div
                   onClick={() => setIsTrial(false)}
                   style={{
-                    padding: "16px",
-                    borderRadius: "12px",
+                    padding: '16px',
+                    borderRadius: '12px',
                     border: !isTrial
-                      ? "2px solid var(--color-primary, #1a73e8)"
-                      : "1px solid var(--color-outline-variant, #e2e8f0)",
+                      ? '2px solid var(--color-primary, #1a73e8)'
+                      : '1px solid var(--color-outline-variant, #e2e8f0)',
                     backgroundColor: !isTrial
-                      ? "var(--color-primary-container, #e8f0fe)"
-                      : "var(--color-surface-container-low, #f8fafc)",
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "6px",
-                    transition: "all 0.15s ease",
+                      ? 'var(--color-primary-container, #e8f0fe)'
+                      : 'var(--color-surface-container-low, #f8fafc)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    transition: 'all 0.15s ease',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
                     }}
                   >
                     <span
                       style={{
                         fontWeight: 600,
-                        fontSize: "14px",
+                        fontSize: '14px',
                         color: !isTrial
-                          ? "var(--color-primary, #1a73e8)"
-                          : "var(--color-on-surface, #0f172a)",
+                          ? 'var(--color-primary, #1a73e8)'
+                          : 'var(--color-on-surface, #0f172a)',
                       }}
                     >
                       Tenho uma Licença Pro
@@ -524,8 +506,8 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                   </div>
                   <span
                     style={{
-                      fontSize: "12px",
-                      color: "var(--color-on-surface-variant, #64748b)",
+                      fontSize: '12px',
+                      color: 'var(--color-on-surface-variant, #64748b)',
                     }}
                   >
                     Ativar chave comercial definitiva com suporte prioritário.
@@ -546,15 +528,15 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
               {licenseSuccess && (
                 <div
                   style={{
-                    padding: "12px 16px",
-                    borderRadius: "8px",
-                    backgroundColor: "rgba(16, 185, 129, 0.1)",
-                    border: "1px solid rgba(16, 185, 129, 0.3)",
-                    color: "#059669",
-                    fontSize: "13px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
+                    padding: '12px 16px',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    border: '1px solid rgba(16, 185, 129, 0.3)',
+                    color: '#059669',
+                    fontSize: '13px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
                     fontWeight: 500,
                   }}
                 >
@@ -567,16 +549,14 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
 
           {/* PASSO 2: Inteligência Artificial */}
           {currentStep === 2 && (
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
-            >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
                 <h3
                   style={{
-                    margin: "0 0 6px",
-                    fontSize: "16px",
+                    margin: '0 0 6px',
+                    fontSize: '16px',
                     fontWeight: 600,
-                    color: "var(--color-on-surface, #0f172a)",
+                    color: 'var(--color-on-surface, #0f172a)',
                   }}
                 >
                   Configuração do Provedor de IA
@@ -584,30 +564,29 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "13px",
-                    color: "var(--color-on-surface-variant, #64748b)",
+                    fontSize: '13px',
+                    color: 'var(--color-on-surface-variant, #64748b)',
                     lineHeight: 1.5,
                   }}
                 >
-                  O Contexos se conecta diretamente aos provedores de ponta.
-                  Sua chave fica salva exclusivamente na sua máquina de forma
-                  criptografada.
+                  O Contexos se conecta diretamente aos provedores de ponta. Sua chave fica salva
+                  exclusivamente na sua máquina de forma criptografada.
                 </p>
               </div>
 
               {/* Seletor de Provedor */}
               <div
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(4, 1fr)",
-                  gap: "10px",
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: '10px',
                 }}
               >
                 {[
-                  { id: "gemini", label: "Google Gemini", sub: "Recomendado" },
-                  { id: "openai", label: "OpenAI (GPT)", sub: "GPT-4o" },
-                  { id: "anthropic", label: "Anthropic", sub: "Claude 3.7" },
-                  { id: "ollama", label: "Ollama", sub: "Local / Offline" },
+                  { id: 'gemini', label: 'Google Gemini', sub: 'Recomendado' },
+                  { id: 'openai', label: 'OpenAI (GPT)', sub: 'GPT-4o' },
+                  { id: 'anthropic', label: 'Anthropic', sub: 'Claude 3.7' },
+                  { id: 'ollama', label: 'Ollama', sub: 'Local / Offline' },
                 ].map((p) => {
                   const isSelected = aiProvider === p.id;
                   return (
@@ -615,40 +594,38 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                       key={p.id}
                       type="button"
                       onClick={() => {
-                        setAiProvider(p.id as "gemini" | "openai" | "anthropic" | "ollama");
-                        setAiModel(providerLinks[p.id]?.defaultModel || "");
+                        setAiProvider(p.id as 'gemini' | 'openai' | 'anthropic' | 'ollama');
+                        setAiModel(providerLinks[p.id]?.defaultModel || '');
                         setAiTestResult(null);
                       }}
                       style={{
-                        padding: "12px 10px",
-                        borderRadius: "10px",
+                        padding: '12px 10px',
+                        borderRadius: '10px',
                         border: isSelected
-                          ? "2px solid var(--color-primary, #1a73e8)"
-                          : "1px solid var(--color-outline-variant, #e2e8f0)",
+                          ? '2px solid var(--color-primary, #1a73e8)'
+                          : '1px solid var(--color-outline-variant, #e2e8f0)',
                         backgroundColor: isSelected
-                          ? "var(--color-primary-container, #e8f0fe)"
-                          : "var(--color-surface-container-low, #f8fafc)",
+                          ? 'var(--color-primary-container, #e8f0fe)'
+                          : 'var(--color-surface-container-low, #f8fafc)',
                         color: isSelected
-                          ? "var(--color-primary, #1a73e8)"
-                          : "var(--color-on-surface, #0f172a)",
-                        cursor: "pointer",
-                        textAlign: "center",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "4px",
-                        transition: "all 0.15s ease",
+                          ? 'var(--color-primary, #1a73e8)'
+                          : 'var(--color-on-surface, #0f172a)',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '4px',
+                        transition: 'all 0.15s ease',
                       }}
                     >
-                      <span style={{ fontWeight: 600, fontSize: "13px" }}>
-                        {p.label}
-                      </span>
+                      <span style={{ fontWeight: 600, fontSize: '13px' }}>{p.label}</span>
                       <span
                         style={{
-                          fontSize: "11px",
+                          fontSize: '11px',
                           color: isSelected
-                            ? "var(--color-primary, #1a73e8)"
-                            : "var(--color-on-surface-variant, #64748b)",
+                            ? 'var(--color-primary, #1a73e8)'
+                            : 'var(--color-on-surface-variant, #64748b)',
                           fontWeight: isSelected ? 500 : 400,
                         }}
                       >
@@ -660,7 +637,7 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
               </div>
 
               {/* Campo de Chave de API */}
-              {aiProvider !== "ollama" ? (
+              {aiProvider !== 'ollama' ? (
                 <FormField
                   label={`Chave de API do ${aiProvider.toUpperCase()}`}
                   helperText={
@@ -669,20 +646,19 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
-                        color: "var(--color-primary, #1a73e8)",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px",
-                        textDecoration: "none",
+                        color: 'var(--color-primary, #1a73e8)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        textDecoration: 'none',
                         fontWeight: 500,
                       }}
                     >
-                      {providerLinks[aiProvider]?.label}{" "}
-                      <ExternalLink size={12} />
+                      {providerLinks[aiProvider]?.label} <ExternalLink size={12} />
                     </a>
                   }
                 >
-                  <div style={{ display: "flex", gap: "8px" }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
                     <Input
                       type="password"
                       placeholder={`Cole sua API Key do ${aiProvider}...`}
@@ -698,17 +674,13 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                       onClick={handleTestAi}
                       disabled={isTestingAi || !aiApiKey.trim()}
                       style={{
-                        whiteSpace: "nowrap",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
+                        whiteSpace: 'nowrap',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
                       }}
                     >
-                      {isTestingAi ? (
-                        <Spinner size="sm" />
-                      ) : (
-                        <RefreshCw size={14} />
-                      )}
+                      {isTestingAi ? <Spinner size="sm" /> : <RefreshCw size={14} />}
                       Testar
                     </Button>
                   </div>
@@ -716,18 +688,16 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
               ) : (
                 <div
                   style={{
-                    padding: "14px 16px",
-                    borderRadius: "8px",
-                    backgroundColor:
-                      "var(--color-surface-container-low, #f8fafc)",
-                    border: "1px solid var(--color-outline-variant, #e2e8f0)",
-                    fontSize: "13px",
-                    color: "var(--color-on-surface-variant, #64748b)",
+                    padding: '14px 16px',
+                    borderRadius: '8px',
+                    backgroundColor: 'var(--color-surface-container-low, #f8fafc)',
+                    border: '1px solid var(--color-outline-variant, #e2e8f0)',
+                    fontSize: '13px',
+                    color: 'var(--color-on-surface-variant, #64748b)',
                   }}
                 >
-                  O Ollama roda localmente em{" "}
-                  <code>http://localhost:11434</code>. Certifique-se de que o
-                  aplicativo Ollama está em execução no seu computador.
+                  O Ollama roda localmente em <code>http://localhost:11434</code>. Certifique-se de
+                  que o aplicativo Ollama está em execução no seu computador.
                 </div>
               )}
 
@@ -735,25 +705,21 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
               {aiTestResult && (
                 <div
                   style={{
-                    padding: "12px 16px",
-                    borderRadius: "8px",
+                    padding: '12px 16px',
+                    borderRadius: '8px',
                     backgroundColor: aiTestResult.success
-                      ? "rgba(16, 185, 129, 0.1)"
-                      : "rgba(239, 68, 68, 0.1)",
-                    border: `1px solid ${aiTestResult.success ? "rgba(16, 185, 129, 0.3)" : "rgba(239, 68, 68, 0.3)"}`,
-                    color: aiTestResult.success ? "#059669" : "#dc2626",
-                    fontSize: "13px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
+                      ? 'rgba(16, 185, 129, 0.1)'
+                      : 'rgba(239, 68, 68, 0.1)',
+                    border: `1px solid ${aiTestResult.success ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                    color: aiTestResult.success ? '#059669' : '#dc2626',
+                    fontSize: '13px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
                     fontWeight: 500,
                   }}
                 >
-                  {aiTestResult.success ? (
-                    <CheckCircle2 size={16} />
-                  ) : (
-                    <AlertTriangle size={16} />
-                  )}
+                  {aiTestResult.success ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
                   <span>{aiTestResult.message}</span>
                 </div>
               )}
@@ -762,16 +728,14 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
 
           {/* PASSO 3: Organização & Workspace */}
           {currentStep === 3 && (
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
-            >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
                 <h3
                   style={{
-                    margin: "0 0 6px",
-                    fontSize: "16px",
+                    margin: '0 0 6px',
+                    fontSize: '16px',
                     fontWeight: 600,
-                    color: "var(--color-on-surface, #0f172a)",
+                    color: 'var(--color-on-surface, #0f172a)',
                   }}
                 >
                   Organização & Workspace
@@ -779,55 +743,55 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "13px",
-                    color: "var(--color-on-surface-variant, #64748b)",
+                    fontSize: '13px',
+                    color: 'var(--color-on-surface-variant, #64748b)',
                     lineHeight: 1.5,
                   }}
                 >
-                  Selecione a Organização que atuará como root dos seus
-                  repositórios e projetos, ou crie uma nova organização.
+                  Selecione a Organização que atuará como root dos seus repositórios e projetos, ou
+                  crie uma nova organização.
                 </p>
               </div>
 
               {/* Seletor de Organização */}
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
                 }}
               >
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
                   }}
                 >
                   <span
                     style={{
-                      fontSize: "12px",
+                      fontSize: '12px',
                       fontWeight: 600,
-                      color: "var(--color-on-surface, #0f172a)",
+                      color: 'var(--color-on-surface, #0f172a)',
                     }}
                   >
                     Organização Principal
                   </span>
-                  <div style={{ display: "flex", gap: "8px" }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
                     <button
                       type="button"
                       onClick={() => setIsLinkOrgModalOpen(true)}
                       style={{
-                        background: "none",
-                        border: "none",
-                        color: "var(--color-primary, #1a73e8)",
-                        fontSize: "12px",
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--color-primary, #1a73e8)',
+                        fontSize: '12px',
                         fontWeight: 600,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                        padding: "2px 6px",
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '2px 6px',
                       }}
                     >
                       <Link2 size={13} /> Vincular
@@ -836,16 +800,16 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                       type="button"
                       onClick={() => setIsCreateOrgModalOpen(true)}
                       style={{
-                        background: "none",
-                        border: "none",
-                        color: "var(--color-on-surface-variant, #64748b)",
-                        fontSize: "12px",
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--color-on-surface-variant, #64748b)',
+                        fontSize: '12px',
                         fontWeight: 500,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                        padding: "2px 6px",
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '2px 6px',
                       }}
                     >
                       <Plus size={13} /> Criar no GitHub
@@ -856,9 +820,9 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 {isLoadingOrgs ? (
                   <div
                     style={{
-                      padding: "20px",
-                      textAlign: "center",
-                      color: "var(--color-on-surface-variant, #64748b)",
+                      padding: '20px',
+                      textAlign: 'center',
+                      color: 'var(--color-on-surface-variant, #64748b)',
                     }}
                   >
                     <Spinner size="sm" /> Carregando organizações...
@@ -866,10 +830,9 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 ) : (
                   <div
                     style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "repeat(auto-fill, minmax(200px, 1fr))",
-                      gap: "10px",
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                      gap: '10px',
                     }}
                   >
                     {orgs.map((org) => {
@@ -879,19 +842,19 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                           key={org.login}
                           onClick={() => setSelectedOrgLogin(org.login)}
                           style={{
-                            padding: "12px 14px",
-                            borderRadius: "10px",
+                            padding: '12px 14px',
+                            borderRadius: '10px',
                             border: isSelected
-                              ? "2px solid var(--color-primary, #1a73e8)"
-                              : "1px solid var(--color-outline-variant, #e2e8f0)",
+                              ? '2px solid var(--color-primary, #1a73e8)'
+                              : '1px solid var(--color-outline-variant, #e2e8f0)',
                             backgroundColor: isSelected
-                              ? "var(--color-primary-container, #e8f0fe)"
-                              : "var(--color-surface-container-low, #f8fafc)",
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "10px",
-                            transition: "all 0.15s ease",
+                              ? 'var(--color-primary-container, #e8f0fe)'
+                              : 'var(--color-surface-container-low, #f8fafc)',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            transition: 'all 0.15s ease',
                           }}
                         >
                           {org.avatar_url ? (
@@ -899,24 +862,24 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                               src={org.avatar_url}
                               alt={org.login}
                               style={{
-                                width: "28px",
-                                height: "28px",
-                                borderRadius: "6px",
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '6px',
                               }}
                             />
                           ) : (
                             <div
                               style={{
-                                width: "28px",
-                                height: "28px",
-                                borderRadius: "6px",
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '6px',
                                 backgroundColor: isSelected
-                                  ? "var(--color-primary, #1a73e8)"
-                                  : "#e2e8f0",
-                                color: isSelected ? "#ffffff" : "#64748b",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
+                                  ? 'var(--color-primary, #1a73e8)'
+                                  : '#e2e8f0',
+                                color: isSelected ? '#ffffff' : '#64748b',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
                                 flexShrink: 0,
                               }}
                             >
@@ -927,22 +890,21 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                             <div
                               style={{
                                 fontWeight: 600,
-                                fontSize: "13px",
+                                fontSize: '13px',
                                 color: isSelected
-                                  ? "var(--color-primary, #1a73e8)"
-                                  : "var(--color-on-surface, #0f172a)",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
+                                  ? 'var(--color-primary, #1a73e8)'
+                                  : 'var(--color-on-surface, #0f172a)',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
                               }}
                             >
                               {org.full_name || org.login}
                             </div>
                             <div
                               style={{
-                                fontSize: "11px",
-                                color:
-                                  "var(--color-on-surface-variant, #64748b)",
+                                fontSize: '11px',
+                                color: 'var(--color-on-surface-variant, #64748b)',
                               }}
                             >
                               @{org.login}
@@ -959,17 +921,17 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
               {/* Estrutura do Workspace Inicial */}
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                  marginTop: "6px",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  marginTop: '6px',
                 }}
               >
                 <span
                   style={{
-                    fontSize: "12px",
+                    fontSize: '12px',
                     fontWeight: 600,
-                    color: "var(--color-on-surface, #0f172a)",
+                    color: 'var(--color-on-surface, #0f172a)',
                   }}
                 >
                   Repositório Inicial na Organização
@@ -978,31 +940,31 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <div
                   onClick={() => setCreateDemo(true)}
                   style={{
-                    padding: "14px 16px",
-                    borderRadius: "12px",
+                    padding: '14px 16px',
+                    borderRadius: '12px',
                     border: createDemo
-                      ? "2px solid var(--color-primary, #1a73e8)"
-                      : "1px solid var(--color-outline-variant, #e2e8f0)",
+                      ? '2px solid var(--color-primary, #1a73e8)'
+                      : '1px solid var(--color-outline-variant, #e2e8f0)',
                     backgroundColor: createDemo
-                      ? "var(--color-primary-container, #e8f0fe)"
-                      : "var(--color-surface-container-low, #f8fafc)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "12px",
-                    transition: "all 0.15s ease",
+                      ? 'var(--color-primary-container, #e8f0fe)'
+                      : 'var(--color-surface-container-low, #f8fafc)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                    transition: 'all 0.15s ease',
                   }}
                 >
                   <div
                     style={{
-                      width: "34px",
-                      height: "34px",
-                      borderRadius: "8px",
-                      backgroundColor: "rgba(26, 115, 232, 0.15)",
-                      color: "var(--color-primary, #1a73e8)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '8px',
+                      backgroundColor: 'rgba(26, 115, 232, 0.15)',
+                      color: 'var(--color-primary, #1a73e8)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       flexShrink: 0,
                     }}
                   >
@@ -1011,37 +973,35 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                   <div style={{ flex: 1 }}>
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        marginBottom: "2px",
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '2px',
                       }}
                     >
                       <span
                         style={{
                           fontWeight: 600,
-                          fontSize: "13px",
+                          fontSize: '13px',
                           color: createDemo
-                            ? "var(--color-primary, #1a73e8)"
-                            : "var(--color-on-surface, #0f172a)",
+                            ? 'var(--color-primary, #1a73e8)'
+                            : 'var(--color-on-surface, #0f172a)',
                         }}
                       >
                         Criar Repositório Demo de Especificações (Recomendado)
                       </span>
-                      {createDemo && (
-                        <Badge variant="primary">Recomendado</Badge>
-                      )}
+                      {createDemo && <Badge variant="primary">Recomendado</Badge>}
                     </div>
                     <p
                       style={{
                         margin: 0,
-                        fontSize: "12px",
-                        color: "var(--color-on-surface-variant, #64748b)",
+                        fontSize: '12px',
+                        color: 'var(--color-on-surface-variant, #64748b)',
                         lineHeight: 1.4,
                       }}
                     >
-                      Gera regras canônicas de governança, templates e árvore de
-                      documentos estruturada.
+                      Gera regras canônicas de governança, templates e árvore de documentos
+                      estruturada.
                     </p>
                   </div>
                 </div>
@@ -1049,32 +1009,31 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 <div
                   onClick={() => setCreateDemo(false)}
                   style={{
-                    padding: "14px 16px",
-                    borderRadius: "12px",
+                    padding: '14px 16px',
+                    borderRadius: '12px',
                     border: !createDemo
-                      ? "2px solid var(--color-primary, #1a73e8)"
-                      : "1px solid var(--color-outline-variant, #e2e8f0)",
+                      ? '2px solid var(--color-primary, #1a73e8)'
+                      : '1px solid var(--color-outline-variant, #e2e8f0)',
                     backgroundColor: !createDemo
-                      ? "var(--color-primary-container, #e8f0fe)"
-                      : "var(--color-surface-container-low, #f8fafc)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "12px",
-                    transition: "all 0.15s ease",
+                      ? 'var(--color-primary-container, #e8f0fe)'
+                      : 'var(--color-surface-container-low, #f8fafc)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                    transition: 'all 0.15s ease',
                   }}
                 >
                   <div
                     style={{
-                      width: "34px",
-                      height: "34px",
-                      borderRadius: "8px",
-                      backgroundColor:
-                        "var(--color-surface-container-high, #e2e8f0)",
-                      color: "var(--color-on-surface-variant, #64748b)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--color-surface-container-high, #e2e8f0)',
+                      color: 'var(--color-on-surface-variant, #64748b)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       flexShrink: 0,
                     }}
                   >
@@ -1083,19 +1042,19 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                   <div style={{ flex: 1 }}>
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        marginBottom: "2px",
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '2px',
                       }}
                     >
                       <span
                         style={{
                           fontWeight: 600,
-                          fontSize: "13px",
+                          fontSize: '13px',
                           color: !createDemo
-                            ? "var(--color-primary, #1a73e8)"
-                            : "var(--color-on-surface, #0f172a)",
+                            ? 'var(--color-primary, #1a73e8)'
+                            : 'var(--color-on-surface, #0f172a)',
                         }}
                       >
                         Criar Repositório Vazio com Nome Personalizado
@@ -1104,8 +1063,8 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                     <p
                       style={{
                         margin: 0,
-                        fontSize: "12px",
-                        color: "var(--color-on-surface-variant, #64748b)",
+                        fontSize: '12px',
+                        color: 'var(--color-on-surface-variant, #64748b)',
                         lineHeight: 1.4,
                       }}
                     >
@@ -1131,26 +1090,25 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
           {currentStep === 4 && (
             <div
               style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                padding: "16px 0",
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                padding: '16px 0',
               }}
             >
               <div
                 style={{
-                  width: "64px",
-                  height: "64px",
-                  borderRadius: "50%",
-                  background:
-                    "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#ffffff",
-                  marginBottom: "20px",
-                  boxShadow: "0 8px 24px rgba(16, 185, 129, 0.25)",
+                  width: '64px',
+                  height: '64px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  marginBottom: '20px',
+                  boxShadow: '0 8px 24px rgba(16, 185, 129, 0.25)',
                 }}
               >
                 <CheckCircle2 size={36} />
@@ -1158,85 +1116,77 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
 
               <h3
                 style={{
-                  margin: "0 0 8px",
-                  fontSize: "20px",
+                  margin: '0 0 8px',
+                  fontSize: '20px',
                   fontWeight: 600,
-                  color: "var(--color-on-surface, #0f172a)",
+                  color: 'var(--color-on-surface, #0f172a)',
                 }}
               >
                 Tudo Pronto para o Primeiro Uso!
               </h3>
               <p
                 style={{
-                  margin: "0 0 24px",
-                  fontSize: "14px",
-                  color: "var(--color-on-surface-variant, #64748b)",
-                  maxWidth: "440px",
+                  margin: '0 0 24px',
+                  fontSize: '14px',
+                  color: 'var(--color-on-surface-variant, #64748b)',
+                  maxWidth: '440px',
                   lineHeight: 1.5,
                 }}
               >
-                Organização <strong>{selectedOrgLogin}</strong> configurada. O
-                Repositório{" "}
-                <strong>{workspaceName || "context-os-demo"}</strong> está
-                pronto para ser explorado.
+                Organização <strong>{selectedOrgLogin}</strong> configurada. O Repositório{' '}
+                <strong>{workspaceName || 'context-os-demo'}</strong> está pronto para ser
+                explorado.
               </p>
 
               <div
                 style={{
-                  width: "100%",
-                  maxWidth: "440px",
-                  padding: "16px",
-                  borderRadius: "12px",
-                  backgroundColor:
-                    "var(--color-surface-container-low, #f8fafc)",
-                  border: "1px solid var(--color-outline-variant, #e2e8f0)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                  textAlign: "left",
-                  fontSize: "13px",
+                  width: '100%',
+                  maxWidth: '440px',
+                  padding: '16px',
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--color-surface-container-low, #f8fafc)',
+                  border: '1px solid var(--color-outline-variant, #e2e8f0)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  textAlign: 'left',
+                  fontSize: '13px',
                 }}
               >
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "#059669",
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    color: '#059669',
                     fontWeight: 500,
                   }}
                 >
-                  <Check size={16} />{" "}
-                  <span>Licença / Modo Avaliação Ativo</span>
+                  <Check size={16} /> <span>Licença / Modo Avaliação Ativo</span>
                 </div>
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "#059669",
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    color: '#059669',
                     fontWeight: 500,
                   }}
                 >
-                  <Check size={16} />{" "}
-                  <span>
-                    Provedor de IA ({aiProvider.toUpperCase()}) Configurado
-                  </span>
+                  <Check size={16} />{' '}
+                  <span>Provedor de IA ({aiProvider.toUpperCase()}) Configurado</span>
                 </div>
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "#059669",
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    color: '#059669',
                     fontWeight: 500,
                   }}
                 >
-                  <Check size={16} />{" "}
-                  <span>
-                    Organização @{selectedOrgLogin} e Repositório Inicial
-                    Vinculados
-                  </span>
+                  <Check size={16} />{' '}
+                  <span>Organização @{selectedOrgLogin} e Repositório Inicial Vinculados</span>
                 </div>
               </div>
             </div>
@@ -1246,19 +1196,19 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
         {/* Footer com Botões de Navegação */}
         <div
           style={{
-            padding: "16px 32px",
-            borderTop: "1px solid var(--color-outline-variant, #e2e8f0)",
-            backgroundColor: "var(--color-surface-container-low, #f8fafc)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
+            padding: '16px 32px',
+            borderTop: '1px solid var(--color-outline-variant, #e2e8f0)',
+            backgroundColor: 'var(--color-surface-container-low, #f8fafc)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
           }}
         >
           {currentStep > 1 && currentStep < 4 ? (
             <Button
               variant="secondary"
               onClick={() => setCurrentStep((prev) => (prev - 1) as 1 | 2 | 3 | 4)}
-              style={{ display: "flex", alignItems: "center", gap: "6px" }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
               <ArrowLeft size={16} /> Voltar
             </Button>
@@ -1266,7 +1216,7 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
             <div />
           )}
 
-          <div style={{ display: "flex", gap: "10px" }}>
+          <div style={{ display: 'flex', gap: '10px' }}>
             {onCancel && currentStep < 4 && (
               <Button variant="ghost" onClick={onCancel}>
                 Pular Configuração
@@ -1278,7 +1228,7 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 variant="primary"
                 onClick={handleNextStep}
                 disabled={isActivatingLicense}
-                style={{ display: "flex", alignItems: "center", gap: "6px" }}
+                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
                 Próximo <ArrowRight size={16} />
               </Button>
@@ -1288,11 +1238,11 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({
                 onClick={handleFinishOnboarding}
                 disabled={isSubmitting}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  backgroundColor: "#10b981",
-                  borderColor: "#10b981",
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  backgroundColor: '#10b981',
+                  borderColor: '#10b981',
                 }}
               >
                 {isSubmitting ? <Spinner size="sm" /> : <Sparkles size={16} />}

@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: |
             server/package-lock.json
             frontend/package-lock.json
@@ -56,10 +56,10 @@ jobs:
           }
           $defaultUserDir = "$env:LOCALAPPDATA\Programs\Contexos"
           Write-Host "Executando instalador oficial: $($installer.FullName)..."
-          
+
           # Executa o instalador NSIS em modo estritamente silencioso
           $proc = Start-Process -FilePath $installer.FullName -ArgumentList "/S" -PassThru
-          
+
           # Resolução resiliente dos caminhos candidatos de instalação (per-user e per-machine)
           $candidateDirs = @(
             $defaultUserDir,

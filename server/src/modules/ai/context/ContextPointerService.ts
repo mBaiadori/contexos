@@ -25,9 +25,13 @@ export class ContextPointerService {
     const projectDict = path.join(projectRoot, '.dictionary.json');
     const defaultDict = path.join(FRAMEWORK_DEFAULT_DIR, '.dictionary.json');
     if (fs.existsSync(projectDict)) {
-      pointers.push(`- Dicionário Ubíquo do projeto: ${projectDict} (consulte para termos de domínio e tipos)`);
+      pointers.push(
+        `- Dicionário Ubíquo do projeto: ${projectDict} (consulte para termos de domínio e tipos)`
+      );
     } else if (fs.existsSync(defaultDict)) {
-      pointers.push(`- Dicionário Ubíquo padrão: ${defaultDict} (consulte para regras gerais de domínio)`);
+      pointers.push(
+        `- Dicionário Ubíquo padrão: ${defaultDict} (consulte para regras gerais de domínio)`
+      );
     }
 
     // Configuração do Projeto
@@ -38,24 +42,29 @@ export class ContextPointerService {
 
     // Documento Ativo
     if (activeFilePath) {
-      const fullActivePath = path.isAbsolute(activeFilePath) 
-        ? activeFilePath 
+      const fullActivePath = path.isAbsolute(activeFilePath)
+        ? activeFilePath
         : path.join(projectRoot, activeFilePath);
       pointers.push(`- Arquivo atualmente em foco no editor: ${fullActivePath}`);
-      pointers.push(`- Nota de Edição: Se a solicitação pedir alteração neste documento, leia as seções necessárias e aplique a modificação diretamente no disco.`);
+      pointers.push(
+        `- Nota de Edição: Se a solicitação pedir alteração neste documento, leia as seções necessárias e aplique a modificação diretamente no disco.`
+      );
     }
 
     // Skills On-Demand
-    const effectiveSkillIds = Array.isArray(skillIds) && skillIds.length > 0 
-      ? skillIds 
-      : (skillId ? [skillId] : []);
+    const effectiveSkillIds =
+      Array.isArray(skillIds) && skillIds.length > 0 ? skillIds : skillId ? [skillId] : [];
 
     if (skillsMeta && skillsMeta.length > 0) {
       pointers.push(`\n[CATÁLOGO DE SKILLS SELECIONADAS (ON-DEMAND)]`);
       for (const sm of skillsMeta) {
-        pointers.push(`- Skill '${sm.title || sm.id}': ${sm.path ? `Arquivo ${sm.path}` : `ID: ${sm.id}`} - ${sm.description || 'Diretrizes especializadas'}`);
+        pointers.push(
+          `- Skill '${sm.title || sm.id}': ${sm.path ? `Arquivo ${sm.path}` : `ID: ${sm.id}`} - ${sm.description || 'Diretrizes especializadas'}`
+        );
       }
-      pointers.push(`*Instrução: Se a sua tarefa exigir conhecimento das regras de uma Skill acima, use sua ferramenta 'view_file' para ler o arquivo correspondente.*`);
+      pointers.push(
+        `*Instrução: Se a sua tarefa exigir conhecimento das regras de uma Skill acima, use sua ferramenta 'view_file' para ler o arquivo correspondente.*`
+      );
     } else if (effectiveSkillIds.length > 0) {
       const skillsDir = path.join(projectRoot, '.skills');
       pointers.push(`\n[SKILLS ATIVAS]`);
@@ -75,8 +84,12 @@ export class ContextPointerService {
       pointers.push(`- Memória viva e histórico de decisões: ${memoryDir}`);
       const wikiDir = path.join(memoryDir, 'wiki');
       if (fs.existsSync(wikiDir)) {
-        pointers.push(`- Base de Conhecimento Wiki: ${wikiDir} (contém subpastas decisions/, _rules/, concepts/, gotchas/, handoffs/)`);
-        pointers.push(`*Dica de Agente: Use as ferramentas 'memory_wiki_search', 'memory_wiki_get' e 'memory_wiki_upsert' para consultar e atualizar a Wiki.*`);
+        pointers.push(
+          `- Base de Conhecimento Wiki: ${wikiDir} (contém subpastas decisions/, _rules/, concepts/, gotchas/, handoffs/)`
+        );
+        pointers.push(
+          `*Dica de Agente: Use as ferramentas 'memory_wiki_search', 'memory_wiki_get' e 'memory_wiki_upsert' para consultar e atualizar a Wiki.*`
+        );
       }
     }
 

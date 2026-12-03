@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { useAI } from "../../../../context/AIContext";
-import { API } from "../../../../services/api";
+import { useState, useEffect } from 'react';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { useAI } from '../../../../context/AIContext';
+import { API } from '../../../../services/api';
 import type {
   SkillItem,
   AgentDefinition,
@@ -9,14 +9,14 @@ import type {
   ToolItem,
   CustomToolItem,
   CommunityToolItem,
-} from "../../../../types";
-import type { MainTab, ScopeFilter } from "../types";
+} from '../../../../types';
+import type { MainTab, ScopeFilter } from '../types';
 
 export function useAICenterData() {
   const { activeRepo } = useWorkspace();
   const { activeSkillId, setActiveSkillId } = useAI();
 
-  const [activeMainTab, setActiveMainTab] = useState<MainTab>("skills");
+  const [activeMainTab, setActiveMainTab] = useState<MainTab>('skills');
   const [loading, setLoading] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<{
     ok: boolean;
@@ -24,40 +24,42 @@ export function useAICenterData() {
   } | null>(null);
 
   // 1. Skills State
-  const [skillScope, setSkillScope] = useState<ScopeFilter>("installed");
+  const [skillScope, setSkillScope] = useState<ScopeFilter>('installed');
   const [hubSkills, setHubSkills] = useState<SkillItem[]>([]);
   const [installedSkills, setInstalledSkills] = useState<SkillItem[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
 
   // 2. Agents State
-  const [agentScope, setAgentScope] = useState<ScopeFilter>("installed");
+  const [agentScope, setAgentScope] = useState<ScopeFilter>('installed');
   const [hubAgents, setHubAgents] = useState<AgentDefinition[]>([]);
   const [installedAgents, setInstalledAgents] = useState<AgentDefinition[]>([]);
   const [selectedAgent, setSelectedAgent] = useState<AgentDefinition | null>(null);
 
   // 3. Tools State (Native, Custom & Community ECC Tools)
-  const [toolScope, setToolScope] = useState<ScopeFilter>("installed");
+  const [toolScope, setToolScope] = useState<ScopeFilter>('installed');
   const [toolsList, setToolsList] = useState<ToolItem[]>([]);
   const [customTools, setCustomTools] = useState<CustomToolItem[]>([]);
   const [communityTools, setCommunityTools] = useState<CommunityToolItem[]>([]);
-  const [communityToolCategory, setCommunityToolCategory] = useState<string>("all");
-  const [communityToolSearch, setCommunityToolSearch] = useState<string>("");
-  const [selectedCommunityTool, setSelectedCommunityTool] = useState<CommunityToolItem | null>(null);
+  const [communityToolCategory, setCommunityToolCategory] = useState<string>('all');
+  const [communityToolSearch, setCommunityToolSearch] = useState<string>('');
+  const [selectedCommunityTool, setSelectedCommunityTool] = useState<CommunityToolItem | null>(
+    null
+  );
   const [testingTool, setTestingTool] = useState<ToolItem | null>(null);
-  const [toolArgsInput, setToolArgsInput] = useState("{}");
+  const [toolArgsInput, setToolArgsInput] = useState('{}');
   const [toolTestResult, setToolTestResult] = useState<any>(null);
   const [isExecutingTool, setIsExecutingTool] = useState(false);
 
   // Custom Tool Create / Edit Modal State
   const [isCustomToolModalOpen, setIsCustomToolModalOpen] = useState(false);
   const [editingCustomTool, setEditingCustomTool] = useState<Partial<CustomToolItem>>({
-    name: "",
-    title: "",
-    description: "",
-    category: "utility",
-    handler_type: "javascript",
+    name: '',
+    title: '',
+    description: '',
+    category: 'utility',
+    handler_type: 'javascript',
     handler_code: `// Código JavaScript executado em sandbox assíncrono
 // Parâmetros disponíveis:
 // - args: objeto com os parâmetros passados pelo modelo
@@ -71,18 +73,18 @@ return {
   timestamp: new Date().toISOString()
 };`,
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         message: {
-          type: "string",
-          description: "Mensagem de entrada para a ferramenta.",
+          type: 'string',
+          description: 'Mensagem de entrada para a ferramenta.',
         },
       },
       required: [],
     },
   });
-  const [customToolSchemaStr, setCustomToolSchemaStr] = useState("");
-  const [customToolTestArgs, setCustomToolTestArgs] = useState("{}");
+  const [customToolSchemaStr, setCustomToolSchemaStr] = useState('');
+  const [customToolTestArgs, setCustomToolTestArgs] = useState('{}');
   const [customToolTestOutput, setCustomToolTestOutput] = useState<any>(null);
   const [isTestingCustomTool, setIsTestingCustomTool] = useState(false);
 
@@ -90,11 +92,11 @@ return {
   const [mcpTemplates, setMcpTemplates] = useState<MCPServerDefinition[]>([]);
   const [projectMcpServers, setProjectMcpServers] = useState<MCPServerDefinition[]>([]);
   const [isAddingMcp, setIsAddingMcp] = useState(false);
-  const [newMcpName, setNewMcpName] = useState("");
-  const [newMcpType, setNewMcpType] = useState<"stdio" | "sse">("stdio");
-  const [newMcpCommand, setNewMcpCommand] = useState("");
-  const [newMcpEndpoint, setNewMcpEndpoint] = useState("");
-  const [newMcpDesc, setNewMcpDesc] = useState("");
+  const [newMcpName, setNewMcpName] = useState('');
+  const [newMcpType, setNewMcpType] = useState<'stdio' | 'sse'>('stdio');
+  const [newMcpCommand, setNewMcpCommand] = useState('');
+  const [newMcpEndpoint, setNewMcpEndpoint] = useState('');
+  const [newMcpDesc, setNewMcpDesc] = useState('');
 
   const loadAllData = async () => {
     setLoading(true);
@@ -122,30 +124,25 @@ return {
         API.getMcpProject(repo),
       ]);
 
-      if (hubSkillsRes.ok && hubSkillsRes.data)
-        setHubSkills(hubSkillsRes.data.skills || []);
+      if (hubSkillsRes.ok && hubSkillsRes.data) setHubSkills(hubSkillsRes.data.skills || []);
       if (projSkillsRes.ok && projSkillsRes.data) {
         const inst = projSkillsRes.data.installed_skills || [];
         setInstalledSkills(inst);
       }
 
-      if (hubAgentsRes.ok && hubAgentsRes.data)
-        setHubAgents(hubAgentsRes.data.agents || []);
+      if (hubAgentsRes.ok && hubAgentsRes.data) setHubAgents(hubAgentsRes.data.agents || []);
       if (projAgentsRes.ok && projAgentsRes.data)
         setInstalledAgents(projAgentsRes.data.agents || []);
 
       if (toolsRes.ok && toolsRes.data) setToolsList(toolsRes.data.tools || []);
-      if (customToolsRes.ok && customToolsRes.data)
-        setCustomTools(customToolsRes.data.tools || []);
-      if (commToolsRes.ok && commToolsRes.data)
-        setCommunityTools(commToolsRes.data.tools || []);
+      if (customToolsRes.ok && customToolsRes.data) setCustomTools(customToolsRes.data.tools || []);
+      if (commToolsRes.ok && commToolsRes.data) setCommunityTools(commToolsRes.data.tools || []);
 
       if (mcpTemplatesRes.ok && mcpTemplatesRes.data)
         setMcpTemplates(mcpTemplatesRes.data.templates || []);
-      if (projMcpRes.ok && projMcpRes.data)
-        setProjectMcpServers(projMcpRes.data.servers || []);
+      if (projMcpRes.ok && projMcpRes.data) setProjectMcpServers(projMcpRes.data.servers || []);
     } catch (err) {
-      console.error("Erro ao carregar dados do AI Center:", err);
+      console.error('Erro ao carregar dados do AI Center:', err);
     } finally {
       setLoading(false);
     }
@@ -173,29 +170,36 @@ return {
       } else {
         setActionFeedback({
           ok: false,
-          msg: (res.data as { message?: string } | undefined)?.message || "Falha ao instalar skill.",
+          msg:
+            (res.data as { message?: string } | undefined)?.message || 'Falha ao instalar skill.',
         });
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro de conexão." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro de conexão.',
+      });
     }
   };
 
   const handleUninstallSkill = async (skillId: string) => {
-    const ok = window.confirm("Deseja remover esta skill do projeto?");
+    const ok = window.confirm('Deseja remover esta skill do projeto?');
     if (!ok) return;
     try {
-      setActionFeedback({ ok: true, msg: "Removendo skill..." });
+      setActionFeedback({ ok: true, msg: 'Removendo skill...' });
       const res = await API.uninstallSkill(skillId, activeRepo?.name);
       if (res.ok) {
-        setActionFeedback({ ok: true, msg: "Skill removida do projeto." });
+        setActionFeedback({ ok: true, msg: 'Skill removida do projeto.' });
         await loadAllData();
         if (selectedSkill?.id === skillId) setSelectedSkill(null);
         if (activeSkillId === skillId) setActiveSkillId(null);
         setTimeout(() => setActionFeedback(null), 3500);
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro de conexão." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro de conexão.',
+      });
     }
   };
 
@@ -217,27 +221,34 @@ return {
       } else {
         setActionFeedback({
           ok: false,
-          msg: (res.data as { message?: string } | undefined)?.message || "Falha ao instalar agente.",
+          msg:
+            (res.data as { message?: string } | undefined)?.message || 'Falha ao instalar agente.',
         });
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro de conexão." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro de conexão.',
+      });
     }
   };
 
   const handleUninstallAgent = async (agentId: string) => {
-    const ok = window.confirm("Deseja remover este agente do projeto?");
+    const ok = window.confirm('Deseja remover este agente do projeto?');
     if (!ok) return;
     try {
       const res = await API.uninstallAgent(agentId, activeRepo?.name);
       if (res.ok) {
-        setActionFeedback({ ok: true, msg: "Agente removido." });
+        setActionFeedback({ ok: true, msg: 'Agente removido.' });
         await loadAllData();
         if (selectedAgent?.id === agentId) setSelectedAgent(null);
         setTimeout(() => setActionFeedback(null), 3500);
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro de conexão." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro de conexão.',
+      });
     }
   };
 
@@ -249,31 +260,30 @@ return {
     try {
       let parsedArgs = {};
       try {
-        parsedArgs = JSON.parse(toolArgsInput || "{}");
+        parsedArgs = JSON.parse(toolArgsInput || '{}');
       } catch {
         setToolTestResult({
           success: false,
-          error: "JSON de argumentos inválido.",
+          error: 'JSON de argumentos inválido.',
         });
         setIsExecutingTool(false);
         return;
       }
 
-      const res = await API.executeToolTest(
-        testingTool.name,
-        parsedArgs,
-        activeRepo?.name,
-      );
+      const res = await API.executeToolTest(testingTool.name, parsedArgs, activeRepo?.name);
       if (res.ok) {
         setToolTestResult(res.data);
       } else {
         setToolTestResult({
           success: false,
-          error: (res.data as { error?: string } | undefined)?.error || "Erro na execução da tool.",
+          error: (res.data as { error?: string } | undefined)?.error || 'Erro na execução da tool.',
         });
       }
     } catch (err: unknown) {
-      setToolTestResult({ success: false, error: err instanceof Error ? err.message : String(err) });
+      setToolTestResult({
+        success: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
     } finally {
       setIsExecutingTool(false);
     }
@@ -286,10 +296,7 @@ return {
         ok: true,
         msg: `Adicionando conector MCP '${tpl.name}'...`,
       });
-      const res = await API.saveMcpServer(
-        { ...tpl, enabled: true },
-        activeRepo?.name,
-      );
+      const res = await API.saveMcpServer({ ...tpl, enabled: true }, activeRepo?.name);
       if (res.ok) {
         setActionFeedback({
           ok: true,
@@ -301,7 +308,7 @@ return {
     } catch (err: unknown) {
       setActionFeedback({
         ok: false,
-        msg: err instanceof Error ? err.message : "Erro ao salvar MCP.",
+        msg: err instanceof Error ? err.message : 'Erro ao salvar MCP.',
       });
     }
   };
@@ -311,12 +318,12 @@ return {
     if (!newMcpName.trim()) return;
     try {
       const serverDef: MCPServerDefinition = {
-        id: newMcpName.toLowerCase().replace(/[^a-z0-9_-]/g, "-"),
+        id: newMcpName.toLowerCase().replace(/[^a-z0-9_-]/g, '-'),
         name: newMcpName.trim(),
-        description: newMcpDesc.trim() || "Servidor MCP customizado.",
+        description: newMcpDesc.trim() || 'Servidor MCP customizado.',
         type: newMcpType,
-        command: newMcpType === "stdio" ? newMcpCommand.trim() : undefined,
-        endpoint: newMcpType === "sse" ? newMcpEndpoint.trim() : undefined,
+        command: newMcpType === 'stdio' ? newMcpCommand.trim() : undefined,
+        endpoint: newMcpType === 'sse' ? newMcpEndpoint.trim() : undefined,
         enabled: true,
       };
 
@@ -324,44 +331,47 @@ return {
       if (res.ok) {
         setActionFeedback({ ok: true, msg: `MCP '${newMcpName}' cadastrado!` });
         setIsAddingMcp(false);
-        setNewMcpName("");
-        setNewMcpCommand("");
-        setNewMcpEndpoint("");
-        setNewMcpDesc("");
+        setNewMcpName('');
+        setNewMcpCommand('');
+        setNewMcpEndpoint('');
+        setNewMcpDesc('');
         await loadAllData();
         setTimeout(() => setActionFeedback(null), 3500);
       }
     } catch (err: unknown) {
       setActionFeedback({
         ok: false,
-        msg: err instanceof Error ? err.message : "Erro ao cadastrar MCP.",
+        msg: err instanceof Error ? err.message : 'Erro ao cadastrar MCP.',
       });
     }
   };
 
   const handleRemoveMcp = async (id: string) => {
-    const ok = window.confirm("Deseja remover este conector MCP?");
+    const ok = window.confirm('Deseja remover este conector MCP?');
     if (!ok) return;
     try {
       const res = await API.removeMcpServer(id, activeRepo?.name);
       if (res.ok) {
-        setActionFeedback({ ok: true, msg: "Conector MCP removido." });
+        setActionFeedback({ ok: true, msg: 'Conector MCP removido.' });
         await loadAllData();
         setTimeout(() => setActionFeedback(null), 3500);
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro ao remover." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro ao remover.',
+      });
     }
   };
 
   // --- Custom Tool Handlers ---
   const handleOpenCreateCustomTool = () => {
     const defaultTool: Partial<CustomToolItem> = {
-      name: "",
-      title: "",
-      description: "",
-      category: "utility",
-      handler_type: "javascript",
+      name: '',
+      title: '',
+      description: '',
+      category: 'utility',
+      handler_type: 'javascript',
       handler_code: `// Código JavaScript executado em sandbox assíncrono
 // Disponível: args, context, utils { fetch, readProjectFile, writeProjectFile, listProjectFiles }
 
@@ -372,27 +382,25 @@ return {
   timestamp: new Date().toISOString()
 };`,
       parameters: {
-        type: "object",
+        type: 'object',
         properties: {
           message: {
-            type: "string",
-            description: "Mensagem de entrada para a ferramenta.",
+            type: 'string',
+            description: 'Mensagem de entrada para a ferramenta.',
           },
         },
         required: [],
       },
       handler_config: {
-        url: "",
-        method: "POST",
+        url: '',
+        method: 'POST',
         headers: {},
-        command: "",
+        command: '',
       },
     };
     setEditingCustomTool(defaultTool);
     setCustomToolSchemaStr(JSON.stringify(defaultTool.parameters, null, 2));
-    setCustomToolTestArgs(
-      JSON.stringify({ message: "Teste de execução" }, null, 2),
-    );
+    setCustomToolTestArgs(JSON.stringify({ message: 'Teste de execução' }, null, 2));
     setCustomToolTestOutput(null);
     setIsCustomToolModalOpen(true);
   };
@@ -400,16 +408,12 @@ return {
   const handleOpenEditCustomTool = (tool: CustomToolItem) => {
     setEditingCustomTool({ ...tool });
     setCustomToolSchemaStr(
-      JSON.stringify(
-        tool.parameters || { type: "object", properties: {}, required: [] },
-        null,
-        2,
-      ),
+      JSON.stringify(tool.parameters || { type: 'object', properties: {}, required: [] }, null, 2)
     );
     const sampleArgs: Record<string, string> = {};
     if (tool.parameters?.properties) {
       Object.keys(tool.parameters.properties).forEach((k) => {
-        sampleArgs[k] = "";
+        sampleArgs[k] = '';
       });
     }
     setCustomToolTestArgs(JSON.stringify(sampleArgs, null, 2));
@@ -419,18 +423,15 @@ return {
 
   const handleSaveCustomTool = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      !editingCustomTool.name?.trim() ||
-      !editingCustomTool.description?.trim()
-    ) {
+    if (!editingCustomTool.name?.trim() || !editingCustomTool.description?.trim()) {
       setActionFeedback({
         ok: false,
-        msg: "Nome e descrição da ferramenta são obrigatórios.",
+        msg: 'Nome e descrição da ferramenta são obrigatórios.',
       });
       return;
     }
 
-    let parsedParams = { type: "object", properties: {}, required: [] };
+    let parsedParams = { type: 'object', properties: {}, required: [] };
     try {
       if (customToolSchemaStr.trim()) {
         parsedParams = JSON.parse(customToolSchemaStr);
@@ -438,7 +439,7 @@ return {
     } catch {
       setActionFeedback({
         ok: false,
-        msg: "Esquema JSON de parâmetros inválido.",
+        msg: 'Esquema JSON de parâmetros inválido.',
       });
       return;
     }
@@ -446,10 +447,10 @@ return {
     try {
       const payload: Partial<CustomToolItem> = {
         ...editingCustomTool,
-        name: editingCustomTool.name.trim().replace(/[^a-zA-Z0-9_]/g, "_"),
+        name: editingCustomTool.name.trim().replace(/[^a-zA-Z0-9_]/g, '_'),
         title: editingCustomTool.title?.trim() || editingCustomTool.name.trim(),
         description: editingCustomTool.description.trim(),
-        parameters: parsedParams as CustomToolItem["parameters"],
+        parameters: parsedParams as CustomToolItem['parameters'],
       };
 
       const res = await API.saveCustomTool(payload, activeRepo?.name);
@@ -464,21 +465,19 @@ return {
       } else {
         setActionFeedback({
           ok: false,
-          msg: (res.data as { error?: string } | undefined)?.error || "Erro ao salvar ferramenta.",
+          msg: (res.data as { error?: string } | undefined)?.error || 'Erro ao salvar ferramenta.',
         });
       }
     } catch (err: unknown) {
       setActionFeedback({
         ok: false,
-        msg: err instanceof Error ? err.message : "Erro de conexão ao salvar ferramenta.",
+        msg: err instanceof Error ? err.message : 'Erro de conexão ao salvar ferramenta.',
       });
     }
   };
 
   const handleDeleteCustomTool = async (toolId: string) => {
-    const ok = window.confirm(
-      `Deseja realmente excluir a ferramenta customizada '${toolId}'?`,
-    );
+    const ok = window.confirm(`Deseja realmente excluir a ferramenta customizada '${toolId}'?`);
     if (!ok) return;
 
     try {
@@ -493,13 +492,13 @@ return {
       } else {
         setActionFeedback({
           ok: false,
-          msg: (res.data as { error?: string } | undefined)?.error || "Erro ao excluir.",
+          msg: (res.data as { error?: string } | undefined)?.error || 'Erro ao excluir.',
         });
       }
     } catch (err: unknown) {
       setActionFeedback({
         ok: false,
-        msg: err instanceof Error ? err.message : "Erro de conexão ao excluir ferramenta.",
+        msg: err instanceof Error ? err.message : 'Erro de conexão ao excluir ferramenta.',
       });
     }
   };
@@ -515,13 +514,13 @@ return {
       }
     } catch {
       setCustomToolTestOutput({
-        error: "Argumentos JSON inválidos na entrada.",
+        error: 'Argumentos JSON inválidos na entrada.',
       });
       setIsTestingCustomTool(false);
       return;
     }
 
-    let parsedParams = { type: "object", properties: {}, required: [] };
+    let parsedParams = { type: 'object', properties: {}, required: [] };
     try {
       if (customToolSchemaStr.trim()) {
         parsedParams = JSON.parse(customToolSchemaStr);
@@ -530,48 +529,40 @@ return {
 
     const toolPayload: Partial<CustomToolItem> = {
       ...editingCustomTool,
-      parameters: parsedParams as CustomToolItem["parameters"],
+      parameters: parsedParams as CustomToolItem['parameters'],
     };
 
     try {
-      const res = await API.testCustomTool(
-        toolPayload,
-        parsedArgs,
-        activeRepo?.name,
-      );
+      const res = await API.testCustomTool(toolPayload, parsedArgs, activeRepo?.name);
       setCustomToolTestOutput(res.data);
     } catch (err: unknown) {
       setCustomToolTestOutput({
-        error: err instanceof Error ? err.message : "Erro de execução da ferramenta.",
+        error: err instanceof Error ? err.message : 'Erro de execução da ferramenta.',
       });
     } finally {
       setIsTestingCustomTool(false);
     }
   };
 
-  const isSkillInstalled = (id: string) =>
-    installedSkills.some((s) => s.id === id);
-  const isAgentInstalled = (id: string) =>
-    installedAgents.some((a) => a.id === id);
-  const isMcpInstalled = (id: string) =>
-    projectMcpServers.some((s) => s.id === id);
+  const isSkillInstalled = (id: string) => installedSkills.some((s) => s.id === id);
+  const isAgentInstalled = (id: string) => installedAgents.some((a) => a.id === id);
+  const isMcpInstalled = (id: string) => projectMcpServers.some((s) => s.id === id);
 
-  const systemSkills = hubSkills.filter((s) => s.source === "system");
+  const systemSkills = hubSkills.filter((s) => s.source === 'system');
   const communitySkills = hubSkills.filter(
-    (s) => s.source === "community" || (!s.source && s.source !== "system"),
+    (s) => s.source === 'community' || (!s.source && s.source !== 'system')
   );
 
   const displayedSkills =
-    skillScope === "installed"
+    skillScope === 'installed'
       ? installedSkills
-      : skillScope === "system"
+      : skillScope === 'system'
         ? systemSkills
         : communitySkills;
 
   const filteredSkills = displayedSkills.filter((s) => {
     const matchesCat =
-      selectedCategory === "all" ||
-      s.category?.toLowerCase() === selectedCategory.toLowerCase();
+      selectedCategory === 'all' || s.category?.toLowerCase() === selectedCategory.toLowerCase();
 
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -584,15 +575,15 @@ return {
     return matchesCat && matchesSearch;
   });
 
-  const systemAgents = hubAgents.filter((a) => a.source === "system");
+  const systemAgents = hubAgents.filter((a) => a.source === 'system');
   const communityAgents = hubAgents.filter(
-    (a) => a.source === "community" || (!a.source && a.source !== "system"),
+    (a) => a.source === 'community' || (!a.source && a.source !== 'system')
   );
 
   const displayedAgents =
-    agentScope === "installed"
+    agentScope === 'installed'
       ? installedAgents
-      : agentScope === "system"
+      : agentScope === 'system'
         ? systemAgents
         : communityAgents;
 

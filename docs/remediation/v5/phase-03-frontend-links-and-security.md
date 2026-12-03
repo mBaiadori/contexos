@@ -5,6 +5,7 @@
 **Prioridade:** P1.  
 **Esforço:** Pequeno.  
 **Arquivos Principais:**
+
 - `frontend/src/utils/sanitize.ts`
 - `frontend/src/components/editor/notion-editor-engine.ts`
 - `frontend/src/components/editor/parse-inline.test.ts`
@@ -15,6 +16,7 @@
 ## Contexto e Vulnerabilidade
 
 No utilitário de sanitização [sanitize.ts](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/frontend/src/utils/sanitize.ts#L24-L32):
+
 ```typescript
 if (
   trimmed.startsWith('#') ||
@@ -26,12 +28,15 @@ if (
   return true;
 }
 ```
+
 URLs que iniciam com barra dupla (como `//evil.com/doc.md`) iniciam com `/`, sendo consideradas seguras.
 Em seguida, no analisador inline do editor [notion-editor-engine.ts](file:///Users/MarcosBaiadori/Desktop/project-boilerplate/frontend/src/components/editor/notion-editor-engine.ts#L1454-L1458):
+
 ```typescript
 const isExternal = /^[a-z][a-z0-9+.-]*:/i.test(trimmedHref);
 const isDoc = !isExternal && (trimmedHref.endsWith('.md') || ...);
 ```
+
 Como `//evil.com/doc.md` não possui scheme alfanumérico com dois-pontos no início, `isExternal` é avaliado como `false`. E como termina em `.md`, o link é classificado como documento interno (`isDoc = true`), sendo gerado com `target="_self"` sem `rel="noopener noreferrer"`.
 Ao clicar nesse link no editor, o navegador adota o protocolo da página atual e redireciona a própria janela da SPA para o domínio malicioso externo.
 
@@ -40,7 +45,9 @@ Ao clicar nesse link no editor, o navegador adota o protocolo da página atual e
 ## Passos de Execução
 
 ### 3.1 RED — Testes Unitários de Links (`parse-inline.test.ts` e `sanitize.test.ts`)
+
 Adicionar casos de teste:
+
 1. `isSafeUrl('//evil.com')`: deve retornar `false` (ou rejeitar protocol-relative URLs que não sejam caminhos relativos de barra única).
 2. `isSafeUrl('/docs/guia.md')`: deve retornar `true`.
 3. `parseInlineMarkdown('[Link](//evil.com/phishing.md)')`:
@@ -50,6 +57,7 @@ Adicionar casos de teste:
 4. `parseInlineMarkdown('[Legítimo](/relativo.md)')`: continua com `target="_self"` e classe `notion-doc-link`.
 
 **Comando de validação RED:**
+
 ```bash
 cd frontend && npm test
 ```
@@ -57,7 +65,9 @@ cd frontend && npm test
 ---
 
 ### 3.2 Correção em `frontend/src/utils/sanitize.ts`
+
 Garantir que caminhos que iniciam com `/` não sejam barras duplas `//` (protocol-relative):
+
 ```typescript
 // frontend/src/utils/sanitize.ts
 export function isSafeUrl(rawUrl: string): boolean {
@@ -97,16 +107,19 @@ export function isSafeUrl(rawUrl: string): boolean {
 ---
 
 ### 3.3 Ajuste no Parser Inline de Markdown (`notion-editor-engine.ts`)
+
 Atualizar a detecção de URLs externas para considerar protocol-relative como externa:
+
 ```typescript
 // frontend/src/components/editor/notion-editor-engine.ts
 const isExternal = /^[a-z][a-z0-9+.-]*:/i.test(trimmedHref) || trimmedHref.startsWith('//');
-const isDoc = !isExternal && !trimmedHref.startsWith('//') && (
-  trimmedHref.endsWith('.md') ||
-  trimmedHref.includes('.md#') ||
-  trimmedHref.startsWith('#') ||
-  trimmedHref.includes(':~:text=')
-);
+const isDoc =
+  !isExternal &&
+  !trimmedHref.startsWith('//') &&
+  (trimmedHref.endsWith('.md') ||
+    trimmedHref.includes('.md#') ||
+    trimmedHref.startsWith('#') ||
+    trimmedHref.includes(':~:text='));
 ```
 
 ---

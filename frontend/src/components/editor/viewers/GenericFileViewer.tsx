@@ -94,7 +94,8 @@ export const GenericFileViewer: React.FC<GenericFileViewerProps> = ({ filePath }
       <p style={{ margin: '0 0 24px 0', fontSize: '13px', color: '#64748b', maxWidth: '400px' }}>
         Tipo: {label} (.{ext})
         <br />
-        Este arquivo não possui uma visualização direta no navegador. Você pode abri-lo com o aplicativo padrão do seu computador ou baixá-lo.
+        Este arquivo não possui uma visualização direta no navegador. Você pode abri-lo com o
+        aplicativo padrão do seu computador ou baixá-lo.
       </p>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

@@ -214,14 +214,22 @@ export class SkillsService {
   customizeSkill(
     repoName: string,
     skillId: string,
-    data: { content?: string; title?: string; description?: string; tools?: string[]; tags?: string[] }
+    data: {
+      content?: string;
+      title?: string;
+      description?: string;
+      tools?: string[];
+      tags?: string[];
+    }
   ): { success: boolean; skill: SkillDefinition } {
     const safeRepo = getSafeRepo(repoName);
     const skillDir = path.join(this.getSkillsDir(safeRepo), skillId);
     const skillMdPath = path.join(skillDir, 'SKILL.md');
 
     if (!fs.existsSync(skillMdPath)) {
-      throw new Error(`Skill '${skillId}' não está instalada no projeto. Instale-a antes de customizar.`);
+      throw new Error(
+        `Skill '${skillId}' não está instalada no projeto. Instale-a antes de customizar.`
+      );
     }
 
     const current = this.parseSkillMarkdown(fs.readFileSync(skillMdPath, 'utf-8'), skillId);
@@ -298,7 +306,11 @@ export class SkillsService {
         }
 
         // Check if continuation of multi-line string
-        if ((rawLine.startsWith('  ') || rawLine.startsWith('\t')) && currentKey && typeof metadata[currentKey] === 'string') {
+        if (
+          (rawLine.startsWith('  ') || rawLine.startsWith('\t')) &&
+          currentKey &&
+          typeof metadata[currentKey] === 'string'
+        ) {
           metadata[currentKey] += ' ' + trimmed.replace(/^["']|["']$/g, '');
           continue;
         }
@@ -315,7 +327,11 @@ export class SkillsService {
             try {
               metadata[key] = JSON.parse(val.replace(/'/g, '"'));
             } catch {
-              metadata[key] = val.slice(1, -1).split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+              metadata[key] = val
+                .slice(1, -1)
+                .split(',')
+                .map((s) => s.trim().replace(/^["']|["']$/g, ''))
+                .filter(Boolean);
             }
           } else {
             metadata[key] = val.replace(/^["']|["']$/g, '');
@@ -325,21 +341,46 @@ export class SkillsService {
     }
 
     const name = metadata.name || defaultId;
-    const title = metadata.title || name
-      .split('-')
-      .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
+    const title =
+      metadata.title ||
+      name
+        .split('-')
+        .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
 
     let category = metadata.category;
     if (!category) {
       const lower = (name + ' ' + (metadata.description || '')).toLowerCase();
-      if (lower.includes('governance') || lower.includes('spec') || lower.includes('compliance') || lower.includes('audit') || lower.includes('guard')) {
+      if (
+        lower.includes('governance') ||
+        lower.includes('spec') ||
+        lower.includes('compliance') ||
+        lower.includes('audit') ||
+        lower.includes('guard')
+      ) {
         category = 'governance';
-      } else if (lower.includes('architect') || lower.includes('pattern') || lower.includes('design') || lower.includes('system') || lower.includes('ddd')) {
+      } else if (
+        lower.includes('architect') ||
+        lower.includes('pattern') ||
+        lower.includes('design') ||
+        lower.includes('system') ||
+        lower.includes('ddd')
+      ) {
         category = 'architecture';
-      } else if (lower.includes('test') || lower.includes('quality') || lower.includes('review') || lower.includes('benchmark') || lower.includes('eval')) {
+      } else if (
+        lower.includes('test') ||
+        lower.includes('quality') ||
+        lower.includes('review') ||
+        lower.includes('benchmark') ||
+        lower.includes('eval')
+      ) {
         category = 'quality';
-      } else if (lower.includes('memory') || lower.includes('graph') || lower.includes('recall') || lower.includes('context')) {
+      } else if (
+        lower.includes('memory') ||
+        lower.includes('graph') ||
+        lower.includes('recall') ||
+        lower.includes('context')
+      ) {
         category = 'memory';
       } else {
         category = 'engineering';
@@ -351,21 +392,28 @@ export class SkillsService {
     if (Array.isArray(metadata.tools)) {
       tools = metadata.tools;
     } else if (typeof metadata.tools === 'string' && metadata.tools.trim()) {
-      tools = metadata.tools.split(',').map((s: string) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      tools = metadata.tools
+        .split(',')
+        .map((s: string) => s.trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean);
     }
 
     let tags: string[] = [];
     if (Array.isArray(metadata.tags)) {
       tags = metadata.tags;
     } else if (typeof metadata.tags === 'string' && metadata.tags.trim()) {
-      tags = metadata.tags.split(',').map((s: string) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      tags = metadata.tags
+        .split(',')
+        .map((s: string) => s.trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean);
     }
 
     return {
       id: metadata.id || defaultId,
       name,
       title,
-      description: metadata.description || 'Instruções de engenharia e governança para agentes de contexto.',
+      description:
+        metadata.description || 'Instruções de engenharia e governança para agentes de contexto.',
       category: category as SkillMetadata['category'],
       version: metadata.version || '1.0.0',
       source: (metadata.source as SkillMetadata['source']) || 'community',
@@ -373,7 +421,9 @@ export class SkillsService {
       license: metadata.license || 'MIT',
       author: metadata.author || 'Comunidade (ECC • Licença MIT)',
       tools,
-      suggested_templates: Array.isArray(metadata.suggested_templates) ? metadata.suggested_templates : [],
+      suggested_templates: Array.isArray(metadata.suggested_templates)
+        ? metadata.suggested_templates
+        : [],
       tags,
       icon: metadata.icon || 'Sparkles',
       content: content.trim(),

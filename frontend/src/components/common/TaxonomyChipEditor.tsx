@@ -1,7 +1,7 @@
-import React, { useRef, useEffect } from "react";
-import { X, Plus } from "lucide-react";
-import { ColorDotPicker } from "./ColorDotPicker";
-import type { TaxonomyItem, DocumentMetadataItem } from "../../types";
+import React, { useRef, useEffect } from 'react';
+import { X, Plus } from 'lucide-react';
+import { ColorDotPicker } from './ColorDotPicker';
+import type { TaxonomyItem, DocumentMetadataItem } from '../../types';
 
 export interface TaxonomyChipEditorProps {
   items: Array<TaxonomyItem | DocumentMetadataItem | any>;
@@ -45,8 +45,8 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
   onNewColorChange,
   onSaveAdd,
   onCancelAdd,
-  placeholder = "Novo item...",
-  addTooltip = "Adicionar item",
+  placeholder = 'Novo item...',
+  addTooltip = 'Adicionar item',
 }) => {
   const addInputRef = useRef<HTMLInputElement>(null);
   const editInputRef = useRef<HTMLInputElement>(null);
@@ -68,9 +68,9 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
     <div className="ui-taxonomy-chip-container">
       {items.map((item, idx) => {
         const isEditing = editingIndex === idx;
-        const color = isEditing ? editColor : (item.color || "#3b82f6");
+        const color = isEditing ? editColor : item.color || '#3b82f6';
         const metaItem = item as { label?: string; name?: string; id?: string };
-        const name = metaItem.label || metaItem.name || metaItem.id || "";
+        const name = metaItem.label || metaItem.name || metaItem.id || '';
 
         if (isEditing) {
           return (
@@ -83,12 +83,10 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
                 color: color,
               }}
             >
-              <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                <ColorDotPicker
-                  color={editColor}
-                  onChange={onEditColorChange}
-                  size={12}
-                />
+              <div
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <ColorDotPicker color={editColor} onChange={onEditColorChange} size={12} />
               </div>
               <input
                 ref={editInputRef}
@@ -104,12 +102,12 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
                   }
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") onSaveEdit();
-                  if (e.key === "Escape") onCancelEdit();
+                  if (e.key === 'Enter') onSaveEdit();
+                  if (e.key === 'Escape') onCancelEdit();
                 }}
                 style={{
                   width: `${Math.max(editName.length, 2) + 1.5}ch`,
-                  minWidth: "24px",
+                  minWidth: '24px',
                 }}
               />
               <button
@@ -136,14 +134,14 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
               backgroundColor: `${color}14`,
               border: `1px solid ${color}35`,
               color: color,
-              cursor: "pointer",
+              cursor: 'pointer',
             }}
             onClick={() => onStartEdit(idx)}
             title="Clique para editar"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <ColorDotPicker
                 color={color}
@@ -155,9 +153,7 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
                 size={12}
               />
             </div>
-            <span className="ui-taxonomy-chip__label">
-              {name}
-            </span>
+            <span className="ui-taxonomy-chip__label">{name}</span>
             <button
               type="button"
               className="ui-taxonomy-chip__action-btn"
@@ -184,12 +180,8 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
             color: newColor,
           }}
         >
-          <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-            <ColorDotPicker
-              color={newColor}
-              onChange={onNewColorChange}
-              size={12}
-            />
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ColorDotPicker color={newColor} onChange={onNewColorChange} size={12} />
           </div>
           <input
             ref={addInputRef}
@@ -206,12 +198,12 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
               }
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && newName.trim()) onSaveAdd();
-              if (e.key === "Escape") onCancelAdd();
+              if (e.key === 'Enter' && newName.trim()) onSaveAdd();
+              if (e.key === 'Escape') onCancelAdd();
             }}
             style={{
               width: `${Math.max(newName.length, placeholder.length) + 1.5}ch`,
-              minWidth: "60px",
+              minWidth: '60px',
             }}
           />
           <button
@@ -228,18 +220,11 @@ export const TaxonomyChipEditor: React.FC<TaxonomyChipEditorProps> = ({
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={onStartAdd}
-          title={addTooltip}
-          className="ui-chip-add-btn"
-        >
-          <Plus size={13} style={{ display: "inline-block", verticalAlign: "middle" }} />
-          <span style={{ display: "inline-block", verticalAlign: "middle" }}>Adicionar</span>
+        <button type="button" onClick={onStartAdd} title={addTooltip} className="ui-chip-add-btn">
+          <Plus size={13} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
+          <span style={{ display: 'inline-block', verticalAlign: 'middle' }}>Adicionar</span>
         </button>
       )}
     </div>
   );
 };
-
-

@@ -5,6 +5,7 @@
 **Prioridade:** P2.  
 **Esforço:** Médio.  
 **Arquivos Principais:**
+
 - `frontend/src/views/DashboardView.tsx`
 - `frontend/src/context/AIContext.tsx`
 - `frontend/src/components/layout/LoadingPane.tsx` (Novo ou componente existente)
@@ -24,24 +25,44 @@
 ## Passos de Execução
 
 ### 5.1 Implementação de Code-Splitting em `DashboardView.tsx`
+
 1. Manter `EditorSubView` como import estático direto (pois é a visão principal mais acessada).
 2. Converter as subviews secundárias para `React.lazy()`:
    ```typescript
    // frontend/src/views/DashboardView.tsx
-   const VersionsSubView = React.lazy(() => import('./subviews/VersionsSubView').then(m => ({ default: m.VersionsSubView })));
-   const WikiSubView = React.lazy(() => import('./subviews/WikiSubView').then(m => ({ default: m.WikiSubView })));
-   const DictionarySubView = React.lazy(() => import('./subviews/DictionarySubView').then(m => ({ default: m.DictionarySubView })));
-   const PRsSubView = React.lazy(() => import('./subviews/PRsSubView').then(m => ({ default: m.PRsSubView })));
-   const TemplatesSubView = React.lazy(() => import('./subviews/TemplatesSubView').then(m => ({ default: m.TemplatesSubView })));
-   const AICenterSubView = React.lazy(() => import('./subviews/AICenterSubView').then(m => ({ default: m.AICenterSubView })));
-   const GovernanceMembersSubView = React.lazy(() => import('./subviews/GovernanceMembersSubView').then(m => ({ default: m.GovernanceMembersSubView })));
-   const SettingsSubView = React.lazy(() => import('./subviews/SettingsSubView').then(m => ({ default: m.SettingsSubView })));
+   const VersionsSubView = React.lazy(() =>
+     import('./subviews/VersionsSubView').then((m) => ({ default: m.VersionsSubView }))
+   );
+   const WikiSubView = React.lazy(() =>
+     import('./subviews/WikiSubView').then((m) => ({ default: m.WikiSubView }))
+   );
+   const DictionarySubView = React.lazy(() =>
+     import('./subviews/DictionarySubView').then((m) => ({ default: m.DictionarySubView }))
+   );
+   const PRsSubView = React.lazy(() =>
+     import('./subviews/PRsSubView').then((m) => ({ default: m.PRsSubView }))
+   );
+   const TemplatesSubView = React.lazy(() =>
+     import('./subviews/TemplatesSubView').then((m) => ({ default: m.TemplatesSubView }))
+   );
+   const AICenterSubView = React.lazy(() =>
+     import('./subviews/AICenterSubView').then((m) => ({ default: m.AICenterSubView }))
+   );
+   const GovernanceMembersSubView = React.lazy(() =>
+     import('./subviews/GovernanceMembersSubView').then((m) => ({
+       default: m.GovernanceMembersSubView,
+     }))
+   );
+   const SettingsSubView = React.lazy(() =>
+     import('./subviews/SettingsSubView').then((m) => ({ default: m.SettingsSubView }))
+   );
    ```
 3. Envolver a renderização dinâmica em `<React.Suspense fallback={<SubviewLoadingIndicator />}>`.
 
 ---
 
 ### 5.2 Resolução de Alertas de Pureza no `AIContext.tsx`
+
 1. Em `frontend/src/context/AIContext.tsx`:
    - Mover a geração de IDs únicos baseados em timestamp (`msg-ai-${Date.now()}`) exclusivamente para os handlers de ação e eventos, ou usar gerador estável `crypto.randomUUID()` em callbacks, nunca no corpo de renderização.
 2. Ajustar o `useEffect` de template:
@@ -50,7 +71,9 @@
 ---
 
 ### 5.3 Verificação de Redução de Bundle
+
 Executar `npm run build` no frontend e verificar:
+
 - O chunk principal `index-*.js` deve apresentar redução substancial de tamanho.
 - As subviews são fatiadas em arquivos isolados em `dist/assets/`, carregados sob demanda apenas quando o usuário navegar pelas abas correspondentes.
 

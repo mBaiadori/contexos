@@ -1,4 +1,11 @@
-import type { GitStatus, GitCommitInfo, VersionGraphData, SafeSwitchResult, StashDetails, DiscardedDraftItem } from '../../types';
+import type {
+  GitStatus,
+  GitCommitInfo,
+  VersionGraphData,
+  SafeSwitchResult,
+  StashDetails,
+  DiscardedDraftItem,
+} from '../../types';
 import type { ApiResponse } from './client';
 
 export const gitApi = {
@@ -7,13 +14,23 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getFileGitHistory(path: string, limit = 30): Promise<ApiResponse<{ repo_name: string; file_path: string; commits: GitCommitInfo[] }>> {
-    const res = await fetch(`/api/git/file-history?path=${encodeURIComponent(path)}&limit=${limit}`);
+  async getFileGitHistory(
+    path: string,
+    limit = 30
+  ): Promise<ApiResponse<{ repo_name: string; file_path: string; commits: GitCommitInfo[] }>> {
+    const res = await fetch(
+      `/api/git/file-history?path=${encodeURIComponent(path)}&limit=${limit}`
+    );
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getFileVersion(path: string, hash: string): Promise<ApiResponse<{ success: boolean; content: string; error?: string }>> {
-    const res = await fetch(`/api/git/file-version?path=${encodeURIComponent(path)}&hash=${encodeURIComponent(hash)}`);
+  async getFileVersion(
+    path: string,
+    hash: string
+  ): Promise<ApiResponse<{ success: boolean; content: string; error?: string }>> {
+    const res = await fetch(
+      `/api/git/file-version?path=${encodeURIComponent(path)}&hash=${encodeURIComponent(hash)}`
+    );
     return { ok: res.ok, data: await res.json() };
   },
 
@@ -22,18 +39,27 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getGitLog(limit = 20, repo?: string): Promise<ApiResponse<{ repo_name: string; commits: GitCommitInfo[] }>> {
-    const res = await fetch(`/api/git/log?limit=${limit}${repo ? `&repo=${encodeURIComponent(repo)}` : ''}`);
+  async getGitLog(
+    limit = 20,
+    repo?: string
+  ): Promise<ApiResponse<{ repo_name: string; commits: GitCommitInfo[] }>> {
+    const res = await fetch(
+      `/api/git/log?limit=${limit}${repo ? `&repo=${encodeURIComponent(repo)}` : ''}`
+    );
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getGitBranches(repo?: string): Promise<ApiResponse<{ current: string; branches: string[] }>> {
+  async getGitBranches(
+    repo?: string
+  ): Promise<ApiResponse<{ current: string; branches: string[] }>> {
     const res = await fetch(`/api/git/branches${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`);
     return { ok: res.ok, data: await res.json() };
   },
 
   async getVersionGraph(repo?: string): Promise<ApiResponse<VersionGraphData>> {
-    const res = await fetch(`/api/git/version-graph${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`);
+    const res = await fetch(
+      `/api/git/version-graph${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`
+    );
     return { ok: res.ok, data: await res.json() };
   },
 
@@ -52,7 +78,10 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async popStash(payload?: { repo?: string; stashId?: string }): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async popStash(payload?: {
+    repo?: string;
+    stashId?: string;
+  }): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const res = await fetch('/api/git/stash-pop', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -61,7 +90,10 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async dropStash(payload?: { repo?: string; stashId?: string }): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async dropStash(payload?: {
+    repo?: string;
+    stashId?: string;
+  }): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const res = await fetch('/api/git/stash-drop', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -70,7 +102,9 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async clearStash(payload?: { repo?: string }): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async clearStash(payload?: {
+    repo?: string;
+  }): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const res = await fetch('/api/git/stash-clear', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -83,19 +117,19 @@ export const gitApi = {
     branch: string,
     repo?: string,
     baseBranch?: string,
-    displayTitle?: string,
+    displayTitle?: string
   ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const res = await fetch('/api/git/branch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ branch, repo, baseBranch, displayTitle })
+      body: JSON.stringify({ branch, repo, baseBranch, displayTitle }),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
   async deleteBranch(
     branch: string,
-    repo?: string,
+    repo?: string
   ): Promise<ApiResponse<{ success: boolean; message: string; error?: string }>> {
     const res = await fetch('/api/git/branch/delete', {
       method: 'POST',
@@ -110,7 +144,15 @@ export const gitApi = {
     targetBranch?: string;
     message?: string;
     repo?: string;
-  }): Promise<ApiResponse<{ success: boolean; message: string; commitHash?: string; hasConflicts?: boolean; conflictFiles?: string[] }>> {
+  }): Promise<
+    ApiResponse<{
+      success: boolean;
+      message: string;
+      commitHash?: string;
+      hasConflicts?: boolean;
+      conflictFiles?: string[];
+    }>
+  > {
     const res = await fetch('/api/git/merge', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -119,25 +161,43 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async commitGitChanges(payload: { message: string; files?: string[]; repo?: string }): Promise<ApiResponse<{ success: boolean; message: string; commitHash?: string }>> {
+  async commitGitChanges(payload: {
+    message: string;
+    files?: string[];
+    repo?: string;
+  }): Promise<ApiResponse<{ success: boolean; message: string; commitHash?: string }>> {
     const res = await fetch('/api/git/commit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async syncGit(branch?: string, repo?: string): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async syncGit(
+    branch?: string,
+    repo?: string
+  ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const res = await fetch('/api/git/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ branch, repo })
+      body: JSON.stringify({ branch, repo }),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async checkRemoteGitUpdates(repo?: string, branch?: string): Promise<ApiResponse<{ hasUpdates: boolean; localHash: string; remoteHash?: string; branch?: string; error?: string }>> {
+  async checkRemoteGitUpdates(
+    repo?: string,
+    branch?: string
+  ): Promise<
+    ApiResponse<{
+      hasUpdates: boolean;
+      localHash: string;
+      remoteHash?: string;
+      branch?: string;
+      error?: string;
+    }>
+  > {
     const params = new URLSearchParams();
     if (repo) params.set('repo', repo);
     if (branch) params.set('branch', branch);
@@ -159,7 +219,7 @@ export const gitApi = {
   async compareBranches(
     base: string,
     head: string,
-    repo?: string,
+    repo?: string
   ): Promise<
     ApiResponse<{
       baseBranch: string;
@@ -212,7 +272,10 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async restoreTrash(id: string, repo?: string): Promise<ApiResponse<{ success: boolean; message: string; appliedFiles?: string[] }>> {
+  async restoreTrash(
+    id: string,
+    repo?: string
+  ): Promise<ApiResponse<{ success: boolean; message: string; appliedFiles?: string[] }>> {
     const res = await fetch('/api/git/trash/restore', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -221,7 +284,10 @@ export const gitApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async deleteTrashItem(id: string, repo?: string): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async deleteTrashItem(
+    id: string,
+    repo?: string
+  ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     const params = new URLSearchParams();
     if (repo) params.set('repo', repo);
     const qs = params.toString() ? `?${params.toString()}` : '';

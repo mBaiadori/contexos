@@ -46,5 +46,3 @@ export const API = {
   ...governanceApi,
   ...notificationsApi,
 };
-
-

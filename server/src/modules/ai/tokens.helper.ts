@@ -6,31 +6,31 @@ export interface ModelPricing {
 
 export const MODEL_PRICING_TABLE: Record<string, ModelPricing> = {
   // Google Gemini
-  'gemini-2.5-flash': { promptPerMillion: 0.075, completionPerMillion: 0.30 },
-  'gemini-2.0-flash': { promptPerMillion: 0.075, completionPerMillion: 0.30 },
-  'gemini-1.5-flash': { promptPerMillion: 0.075, completionPerMillion: 0.30 },
-  'gemini-2.5-pro': { promptPerMillion: 1.25, completionPerMillion: 5.00 },
-  'gemini-1.5-pro': { promptPerMillion: 1.25, completionPerMillion: 5.00 },
-  'gemini-pro': { promptPerMillion: 1.25, completionPerMillion: 5.00 },
-  
+  'gemini-2.5-flash': { promptPerMillion: 0.075, completionPerMillion: 0.3 },
+  'gemini-2.0-flash': { promptPerMillion: 0.075, completionPerMillion: 0.3 },
+  'gemini-1.5-flash': { promptPerMillion: 0.075, completionPerMillion: 0.3 },
+  'gemini-2.5-pro': { promptPerMillion: 1.25, completionPerMillion: 5.0 },
+  'gemini-1.5-pro': { promptPerMillion: 1.25, completionPerMillion: 5.0 },
+  'gemini-pro': { promptPerMillion: 1.25, completionPerMillion: 5.0 },
+
   // OpenAI
-  'gpt-4o': { promptPerMillion: 2.50, completionPerMillion: 10.00 },
-  'gpt-4o-mini': { promptPerMillion: 0.15, completionPerMillion: 0.60 },
-  'gpt-4-turbo': { promptPerMillion: 10.00, completionPerMillion: 30.00 },
-  'gpt-3.5-turbo': { promptPerMillion: 0.50, completionPerMillion: 1.50 },
+  'gpt-4o': { promptPerMillion: 2.5, completionPerMillion: 10.0 },
+  'gpt-4o-mini': { promptPerMillion: 0.15, completionPerMillion: 0.6 },
+  'gpt-4-turbo': { promptPerMillion: 10.0, completionPerMillion: 30.0 },
+  'gpt-3.5-turbo': { promptPerMillion: 0.5, completionPerMillion: 1.5 },
 
   // Anthropic Claude
-  'claude-3-5-sonnet-20241022': { promptPerMillion: 3.00, completionPerMillion: 15.00 },
-  'claude-3-5-sonnet': { promptPerMillion: 3.00, completionPerMillion: 15.00 },
-  'claude-3-7-sonnet': { promptPerMillion: 3.00, completionPerMillion: 15.00 },
-  'claude-3-5-haiku': { promptPerMillion: 0.80, completionPerMillion: 4.00 },
-  'claude-3-opus': { promptPerMillion: 15.00, completionPerMillion: 75.00 },
+  'claude-3-5-sonnet-20241022': { promptPerMillion: 3.0, completionPerMillion: 15.0 },
+  'claude-3-5-sonnet': { promptPerMillion: 3.0, completionPerMillion: 15.0 },
+  'claude-3-7-sonnet': { promptPerMillion: 3.0, completionPerMillion: 15.0 },
+  'claude-3-5-haiku': { promptPerMillion: 0.8, completionPerMillion: 4.0 },
+  'claude-3-opus': { promptPerMillion: 15.0, completionPerMillion: 75.0 },
 
   // Connected Agents & Local Models
-  'antigravity': { promptPerMillion: 0.00, completionPerMillion: 0.00, isLocal: true },
-  'claude-code': { promptPerMillion: 3.00, completionPerMillion: 15.00 },
-  'ollama': { promptPerMillion: 0.00, completionPerMillion: 0.00, isLocal: true },
-  'local': { promptPerMillion: 0.00, completionPerMillion: 0.00, isLocal: true },
+  antigravity: { promptPerMillion: 0.0, completionPerMillion: 0.0, isLocal: true },
+  'claude-code': { promptPerMillion: 3.0, completionPerMillion: 15.0 },
+  ollama: { promptPerMillion: 0.0, completionPerMillion: 0.0, isLocal: true },
+  local: { promptPerMillion: 0.0, completionPerMillion: 0.0, isLocal: true },
 };
 
 /**
@@ -46,17 +46,26 @@ export function estimateTokens(text: string | undefined | null): number {
  */
 export function getPricingForModel(modelName: string): ModelPricing {
   const normalized = (modelName || '').toLowerCase().trim();
-  
-  if (normalized.includes('ollama') || normalized.includes('local') || normalized.includes('llama')) {
-    return { promptPerMillion: 0.00, completionPerMillion: 0.00, isLocal: true };
+
+  if (
+    normalized.includes('ollama') ||
+    normalized.includes('local') ||
+    normalized.includes('llama')
+  ) {
+    return { promptPerMillion: 0.0, completionPerMillion: 0.0, isLocal: true };
   }
   if (normalized.includes('antigravity') || normalized.includes('agy')) {
-    return { promptPerMillion: 0.00, completionPerMillion: 0.00, isLocal: true };
+    return { promptPerMillion: 0.0, completionPerMillion: 0.0, isLocal: true };
   }
   if (normalized.includes('claude-3-5-haiku') || normalized.includes('claude-haiku')) {
     return MODEL_PRICING_TABLE['claude-3-5-haiku'];
   }
-  if (normalized.includes('claude-3-5-sonnet') || normalized.includes('claude-3-7-sonnet') || normalized.includes('claude-code') || normalized.includes('sonnet')) {
+  if (
+    normalized.includes('claude-3-5-sonnet') ||
+    normalized.includes('claude-3-7-sonnet') ||
+    normalized.includes('claude-code') ||
+    normalized.includes('sonnet')
+  ) {
     return MODEL_PRICING_TABLE['claude-3-5-sonnet'];
   }
   if (normalized.includes('gpt-4o-mini')) {
@@ -65,7 +74,11 @@ export function getPricingForModel(modelName: string): ModelPricing {
   if (normalized.includes('gpt-4o') || normalized.includes('gpt-4')) {
     return MODEL_PRICING_TABLE['gpt-4o'];
   }
-  if (normalized.includes('gemini-2.5-pro') || normalized.includes('gemini-1.5-pro') || normalized.includes('gemini-pro')) {
+  if (
+    normalized.includes('gemini-2.5-pro') ||
+    normalized.includes('gemini-1.5-pro') ||
+    normalized.includes('gemini-pro')
+  ) {
     return MODEL_PRICING_TABLE['gemini-2.5-pro'];
   }
   if (normalized.includes('gemini')) {

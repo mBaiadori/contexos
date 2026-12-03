@@ -13,7 +13,7 @@ describe('ensureMainBranchInitialized', () => {
   beforeEach(() => {
     if (!CONFIG_PATH.startsWith(os.tmpdir())) {
       throw new Error(
-        `ABORT: CONFIG_PATH ("${CONFIG_PATH}") está fora de os.tmpdir(). Os testes devem rodar em ambiente isolado via scripts/run-tests.mjs.`,
+        `ABORT: CONFIG_PATH ("${CONFIG_PATH}") está fora de os.tmpdir(). Os testes devem rodar em ambiente isolado via scripts/run-tests.mjs.`
       );
     }
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-main-branch-test-'));

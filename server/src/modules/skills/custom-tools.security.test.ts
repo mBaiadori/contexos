@@ -35,11 +35,7 @@ describe('Segurança de Custom Tools (Fase 2 - N2)', () => {
     };
 
     it('deve recusar execução de ferramenta não aprovada', async () => {
-      const res = await customToolsService.executeCustomTool(
-        unapprovedTool,
-        {},
-        { repoName }
-      );
+      const res = await customToolsService.executeCustomTool(unapprovedTool, {}, { repoName });
 
       assert.strictEqual(res.success, false);
       assert.match(res.error || '', /aprovação/i);
@@ -49,11 +45,7 @@ describe('Segurança de Custom Tools (Fase 2 - N2)', () => {
       const hash = computeToolHash(unapprovedTool);
       customToolsService.approveTool(repoName, unapprovedTool.id, hash, 'tester');
 
-      const res = await customToolsService.executeCustomTool(
-        unapprovedTool,
-        {},
-        { repoName }
-      );
+      const res = await customToolsService.executeCustomTool(unapprovedTool, {}, { repoName });
 
       assert.strictEqual(res.success, true);
     });
@@ -68,11 +60,7 @@ describe('Segurança de Custom Tools (Fase 2 - N2)', () => {
         handler_code: 'return { success: true, data: "tampered" };',
       };
 
-      const res = await customToolsService.executeCustomTool(
-        tamperedTool,
-        {},
-        { repoName }
-      );
+      const res = await customToolsService.executeCustomTool(tamperedTool, {}, { repoName });
 
       assert.strictEqual(res.success, false);
       assert.match(res.error || '', /aprovação|alterado|hash/i);
@@ -133,7 +121,11 @@ describe('Segurança de Custom Tools (Fase 2 - N2)', () => {
       );
 
       assert.strictEqual(res.success, true);
-      assert.strictEqual(fs.existsSync(sentinelFile), false, 'Arquivo sentinela NÃO pode ter sido criado!');
+      assert.strictEqual(
+        fs.existsSync(sentinelFile),
+        false,
+        'Arquivo sentinela NÃO pode ter sido criado!'
+      );
     });
 
     it('deve recusar terminantemente interpretadores interativos como bash, sh, python, node', async () => {
@@ -298,7 +290,10 @@ describe('Segurança de Custom Tools (Fase 2 - N2)', () => {
       const res = await customToolsService.executeCustomTool(escapeSandboxTool, {}, { repoName });
       const data = res.data as any;
       assert.strictEqual(Boolean(data?.hasProcess), false);
-      assert.ok(data?.hasProcess === false || data?.error, 'Código hostil deve retornar hasProcess=false ou ser bloqueado com erro');
+      assert.ok(
+        data?.hasProcess === false || data?.error,
+        'Código hostil deve retornar hasProcess=false ou ser bloqueado com erro'
+      );
     });
 
     it('deve bloquear leitura de symlink que aponta para fora do repositório', async () => {

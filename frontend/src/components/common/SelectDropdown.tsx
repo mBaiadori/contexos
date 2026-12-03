@@ -176,10 +176,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
 
     const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
-      if (
-        triggerRef.current?.contains(target) ||
-        menuRef.current?.contains(target)
-      ) {
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) {
         return;
       }
       handleClose();
@@ -275,15 +272,15 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
       >
         <div className="select-dropdown-trigger-content">
           {activeIcon && (
-            <span className="material-symbols-outlined select-dropdown-icon">
-              {activeIcon}
-            </span>
+            <span className="material-symbols-outlined select-dropdown-icon">{activeIcon}</span>
           )}
           <span className={`select-dropdown-value ${!selectedOption ? 'placeholder' : ''}`}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           {selectedOption?.badge && (
-            <span className={`select-dropdown-badge badge-${selectedOption.badgeType || 'primary'}`}>
+            <span
+              className={`select-dropdown-badge badge-${selectedOption.badgeType || 'primary'}`}
+            >
               {selectedOption.badge}
             </span>
           )}
@@ -363,9 +360,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
                     >
                       <div className="select-dropdown-item-main">
                         {opt.icon && (
-                          <span className="material-symbols-outlined item-icon">
-                            {opt.icon}
-                          </span>
+                          <span className="material-symbols-outlined item-icon">{opt.icon}</span>
                         )}
                         <div className="select-dropdown-item-text">
                           <span className="item-label">{opt.label}</span>
@@ -377,14 +372,14 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
 
                       <div className="select-dropdown-item-end">
                         {opt.badge && (
-                          <span className={`select-dropdown-badge badge-${opt.badgeType || 'primary'}`}>
+                          <span
+                            className={`select-dropdown-badge badge-${opt.badgeType || 'primary'}`}
+                          >
                             {opt.badge}
                           </span>
                         )}
                         {isSelected && (
-                          <span className="material-symbols-outlined check-icon">
-                            check
-                          </span>
+                          <span className="material-symbols-outlined check-icon">check</span>
                         )}
                       </div>
                     </div>

@@ -49,7 +49,13 @@ describe('PRsService - Isolamento de PRs por Repositório', () => {
     // Simula contaminação: PR apontando para github.com/.../test-repo-alpha gravado indevidamente no repo-beta
     const contaminatedPRs = [
       { id: 99, title: 'PR Legítimo Beta', repo_name: TEST_REPO_B, status: 'OPEN' },
-      { id: 100, title: 'PR Vazado de Alpha', repo_name: TEST_REPO_A, html_url: `https://github.com/enursy/${TEST_REPO_A}/pull/100`, status: 'OPEN' }
+      {
+        id: 100,
+        title: 'PR Vazado de Alpha',
+        repo_name: TEST_REPO_A,
+        html_url: `https://github.com/enursy/${TEST_REPO_A}/pull/100`,
+        status: 'OPEN',
+      },
     ];
     prsService.saveRepoPRs(TEST_REPO_B, contaminatedPRs);
 
@@ -60,7 +66,9 @@ describe('PRsService - Isolamento de PRs por Repositório', () => {
   });
 
   it('Deve encontrar propostas pelo findPRAcrossRepos mesmo se o repositório passado estiver incorreto', () => {
-    const prA = [{ id: 1234, title: 'PR Exclusivo de Alpha', repo_name: TEST_REPO_A, status: 'OPEN' }];
+    const prA = [
+      { id: 1234, title: 'PR Exclusivo de Alpha', repo_name: TEST_REPO_A, status: 'OPEN' },
+    ];
     prsService.saveRepoPRs(TEST_REPO_A, prA);
 
     // Consulta passando repo_name errado ('test-repo-beta')
@@ -71,8 +79,24 @@ describe('PRsService - Isolamento de PRs por Repositório', () => {
   });
 
   it('getPRs("all") deve agregar propostas de múltiplos repositórios com contagens precisas', async () => {
-    const prA = [{ id: 101, title: 'PR 101 Alpha', repo_name: TEST_REPO_A, status: 'OPEN', created_at: new Date().toISOString() }];
-    const prB = [{ id: 202, title: 'PR 202 Beta', repo_name: TEST_REPO_B, status: 'OPEN', created_at: new Date().toISOString() }];
+    const prA = [
+      {
+        id: 101,
+        title: 'PR 101 Alpha',
+        repo_name: TEST_REPO_A,
+        status: 'OPEN',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    const prB = [
+      {
+        id: 202,
+        title: 'PR 202 Beta',
+        repo_name: TEST_REPO_B,
+        status: 'OPEN',
+        created_at: new Date().toISOString(),
+      },
+    ];
     prsService.saveRepoPRs(TEST_REPO_A, prA);
     prsService.saveRepoPRs(TEST_REPO_B, prB);
 
@@ -116,7 +140,11 @@ describe('PRsService - Geração Inteligente de Resumos (IA e Diff)', () => {
 
     // Criar arquivo de teste no repo
     const docPath = path.join(repoDir, 'auth.md');
-    fs.writeFileSync(docPath, '---\ntitle: "Autenticação OAuth"\nstatus: DRAFT\n---\n# Autenticação OAuth\n\n## Fluxo Inicial\nEspecificações...', 'utf-8');
+    fs.writeFileSync(
+      docPath,
+      '---\ntitle: "Autenticação OAuth"\nstatus: DRAFT\n---\n# Autenticação OAuth\n\n## Fluxo Inicial\nEspecificações...',
+      'utf-8'
+    );
 
     const summary = await prsService.generatePRSummary(TEST_REPO);
     assert.strictEqual(summary.success, true);

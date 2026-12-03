@@ -1,24 +1,17 @@
-import React from "react";
+import React from 'react';
 
 export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "subtle"
-  | "danger"
-  | "ghost"
-  | "outline"
-  | "tonal";
+  'primary' | 'secondary' | 'subtle' | 'danger' | 'ghost' | 'outline' | 'tonal';
 
-export type ButtonSize = "xs" | "sm" | "md" | "lg";
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: React.ReactNode;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  iconPosition?: "left" | "right";
+  iconPosition?: 'left' | 'right';
   isLoading?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
@@ -28,12 +21,12 @@ export interface ButtonProps
 
 export const Button: React.FC<ButtonProps> = ({
   children,
-  variant = "secondary",
-  size = "md",
+  variant = 'secondary',
+  size = 'md',
   icon,
   leftIcon,
   rightIcon,
-  iconPosition = "left",
+  iconPosition = 'left',
   isLoading = false,
   loading = false,
   fullWidth = false,
@@ -41,16 +34,16 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   tooltip,
   title,
-  className = "",
+  className = '',
   style,
   ...props
 }) => {
   const isBusy = isLoading || loading;
-  const leadIcon = iconPosition === "left" ? (icon || leftIcon) : undefined;
-  const trailIcon = iconPosition === "right" ? (icon || rightIcon) : rightIcon;
+  const leadIcon = iconPosition === 'left' ? icon || leftIcon : undefined;
+  const trailIcon = iconPosition === 'right' ? icon || rightIcon : rightIcon;
   const variantClass = `ui-btn--${variant}`;
   const sizeClass = `ui-btn--${size}`;
-  const activeClass = active ? "ui-btn--active" : "";
+  const activeClass = active ? 'ui-btn--active' : '';
 
   return (
     <button
@@ -61,7 +54,7 @@ export const Button: React.FC<ButtonProps> = ({
       aria-busy={isBusy ? true : undefined}
       title={tooltip || title}
       style={{
-        ...(fullWidth ? { width: "100%", justifyContent: "center" } : {}),
+        ...(fullWidth ? { width: '100%', justifyContent: 'center' } : {}),
         ...style,
       }}
       {...props}
@@ -77,20 +70,19 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-export interface ButtonGroupProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   attached?: boolean;
 }
 
 export const ButtonGroup: React.FC<ButtonGroupProps> = ({
   children,
   attached = false,
-  className = "",
+  className = '',
   ...props
 }) => {
   return (
     <div
-      className={`ui-btn-group ${attached ? "ui-btn-group--attached" : ""} ${className}`.trim()}
+      className={`ui-btn-group ${attached ? 'ui-btn-group--attached' : ''} ${className}`.trim()}
       {...props}
     >
       {children}

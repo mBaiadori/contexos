@@ -1,14 +1,15 @@
-import React, { useRef, useEffect } from "react";
-import { Folder, FileText } from "lucide-react";
-import type { TemplateItem } from "../../types";
-import { TemplatePickerModal } from "../modals/TemplatePickerModal";
-import type { InlineCreatingState } from "./types";
+import React, { useRef, useEffect } from 'react';
+import { Folder, FileText } from 'lucide-react';
+import type { TemplateItem } from '../../types';
+import { TemplatePickerModal } from '../modals/TemplatePickerModal';
+import type { InlineCreatingState } from './types';
 
 interface InlineCreateRowProps {
   inlineCreating: InlineCreatingState | null;
   inlineValue: string;
   setInlineValue: (val: string) => void;
-  selectedTemplate: TemplateItem | { id?: string; name?: string; title?: string; [key: string]: unknown } | null;
+  selectedTemplate:
+    TemplateItem | { id?: string; name?: string; title?: string; [key: string]: unknown } | null;
   setSelectedTemplate: (tpl: TemplateItem | null) => void;
   templatePickerOpen: boolean;
   setTemplatePickerOpen: (open: boolean) => void;
@@ -41,10 +42,7 @@ export const InlineCreateRow: React.FC<InlineCreateRowProps> = ({
 
   return (
     <>
-      <div
-        className="tree-inline-create-row"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="tree-inline-create-row" onClick={(e) => e.stopPropagation()}>
         {isFolder ? (
           <Folder size={14} color="#2563eb" style={{ flexShrink: 0 }} />
         ) : (
@@ -54,15 +52,15 @@ export const InlineCreateRow: React.FC<InlineCreateRowProps> = ({
           ref={inlineInputRef}
           type="text"
           className="tree-inline-input"
-          placeholder={isFolder ? "nome-da-pasta" : "nome-do-arquivo"}
+          placeholder={isFolder ? 'nome-da-pasta' : 'nome-do-arquivo'}
           value={inlineValue}
           onChange={(e) => setInlineValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === 'Enter') {
               e.preventDefault();
               e.stopPropagation();
               onConfirm();
-            } else if (e.key === "Escape") {
+            } else if (e.key === 'Escape') {
               e.preventDefault();
               e.stopPropagation();
               onCancel();
@@ -86,11 +84,7 @@ export const InlineCreateRow: React.FC<InlineCreateRowProps> = ({
         {!isFolder && (
           <button
             type="button"
-            title={
-              selectedTemplate
-                ? `Template: ${selectedTemplate.title}`
-                : "Usar template"
-            }
+            title={selectedTemplate ? `Template: ${selectedTemplate.title}` : 'Usar template'}
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               e.stopPropagation();
@@ -98,35 +92,28 @@ export const InlineCreateRow: React.FC<InlineCreateRowProps> = ({
             }}
             style={{
               flexShrink: 0,
-              padding: "2px 6px",
-              borderRadius: "4px",
-              border: "1px solid",
-              fontSize: "10px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              background: selectedTemplate
-                ? "var(--color-primary-container)"
-                : "transparent",
-              color: selectedTemplate
-                ? "var(--color-primary)"
-                : "var(--color-outline)",
+              padding: '2px 6px',
+              borderRadius: '4px',
+              border: '1px solid',
+              fontSize: '10px',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              background: selectedTemplate ? 'var(--color-primary-container)' : 'transparent',
+              color: selectedTemplate ? 'var(--color-primary)' : 'var(--color-outline)',
               borderColor: selectedTemplate
-                ? "var(--color-primary)"
-                : "var(--color-outline-variant)",
-              display: "flex",
-              alignItems: "center",
-              gap: "3px",
+                ? 'var(--color-primary)'
+                : 'var(--color-outline-variant)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '3px',
             }}
           >
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "12px" }}
-            >
+            <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
               description
             </span>
             {selectedTemplate
-              ? String(selectedTemplate.title || selectedTemplate.name || "").slice(0, 12)
-              : "Template"}
+              ? String(selectedTemplate.title || selectedTemplate.name || '').slice(0, 12)
+              : 'Template'}
           </button>
         )}
       </div>

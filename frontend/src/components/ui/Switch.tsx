@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 export interface SwitchProps {
   checked: boolean;
@@ -16,7 +16,7 @@ export const Switch: React.FC<SwitchProps> = ({
   label,
   description,
   disabled = false,
-  className = "",
+  className = '',
   id,
 }) => {
   const switchElement = (

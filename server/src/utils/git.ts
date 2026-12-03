@@ -8,7 +8,7 @@
  * - git-validate.ts: Validadores estritos de segurança de argumentos
  */
 
-export * from "./git-validate.js";
-export * from "./git-core.js";
-export * from "./git-queries.js";
-export * from "./git-ops.js";
+export * from './git-validate.js';
+export * from './git-core.js';
+export * from './git-queries.js';
+export * from './git-ops.js';

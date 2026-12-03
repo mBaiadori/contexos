@@ -91,7 +91,9 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
       exts.push(javascript({ typescript: true, jsx: ext === 'tsx' }));
     } else if (['js', 'jsx', 'mjs', 'cjs'].includes(ext)) {
       exts.push(javascript({ jsx: ext === 'jsx' }));
-    } else if (['ino', 'pde', 'cpp', 'c', 'cc', 'cxx', 'h', 'hpp', 'hxx', 'inl', 'tpp'].includes(ext)) {
+    } else if (
+      ['ino', 'pde', 'cpp', 'c', 'cc', 'cxx', 'h', 'hpp', 'hxx', 'inl', 'tpp'].includes(ext)
+    ) {
       exts.push(cpp());
     } else if (ext === 'rs') {
       exts.push(rust());
@@ -188,7 +190,15 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
           </div>
           <span style={{ color: '#94a3b8', fontSize: '12px' }}>/</span>
           <FileCode size={16} style={{ color: '#1a73e8', flexShrink: 0 }} />
-          <span style={{ fontWeight: 600, color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span
+            style={{
+              fontWeight: 600,
+              color: '#1e293b',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
             {filePath}
           </span>
           <span
@@ -209,7 +219,12 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
           <span
             style={{
               fontSize: '12px',
-              color: saveStatus === 'Erro' ? '#d93025' : saveStatus === 'Salvando...' ? '#f29900' : '#64748b',
+              color:
+                saveStatus === 'Erro'
+                  ? '#d93025'
+                  : saveStatus === 'Salvando...'
+                    ? '#f29900'
+                    : '#64748b',
               fontWeight: 500,
               marginRight: '4px',
             }}

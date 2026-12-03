@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
-import { BookOpen, ArrowUpRight, Layers } from "lucide-react";
-import { useWorkspace } from "../../context/WorkspaceContext";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState, useRef } from 'react';
+import { BookOpen, ArrowUpRight, Layers } from 'lucide-react';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import { useNavigate } from 'react-router-dom';
 
 export interface DictionaryPopoverData {
   termId?: string;
@@ -40,15 +40,14 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
 
   // Encontra a cor da categoria do domain a partir do .project.config.json
   const domainColor = React.useMemo(() => {
-    if (!data?.domain) return "#64748b";
-    const categories =
-      projectMetaOptions?.categories || projectConfig?.categories || [];
+    if (!data?.domain) return '#64748b';
+    const categories = projectMetaOptions?.categories || projectConfig?.categories || [];
     const found = (categories as Array<{ name?: string; label?: string; color?: string }>).find(
       (c) =>
-        (c.name || "").toLowerCase() === data.domain?.toLowerCase() ||
-        (c.label || "").toLowerCase() === data.domain?.toLowerCase(),
+        (c.name || '').toLowerCase() === data.domain?.toLowerCase() ||
+        (c.label || '').toLowerCase() === data.domain?.toLowerCase()
     );
-    return found?.color || "#3b82f6";
+    return found?.color || '#3b82f6';
   }, [data?.domain, projectMetaOptions, projectConfig]);
 
   const startCloseTimer = () => {
@@ -100,30 +99,27 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
     if (!data) return;
 
     const handleDocClick = (e: MouseEvent) => {
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(e.target as Node)
-      ) {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
         // Se não clicou dentro do popover, verifica se não foi no span do termo
         const target = e.target as HTMLElement;
-        if (!target.closest(".dict-term-highlight")) {
+        if (!target.closest('.dict-term-highlight')) {
           onClose();
         }
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
 
-    document.addEventListener("mousedown", handleDocClick);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener('mousedown', handleDocClick);
+    document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.removeEventListener("mousedown", handleDocClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('mousedown', handleDocClick);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [data, onClose]);
 
@@ -136,9 +132,7 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
       return;
     }
     if (activeRepo) {
-      navigate(
-        `/repo/${activeRepo.name}/dictionary?search=${encodeURIComponent(data.term)}`,
-      );
+      navigate(`/repo/${activeRepo.name}/dictionary?search=${encodeURIComponent(data.term)}`);
     }
   };
 
@@ -147,10 +141,10 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
       ref={popoverRef}
       className="dict-popover-card"
       style={{
-        position: "fixed",
+        position: 'fixed',
         top: coords.top,
         left: coords.left,
-        transform: coords.placeAbove ? "translateY(-100%)" : "none",
+        transform: coords.placeAbove ? 'translateY(-100%)' : 'none',
         zIndex: 9999,
       }}
       onMouseEnter={() => {
@@ -174,10 +168,7 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
         {/* Badges: Codename & Domain */}
         <div className="dict-popover-badges">
           {data.codename && (
-            <span
-              className="dict-popover-badge-codename"
-              title="Codename Ubíquo"
-            >
+            <span className="dict-popover-badge-codename" title="Codename Ubíquo">
               <code>{data.codename}</code>
             </span>
           )}
@@ -191,10 +182,7 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
               }}
               title="Domínio / Categoria"
             >
-              <Layers
-                size={11}
-                style={{ marginRight: 3, verticalAlign: "middle" }}
-              />
+              <Layers size={11} style={{ marginRight: 3, verticalAlign: 'middle' }} />
               {data.domain}
             </span>
           )}
@@ -203,9 +191,7 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
 
       {/* Body: Definition */}
       <div className="dict-popover-body">
-        <p className="dict-popover-def">
-          {data.definition || "Sem definição cadastrada."}
-        </p>
+        <p className="dict-popover-def">{data.definition || 'Sem definição cadastrada.'}</p>
 
         {/* Synonyms */}
         {data.synonyms && data.synonyms.length > 0 && (
@@ -224,11 +210,7 @@ export const DictionaryPopover: React.FC<DictionaryPopoverProps> = ({
 
       {/* Footer / Action */}
       <div className="dict-popover-footer">
-        <button
-          type="button"
-          className="dict-popover-action-btn"
-          onClick={handleGoToDictionary}
-        >
+        <button type="button" className="dict-popover-action-btn" onClick={handleGoToDictionary}>
           <span>Ver no Dicionário</span>
           <ArrowUpRight size={13} />
         </button>

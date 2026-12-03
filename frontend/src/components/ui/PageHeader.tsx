@@ -1,6 +1,6 @@
-import React from "react";
-import { IconButton } from "./IconButton";
-import { ArrowLeft } from "lucide-react";
+import React from 'react';
+import { IconButton } from './IconButton';
+import { ArrowLeft } from 'lucide-react';
 
 export interface PageHeaderProps {
   title: React.ReactNode;
@@ -19,22 +19,19 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   subtitle,
   badge,
   onBack,
-  backTooltip = "Voltar",
+  backTooltip = 'Voltar',
   actions,
   icon,
   children,
-  className = "",
+  className = '',
 }) => {
   const headerContent = (
-    <div className={`ui-page-header ${children ? "ui-page-header--has-children" : ""} ${!children ? className : ""}`.trim()}>
+    <div
+      className={`ui-page-header ${children ? 'ui-page-header--has-children' : ''} ${!children ? className : ''}`.trim()}
+    >
       <div className="ui-page-header__left">
         {onBack && (
-          <IconButton
-            bordered
-            size="md"
-            tooltip={backTooltip}
-            onClick={onBack}
-          >
+          <IconButton bordered size="md" tooltip={backTooltip} onClick={onBack}>
             <ArrowLeft size={18} />
           </IconButton>
         )}
@@ -44,9 +41,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             <h1 className="ui-page-header__title">{title}</h1>
             {badge}
           </div>
-          {subtitle && (
-            <p className="ui-page-header__subtitle">{subtitle}</p>
-          )}
+          {subtitle && <p className="ui-page-header__subtitle">{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="ui-page-header__actions">{actions}</div>}
@@ -60,9 +55,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   return (
     <div className={`ui-page-header-wrapper ${className}`.trim()}>
       {headerContent}
-      <div className="ui-page-header__subbar">
-        {children}
-      </div>
+      <div className="ui-page-header__subbar">{children}</div>
     </div>
   );
 };

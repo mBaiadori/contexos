@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { SelectOption } from "../../../../components/common/SelectDropdown";
-import { useAI } from "../../../../context/AIContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { useTemplate, useTemplateStore } from "../../../../hooks/useTemplate";
-import { API } from "../../../../services/api";
-import type { SkillItem, TemplateItem } from "../../../../types";
-import type { BadgePreset, TemplateTab, TemplateViewMode } from "../types";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { SelectOption } from '../../../../components/common/SelectDropdown';
+import { useAI } from '../../../../context/AIContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { useTemplate, useTemplateStore } from '../../../../hooks/useTemplate';
+import { API } from '../../../../services/api';
+import type { SkillItem, TemplateItem } from '../../../../types';
+import type { BadgePreset, TemplateTab, TemplateViewMode } from '../types';
 
 export function useTemplatesData() {
   const { projectMetaOptions, projectConfig } = useWorkspace();
@@ -26,29 +26,29 @@ export function useTemplatesData() {
   const updateActiveEditingTemplate = useTemplateStore((s) => s.updateActiveEditingTemplate);
   const { setDynamicContext, setActiveSkillId } = useAI();
 
-  const [viewMode, setViewMode] = useState<TemplateViewMode>("grid");
-  const [activeTab, setActiveTab] = useState<TemplateTab>("projeto");
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<TemplateViewMode>('grid');
+  const [activeTab, setActiveTab] = useState<TemplateTab>('projeto');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Active Template State (for rich editor)
   const [isEditMode, setIsEditMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const [saveSuccessMsg, setSaveSuccessMsg] = useState("");
+  const [saveError, setSaveError] = useState('');
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState('');
   const [showConfigDrawer, setShowConfigDrawer] = useState(false);
   const isSlugManuallyEditedRef = useRef(false);
 
-  const [tplId, setTplId] = useState("");
-  const [tplTemplateName, setTplTemplateName] = useState("");
-  const [tplTitle, setTplTitle] = useState("");
-  const [tplCategory, setTplCategory] = useState("");
-  const [tplBadge, setTplBadge] = useState("");
-  const [tplDesc, setTplDesc] = useState("");
+  const [tplId, setTplId] = useState('');
+  const [tplTemplateName, setTplTemplateName] = useState('');
+  const [tplTitle, setTplTitle] = useState('');
+  const [tplCategory, setTplCategory] = useState('');
+  const [tplBadge, setTplBadge] = useState('');
+  const [tplDesc, setTplDesc] = useState('');
   const [tplTags, setTplTags] = useState<string[]>([]);
-  const [tagInputValue, setTagInputValue] = useState("");
-  const [tplContent, setTplContent] = useState("");
-  const [tplPrompt, setTplPrompt] = useState("");
+  const [tagInputValue, setTagInputValue] = useState('');
+  const [tplContent, setTplContent] = useState('');
+  const [tplPrompt, setTplPrompt] = useState('');
   const [tplSkills, setTplSkills] = useState<string[]>([]);
   const [availableSkills, setAvailableSkills] = useState<SkillItem[]>([]);
 
@@ -59,21 +59,16 @@ export function useTemplatesData() {
 
   const loadAvailableSkills = async () => {
     try {
-      const [hubRes, projRes] = await Promise.all([
-        API.getSkillsHub(),
-        API.getSkillsProject(),
-      ]);
+      const [hubRes, projRes] = await Promise.all([API.getSkillsHub(), API.getSkillsProject()]);
       const hubList = hubRes.ok && hubRes.data?.skills ? hubRes.data.skills : [];
       const projList =
-        projRes.ok && projRes.data?.installed_skills
-          ? projRes.data.installed_skills
-          : [];
+        projRes.ok && projRes.data?.installed_skills ? projRes.data.installed_skills : [];
       // Combine unique by ID
       const map = new Map<string, SkillItem>();
       [...hubList, ...projList].forEach((s) => map.set(s.id, s));
       setAvailableSkills(Array.from(map.values()));
     } catch (e) {
-      console.error("Erro ao carregar skills para templates:", e);
+      console.error('Erro ao carregar skills para templates:', e);
     }
   };
 
@@ -85,16 +80,16 @@ export function useTemplatesData() {
 
   // Sync AI Context dynamic template content for Copilot
   useEffect(() => {
-    if (viewMode === "editor") {
+    if (viewMode === 'editor') {
       if (tplSkills.length > 0) {
         setActiveSkillId(tplSkills[0]);
       }
       setDynamicContext({
         filePath: tplTemplateName
           ? `templates/${tplTemplateName}.md`
-          : `templates/${tplId || "novo-template"}.md`,
+          : `templates/${tplId || 'novo-template'}.md`,
         content: tplContent,
-        badge: `🛠️ Template: ${tplTitle || tplId || "Novo"}`,
+        badge: `🛠️ Template: ${tplTitle || tplId || 'Novo'}`,
       });
     } else {
       setActiveEditingTemplate(null);
@@ -117,21 +112,20 @@ export function useTemplatesData() {
   ]);
 
   // Derived list
-  const activeList = activeTab === "comunidade" ? communityTemplates : templates;
+  const activeList = activeTab === 'comunidade' ? communityTemplates : templates;
   const allCategories = Array.from(
     new Set(activeList.map((t) => t.category).filter(Boolean))
   ).sort() as string[];
 
   const filteredTemplates = activeList.filter((tpl) => {
     const matchesCat =
-      activeCategory === "all" ||
-      tpl.category?.toLowerCase() === activeCategory.toLowerCase();
+      activeCategory === 'all' || tpl.category?.toLowerCase() === activeCategory.toLowerCase();
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !q ||
       tpl.title.toLowerCase().includes(q) ||
-      (tpl.templateName || "").toLowerCase().includes(q) ||
-      (tpl.description || "").toLowerCase().includes(q) ||
+      (tpl.templateName || '').toLowerCase().includes(q) ||
+      (tpl.description || '').toLowerCase().includes(q) ||
       (tpl.tags || []).some((t) => t.toLowerCase().includes(q));
     return matchesCat && matchesSearch;
   });
@@ -142,10 +136,10 @@ export function useTemplatesData() {
     if (Array.isArray(raw) && raw.length > 0) {
       return (raw as Array<string | { name?: string; color?: string; description?: string }>)
         .map((b) =>
-          typeof b === "string"
+          typeof b === 'string'
             ? { name: b.toUpperCase() }
             : {
-                name: String(b.name || "").toUpperCase(),
+                name: String(b.name || '').toUpperCase(),
                 color: b.color,
                 description: b.description,
               }
@@ -162,13 +156,13 @@ export function useTemplatesData() {
 
     if (Array.isArray(rawProjectCats) && rawProjectCats.length > 0) {
       baseList = (rawProjectCats as Array<string | { name?: string }>).map((cat) => {
-        const name = typeof cat === "string" ? cat : String(cat.name || "");
-        const lower = String(name || "").toLowerCase();
+        const name = typeof cat === 'string' ? cat : String(cat.name || '');
+        const lower = String(name || '').toLowerCase();
         return {
           value: lower,
           label: name.charAt(0).toUpperCase() + name.slice(1),
           description: `Categoria do projeto (${name})`,
-          icon: "folder",
+          icon: 'folder',
         };
       });
     }
@@ -180,8 +174,8 @@ export function useTemplatesData() {
       baseList.push({
         value: tplCategory,
         label: tplCategory.charAt(0).toUpperCase() + tplCategory.slice(1),
-        description: "Categoria personalizada",
-        icon: "label",
+        description: 'Categoria personalizada',
+        icon: 'label',
       });
     }
     return baseList;
@@ -199,9 +193,9 @@ export function useTemplatesData() {
             ? `${s.description.slice(0, 75)}...`
             : s.description
           : `Skill padrão ECC (${s.id})`,
-        icon: "auto_awesome",
-        badge: isSelected ? "Vinculada" : undefined,
-        badgeType: isSelected ? "primary" : undefined,
+        icon: 'auto_awesome',
+        badge: isSelected ? 'Vinculada' : undefined,
+        badgeType: isSelected ? 'primary' : undefined,
       };
     });
   }, [availableSkills, tplSkills]);
@@ -209,31 +203,31 @@ export function useTemplatesData() {
   const handleOpenCreate = () => {
     isSlugManuallyEditedRef.current = false;
     setIsEditMode(false);
-    setTplId("");
-    setTplTemplateName("");
-    setTplTitle("");
-    setTplCategory("");
-    setTplBadge("DOC");
-    setTplDesc("");
+    setTplId('');
+    setTplTemplateName('');
+    setTplTitle('');
+    setTplCategory('');
+    setTplBadge('DOC');
+    setTplDesc('');
     setTplTags([]);
-    setTagInputValue("");
-    setTplContent("");
-    setTplPrompt("");
+    setTagInputValue('');
+    setTplContent('');
+    setTplPrompt('');
     setTplSkills([]);
-    setSaveError("");
-    setSaveSuccessMsg("");
+    setSaveError('');
+    setSaveSuccessMsg('');
     setShowConfigDrawer(false);
 
     setActiveEditingTemplate({
-      id: "",
-      title: "",
-      category: "",
-      description: "",
-      prompt: "",
+      id: '',
+      title: '',
+      category: '',
+      description: '',
+      prompt: '',
       skills: [],
     });
 
-    setViewMode("editor");
+    setViewMode('editor');
   };
 
   const handleOpenEdit = (tpl: TemplateItem) => {
@@ -242,23 +236,23 @@ export function useTemplatesData() {
     setTplId(tpl.id);
     setTplTemplateName(tpl.templateName || tpl.title || tpl.id);
     setTplTitle(tpl.title);
-    setTplCategory(tpl.category || "");
-    setTplBadge(tpl.badge || "");
-    setTplDesc(tpl.description || "");
+    setTplCategory(tpl.category || '');
+    setTplBadge(tpl.badge || '');
+    setTplDesc(tpl.description || '');
     setTplTags(tpl.tags || []);
-    setTagInputValue("");
-    setTplContent(tpl.content || "");
-    setTplPrompt(tpl.prompt || "");
+    setTagInputValue('');
+    setTplContent(tpl.content || '');
+    setTplPrompt(tpl.prompt || '');
     setTplSkills(tpl.skills || []);
-    setSaveError("");
-    setSaveSuccessMsg("");
+    setSaveError('');
+    setSaveSuccessMsg('');
     setShowConfigDrawer(false);
 
     setActiveEditingTemplate({
       id: tpl.id,
       templateName: tpl.templateName || tpl.id,
       title: tpl.title,
-      category: tpl.category || "",
+      category: tpl.category || '',
       badge: tpl.badge,
       description: tpl.description,
       tags: tpl.tags,
@@ -266,17 +260,17 @@ export function useTemplatesData() {
       skills: tpl.skills || [],
     });
 
-    setViewMode("editor");
+    setViewMode('editor');
   };
 
   const handleAddTag = (tag: string) => {
-    const clean = tag.trim().replace(/^#/, "");
+    const clean = tag.trim().replace(/^#/, '');
     if (clean && !tplTags.includes(clean)) {
       const updated = [...tplTags, clean];
       setTplTags(updated);
       updateActiveEditingTemplate({ tags: updated });
     }
-    setTagInputValue("");
+    setTagInputValue('');
   };
 
   const handleRemoveTag = (tagToRemove: string) => {
@@ -306,12 +300,12 @@ export function useTemplatesData() {
 
   const handleSaveTemplate = async () => {
     if (!tplTitle.trim()) {
-      setSaveError("O título do template é obrigatório.");
+      setSaveError('O título do template é obrigatório.');
       return;
     }
-    const finalId = tplId.trim() || tplTitle.toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    const finalId = tplId.trim() || tplTitle.toLowerCase().replace(/[^a-z0-9-_]/g, '');
     if (!finalId) {
-      setSaveError("Slug/Identificador inválido.");
+      setSaveError('Slug/Identificador inválido.');
       return;
     }
 
@@ -331,18 +325,18 @@ export function useTemplatesData() {
     };
 
     setIsSaving(true);
-    setSaveError("");
-    setSaveSuccessMsg("");
+    setSaveError('');
+    setSaveSuccessMsg('');
 
     try {
       if (isEditMode) {
         await updateTemplate(tplId, templateData);
-        setSaveSuccessMsg("Template atualizado com sucesso!");
+        setSaveSuccessMsg('Template atualizado com sucesso!');
       } else {
         await createTemplate(templateData as Partial<TemplateItem>);
         setIsEditMode(true);
         setTplId(finalId);
-        setSaveSuccessMsg("Template criado com sucesso!");
+        setSaveSuccessMsg('Template criado com sucesso!');
       }
 
       updateActiveEditingTemplate({
@@ -357,9 +351,9 @@ export function useTemplatesData() {
         skills: tplSkills,
       });
 
-      setTimeout(() => setSaveSuccessMsg(""), 3000);
+      setTimeout(() => setSaveSuccessMsg(''), 3000);
     } catch (err: unknown) {
-      setSaveError(err instanceof Error ? err.message : "Erro ao salvar template.");
+      setSaveError(err instanceof Error ? err.message : 'Erro ao salvar template.');
     } finally {
       setIsSaving(false);
     }
@@ -380,7 +374,7 @@ export function useTemplatesData() {
       await importFromCommunity(tpl.id);
       setImportFeedback((prev) => ({
         ...prev,
-        [tpl.id]: { ok: true, msg: "Importado para o projeto!" },
+        [tpl.id]: { ok: true, msg: 'Importado para o projeto!' },
       }));
       setTimeout(() => {
         setImportFeedback((prev) => {
@@ -392,7 +386,7 @@ export function useTemplatesData() {
     } catch (err: unknown) {
       setImportFeedback((prev) => ({
         ...prev,
-        [tpl.id]: { ok: false, msg: err instanceof Error ? err.message : "Falha ao importar." },
+        [tpl.id]: { ok: false, msg: err instanceof Error ? err.message : 'Falha ao importar.' },
       }));
     }
   };
@@ -413,10 +407,10 @@ export function useTemplatesData() {
       if (!isSlugManuallyEditedRef.current) {
         const generatedSlug = newTitle
           .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-z0-9-_]+/g, "-")
-          .replace(/^-+|-+$/g, "");
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9-_]+/g, '-')
+          .replace(/^-+|-+$/g, '');
         setTplId(generatedSlug);
       }
       setTplTemplateName(newTitle.trim());

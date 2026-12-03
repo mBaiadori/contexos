@@ -1,27 +1,25 @@
-import fs from "node:fs";
-import path from "node:path";
-import { loadConfig } from "../../config/storage.js";
-import { callGitHubAPI } from "../../utils/git.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadConfig } from '../../config/storage.js';
+import { callGitHubAPI } from '../../utils/git.js';
 import {
   BranchProtectionStatus,
   GovernanceQuorumRules,
   SecretScanResult,
   SecretScanViolation,
   GovernanceActionWorkflowStatus,
-} from "./governance.types.js";
-import { scanContentForSecrets } from "../../utils/crypto.js";
-import { writeTextAtomic } from "../../utils/atomic-write.js";
-import { governanceConfigService } from "./governance-config.service.js";
-import { governanceCollaboratorsService } from "./governance-collaborators.service.js";
+} from './governance.types.js';
+import { scanContentForSecrets } from '../../utils/crypto.js';
+import { writeTextAtomic } from '../../utils/atomic-write.js';
+import { governanceConfigService } from './governance-config.service.js';
+import { governanceCollaboratorsService } from './governance-collaborators.service.js';
 
 export class GovernanceRulesService {
-  async getBranchProtection(
-    repoName?: string,
-  ): Promise<BranchProtectionStatus> {
+  async getBranchProtection(repoName?: string): Promise<BranchProtectionStatus> {
     const cfg = loadConfig();
     const activeRepo = cfg.active_repo;
-    const targetRepoName = repoName || activeRepo?.name || "local";
-    const defaultBranch = activeRepo?.default_branch || "main";
+    const targetRepoName = repoName || activeRepo?.name || 'local';
+    const defaultBranch = activeRepo?.default_branch || 'main';
 
     if (
       cfg.authenticated &&
@@ -33,20 +31,17 @@ export class GovernanceRulesService {
       try {
         const ghRes = await callGitHubAPI(
           `/repos/${activeRepo.full_name}/branches/${defaultBranch}/protection`,
-          cfg.token,
+          cfg.token
         );
         if (ghRes.statusCode === 200 && ghRes.data) {
           const d = ghRes.data;
           return {
             enabled: true,
             required_approving_review_count:
-              d.required_pull_request_reviews
-                ?.required_approving_review_count || 1,
-            dismiss_stale_reviews:
-              d.required_pull_request_reviews?.dismiss_stale_reviews || false,
+              d.required_pull_request_reviews?.required_approving_review_count || 1,
+            dismiss_stale_reviews: d.required_pull_request_reviews?.dismiss_stale_reviews || false,
             require_code_owner_reviews:
-              d.required_pull_request_reviews?.require_code_owner_reviews ||
-              false,
+              d.required_pull_request_reviews?.require_code_owner_reviews || false,
             enforce_admins: d.enforce_admins?.enabled || false,
             allow_force_pushes: d.allow_force_pushes?.enabled || false,
             allow_deletions: d.allow_deletions?.enabled || false,
@@ -85,8 +80,8 @@ export class GovernanceRulesService {
   }> {
     const cfg = loadConfig();
     const activeRepo = cfg.active_repo;
-    const targetRepoName = payload.repo || activeRepo?.name || "local";
-    const defaultBranch = activeRepo?.default_branch || "main";
+    const targetRepoName = payload.repo || activeRepo?.name || 'local';
+    const defaultBranch = activeRepo?.default_branch || 'main';
     const minApprovals = payload.min_approvals || 1;
 
     const protectionPayload = {
@@ -113,31 +108,30 @@ export class GovernanceRulesService {
         const ghRes = await callGitHubAPI(
           `/repos/${activeRepo.full_name}/branches/${defaultBranch}/protection`,
           cfg.token,
-          "PUT",
-          protectionPayload,
+          'PUT',
+          protectionPayload
         );
         if (ghRes.statusCode >= 400) {
-          const msg = ghRes.data?.message || "";
+          const msg = ghRes.data?.message || '';
           if (
             ghRes.statusCode === 403 &&
-            (msg.includes("Upgrade to GitHub Pro") ||
-              msg.includes("pricing plans"))
+            (msg.includes('Upgrade to GitHub Pro') || msg.includes('pricing plans'))
           ) {
             console.info(
-              "[GovernanceService] Repositório privado em plano GitHub Free: O GitHub exige plano Pro/Team para regras de nuvem em repositórios privados. Governança local mantida 100% ativa.",
+              '[GovernanceService] Repositório privado em plano GitHub Free: O GitHub exige plano Pro/Team para regras de nuvem em repositórios privados. Governança local mantida 100% ativa.'
             );
           } else {
             console.warn(
-              "[GovernanceService] Aviso do GitHub ao aplicar branch protection:",
+              '[GovernanceService] Aviso do GitHub ao aplicar branch protection:',
               ghRes.statusCode,
-              msg,
+              msg
             );
           }
         }
       } catch (err: unknown) {
         console.warn(
-          "[GovernanceService] Erro ao aplicar regra de branch protection no GitHub:",
-          err instanceof Error ? err.message : err,
+          '[GovernanceService] Erro ao aplicar regra de branch protection no GitHub:',
+          err instanceof Error ? err.message : err
         );
       }
     }
@@ -156,9 +150,9 @@ export class GovernanceRulesService {
     pConfig.governance_branch_protection = protectionStatus;
     governanceConfigService.writeProjectConfig(targetRepoName, pConfig);
 
-    const actor = cfg.user?.login ? `@${cfg.user.login}` : "Tech Lead";
+    const actor = cfg.user?.login ? `@${cfg.user.login}` : 'Tech Lead';
     governanceConfigService.logAudit(targetRepoName, {
-      action: "BRANCH_PROTECTED",
+      action: 'BRANCH_PROTECTED',
       actor,
       target: `versão '${defaultBranch}'`,
       details: `Regras de proteção ativadas: ${minApprovals} aprovações exigidas, envio direto bloqueado e revisões obsoletas dispensadas na atualização.`,
@@ -177,7 +171,7 @@ export class GovernanceRulesService {
     activeCollaboratorsCount: number;
     effectiveMinApprovals: number;
   }> {
-    const targetRepoName = repoName || "local";
+    const targetRepoName = repoName || 'local';
     const pConfig = governanceConfigService.readProjectConfig(targetRepoName);
     const storedRules = pConfig.governance_rules || {};
 
@@ -189,16 +183,12 @@ export class GovernanceRulesService {
     const effectiveMinApprovals = isSoloMode ? 1 : Math.max(1, defaultMin);
 
     const rules: GovernanceQuorumRules = {
-      mode: storedRules.mode || "auto",
+      mode: storedRules.mode || 'auto',
       min_approvals_default: defaultMin,
       anti_self_approval:
-        storedRules.anti_self_approval !== undefined
-          ? storedRules.anti_self_approval
-          : !isSoloMode,
-      require_review_before_merge:
-        storedRules.require_review_before_merge !== false,
-      dismiss_stale_reviews_on_push:
-        storedRules.dismiss_stale_reviews_on_push !== false,
+        storedRules.anti_self_approval !== undefined ? storedRules.anti_self_approval : !isSoloMode,
+      require_review_before_merge: storedRules.require_review_before_merge !== false,
+      dismiss_stale_reviews_on_push: storedRules.dismiss_stale_reviews_on_push !== false,
       enforce_admins_on_branch: storedRules.enforce_admins_on_branch !== false,
     };
 
@@ -214,7 +204,7 @@ export class GovernanceRulesService {
     repo?: string;
     rules: Partial<GovernanceQuorumRules>;
   }): Promise<{ success: boolean; rules: GovernanceQuorumRules }> {
-    const targetRepoName = payload.repo || "local";
+    const targetRepoName = payload.repo || 'local';
     const pConfig = governanceConfigService.readProjectConfig(targetRepoName);
     if (!pConfig.governance_rules) pConfig.governance_rules = {};
 
@@ -226,9 +216,9 @@ export class GovernanceRulesService {
     governanceConfigService.writeProjectConfig(targetRepoName, pConfig);
 
     const cfg = loadConfig();
-    const actor = cfg.user?.login ? `@${cfg.user.login}` : "Tech Lead";
+    const actor = cfg.user?.login ? `@${cfg.user.login}` : 'Tech Lead';
     governanceConfigService.logAudit(targetRepoName, {
-      action: "QUORUM_UPDATED",
+      action: 'QUORUM_UPDATED',
       actor,
       details: `Regras de quórum atualizadas: Mínimo padrão de ${pConfig.governance_rules.min_approvals_default} aprovações.`,
     });
@@ -246,20 +236,16 @@ export class GovernanceRulesService {
     try {
       const entries = fs.readdirSync(dir, { withFileTypes: true });
       for (const entry of entries) {
-        if (entry.name.startsWith(".") && entry.name !== ".translations") {
-          if (
-            entry.name === ".git" ||
-            entry.name === ".context" ||
-            entry.name === "node_modules"
-          )
+        if (entry.name.startsWith('.') && entry.name !== '.translations') {
+          if (entry.name === '.git' || entry.name === '.context' || entry.name === 'node_modules')
             continue;
         }
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name !== "node_modules" && entry.name !== ".git") {
+          if (entry.name !== 'node_modules' && entry.name !== '.git') {
             results.push(...this.getAllMarkdownFiles(full, baseDir));
           }
-        } else if (entry.isFile() && entry.name.endsWith(".md")) {
+        } else if (entry.isFile() && entry.name.endsWith('.md')) {
           results.push(path.relative(baseDir, full));
         }
       }
@@ -268,7 +254,7 @@ export class GovernanceRulesService {
   }
 
   async scanRepositorySecrets(repoName?: string): Promise<SecretScanResult> {
-    const targetRepoName = repoName || "local";
+    const targetRepoName = repoName || 'local';
     const repoDir = governanceConfigService.getRepoDir(targetRepoName);
     const allMdFiles = this.getAllMarkdownFiles(repoDir);
     const violations: SecretScanViolation[] = [];
@@ -276,7 +262,7 @@ export class GovernanceRulesService {
     for (const relPath of allMdFiles) {
       const fullPath = path.join(repoDir, relPath);
       try {
-        const content = fs.readFileSync(fullPath, "utf-8");
+        const content = fs.readFileSync(fullPath, 'utf-8');
         const scan = scanContentForSecrets(content, relPath);
         if (scan.hasSecrets) {
           violations.push(...scan.violations);
@@ -290,36 +276,29 @@ export class GovernanceRulesService {
     };
   }
 
-  async getGovernanceWorkflowStatus(
-    repoName?: string,
-  ): Promise<GovernanceActionWorkflowStatus> {
+  async getGovernanceWorkflowStatus(repoName?: string): Promise<GovernanceActionWorkflowStatus> {
     const repoDir = governanceConfigService.getRepoDir(repoName);
-    const workflowPath = path.join(
-      repoDir,
-      ".github",
-      "workflows",
-      "governance-check.yml",
-    );
+    const workflowPath = path.join(repoDir, '.github', 'workflows', 'governance-check.yml');
     const exists = fs.existsSync(workflowPath);
     let content: string | undefined;
     if (exists) {
       try {
-        content = fs.readFileSync(workflowPath, "utf-8");
+        content = fs.readFileSync(workflowPath, 'utf-8');
       } catch {}
     }
     return {
       installed: exists,
-      path: ".github/workflows/governance-check.yml",
+      path: '.github/workflows/governance-check.yml',
       content,
     };
   }
 
   async installGovernanceWorkflow(
-    repoName?: string,
+    repoName?: string
   ): Promise<{ success: boolean; message: string }> {
     const repoDir = governanceConfigService.getRepoDir(repoName);
-    const workflowsDir = path.join(repoDir, ".github", "workflows");
-    const workflowPath = path.join(workflowsDir, "governance-check.yml");
+    const workflowsDir = path.join(repoDir, '.github', 'workflows');
+    const workflowPath = path.join(workflowsDir, 'governance-check.yml');
 
     const workflowYaml = `# Contexos — Automated Governance & Security Gatekeeper
 # Este workflow aplica verificações contínuas de governança (Secret Scanning, Quorum Rules e CODEOWNERS) em Pull Requests e Pushes.
@@ -376,19 +355,19 @@ jobs:
     try {
       writeTextAtomic(workflowPath, workflowYaml);
       governanceConfigService.logAudit(repoName, {
-        action: "BRANCH_PROTECTED",
-        actor: "System / Tech Lead",
+        action: 'BRANCH_PROTECTED',
+        actor: 'System / Tech Lead',
         details:
-          "Workflow de governança GitHub Actions instalado (.github/workflows/governance-check.yml).",
+          'Workflow de governança GitHub Actions instalado (.github/workflows/governance-check.yml).',
       });
       return {
         success: true,
         message:
-          "Workflow de governança do GitHub Actions instalado com sucesso em .github/workflows/governance-check.yml",
+          'Workflow de governança do GitHub Actions instalado com sucesso em .github/workflows/governance-check.yml',
       };
     } catch (err: unknown) {
       throw new Error(
-        `Falha ao instalar workflow de GitHub Actions: ${err instanceof Error ? err.message : String(err)}`,
+        `Falha ao instalar workflow de GitHub Actions: ${err instanceof Error ? err.message : String(err)}`
       );
     }
   }

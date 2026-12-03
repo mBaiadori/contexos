@@ -1,5 +1,5 @@
-export type TemplateTab = "projeto" | "comunidade";
-export type TemplateViewMode = "grid" | "editor";
+export type TemplateTab = 'projeto' | 'comunidade';
+export type TemplateViewMode = 'grid' | 'editor';
 
 export interface BadgePreset {
   name: string;

@@ -16,8 +16,12 @@ test('SessionStoreService: append, list, detail, delete e reset', async () => {
   await store.init();
 
   try {
-    store.appendEvent('my-repo', 'docs/intro.md', 'sess-1', 'user', 'Olá Copilot', { model: 'gemini-2.5-flash' });
-    store.appendEvent('my-repo', 'docs/intro.md', 'sess-1', 'model', 'Olá! Como posso ajudar?', { model: 'gemini-2.5-flash' });
+    store.appendEvent('my-repo', 'docs/intro.md', 'sess-1', 'user', 'Olá Copilot', {
+      model: 'gemini-2.5-flash',
+    });
+    store.appendEvent('my-repo', 'docs/intro.md', 'sess-1', 'model', 'Olá! Como posso ajudar?', {
+      model: 'gemini-2.5-flash',
+    });
 
     const history = store.getChatHistory('my-repo');
     assert.equal(history.sessions.length, 1);
@@ -100,10 +104,7 @@ test('SessionStoreService: rejeita arquivo inválido na importação', async () 
   const store = new SessionStoreService(dbPath);
   await store.init();
   try {
-    assert.throws(
-      () => store.importDatabase(Buffer.from('not a sqlite file')),
-      /Arquivo inválido/
-    );
+    assert.throws(() => store.importDatabase(Buffer.from('not a sqlite file')), /Arquivo inválido/);
   } finally {
     store.close();
     fs.rmSync(path.dirname(dbPath), { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import type { GitGraphCommit, VersionNode } from "../../../../types";
+import type { GitGraphCommit, VersionNode } from '../../../../types';
 
 export interface CanvasBranchItem {
   node: VersionNode;
@@ -50,7 +50,7 @@ export function getSankeyHorizontalPath(
   startX: number,
   startY: number,
   endX: number,
-  endY: number,
+  endY: number
 ): string {
   if (Math.abs(startX - endX) < 1) {
     return `M ${startX} ${startY} L ${endX} ${endY}`;
@@ -66,17 +66,14 @@ export function getSankeyHorizontalPath(
 }
 
 export function cleanCommitTitle(text?: string): string {
-  if (!text) return "";
+  if (!text) return '';
   return (
     text
-      .replace(
-        /^(\[?(PR|pr|pull request|pull|pr#|pr-)[\s#:]*\d+\]?[:\s-]*)/i,
-        "",
-      )
-      .replace(/^([0-9a-f]{7,40}[:\s-]*)/i, "")
+      .replace(/^(\[?(PR|pr|pull request|pull|pr#|pr-)[\s#:]*\d+\]?[:\s-]*)/i, '')
+      .replace(/^([0-9a-f]{7,40}[:\s-]*)/i, '')
       .replace(
         /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?:\s*/i,
-        "",
+        ''
       )
       .trim() || text
   );
@@ -105,8 +102,8 @@ export interface CalculateLayoutOptions {
 export function calculateCanvasLayout({
   commits,
   nodes = [],
-  defaultBranch = "main",
-  currentBranch = "main",
+  defaultBranch = 'main',
+  currentBranch = 'main',
   isDetached = false,
   nodeSpacing,
   expandedBranchNames,
@@ -126,9 +123,7 @@ export function calculateCanvasLayout({
 
   // 1. Commits da linha principal ordenados do mais antigo (base) ao mais recente (topo)
   const rawMainCommits = commits.filter((c) => c.isMainLineage);
-  const mainCommits = (rawMainCommits.length > 0 ? rawMainCommits : commits)
-    .slice(0, 40)
-    .reverse();
+  const mainCommits = (rawMainCommits.length > 0 ? rawMainCommits : commits).slice(0, 40).reverse();
 
   const trunkHashes = new Set(mainCommits.map((c) => c.hash.toLowerCase()));
 
@@ -138,15 +133,9 @@ export function calculateCanvasLayout({
     let p = n.parentBranch;
     const pNode = p ? otherNodes.find((x) => x.name === p) : undefined;
     const mergedDirectlyInTrunk = Boolean(
-      n.mergeCommitHash && trunkHashes.has(n.mergeCommitHash.toLowerCase()),
+      n.mergeCommitHash && trunkHashes.has(n.mergeCommitHash.toLowerCase())
     );
-    if (
-      !p ||
-      p === n.name ||
-      !pNode ||
-      pNode.isMerged ||
-      mergedDirectlyInTrunk
-    ) {
+    if (!p || p === n.name || !pNode || pNode.isMerged || mergedDirectlyInTrunk) {
       p = defaultNode?.name || defaultBranch;
     }
     parentMap.set(n.name, p);
@@ -177,7 +166,7 @@ export function calculateCanvasLayout({
           !c.isMainLineage &&
           !trunkHashes.has(c.hash.toLowerCase()) &&
           c.branches &&
-          c.branches.some((b) => b.name === bNode.name),
+          c.branches.some((b) => b.name === bNode.name)
       );
       bCommits.push(...matching);
     }
@@ -196,10 +185,7 @@ export function calculateCanvasLayout({
   }
 
   const subtreeHeightMap = new Map<string, number>();
-  function getSubtreeHeight(
-    name: string,
-    visited = new Set<string>(),
-  ): number {
+  function getSubtreeHeight(name: string, visited = new Set<string>()): number {
     if (subtreeHeightMap.has(name)) return subtreeHeightMap.get(name)!;
     if (visited.has(name)) return BASE_LEAF_HEIGHT;
     visited.add(name);
@@ -227,19 +213,17 @@ export function calculateCanvasLayout({
   // 5. Agrupamento de branches de Nível 1 pelo commit de origem no tronco
   const commitDirectBranchesMap = new Map<string, VersionNode[]>();
   const directBranches = otherNodes.filter(
-    (n) => (parentMap.get(n.name) || defaultBranch) === defaultBranch,
+    (n) => (parentMap.get(n.name) || defaultBranch) === defaultBranch
   );
 
   directBranches.forEach((bNode) => {
-    let anchorHash = "";
+    let anchorHash = '';
     if (bNode.baseHash) {
       const bh = bNode.baseHash.toLowerCase();
       const found = mainCommits.find((c) => {
         const ch = c.hash.toLowerCase();
-        const cs = (c.shortHash || "").toLowerCase();
-        return (
-          ch === bh || cs === bh || ch.startsWith(bh) || bh.startsWith(ch)
-        );
+        const cs = (c.shortHash || '').toLowerCase();
+        return ch === bh || cs === bh || ch.startsWith(bh) || bh.startsWith(ch);
       });
       if (found) anchorHash = found.hash;
     }
@@ -247,7 +231,7 @@ export function calculateCanvasLayout({
       const bTime = new Date(bNode.baseDate).getTime();
       if (!isNaN(bTime)) {
         let minDiff = Infinity;
-        let closest = "";
+        let closest = '';
         for (const c of mainCommits) {
           if (c.date) {
             const diff = Math.abs(new Date(c.date).getTime() - bTime);
@@ -307,14 +291,10 @@ export function calculateCanvasLayout({
     const c = mainCommits[i];
     const branchesAtCommit = commitDirectBranchesMap.get(c.hash) || [];
     let totalBranchHeight = 0;
-    branchesAtCommit.forEach(
-      (b) => (totalBranchHeight += getSubtreeHeight(b.name)),
-    );
+    branchesAtCommit.forEach((b) => (totalBranchHeight += getSubtreeHeight(b.name)));
 
     const neededStep =
-      totalBranchHeight > 0
-        ? Math.max(nodeSpacing + 22, totalBranchHeight + 18)
-        : nodeSpacing;
+      totalBranchHeight > 0 ? Math.max(nodeSpacing + 22, totalBranchHeight + 18) : nodeSpacing;
 
     commitHeights.push(neededStep);
   }
@@ -368,7 +348,7 @@ export function calculateCanvasLayout({
     _slotHeight: number,
     sourceX: number,
     sourceY: number,
-    visited = new Set<string>(),
+    visited = new Set<string>()
   ) {
     if (visited.has(node.name)) return;
     visited.add(node.name);
@@ -386,25 +366,24 @@ export function calculateCanvasLayout({
     const path = getSankeyHorizontalPath(sourceX, sourceY, entryX, branchY);
 
     const isRejected =
-      node.publicationStatus === "rejected" ||
-      node.proposal?.status === "CLOSED" ||
-      node.proposal?.status === "REJECTED";
+      node.publicationStatus === 'rejected' ||
+      node.proposal?.status === 'CLOSED' ||
+      node.proposal?.status === 'REJECTED';
     const isRemoteOrPublished =
       Boolean(node.hasRemote) ||
-      node.type === "proposal" ||
-      node.publicationStatus === "open" ||
-      node.publicationStatus === "synced" ||
-      node.publicationStatus === "remote_only";
-    let color = isRemoteOrPublished ? "#7c3aed" : "#d97706";
-    if (isRejected) color = "#dc2626";
-    if (node.isMerged) color = "#059669";
+      node.type === 'proposal' ||
+      node.publicationStatus === 'open' ||
+      node.publicationStatus === 'synced' ||
+      node.publicationStatus === 'remote_only';
+    let color = isRemoteOrPublished ? '#7c3aed' : '#d97706';
+    if (isRejected) color = '#dc2626';
+    if (node.isMerged) color = '#059669';
 
     const bCommits = branchCommitsMap.get(node.name) || [];
-    const branchCommitsRender: CanvasBranchItem["commits"] = [];
+    const branchCommitsRender: CanvasBranchItem['commits'] = [];
 
     const rawName = node.displayName || node.name;
-    const displayName =
-      rawName.length > 20 ? `${rawName.slice(0, 19)}…` : rawName;
+    const displayName = rawName.length > 20 ? `${rawName.slice(0, 19)}…` : rawName;
     const labelTextLen = displayName.length;
     const hasBadge = bCommits.length > 0;
     const badgeW = hasBadge ? (bCommits.length > 9 ? 22 : 18) : 0;
@@ -413,12 +392,9 @@ export function calculateCanvasLayout({
     const totalLabelWidth = Math.max(
       42,
       Math.min(
-        (hasBadge ? 8 + badgeW + 6 : 10) +
-          textWidth +
-          (node.isMerged ? 16 : 0) +
-          14,
-        COL_STEP - 24,
-      ),
+        (hasBadge ? 8 + badgeW + 6 : 10) + textWidth + (node.isMerged ? 16 : 0) + 14,
+        COL_STEP - 24
+      )
     );
 
     if (side === 1) {
@@ -475,16 +451,7 @@ export function calculateCanvasLayout({
         const cNode = otherNodes.find((x) => x.name === cName);
         if (cNode) {
           const cHeight = getSubtreeHeight(cName);
-          layoutSubtree(
-            cNode,
-            level + 1,
-            side,
-            childSlotY,
-            cHeight,
-            exitX,
-            branchY,
-            visited,
-          );
+          layoutSubtree(cNode, level + 1, side, childSlotY, cHeight, exitX, branchY, visited);
           childSlotY += Math.max(cHeight, 34) + 14;
         }
       });
@@ -493,9 +460,7 @@ export function calculateCanvasLayout({
 
   // Disparar layout a partir dos commits do tronco com ordenação estável
   trunkCommits.forEach((tc) => {
-    const branchesAtCommit = (
-      commitDirectBranchesMap.get(tc.commit.hash) || []
-    )
+    const branchesAtCommit = (commitDirectBranchesMap.get(tc.commit.hash) || [])
       .slice()
       .sort((a, b) => a.name.localeCompare(b.name));
 

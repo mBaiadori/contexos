@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Sparkles, 
-  Download, 
-  Trash2, 
-  ShieldCheck, 
-  FileCode2, 
-  Terminal, 
-  Brain, 
-  CheckCircle2, 
-  Layers, 
-  BookOpen, 
+import {
+  Sparkles,
+  Download,
+  Trash2,
+  ShieldCheck,
+  FileCode2,
+  Terminal,
+  Brain,
+  CheckCircle2,
+  Layers,
+  BookOpen,
   ExternalLink,
-  Wrench
+  Wrench,
 } from 'lucide-react';
 import { API } from '../../services/api';
 import type { SkillItem } from '../../types';
@@ -110,7 +110,8 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
 
   const displayedList = activeTab === 'hub' ? hubSkills : installedSkills;
   const filteredSkills = displayedList.filter((s) => {
-    const matchesCategory = selectedCategory === 'all' || s.category.toLowerCase() === selectedCategory.toLowerCase();
+    const matchesCategory =
+      selectedCategory === 'all' || s.category.toLowerCase() === selectedCategory.toLowerCase();
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !q ||
@@ -140,7 +141,12 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
 
   const tabList = [
     { id: 'hub', label: 'Catálogo Global', badge: hubSkills.length, icon: <Sparkles size={14} /> },
-    { id: 'installed', label: 'Instaladas no Projeto', badge: installedSkills.length, icon: <CheckCircle2 size={14} /> },
+    {
+      id: 'installed',
+      label: 'Instaladas no Projeto',
+      badge: installedSkills.length,
+      icon: <CheckCircle2 size={14} />,
+    },
   ];
 
   return (
@@ -152,14 +158,36 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
       icon={<Sparkles size={18} />}
       size="xl"
       footer={
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '12px',
+              color: 'var(--color-on-surface-variant)',
+            }}
+          >
             <span>Origem ECC:</span>
             <a
               href="https://github.com/mBaiadori/ECC"
               target="_blank"
               rel="noreferrer"
-              style={{ color: 'var(--color-primary)', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none', fontWeight: 600 }}
+              style={{
+                color: 'var(--color-primary)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                textDecoration: 'none',
+                fontWeight: 600,
+              }}
             >
               mBaiadori/ECC <ExternalLink size={12} />
             </a>
@@ -181,7 +209,15 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
 
         <div style={{ display: 'flex', gap: '16px', flex: 1, minHeight: 0 }}>
           {/* Left Panel: Search, Filter, Cards */}
-          <div style={{ width: '58%', display: 'flex', flexDirection: 'column', gap: '12px', minHeight: 0 }}>
+          <div
+            style={{
+              width: '58%',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              minHeight: 0,
+            }}
+          >
             <Tabs
               tabs={tabList}
               activeTab={activeTab}
@@ -221,13 +257,29 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
             </div>
 
             {/* Skills Scroll List */}
-            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', paddingRight: '4px' }}>
+            <div
+              style={{
+                flex: 1,
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                paddingRight: '4px',
+              }}
+            >
               {loading ? (
                 <div style={{ padding: '40px 0', display: 'flex', justifyContent: 'center' }}>
                   <Spinner size="md" message="Carregando catálogo de skills..." />
                 </div>
               ) : filteredSkills.length === 0 ? (
-                <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--color-outline)', fontSize: '13px' }}>
+                <div
+                  style={{
+                    padding: '32px 16px',
+                    textAlign: 'center',
+                    color: 'var(--color-outline)',
+                    fontSize: '13px',
+                  }}
+                >
                   {activeTab === 'installed'
                     ? 'Nenhuma skill instalada neste projeto ainda. Explore o Catálogo Global!'
                     : 'Nenhuma skill encontrada para o filtro.'}
@@ -244,53 +296,94 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
                       style={{
                         padding: '10px 12px',
                         borderRadius: 'var(--radius-md, 8px)',
-                        border: isSelected ? '1px solid var(--color-primary)' : '1px solid var(--color-outline-variant)',
-                        background: isSelected ? 'var(--color-primary-container)' : 'var(--color-surface-container)',
+                        border: isSelected
+                          ? '1px solid var(--color-primary)'
+                          : '1px solid var(--color-outline-variant)',
+                        background: isSelected
+                          ? 'var(--color-primary-container)'
+                          : 'var(--color-surface-container)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                        }}
+                      >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           {getCategoryIcon(skill.category)}
                           <strong style={{ fontSize: '13px', color: 'var(--color-on-surface)' }}>
                             {skill.title || skill.name}
                           </strong>
                           {installed && (
-                            <Badge variant="success" size="sm">Instalada</Badge>
+                            <Badge variant="success" size="sm">
+                              Instalada
+                            </Badge>
                           )}
                         </div>
-                        <span style={{ fontSize: '11px', color: 'var(--color-outline)', fontFamily: 'var(--font-mono, monospace)' }}>
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            color: 'var(--color-outline)',
+                            fontFamily: 'var(--font-mono, monospace)',
+                          }}
+                        >
                           v{skill.version}
                         </span>
                       </div>
 
-                      <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: 'var(--color-on-surface-variant)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      <p
+                        style={{
+                          margin: '4px 0 0 0',
+                          fontSize: '12px',
+                          color: 'var(--color-on-surface-variant)',
+                          lineHeight: 1.4,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
                         {skill.description}
                       </p>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
-                        {skill.tools && skill.tools.slice(0, 3).map((tool) => (
-                          <span
-                            key={tool}
-                            style={{
-                              fontSize: '10px',
-                              padding: '2px 6px',
-                              borderRadius: '4px',
-                              background: 'var(--color-surface-container-high)',
-                              color: 'var(--color-on-surface-variant)',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              border: '1px solid var(--color-outline-variant)',
-                            }}
-                          >
-                            <Wrench size={10} style={{ color: 'var(--color-primary)' }} />
-                            {tool}
-                          </span>
-                        ))}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          marginTop: '6px',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        {skill.tools &&
+                          skill.tools.slice(0, 3).map((tool) => (
+                            <span
+                              key={tool}
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                background: 'var(--color-surface-container-high)',
+                                color: 'var(--color-on-surface-variant)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                border: '1px solid var(--color-outline-variant)',
+                              }}
+                            >
+                              <Wrench size={10} style={{ color: 'var(--color-primary)' }} />
+                              {tool}
+                            </span>
+                          ))}
                         {skill.tools && skill.tools.length > 3 && (
-                          <span style={{ fontSize: '10px', color: 'var(--color-outline)' }}>+{skill.tools.length - 3}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--color-outline)' }}>
+                            +{skill.tools.length - 3}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -316,18 +409,47 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
           >
             {selectedSkill ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                  }}
+                >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       {getCategoryIcon(selectedSkill.category)}
-                      <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-primary)', fontWeight: 700 }}>
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.05em',
+                          color: 'var(--color-primary)',
+                          fontWeight: 700,
+                        }}
+                      >
                         {selectedSkill.category}
                       </span>
                     </div>
-                    <h3 style={{ margin: '4px 0 0 0', fontSize: '15px', fontWeight: 700, color: 'var(--color-on-surface)' }}>
+                    <h3
+                      style={{
+                        margin: '4px 0 0 0',
+                        fontSize: '15px',
+                        fontWeight: 700,
+                        color: 'var(--color-on-surface)',
+                      }}
+                    >
                       {selectedSkill.title || selectedSkill.name}
                     </h3>
-                    <div style={{ fontSize: '11px', color: 'var(--color-outline)', fontFamily: 'var(--font-mono, monospace)', marginTop: '2px' }}>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        color: 'var(--color-outline)',
+                        fontFamily: 'var(--font-mono, monospace)',
+                        marginTop: '2px',
+                      }}
+                    >
                       id: {selectedSkill.id} • v{selectedSkill.version}
                     </div>
                   </div>
@@ -369,7 +491,19 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
 
                 {/* Native Tools */}
                 <div>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-outline)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: 'var(--color-outline)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      marginBottom: '6px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
                     <Wrench size={12} style={{ color: 'var(--color-primary)' }} />
                     Ferramentas Nativas Vinculadas
                   </div>
@@ -392,42 +526,66 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
                         </span>
                       ))
                     ) : (
-                      <span style={{ fontSize: '11.5px', color: 'var(--color-outline)' }}>Nenhuma ferramenta especial requerida.</span>
+                      <span style={{ fontSize: '11.5px', color: 'var(--color-outline)' }}>
+                        Nenhuma ferramenta especial requerida.
+                      </span>
                     )}
                   </div>
                 </div>
 
                 {/* Suggested Templates */}
-                {selectedSkill.suggested_templates && selectedSkill.suggested_templates.length > 0 && (
-                  <div>
-                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-outline)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <BookOpen size={12} style={{ color: 'var(--color-success)' }} />
-                      Templates Recomendados
+                {selectedSkill.suggested_templates &&
+                  selectedSkill.suggested_templates.length > 0 && (
+                    <div>
+                      <div
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: 'var(--color-outline)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.04em',
+                          marginBottom: '6px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        <BookOpen size={12} style={{ color: 'var(--color-success)' }} />
+                        Templates Recomendados
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                        {selectedSkill.suggested_templates.map((tpl) => (
+                          <span
+                            key={tpl}
+                            style={{
+                              fontSize: '11px',
+                              padding: '3px 8px',
+                              borderRadius: '4px',
+                              background: 'var(--color-surface-container-high)',
+                              border: '1px solid var(--color-outline-variant)',
+                              color: 'var(--color-success)',
+                            }}
+                          >
+                            {tpl}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      {selectedSkill.suggested_templates.map((tpl) => (
-                        <span
-                          key={tpl}
-                          style={{
-                            fontSize: '11px',
-                            padding: '3px 8px',
-                            borderRadius: '4px',
-                            background: 'var(--color-surface-container-high)',
-                            border: '1px solid var(--color-outline-variant)',
-                            color: 'var(--color-success)',
-                          }}
-                        >
-                          {tpl}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  )}
 
                 {/* SKILL.md Preview */}
                 {selectedSkill.content && (
                   <div>
-                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-outline)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: 'var(--color-outline)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.04em',
+                        marginBottom: '6px',
+                      }}
+                    >
                       Instruções do Agente (SKILL.md)
                     </div>
                     <pre
@@ -466,11 +624,28 @@ export const SkillsHubModal: React.FC<SkillsHubModalProps> = ({
                 )}
               </div>
             ) : (
-              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: 'var(--color-outline)', padding: '20px' }}>
-                <Sparkles size={36} style={{ color: 'var(--color-outline)', opacity: 0.5, marginBottom: '12px' }} />
-                <strong style={{ fontSize: '13px', color: 'var(--color-on-surface-variant)' }}>Selecione uma Skill</strong>
+              <div
+                style={{
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  color: 'var(--color-outline)',
+                  padding: '20px',
+                }}
+              >
+                <Sparkles
+                  size={36}
+                  style={{ color: 'var(--color-outline)', opacity: 0.5, marginBottom: '12px' }}
+                />
+                <strong style={{ fontSize: '13px', color: 'var(--color-on-surface-variant)' }}>
+                  Selecione uma Skill
+                </strong>
                 <p style={{ fontSize: '12px', marginTop: '4px', maxWidth: '240px' }}>
-                  Clique em qualquer habilidade da lista para ver detalhes, ferramentas associadas e instalá-la.
+                  Clique em qualquer habilidade da lista para ver detalhes, ferramentas associadas e
+                  instalá-la.
                 </p>
               </div>
             )}

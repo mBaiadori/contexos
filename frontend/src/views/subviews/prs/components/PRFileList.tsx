@@ -1,17 +1,17 @@
-import React from "react";
-import { Button, Badge, Card } from "../../../../components/ui";
-import { VisualMarkdownDiff } from "../../../../components/editor/VisualMarkdownDiff";
-import type { PR } from "../../../../types";
-import type { PRFileDiffData } from "../types";
+import React from 'react';
+import { Button, Badge, Card } from '../../../../components/ui';
+import { VisualMarkdownDiff } from '../../../../components/editor/VisualMarkdownDiff';
+import type { PR } from '../../../../types';
+import type { PRFileDiffData } from '../types';
 
 interface PRFileListProps {
   pr: PR;
   isOpen: boolean;
-  prFiles: NonNullable<PR["files"]>;
+  prFiles: NonNullable<PR['files']>;
   collapsedFiles: Record<string, boolean>;
   toggleFileCollapse: (key: string) => void;
-  handleExpandAllFiles: (prId: number | string, files: NonNullable<PR["files"]>) => void;
-  handleCollapseAllFiles: (prId: number | string, files: NonNullable<PR["files"]>) => void;
+  handleExpandAllFiles: (prId: number | string, files: NonNullable<PR['files']>) => void;
+  handleCollapseAllFiles: (prId: number | string, files: NonNullable<PR['files']>) => void;
   fileDiffsData: Record<string, PRFileDiffData>;
   fileDiffsCache: Record<string, string>;
   loadingDiffs: Record<string, boolean>;
@@ -36,43 +36,41 @@ export const PRFileList: React.FC<PRFileListProps> = ({
       {prFiles.length > 0 && (
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px",
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
           }}
         >
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "8px",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '8px',
             }}
           >
             <div
               style={{
-                fontSize: "13px",
+                fontSize: '13px',
                 fontWeight: 600,
-                color: "var(--color-text-primary, #0f172a)",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                flexWrap: "wrap",
+                color: 'var(--color-text-primary, #0f172a)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                flexWrap: 'wrap',
               }}
             >
               <span
                 className="material-symbols-outlined"
                 style={{
-                  fontSize: "16px",
-                  color: "var(--md-sys-color-primary, #1a73e8)",
+                  fontSize: '16px',
+                  color: 'var(--md-sys-color-primary, #1a73e8)',
                 }}
               >
                 difference
               </span>
-              <span>
-                Documentos Alterados ({prFiles.length}):
-              </span>
+              <span>Documentos Alterados ({prFiles.length}):</span>
             </div>
 
             {prFiles.length > 1 && (
@@ -81,14 +79,9 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  onClick={() =>
-                    handleExpandAllFiles(pr.id, prFiles)
-                  }
+                  onClick={() => handleExpandAllFiles(pr.id, prFiles)}
                   icon={
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ fontSize: "14px" }}
-                    >
+                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                       unfold_more
                     </span>
                   }
@@ -99,14 +92,9 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  onClick={() =>
-                    handleCollapseAllFiles(pr.id, prFiles)
-                  }
+                  onClick={() => handleCollapseAllFiles(pr.id, prFiles)}
                   icon={
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ fontSize: "14px" }}
-                    >
+                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                       unfold_less
                     </span>
                   }
@@ -119,26 +107,20 @@ export const PRFileList: React.FC<PRFileListProps> = ({
 
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "10px",
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
             }}
           >
             {prFiles.map((f, fIdx: number) => {
               const fileKey = `${pr.id}-${f.path || fIdx}`;
-              const isFileCollapsed = collapsedFiles[fileKey] !== undefined ? collapsedFiles[fileKey] : true;
+              const isFileCollapsed =
+                collapsedFiles[fileKey] !== undefined ? collapsedFiles[fileKey] : true;
               const diffInfo = fileDiffsData[fileKey];
-              const isRestricted =
-                !!f.restricted || !!diffInfo?.restricted;
-              const fileDiff =
-                f.diff_text ||
-                diffInfo?.diff ||
-                fileDiffsCache[fileKey] ||
-                "";
-              const oldContent =
-                diffInfo?.old_content || f.old_content || "";
-              const newContent =
-                diffInfo?.new_content || f.new_content || "";
+              const isRestricted = !!f.restricted || !!diffInfo?.restricted;
+              const fileDiff = f.diff_text || diffInfo?.diff || fileDiffsCache[fileKey] || '';
+              const oldContent = diffInfo?.old_content || f.old_content || '';
+              const newContent = diffInfo?.new_content || f.new_content || '';
               const isLoadingDiff = loadingDiffs[fileKey];
 
               return (
@@ -147,43 +129,40 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                   variant="flat"
                   style={{
                     padding: 0,
-                    overflow: "hidden",
+                    overflow: 'hidden',
                     border: isRestricted
-                      ? "1px solid var(--color-warning-subtle, #fde68a)"
-                      : "1px solid var(--color-border-subtle, #e2e8f0)",
+                      ? '1px solid var(--color-warning-subtle, #fde68a)'
+                      : '1px solid var(--color-border-subtle, #e2e8f0)',
                   }}
                 >
                   <div
                     onClick={() => toggleFileCollapse(fileKey)}
                     style={{
-                      padding: "8px 12px",
+                      padding: '8px 12px',
                       background: isRestricted
-                        ? "var(--color-warning-subtle, #fefce8)"
-                        : "var(--color-surface-subtle, #f8fafc)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      fontFamily: "var(--font-family-mono)",
-                      flexWrap: "wrap",
-                      gap: "8px",
-                      cursor: "pointer",
-                      userSelect: "none",
+                        ? 'var(--color-warning-subtle, #fefce8)'
+                        : 'var(--color-surface-subtle, #f8fafc)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      fontFamily: 'var(--font-family-mono)',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      cursor: 'pointer',
+                      userSelect: 'none',
                       borderBottom: !isFileCollapsed
-                        ? "1px solid var(--color-border-subtle, #e2e8f0)"
-                        : "none",
+                        ? '1px solid var(--color-border-subtle, #e2e8f0)'
+                        : 'none',
                     }}
                   >
                     <div className="ui-row ui-row--align-center ui-row--xs">
                       <span
                         className="material-symbols-outlined icon-xs"
                         style={{
-                          fontSize: "18px",
-                          color:
-                            "var(--color-text-muted, #64748b)",
-                          transition: "transform 0.2s ease",
-                          transform: isFileCollapsed
-                            ? "rotate(-90deg)"
-                            : "rotate(0deg)",
+                          fontSize: '18px',
+                          color: 'var(--color-text-muted, #64748b)',
+                          transition: 'transform 0.2s ease',
+                          transform: isFileCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
                         }}
                       >
                         expand_more
@@ -192,17 +171,15 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                         className="material-symbols-outlined icon-xs"
                         style={{
                           color: isRestricted
-                            ? "var(--color-warning, #d97706)"
-                            : "var(--md-sys-color-primary, #1a73e8)",
+                            ? 'var(--color-warning, #d97706)'
+                            : 'var(--md-sys-color-primary, #1a73e8)',
                         }}
                       >
-                        {isRestricted ? "lock" : "description"}
+                        {isRestricted ? 'lock' : 'description'}
                       </span>
                       <strong
                         style={{
-                          color: isRestricted
-                            ? "var(--color-warning, #92400e)"
-                            : "inherit",
+                          color: isRestricted ? 'var(--color-warning, #92400e)' : 'inherit',
                         }}
                       >
                         {f.path}
@@ -215,8 +192,7 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                         <>
                           <span
                             style={{
-                              color:
-                                "var(--color-success, #16a34a)",
+                              color: 'var(--color-success, #16a34a)',
                               fontWeight: 600,
                             }}
                           >
@@ -224,8 +200,7 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                           </span>
                           <span
                             style={{
-                              color:
-                                "var(--color-danger, #dc2626)",
+                              color: 'var(--color-danger, #dc2626)',
                               fontWeight: 600,
                             }}
                           >
@@ -244,14 +219,12 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                           type="button"
                           size="xs"
                           variant="tonal"
-                          onClick={() =>
-                            handleEditDocumentInPR(pr, f.path)
-                          }
+                          onClick={() => handleEditDocumentInPR(pr, f.path)}
                           title={`Abrir e editar "${f.path}" diretamente na branch deste PR (${pr.branch})`}
                           icon={
                             <span
                               className="material-symbols-outlined"
-                              style={{ fontSize: "14px" }}
+                              style={{ fontSize: '14px' }}
                             >
                               edit_note
                             </span>
@@ -268,23 +241,20 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                       {isRestricted ? (
                         <div
                           style={{
-                            padding: "16px 20px",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "12px",
-                            background:
-                              "var(--md-sys-color-surface-container-low, #f8f9fa)",
-                            color:
-                              "var(--color-text-secondary, #64748b)",
-                            fontSize: "13px",
+                            padding: '16px 20px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '12px',
+                            background: 'var(--md-sys-color-surface-container-low, #f8f9fa)',
+                            color: 'var(--color-text-secondary, #64748b)',
+                            fontSize: '13px',
                           }}
                         >
                           <span
                             className="material-symbols-outlined"
                             style={{
-                              fontSize: "22px",
-                              color:
-                                "var(--color-warning, #f59e0b)",
+                              fontSize: '22px',
+                              color: 'var(--color-warning, #f59e0b)',
                             }}
                           >
                             lock
@@ -293,22 +263,19 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                             <div
                               style={{
                                 fontWeight: 600,
-                                color:
-                                  "var(--color-text-primary, #0f172a)",
+                                color: 'var(--color-text-primary, #0f172a)',
                               }}
                             >
                               Documento Restrito Criptografado
                             </div>
                             <div
                               style={{
-                                fontSize: "12px",
-                                marginTop: "2px",
+                                fontSize: '12px',
+                                marginTop: '2px',
                               }}
                             >
-                              Você não possui credenciais de
-                              departamento ou nível de acesso
-                              suficiente para inspecionar o
-                              conteúdo ou as diferenças deste
+                              Você não possui credenciais de departamento ou nível de acesso
+                              suficiente para inspecionar o conteúdo ou as diferenças deste
                               documento.
                             </div>
                           </div>
@@ -316,9 +283,9 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                       ) : isLoadingDiff ? (
                         <div
                           style={{
-                            padding: "14px",
-                            textAlign: "center",
-                            color: "var(--color-text-muted)",
+                            padding: '14px',
+                            textAlign: 'center',
+                            color: 'var(--color-text-muted)',
                           }}
                         >
                           Carregando diferenças da versão...
@@ -326,8 +293,8 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                       ) : oldContent || newContent ? (
                         <div
                           style={{
-                            maxHeight: "380px",
-                            overflowY: "auto",
+                            maxHeight: '380px',
+                            overflowY: 'auto',
                           }}
                         >
                           <VisualMarkdownDiff
@@ -342,13 +309,12 @@ export const PRFileList: React.FC<PRFileListProps> = ({
                           <pre
                             style={{
                               margin: 0,
-                              padding: "10px 12px",
-                              fontSize: "11.5px",
-                              background: "#0d1117",
-                              color: "#f8fafc",
-                              overflowX: "auto",
-                              fontFamily:
-                                "var(--font-family-mono)",
+                              padding: '10px 12px',
+                              fontSize: '11.5px',
+                              background: '#0d1117',
+                              color: '#f8fafc',
+                              overflowX: 'auto',
+                              fontFamily: 'var(--font-family-mono)',
                             }}
                           >
                             {fileDiff}

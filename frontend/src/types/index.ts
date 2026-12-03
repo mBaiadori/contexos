@@ -334,7 +334,6 @@ export interface GovernanceActionWorkflowStatus {
   content?: string;
 }
 
-
 export interface ProjectMetadataOptions {
   categories: CategoryOption[];
   statuses: StatusItem[];
@@ -622,7 +621,8 @@ export interface VersionNode {
   isDefault: boolean;
   hasLocal?: boolean;
   hasRemote?: boolean;
-  publicationStatus?: 'official' | 'local' | 'synced' | 'open' | 'rejected' | 'published' | 'remote_only';
+  publicationStatus?:
+    'official' | 'local' | 'synced' | 'open' | 'rejected' | 'published' | 'remote_only';
   type: 'main' | 'proposal' | 'draft';
   parentBranch?: string;
   proposal?: VersionProposalInfo;
@@ -681,7 +681,7 @@ export interface VersionGraphData {
 }
 
 export interface SelectedNodeTarget {
-  type: "branch" | "commit";
+  type: 'branch' | 'commit';
   branchName?: string;
   commitHash?: string;
 }
@@ -721,7 +721,7 @@ export interface DiscardedDraftItem {
   id: string;
   discardedAt: string;
   fromBranch: string;
-  source: "stash" | "workspace" | "safe_switch";
+  source: 'stash' | 'workspace' | 'safe_switch';
   message?: string;
   fileCount: number;
   files: Array<{
@@ -747,7 +747,16 @@ export interface SkillItem {
   name: string;
   title?: string;
   description: string;
-  category: 'governance' | 'architecture' | 'quality' | 'engineering' | 'memory' | 'general' | 'testing' | 'security' | 'database';
+  category:
+    | 'governance'
+    | 'architecture'
+    | 'quality'
+    | 'engineering'
+    | 'memory'
+    | 'general'
+    | 'testing'
+    | 'security'
+    | 'database';
   version: string;
   source: 'system' | 'community' | 'project';
   sourceUrl?: string;
@@ -800,7 +809,8 @@ export interface AgentDefinition {
   system_prompt: string;
   skills: string[];
   tools: string[];
-  category: 'architecture' | 'governance' | 'quality' | 'engineering' | 'review' | 'security' | 'general';
+  category:
+    'architecture' | 'governance' | 'quality' | 'engineering' | 'review' | 'security' | 'general';
   recommended_model?: string;
   temperature?: number;
   source: 'system' | 'community' | 'project';

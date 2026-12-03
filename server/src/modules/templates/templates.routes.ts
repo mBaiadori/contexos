@@ -138,7 +138,8 @@ export async function templatesRoutes(fastify: FastifyInstance) {
    */
   fastify.delete('/api/templates/community/:id', async (_request, reply) => {
     return reply.status(403).send({
-      error: 'Templates da comunidade são canônicos e protegidos contra exclusão global. Você pode importá-los ou removê-los do seu projeto local.',
+      error:
+        'Templates da comunidade são canônicos e protegidos contra exclusão global. Você pode importá-los ou removê-los do seu projeto local.',
     });
   });
 

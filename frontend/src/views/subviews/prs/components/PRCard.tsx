@@ -1,15 +1,15 @@
-import React from "react";
-import { FolderGit2 } from "lucide-react";
-import { Card, Button, Badge } from "../../../../components/ui";
-import type { PR, User } from "../../../../types";
-import { formatPRDate, renderMarkdownDescription, cleanSemanticTitle } from "../utils/prFormatters";
-import { PRFileList } from "./PRFileList";
+import React from 'react';
+import { FolderGit2 } from 'lucide-react';
+import { Card, Button, Badge } from '../../../../components/ui';
+import type { PR, User } from '../../../../types';
+import { formatPRDate, renderMarkdownDescription, cleanSemanticTitle } from '../utils/prFormatters';
+import { PRFileList } from './PRFileList';
 import type {
   MergeabilityInfo,
   PRFileDiffData,
   ActionLoadingState,
   ActionFeedbackState,
-} from "../types";
+} from '../types';
 
 interface PRCardProps {
   pr: PR;
@@ -29,8 +29,8 @@ interface PRCardProps {
   handleMerge: (id: number | string, repo?: string) => void;
   collapsedFiles: Record<string, boolean>;
   toggleFileCollapse: (key: string) => void;
-  handleExpandAllFiles: (prId: number | string, files: NonNullable<PR["files"]>) => void;
-  handleCollapseAllFiles: (prId: number | string, files: NonNullable<PR["files"]>) => void;
+  handleExpandAllFiles: (prId: number | string, files: NonNullable<PR['files']>) => void;
+  handleCollapseAllFiles: (prId: number | string, files: NonNullable<PR['files']>) => void;
   fileDiffsData: Record<string, PRFileDiffData>;
   fileDiffsCache: Record<string, string>;
   loadingDiffs: Record<string, boolean>;
@@ -62,26 +62,18 @@ export const PRCard: React.FC<PRCardProps> = ({
   loadingDiffs,
   handleEditDocumentInPR,
 }) => {
-  const statusLower = (pr.status || "").toLowerCase();
-  const isMerged = statusLower === "merged";
-  const isClosed = statusLower === "closed";
+  const statusLower = (pr.status || '').toLowerCase();
+  const isMerged = statusLower === 'merged';
+  const isClosed = statusLower === 'closed';
   const isOpen = !isMerged && !isClosed;
   const rawFiles = Array.isArray(pr.files) ? pr.files : [];
-  const prFiles = rawFiles.filter(
-    (f) => f?.path && f.path !== ".docs.metadata.json",
-  );
+  const prFiles = rawFiles.filter((f) => f?.path && f.path !== '.docs.metadata.json');
   const isDirectCommit = !!pr.is_direct_commit;
 
   const statusBadgeText =
-    isDirectCommit || isMerged
-      ? "VERSÃO PUBLICADA"
-      : isClosed
-        ? "ARQUIVADA"
-        : "EM REVISÃO";
+    isDirectCommit || isMerged ? 'VERSÃO PUBLICADA' : isClosed ? 'ARQUIVADA' : 'EM REVISÃO';
 
-  const revisionId =
-    pr.short_id ||
-    (pr.commit_hash ? pr.commit_hash.slice(0, 7) : pr.id);
+  const revisionId = pr.short_id || (pr.commit_hash ? pr.commit_hash.slice(0, 7) : pr.id);
 
   return (
     <Card
@@ -89,38 +81,38 @@ export const PRCard: React.FC<PRCardProps> = ({
       variant="elevated"
       padding="none"
       style={{
-        overflow: "hidden",
+        overflow: 'hidden',
         border: isExpanded
-          ? "1px solid var(--md-sys-color-primary, #3b82f6)"
-          : "1px solid var(--md-sys-color-outline-variant, #dadce0)",
-        transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+          ? '1px solid var(--md-sys-color-primary, #3b82f6)'
+          : '1px solid var(--md-sys-color-outline-variant, #dadce0)',
+        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
       }}
     >
       {/* Collapsed / Summary Header (Always Visible & Interactive) */}
       <div
         onClick={() => toggleExpand(pr.id, pr)}
         style={{
-          padding: "16px 20px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "14px",
-          cursor: "pointer",
-          userSelect: "none",
+          padding: '16px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '14px',
+          cursor: 'pointer',
+          userSelect: 'none',
           background: isExpanded
-            ? "var(--md-sys-color-surface-container-low, #f8f9fa)"
-            : "transparent",
+            ? 'var(--md-sys-color-surface-container-low, #f8f9fa)'
+            : 'transparent',
           borderBottom: isExpanded
-            ? "1px solid var(--md-sys-color-outline-variant, #dadce0)"
-            : "none",
-          transition: "background-color 0.15s ease",
+            ? '1px solid var(--md-sys-color-outline-variant, #dadce0)'
+            : 'none',
+          transition: 'background-color 0.15s ease',
         }}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "14px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
             minWidth: 0,
             flex: 1,
           }}
@@ -128,36 +120,29 @@ export const PRCard: React.FC<PRCardProps> = ({
           {/* Status Icon */}
           <div
             style={{
-              width: "38px",
-              height: "38px",
-              borderRadius: "10px",
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
               flexShrink: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               background:
                 isDirectCommit || isMerged
-                  ? "var(--color-primary-subtle, #e0f2fe)"
+                  ? 'var(--color-primary-subtle, #e0f2fe)'
                   : isClosed
-                    ? "var(--color-danger-subtle, #fef2f2)"
-                    : "var(--color-success-subtle, #f0fdf4)",
+                    ? 'var(--color-danger-subtle, #fef2f2)'
+                    : 'var(--color-success-subtle, #f0fdf4)',
               color:
                 isDirectCommit || isMerged
-                  ? "var(--md-sys-color-primary, #0284c7)"
+                  ? 'var(--md-sys-color-primary, #0284c7)'
                   : isClosed
-                    ? "var(--color-danger, #ef4444)"
-                    : "var(--color-success, #16a34a)",
+                    ? 'var(--color-danger, #ef4444)'
+                    : 'var(--color-success, #16a34a)',
             }}
           >
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "22px" }}
-            >
-              {isDirectCommit || isMerged
-                ? "check_circle"
-                : isClosed
-                  ? "cancel"
-                  : "rate_review"}
+            <span className="material-symbols-outlined" style={{ fontSize: '22px' }}>
+              {isDirectCommit || isMerged ? 'check_circle' : isClosed ? 'cancel' : 'rate_review'}
             </span>
           </div>
 
@@ -165,10 +150,10 @@ export const PRCard: React.FC<PRCardProps> = ({
           <div style={{ minWidth: 0, flex: 1 }}>
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                flexWrap: "wrap",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexWrap: 'wrap',
               }}
             >
               <Badge variant="primary" size="sm">
@@ -176,10 +161,10 @@ export const PRCard: React.FC<PRCardProps> = ({
               </Badge>
               <span
                 style={{
-                  fontSize: "15px",
+                  fontSize: '15px',
                   fontWeight: 600,
-                  color: "var(--color-text-primary, #0f172a)",
-                  letterSpacing: "-0.01em",
+                  color: 'var(--color-text-primary, #0f172a)',
+                  letterSpacing: '-0.01em',
                 }}
               >
                 {cleanSemanticTitle(pr.title)}
@@ -190,15 +175,12 @@ export const PRCard: React.FC<PRCardProps> = ({
                   size="sm"
                   title={`Repositório: ${pr.repo_name}`}
                   style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    backgroundColor:
-                      "var(--md-sys-color-surface-container-high, #e8eaed)",
-                    color:
-                      "var(--md-sys-color-on-surface, #202124)",
-                    borderColor:
-                      "var(--md-sys-color-outline-variant, #dadce0)",
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    backgroundColor: 'var(--md-sys-color-surface-container-high, #e8eaed)',
+                    color: 'var(--md-sys-color-on-surface, #202124)',
+                    borderColor: 'var(--md-sys-color-outline-variant, #dadce0)',
                   }}
                 >
                   <FolderGit2 size={11} style={{ flexShrink: 0 }} />
@@ -206,11 +188,7 @@ export const PRCard: React.FC<PRCardProps> = ({
                 </Badge>
               )}
               {pr.github_number && (
-                <Badge
-                  variant="neutral"
-                  size="sm"
-                  title={`Sincronizado com ${providerLabel}`}
-                >
+                <Badge variant="neutral" size="sm" title={`Sincronizado com ${providerLabel}`}>
                   {providerLabel} #{pr.github_number}
                 </Badge>
               )}
@@ -218,25 +196,23 @@ export const PRCard: React.FC<PRCardProps> = ({
 
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                marginTop: "4px",
-                fontSize: "12.5px",
-                color:
-                  "var(--md-sys-color-on-surface-variant, #64748b)",
-                flexWrap: "wrap",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                marginTop: '4px',
+                fontSize: '12.5px',
+                color: 'var(--md-sys-color-on-surface-variant, #64748b)',
+                flexWrap: 'wrap',
               }}
             >
               <span>
-                Autor:{" "}
+                Autor:{' '}
                 <strong
                   style={{
-                    color:
-                      "var(--md-sys-color-on-surface, #0f172a)",
+                    color: 'var(--md-sys-color-on-surface, #0f172a)',
                   }}
                 >
-                  {pr.author || "Equipe"}
+                  {pr.author || 'Equipe'}
                 </strong>
               </span>
               <span>&bull;</span>
@@ -244,20 +220,16 @@ export const PRCard: React.FC<PRCardProps> = ({
               <span>&bull;</span>
               <span
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
                 }}
-                title={`${prFiles.length} ${prFiles.length === 1 ? "arquivo alterado" : "arquivos alterados"}`}
+                title={`${prFiles.length} ${prFiles.length === 1 ? 'arquivo alterado' : 'arquivos alterados'}`}
               >
-                <span
-                  className="material-symbols-outlined"
-                  style={{ fontSize: "14px" }}
-                >
+                <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                   description
                 </span>
-                {prFiles.length}{" "}
-                {prFiles.length === 1 ? "documento" : "documentos"}
+                {prFiles.length} {prFiles.length === 1 ? 'documento' : 'documentos'}
               </span>
             </div>
           </div>
@@ -266,20 +238,14 @@ export const PRCard: React.FC<PRCardProps> = ({
         {/* Right Side: Status Badge & Chevron / Details Button */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
             flexShrink: 0,
           }}
         >
           <Badge
-            variant={
-              isMerged || isDirectCommit
-                ? "info"
-                : isClosed
-                  ? "danger"
-                  : "success"
-            }
+            variant={isMerged || isDirectCommit ? 'info' : isClosed ? 'danger' : 'success'}
             size="md"
           >
             {statusBadgeText}
@@ -297,18 +263,16 @@ export const PRCard: React.FC<PRCardProps> = ({
               <span
                 className="material-symbols-outlined"
                 style={{
-                  fontSize: "18px",
-                  transition: "transform 0.2s ease",
-                  transform: isExpanded
-                    ? "rotate(180deg)"
-                    : "rotate(0deg)",
+                  fontSize: '18px',
+                  transition: 'transform 0.2s ease',
+                  transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
                 }}
               >
                 expand_more
               </span>
             }
           >
-            {isExpanded ? "Recolher" : "Detalhes"}
+            {isExpanded ? 'Recolher' : 'Detalhes'}
           </Button>
         </div>
       </div>
@@ -317,10 +281,10 @@ export const PRCard: React.FC<PRCardProps> = ({
       {isExpanded && (
         <div
           style={{
-            padding: "20px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "16px",
+            padding: '20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
           }}
         >
           {/* PR Description with Rich Markdown Rendering */}
@@ -328,22 +292,20 @@ export const PRCard: React.FC<PRCardProps> = ({
             <div>
               <div
                 style={{
-                  fontSize: "12px",
+                  fontSize: '12px',
                   fontWeight: 600,
-                  color: "var(--color-text-secondary, #475569)",
-                  marginBottom: "6px",
+                  color: 'var(--color-text-secondary, #475569)',
+                  marginBottom: '6px',
                 }}
               >
                 Descrição da Proposta:
               </div>
               <div
                 style={{
-                  background:
-                    "var(--md-sys-color-surface-container-low, #f8f9fa)",
-                  padding: "14px 16px",
-                  borderRadius: "10px",
-                  border:
-                    "1px solid var(--md-sys-color-outline-variant, #dadce0)",
+                  background: 'var(--md-sys-color-surface-container-low, #f8f9fa)',
+                  padding: '14px 16px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--md-sys-color-outline-variant, #dadce0)',
                 }}
               >
                 {renderMarkdownDescription(pr.description)}
@@ -355,125 +317,102 @@ export const PRCard: React.FC<PRCardProps> = ({
           {isOpen && mergeabilityMap[pr.id] && (
             <div
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px",
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
               }}
             >
               {mergeabilityMap[pr.id].conflicts.length > 0 ? (
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "12px 16px",
-                    borderRadius: "8px",
-                    background:
-                      "var(--color-danger-subtle, #fef2f2)",
-                    border:
-                      "1px solid var(--color-border-subtle, #fecaca)",
-                    color: "var(--color-danger, #991b1b)",
-                    fontSize: "13px",
-                    flexWrap: "wrap",
-                    gap: "10px",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 16px',
+                    borderRadius: '8px',
+                    background: 'var(--color-danger-subtle, #fef2f2)',
+                    border: '1px solid var(--color-border-subtle, #fecaca)',
+                    color: 'var(--color-danger, #991b1b)',
+                    fontSize: '13px',
+                    flexWrap: 'wrap',
+                    gap: '10px',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
                     }}
                   >
                     <span
                       className="material-symbols-outlined"
                       style={{
-                        fontSize: "20px",
-                        color: "var(--color-danger, #ef4444)",
+                        fontSize: '20px',
+                        color: 'var(--color-danger, #ef4444)',
                       }}
                     >
                       warning
                     </span>
                     <div>
-                      <strong>
-                        Divergências concorrentes detectadas:
-                      </strong>{" "}
-                      Esta proposta possui{" "}
-                      {mergeabilityMap[pr.id].conflicts.length}{" "}
-                      documento(s) com edições simultâneas em relação à versão oficial.
+                      <strong>Divergências concorrentes detectadas:</strong> Esta proposta possui{' '}
+                      {mergeabilityMap[pr.id].conflicts.length} documento(s) com edições simultâneas
+                      em relação à versão oficial.
                     </div>
                   </div>
                   <div
                     style={{
-                      display: "flex",
-                      gap: "6px",
-                      flexWrap: "wrap",
+                      display: 'flex',
+                      gap: '6px',
+                      flexWrap: 'wrap',
                     }}
                   >
-                    {mergeabilityMap[pr.id].conflicts.map(
-                      (conf, cIdx) => (
-                        <Button
-                          key={cIdx}
-                          type="button"
-                          size="xs"
-                          variant="danger"
-                          onClick={() =>
-                            handleOpenConflictResolution(
-                              pr,
-                              conf.path,
-                            )
-                          }
-                          icon={
-                            <span
-                              className="material-symbols-outlined"
-                              style={{ fontSize: "14px" }}
-                            >
-                              build
-                            </span>
-                          }
-                        >
-                          Resolver {conf.path.split("/").pop()}
-                        </Button>
-                      ),
-                    )}
+                    {mergeabilityMap[pr.id].conflicts.map((conf, cIdx) => (
+                      <Button
+                        key={cIdx}
+                        type="button"
+                        size="xs"
+                        variant="danger"
+                        onClick={() => handleOpenConflictResolution(pr, conf.path)}
+                        icon={
+                          <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                            build
+                          </span>
+                        }
+                      >
+                        Resolver {conf.path.split('/').pop()}
+                      </Button>
+                    ))}
                   </div>
                 </div>
               ) : mergeabilityMap[pr.id].behind_by > 0 ? (
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "10px 14px",
-                    borderRadius: "8px",
-                    background:
-                      "var(--color-primary-subtle, #f0f9ff)",
-                    border:
-                      "1px solid var(--color-border-subtle, #bae6fd)",
-                    color: "var(--md-sys-color-primary, #0369a1)",
-                    fontSize: "13px",
-                    flexWrap: "wrap",
-                    gap: "10px",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: 'var(--color-primary-subtle, #f0f9ff)',
+                    border: '1px solid var(--color-border-subtle, #bae6fd)',
+                    color: 'var(--md-sys-color-primary, #0369a1)',
+                    fontSize: '13px',
+                    flexWrap: 'wrap',
+                    gap: '10px',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
                     }}
                   >
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ fontSize: "18px" }}
-                    >
+                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
                       sync
                     </span>
                     <span>
-                      Esta proposta possui{" "}
-                      <strong>
-                        {mergeabilityMap[pr.id].behind_by}
-                      </strong>{" "}
+                      Esta proposta possui <strong>{mergeabilityMap[pr.id].behind_by}</strong>{' '}
                       atualização(ões) de diferença em relação à Versão Oficial.
                     </span>
                   </div>
@@ -484,10 +423,7 @@ export const PRCard: React.FC<PRCardProps> = ({
                     loading={syncingFromBase[pr.id]}
                     onClick={() => handleUpdateFromBase(pr)}
                     icon={
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ fontSize: "14px" }}
-                      >
+                      <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                         update
                       </span>
                     }
@@ -503,18 +439,18 @@ export const PRCard: React.FC<PRCardProps> = ({
           {actionFeedback && actionFeedback.id === pr.id && (
             <div
               style={{
-                padding: "10px 14px",
-                borderRadius: "6px",
-                fontSize: "13px",
+                padding: '10px 14px',
+                borderRadius: '6px',
+                fontSize: '13px',
                 background:
-                  actionFeedback.type === "success"
-                    ? "var(--color-success-subtle, #f0fdf4)"
-                    : "var(--color-danger-subtle, #fef2f2)",
+                  actionFeedback.type === 'success'
+                    ? 'var(--color-success-subtle, #f0fdf4)'
+                    : 'var(--color-danger-subtle, #fef2f2)',
                 color:
-                  actionFeedback.type === "success"
-                    ? "var(--color-success, #166534)"
-                    : "var(--color-danger, #991b1b)",
-                border: `1px solid ${actionFeedback.type === "success" ? "var(--color-border-subtle, #bbf7d0)" : "var(--color-border-subtle, #fecaca)"}`,
+                  actionFeedback.type === 'success'
+                    ? 'var(--color-success, #166534)'
+                    : 'var(--color-danger, #991b1b)',
+                border: `1px solid ${actionFeedback.type === 'success' ? 'var(--color-border-subtle, #bbf7d0)' : 'var(--color-border-subtle, #fecaca)'}`,
               }}
             >
               {actionFeedback.message}
@@ -539,34 +475,32 @@ export const PRCard: React.FC<PRCardProps> = ({
           {/* Actions Bottom Bar */}
           <div
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "10px",
-              paddingTop: "14px",
-              borderTop:
-                "1px solid var(--md-sys-color-outline-variant, #dadce0)",
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+              paddingTop: '14px',
+              borderTop: '1px solid var(--md-sys-color-outline-variant, #dadce0)',
             }}
           >
             <div
               style={{
-                fontSize: "12px",
-                color: "var(--color-text-muted, #64748b)",
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
+                fontSize: '12px',
+                color: 'var(--color-text-muted, #64748b)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
               }}
             >
               <span>
-                {isMerged || isDirectCommit ? "Versão Oficial integrada" : `Proposta #${pr.id} → Destino: Versão Oficial`}
+                {isMerged || isDirectCommit
+                  ? 'Versão Oficial integrada'
+                  : `Proposta #${pr.id} → Destino: Versão Oficial`}
               </span>
             </div>
 
-            <div
-              className="ui-row ui-row--align-center ui-row--xs"
-              style={{ flexWrap: "wrap" }}
-            >
+            <div className="ui-row ui-row--align-center ui-row--xs" style={{ flexWrap: 'wrap' }}>
               {/* Rollback button only for merged PRs */}
               {isMerged && (
                 <Button
@@ -574,11 +508,7 @@ export const PRCard: React.FC<PRCardProps> = ({
                   size="sm"
                   onClick={() => setRollbackTarget(pr)}
                   disabled={actionLoading?.id === pr.id}
-                  icon={
-                    <span className="material-symbols-outlined icon-xs">
-                      history
-                    </span>
-                  }
+                  icon={<span className="material-symbols-outlined icon-xs">history</span>}
                   title="Restaurar o estado desta revisão como a versão ativa atual"
                 >
                   Restaurar esta Versão
@@ -592,26 +522,22 @@ export const PRCard: React.FC<PRCardProps> = ({
                     variant="secondary"
                     size="sm"
                     style={{
-                      color: "var(--color-danger, #ef4444)",
+                      color: 'var(--color-danger, #ef4444)',
                     }}
-                    onClick={() =>
-                      handleReject(pr.id, pr.repo_name)
-                    }
+                    onClick={() => handleReject(pr.id, pr.repo_name)}
                     disabled={actionLoading?.id === pr.id}
                     icon={
                       <span className="material-symbols-outlined icon-xs">
-                        {actionLoading?.id === pr.id &&
-                        actionLoading.action === "reject"
-                          ? "progress_activity"
-                          : "close"}
+                        {actionLoading?.id === pr.id && actionLoading.action === 'reject'
+                          ? 'progress_activity'
+                          : 'close'}
                       </span>
                     }
                     title="Rejeitar e arquivar esta proposta"
                   >
-                    {actionLoading?.id === pr.id &&
-                    actionLoading.action === "reject"
-                      ? "Rejeitando..."
-                      : "Rejeitar"}
+                    {actionLoading?.id === pr.id && actionLoading.action === 'reject'
+                      ? 'Rejeitando...'
+                      : 'Rejeitar'}
                   </Button>
 
                   <Button
@@ -621,18 +547,16 @@ export const PRCard: React.FC<PRCardProps> = ({
                     disabled={actionLoading?.id === pr.id}
                     icon={
                       <span className="material-symbols-outlined icon-xs">
-                        {actionLoading?.id === pr.id &&
-                        actionLoading.action === "merge"
-                          ? "progress_activity"
-                          : "publish"}
+                        {actionLoading?.id === pr.id && actionLoading.action === 'merge'
+                          ? 'progress_activity'
+                          : 'publish'}
                       </span>
                     }
                     title="Integrar e publicar estas alterações na Versão Oficial."
                   >
-                    {actionLoading?.id === pr.id &&
-                    actionLoading.action === "merge"
-                      ? "Publicando..."
-                      : "Publicar na Versão Oficial"}
+                    {actionLoading?.id === pr.id && actionLoading.action === 'merge'
+                      ? 'Publicando...'
+                      : 'Publicar na Versão Oficial'}
                   </Button>
                 </>
               )}

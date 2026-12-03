@@ -2,20 +2,10 @@ import type {
   RepoDiagnosisCheckItem,
   RepoDiagnosis,
   RepoInitializePayload,
-} from "./repos-types.js";
-import {
-  clearReposCache,
-  ReposQueryService,
-  reposQueryService,
-} from "./repos-query.service.js";
-import {
-  ReposDiagnosisService,
-  reposDiagnosisService,
-} from "./repos-diagnosis.service.js";
-import {
-  ReposLifecycleService,
-  reposLifecycleService,
-} from "./repos-lifecycle.service.js";
+} from './repos-types.js';
+import { clearReposCache, ReposQueryService, reposQueryService } from './repos-query.service.js';
+import { ReposDiagnosisService, reposDiagnosisService } from './repos-diagnosis.service.js';
+import { ReposLifecycleService, reposLifecycleService } from './repos-lifecycle.service.js';
 
 export type { RepoDiagnosisCheckItem, RepoDiagnosis, RepoInitializePayload };
 export {
@@ -41,7 +31,7 @@ export class ReposService {
   async diagnoseRepo(
     repoName: string,
     ownerOrOrg?: string,
-    checkRemote: boolean = false,
+    checkRemote: boolean = false
   ): Promise<RepoDiagnosis> {
     return reposDiagnosisService.diagnoseRepo(repoName, ownerOrOrg, checkRemote);
   }

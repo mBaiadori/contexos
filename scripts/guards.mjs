@@ -23,14 +23,16 @@ function walk(dir, extFilter) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results = results.concat(walk(full, extFilter));
-    } else if (extFilter.some(ext => entry.name.endsWith(ext))) {
+    } else if (extFilter.some((ext) => entry.name.endsWith(ext))) {
       results.push(full);
     }
   }
   return results;
 }
 
-const serverFiles = walk(path.join(ROOT_DIR, 'server', 'src'), ['.ts']).filter(f => !f.includes('.test.ts'));
+const serverFiles = walk(path.join(ROOT_DIR, 'server', 'src'), ['.ts']).filter(
+  (f) => !f.includes('.test.ts')
+);
 const frontendFiles = walk(path.join(ROOT_DIR, 'frontend', 'src'), ['.ts', '.tsx']);
 
 let executeGitCommandCount = 0;
@@ -110,10 +112,14 @@ let hasError = false;
 for (const [key, limit] of Object.entries(baseline)) {
   const val = current[key] ?? 0;
   if (val > limit) {
-    console.error(`❌ REGRESSÃO: ${key} = ${val} (limite máximo permitido: ${limit}) [+${val - limit}]`);
+    console.error(
+      `❌ REGRESSÃO: ${key} = ${val} (limite máximo permitido: ${limit}) [+${val - limit}]`
+    );
     hasError = true;
   } else if (val < limit) {
-    console.log(`✨ MELHORIA: ${key} = ${val} (abaixo do baseline: ${limit}) [${val - limit}]. Atualize o baseline!`);
+    console.log(
+      `✨ MELHORIA: ${key} = ${val} (abaixo do baseline: ${limit}) [${val - limit}]. Atualize o baseline!`
+    );
   } else {
     console.log(`✅ OK: ${key} = ${val} (baseline: ${limit})`);
   }

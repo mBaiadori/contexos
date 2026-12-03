@@ -1,15 +1,12 @@
-import path from "node:path";
-import fs from "node:fs";
-import { fileURLToPath } from "node:url";
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-import { writeJsonAtomic } from "../utils/atomic-write.js";
-import {
-  loadDotTemplates,
-  writeDotTemplate,
-} from "../utils/template-markdown.js";
+import { writeJsonAtomic } from '../utils/atomic-write.js';
+import { loadDotTemplates, writeDotTemplate } from '../utils/template-markdown.js';
 
 // Root path of the project (2 levels up from server/src/config or desktop app resources)
 export const USER_DATA_DIR = process.env.CONTEXT_OS_USER_DATA || '';
@@ -86,64 +83,62 @@ export function getAppVersion(): string {
 }
 export const APP_VERSION = getAppVersion();
 
-export const BASE_DIR = USER_DATA_DIR && fs.existsSync(USER_DATA_DIR)
-  ? USER_DATA_DIR
-  : PROJECT_ROOT;
+export const BASE_DIR =
+  USER_DATA_DIR && fs.existsSync(USER_DATA_DIR) ? USER_DATA_DIR : PROJECT_ROOT;
 
-export const PROJECTS_DIR = path.join(BASE_DIR, "projects");
-export const CONFIG_PATH = path.join(BASE_DIR, "config.json");
-export const CACHE_DIR = path.join(BASE_DIR, ".cache");
-export const METADATA_CACHE_DIR = path.join(CACHE_DIR, "metadata");
-export const PROJECTS_CONFIG_PATH = path.join(
-  PROJECTS_DIR,
-  "project.config.json",
-);
+export const PROJECTS_DIR = path.join(BASE_DIR, 'projects');
+export const CONFIG_PATH = path.join(BASE_DIR, 'config.json');
+export const CACHE_DIR = path.join(BASE_DIR, '.cache');
+export const METADATA_CACHE_DIR = path.join(CACHE_DIR, 'metadata');
+export const PROJECTS_CONFIG_PATH = path.join(PROJECTS_DIR, 'project.config.json');
 
 // Resolução inteligente do Frontend estático (Prioriza resourcesPath do Electron se empacotado)
 export function resolveUiDistDir(): string {
   if (RESOURCES_DIR) {
-    const packagedUi = path.join(RESOURCES_DIR, "ui");
+    const packagedUi = path.join(RESOURCES_DIR, 'ui');
     if (fs.existsSync(packagedUi)) return packagedUi;
   }
-  const distInRoot = path.join(PROJECT_ROOT, "frontend", "dist");
+  const distInRoot = path.join(PROJECT_ROOT, 'frontend', 'dist');
   if (fs.existsSync(distInRoot)) return distInRoot;
-  const rawFrontend = path.join(PROJECT_ROOT, "frontend");
+  const rawFrontend = path.join(PROJECT_ROOT, 'frontend');
   if (fs.existsSync(rawFrontend)) return rawFrontend;
-  return path.join(PROJECT_ROOT, "ui");
+  return path.join(PROJECT_ROOT, 'ui');
 }
 
-export const FRONTEND_DIR = path.join(PROJECT_ROOT, "frontend");
+export const FRONTEND_DIR = path.join(PROJECT_ROOT, 'frontend');
 export const UI_DIST_DIR = resolveUiDistDir();
 export const UI_DIR = UI_DIST_DIR;
-export const TEMPLATES_DIR = path.join(PROJECT_ROOT, "templates");
-export const FRAMEWORK_DEFAULT_DIR = path.join(TEMPLATES_DIR, "default");
-export const DOCS_DIR = path.join(PROJECT_ROOT, "docs");
+export const TEMPLATES_DIR = path.join(PROJECT_ROOT, 'templates');
+export const FRAMEWORK_DEFAULT_DIR = path.join(TEMPLATES_DIR, 'default');
+export const DOCS_DIR = path.join(PROJECT_ROOT, 'docs');
 
 /**
  * Resolve o diretório local de um repositório, com escopo por organização / owner:
  * SEMPRE projects/<owner>/<repo>.
  * Determinístico, seguro e livre de heurísticas destrutivas.
  */
-export function resolveRepoDir(repoName: string, ownerOrOrg?: string | { login?: string } | null): string {
-  const cleanRepo = (repoName || "").trim();
+export function resolveRepoDir(
+  repoName: string,
+  ownerOrOrg?: string | { login?: string } | null
+): string {
+  const cleanRepo = (repoName || '').trim();
   const rawOwner =
-    typeof ownerOrOrg === "string"
+    typeof ownerOrOrg === 'string'
       ? ownerOrOrg
-      : typeof ownerOrOrg?.login === "string"
+      : typeof ownerOrOrg?.login === 'string'
         ? ownerOrOrg.login
         : undefined;
 
   // Importacao dinamica segura ou construcao direta do path canonico
-  if (cleanRepo.includes("/")) {
-    const parts = cleanRepo.split("/").filter(Boolean);
+  if (cleanRepo.includes('/')) {
+    const parts = cleanRepo.split('/').filter(Boolean);
     if (parts.length >= 2) {
-      return path.resolve(PROJECTS_DIR, parts[0].trim(), parts.slice(1).join("-").trim());
+      return path.resolve(PROJECTS_DIR, parts[0].trim(), parts.slice(1).join('-').trim());
     }
   }
 
-  const effectiveOwner = rawOwner && rawOwner !== "all" && rawOwner !== "personal"
-    ? rawOwner.trim()
-    : undefined;
+  const effectiveOwner =
+    rawOwner && rawOwner !== 'all' && rawOwner !== 'personal' ? rawOwner.trim() : undefined;
 
   if (effectiveOwner) {
     const candidate = path.resolve(PROJECTS_DIR, effectiveOwner, cleanRepo);
@@ -154,7 +149,7 @@ export function resolveRepoDir(repoName: string, ownerOrOrg?: string | { login?:
 
   if (fs.existsSync(PROJECTS_DIR)) {
     // 1. Tenta diretório local direto
-    const localPath = path.resolve(PROJECTS_DIR, "local", cleanRepo);
+    const localPath = path.resolve(PROJECTS_DIR, 'local', cleanRepo);
     if (fs.existsSync(localPath)) {
       return localPath;
     }
@@ -163,7 +158,7 @@ export function resolveRepoDir(repoName: string, ownerOrOrg?: string | { login?:
     try {
       const entries = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true });
       for (const entry of entries) {
-        if (entry.isDirectory() && entry.name !== "local" && !entry.name.startsWith(".")) {
+        if (entry.isDirectory() && entry.name !== 'local' && !entry.name.startsWith('.')) {
           const checkPath = path.resolve(PROJECTS_DIR, entry.name, cleanRepo);
           if (fs.existsSync(checkPath)) {
             return checkPath;
@@ -173,7 +168,7 @@ export function resolveRepoDir(repoName: string, ownerOrOrg?: string | { login?:
     } catch {}
   }
 
-  return path.resolve(PROJECTS_DIR, effectiveOwner || "local", cleanRepo || "local");
+  return path.resolve(PROJECTS_DIR, effectiveOwner || 'local', cleanRepo || 'local');
 }
 
 export const DEFAULT_TEMPLATE_CREATOR_PROMPT = `Você é o Especialista em Criação e Curadoria de Templates Técnicos e de Produto pars.`;
@@ -198,7 +193,7 @@ export interface ProjectTemplate {
   updated_at: string;
   content: string;
   prompt: string;
-  source: "community" | "local" | string;
+  source: 'community' | 'local' | string;
   description?: string;
   badge?: string;
   skills?: string[]; // Attached ECC skills (e.g. ['living-docs-governance', 'architecture-adr-guardian'])
@@ -218,15 +213,15 @@ export interface TemplatesMetadataItem {
   tags: string[];
   badge?: string;
   path?: string;
-  source: "local" | "community" | string;
+  source: 'local' | 'community' | string;
   created_at?: string;
   updated_at: string;
 }
 
 export function getProjectTemplatesPath(repoName: string, ownerOrOrg?: string): string {
   const repoDir = resolveRepoDir(repoName, ownerOrOrg);
-  const primaryPath = path.join(repoDir, ".templates.json");
-  const legacyMetaPath = path.join(repoDir, ".templates.metadata.json");
+  const primaryPath = path.join(repoDir, '.templates.json');
+  const legacyMetaPath = path.join(repoDir, '.templates.metadata.json');
   if (!fs.existsSync(primaryPath) && fs.existsSync(legacyMetaPath)) {
     return legacyMetaPath;
   }
@@ -234,8 +229,8 @@ export function getProjectTemplatesPath(repoName: string, ownerOrOrg?: string): 
 }
 
 export function getCommunityTemplatesPath(): string {
-  const insideTemplatesDir = path.join(TEMPLATES_DIR, ".templates.json");
-  const insideBaseDir = path.join(BASE_DIR, ".templates.json");
+  const insideTemplatesDir = path.join(TEMPLATES_DIR, '.templates.json');
+  const insideBaseDir = path.join(BASE_DIR, '.templates.json');
   if (fs.existsSync(insideTemplatesDir)) return insideTemplatesDir;
   if (fs.existsSync(insideBaseDir)) return insideBaseDir;
   return insideTemplatesDir;
@@ -243,33 +238,28 @@ export function getCommunityTemplatesPath(): string {
 
 function sanitizeTemplateItem(
   item: Partial<ProjectTemplate> & { name?: string; categories?: string; created_at?: string },
-  defaultSource: "local" | "community" = "local",
+  defaultSource: 'local' | 'community' = 'local'
 ): ProjectTemplate {
   const id =
-    (typeof item.id === "string" ? item.id : "") ||
+    (typeof item.id === 'string' ? item.id : '') ||
     (item.templateName
-      ? String(item.templateName).toLowerCase().replace(/\s+/g, "-")
+      ? String(item.templateName).toLowerCase().replace(/\s+/g, '-')
       : `tpl-${Date.now()}`);
   const templateName = String(item.templateName || item.name || id);
   const title = String(item.title || templateName);
-  const ext = String(item.ext || "md");
-  const category = String(item.category || item.categories || "");
+  const ext = String(item.ext || 'md');
+  const category = String(item.category || item.categories || '');
   const tags = Array.isArray(item.tags)
     ? item.tags.map(String)
     : item.tags
       ? [String(item.tags)]
       : [];
-  const updated_at =
-    String(item.updated_at || item.created_at || new Date().toISOString());
-  const content = String(item.content || "");
-  const prompt = String(
-    item.prompt || item.systemPrompt || item.assistant_prompt || "",
-  );
+  const updated_at = String(item.updated_at || item.created_at || new Date().toISOString());
+  const content = String(item.content || '');
+  const prompt = String(item.prompt || item.systemPrompt || item.assistant_prompt || '');
   const source = String(item.source || defaultSource);
-  const description = String(item.description || "");
-  const badge = String(
-    item.badge || (source === "community" ? "Comunidade" : "Local"),
-  );
+  const description = String(item.description || '');
+  const badge = String(item.badge || (source === 'community' ? 'Comunidade' : 'Local'));
   const skills = Array.isArray(item.skills) ? item.skills : [];
 
   return {
@@ -302,18 +292,15 @@ export function loadProjectTemplates(repoName: string, ownerOrOrg?: string): Pro
   let jsonTemplates: ProjectTemplate[] = [];
   if (fs.existsSync(filePath)) {
     try {
-      const raw = fs.readFileSync(filePath, "utf-8").trim();
+      const raw = fs.readFileSync(filePath, 'utf-8').trim();
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          jsonTemplates = parsed.map((t) => sanitizeTemplateItem(t, "local"));
+          jsonTemplates = parsed.map((t) => sanitizeTemplateItem(t, 'local'));
         }
       }
     } catch (err) {
-      console.error(
-        `[loadProjectTemplates] Erro ao carregar templates de ${filePath}:`,
-        err,
-      );
+      console.error(`[loadProjectTemplates] Erro ao carregar templates de ${filePath}:`, err);
     }
   }
 
@@ -323,7 +310,7 @@ export function loadProjectTemplates(repoName: string, ownerOrOrg?: string): Pro
     if (t.id) uniqueMap.set(t.id, t);
   }
   for (const t of dotTemplates) {
-    if (t.id) uniqueMap.set(t.id, sanitizeTemplateItem(t, "local"));
+    if (t.id) uniqueMap.set(t.id, sanitizeTemplateItem(t, 'local'));
   }
 
   return Array.from(uniqueMap.values());
@@ -332,15 +319,12 @@ export function loadProjectTemplates(repoName: string, ownerOrOrg?: string): Pro
 export function saveProjectTemplates(
   repoName: string,
   items: ProjectTemplate[],
-  ownerOrOrg?: string,
+  ownerOrOrg?: string
 ): void {
   const repoDir = resolveRepoDir(repoName, ownerOrOrg);
-  const filePath = path.join(repoDir, ".templates.json");
+  const filePath = path.join(repoDir, '.templates.json');
   const sanitized = items.map((t) =>
-    sanitizeTemplateItem(
-      t,
-      t.source === "community" ? "community" : "local",
-    ),
+    sanitizeTemplateItem(t, t.source === 'community' ? 'community' : 'local')
   );
 
   // 1. Grava no .templates.json (compatibilidade e fallback legado)
@@ -354,7 +338,7 @@ export function saveProjectTemplates(
   } catch (err) {
     console.error(
       `[saveProjectTemplates] Erro ao gravar templates modulares em ${repoDir}/.templates:`,
-      err,
+      err
     );
   }
 }
@@ -366,35 +350,30 @@ export function loadCommunityTemplates(): ProjectTemplate[] {
     return [];
   }
   try {
-    const raw = fs.readFileSync(filePath, "utf-8").trim();
+    const raw = fs.readFileSync(filePath, 'utf-8').trim();
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.map((t) => sanitizeTemplateItem(t, "community"));
+    return parsed.map((t) => sanitizeTemplateItem(t, 'community'));
   } catch (err) {
-    console.error(
-      `[loadCommunityTemplates] Erro ao carregar templates da comunidade:`,
-      err,
-    );
+    console.error(`[loadCommunityTemplates] Erro ao carregar templates da comunidade:`, err);
     return [];
   }
 }
 
 export function saveCommunityTemplates(items: ProjectTemplate[]): void {
   const filePath = getCommunityTemplatesPath();
-  const sanitized = items.map((t) => sanitizeTemplateItem(t, "community"));
+  const sanitized = items.map((t) => sanitizeTemplateItem(t, 'community'));
   writeJsonAtomic(filePath, sanitized);
 }
 
-export function loadProjectTemplatesMetadata(
-  repoName: string,
-): TemplatesMetadataItem[] {
+export function loadProjectTemplatesMetadata(repoName: string): TemplatesMetadataItem[] {
   return loadProjectTemplates(repoName);
 }
 
 export function saveProjectTemplatesMetadata(
   repoName: string,
-  items: TemplatesMetadataItem[],
+  items: TemplatesMetadataItem[]
 ): void {
   saveProjectTemplates(repoName, items as ProjectTemplate[]);
 }
@@ -416,36 +395,36 @@ export function loadCanonicalTutorials(): CanonicalTutorial[] {
   const tutorials: CanonicalTutorial[] = [];
   const docFiles = [
     {
-      id: "spec-driven-governance",
-      file: "spec-driven-governance-vision.md",
-      title: "Governança Orientada a Especificação (Spec-Driven SDLC)",
-      category: "Fundamentos SDLC",
-      badge: "Arquitetura",
-      read_time: "5 min",
+      id: 'spec-driven-governance',
+      file: 'spec-driven-governance-vision.md',
+      title: 'Governança Orientada a Especificação (Spec-Driven SDLC)',
+      category: 'Fundamentos SDLC',
+      badge: 'Arquitetura',
+      read_time: '5 min',
     },
     {
-      id: "architectural-patterns",
-      file: "architectural-patterns.md",
-      title: "Padrões Arquiteturais & Domain-Driven Design (DDD)",
-      category: "Domain-Driven Design",
-      badge: "DDD",
-      read_time: "4 min",
+      id: 'architectural-patterns',
+      file: 'architectural-patterns.md',
+      title: 'Padrões Arquiteturais & Domain-Driven Design (DDD)',
+      category: 'Domain-Driven Design',
+      badge: 'DDD',
+      read_time: '4 min',
     },
     {
-      id: "memory-ai",
-      file: "memory-ai.md",
-      title: "Memória Viva, Continuidade de Contexto & IA",
-      category: "Inteligência Artificial",
-      badge: "AI Memory",
-      read_time: "5 min",
+      id: 'memory-ai',
+      file: 'memory-ai.md',
+      title: 'Memória Viva, Continuidade de Contexto & IA',
+      category: 'Inteligência Artificial',
+      badge: 'AI Memory',
+      read_time: '5 min',
     },
     {
-      id: "agents-instruction",
-      file: "agents-instruction.md",
-      title: "Protocolos de Operação e Instruções para Agentes",
-      category: "Agentes & Automação",
-      badge: "Agentes",
-      read_time: "3 min",
+      id: 'agents-instruction',
+      file: 'agents-instruction.md',
+      title: 'Protocolos de Operação e Instruções para Agentes',
+      category: 'Agentes & Automação',
+      badge: 'Agentes',
+      read_time: '3 min',
     },
   ];
 
@@ -453,7 +432,7 @@ export function loadCanonicalTutorials(): CanonicalTutorial[] {
     const fpath = path.join(BASE_DIR, item.file);
     if (fs.existsSync(fpath)) {
       try {
-        const content = fs.readFileSync(fpath, "utf-8");
+        const content = fs.readFileSync(fpath, 'utf-8');
         tutorials.push({
           id: item.id,
           title: item.title,

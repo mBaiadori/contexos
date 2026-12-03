@@ -1,27 +1,27 @@
-import React from "react";
-import { AICenterHeader } from "./components/AICenterHeader";
-import { SkillsTab } from "./components/SkillsTab";
-import { AgentsTab } from "./components/AgentsTab";
-import { ToolsTab } from "./components/ToolsTab";
-import { MCPServersTab } from "./components/MCPServersTab";
-import { TestToolPlaygroundModal } from "./components/TestToolPlaygroundModal";
-import { AddMcpServerModal } from "./components/AddMcpServerModal";
-import { CustomToolModal } from "./components/CustomToolModal";
-import { SkillDetailDrawer } from "./components/SkillDetailDrawer";
-import { CommunityToolDrawer } from "./components/CommunityToolDrawer";
-import { useAICenterData } from "./hooks/useAICenterData";
+import React from 'react';
+import { AICenterHeader } from './components/AICenterHeader';
+import { SkillsTab } from './components/SkillsTab';
+import { AgentsTab } from './components/AgentsTab';
+import { ToolsTab } from './components/ToolsTab';
+import { MCPServersTab } from './components/MCPServersTab';
+import { TestToolPlaygroundModal } from './components/TestToolPlaygroundModal';
+import { AddMcpServerModal } from './components/AddMcpServerModal';
+import { CustomToolModal } from './components/CustomToolModal';
+import { SkillDetailDrawer } from './components/SkillDetailDrawer';
+import { CommunityToolDrawer } from './components/CommunityToolDrawer';
+import { useAICenterData } from './hooks/useAICenterData';
 
 export const AICenterSubView: React.FC = () => {
   const data = useAICenterData();
 
-  const systemSkills = data.hubSkills.filter((s) => s.source === "system");
+  const systemSkills = data.hubSkills.filter((s) => s.source === 'system');
   const communitySkills = data.hubSkills.filter(
-    (s) => s.source === "community" || (!s.source && s.source !== "system"),
+    (s) => s.source === 'community' || (!s.source && s.source !== 'system')
   );
 
-  const systemAgents = data.hubAgents.filter((a) => a.source === "system");
+  const systemAgents = data.hubAgents.filter((a) => a.source === 'system');
   const communityAgents = data.hubAgents.filter(
-    (a) => a.source === "community" || (!a.source && a.source !== "system"),
+    (a) => a.source === 'community' || (!a.source && a.source !== 'system')
   );
 
   return (
@@ -29,16 +29,16 @@ export const AICenterSubView: React.FC = () => {
       id="subview-aicenter"
       className="dash-subview"
       style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        overflowY: "auto",
-        background: "var(--color-surface, #ffffff)",
+        display: 'block',
+        width: '100%',
+        height: '100%',
+        overflowY: 'auto',
+        background: 'var(--color-surface, #ffffff)',
       }}
     >
       <div
         className="templates-view-wrapper"
-        style={{ padding: "24px 32px", maxWidth: "1400px", margin: "0 auto" }}
+        style={{ padding: '24px 32px', maxWidth: '1400px', margin: '0 auto' }}
       >
         <AICenterHeader
           activeRepoName={data.activeRepo?.name}
@@ -49,15 +49,11 @@ export const AICenterSubView: React.FC = () => {
           setActiveMainTab={data.setActiveMainTab}
           installedSkillsCount={data.installedSkills.length}
           installedAgentsCount={data.installedAgents.length}
-          toolsCount={
-            data.customTools.length +
-            data.toolsList.length +
-            data.communityTools.length
-          }
+          toolsCount={data.customTools.length + data.toolsList.length + data.communityTools.length}
           projectMcpServersCount={data.projectMcpServers.length}
         />
 
-        {data.activeMainTab === "skills" && (
+        {data.activeMainTab === 'skills' && (
           <SkillsTab
             skillScope={data.skillScope}
             setSkillScope={data.setSkillScope}
@@ -79,7 +75,7 @@ export const AICenterSubView: React.FC = () => {
           />
         )}
 
-        {data.activeMainTab === "agents" && (
+        {data.activeMainTab === 'agents' && (
           <AgentsTab
             agentScope={data.agentScope}
             setAgentScope={data.setAgentScope}
@@ -94,7 +90,7 @@ export const AICenterSubView: React.FC = () => {
           />
         )}
 
-        {data.activeMainTab === "tools" && (
+        {data.activeMainTab === 'tools' && (
           <ToolsTab
             toolScope={data.toolScope}
             setToolScope={data.setToolScope}
@@ -119,7 +115,7 @@ export const AICenterSubView: React.FC = () => {
           />
         )}
 
-        {data.activeMainTab === "mcp" && (
+        {data.activeMainTab === 'mcp' && (
           <MCPServersTab
             setIsAddingMcp={data.setIsAddingMcp}
             projectMcpServers={data.projectMcpServers}

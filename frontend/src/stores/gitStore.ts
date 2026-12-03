@@ -1,10 +1,16 @@
-import { create } from "zustand";
-import { API } from "../services/api";
-import { DraftStore } from "../services/draft-store";
-import type { GitCommitInfo, GitStatus, WorkspaceChange, VersionGraphData, SafeSwitchResult } from "../types";
-import { useRepoStore } from "./repoStore";
-import { useEditorStore } from "./editorStore";
-import { useGovernanceStore } from "./governanceStore";
+import { create } from 'zustand';
+import { API } from '../services/api';
+import { DraftStore } from '../services/draft-store';
+import type {
+  GitCommitInfo,
+  GitStatus,
+  WorkspaceChange,
+  VersionGraphData,
+  SafeSwitchResult,
+} from '../types';
+import { useRepoStore } from './repoStore';
+import { useEditorStore } from './editorStore';
+import { useGovernanceStore } from './governanceStore';
 
 interface GitState {
   gitStatus: GitStatus | null;
@@ -21,22 +27,33 @@ interface GitState {
   setPendingChanges: (changes: WorkspaceChange[]) => void;
   setSystemPendingChanges: (changes: WorkspaceChange[]) => void;
   setHasRemoteUpdates: (hasUpdates: boolean) => void;
-  setRemoteUpdateInfo: (info: { localHash: string; remoteHash?: string; branch?: string } | null) => void;
+  setRemoteUpdateInfo: (
+    info: { localHash: string; remoteHash?: string; branch?: string } | null
+  ) => void;
 
   refreshGitStatus: (targetRepoName?: string) => Promise<void>;
   refreshGitLog: (limit?: number, targetRepoName?: string) => Promise<void>;
   refreshPendingChanges: (targetRepoName?: string) => Promise<void>;
   discardChanges: (path?: string, targetRepo?: string) => Promise<void>;
   checkRemoteUpdates: (targetRepoName?: string, force?: boolean) => Promise<boolean>;
-  commitGit: (message: string, files?: string[]) => Promise<{ success: boolean; message: string; commitHash?: string }>;
+  commitGit: (
+    message: string,
+    files?: string[]
+  ) => Promise<{ success: boolean; message: string; commitHash?: string }>;
   syncGit: (branch?: string) => Promise<{ success: boolean; message: string }>;
   createOrSwitchBranch: (
     branch: string,
     baseBranch?: string,
-    displayTitle?: string,
+    displayTitle?: string
   ) => Promise<{ success: boolean; message: string }>;
   refreshVersionGraph: (targetRepoName?: string) => Promise<VersionGraphData | null>;
-  safeSwitch: (payload: { branch?: string; commitHash?: string; repo?: string; action?: 'check' | 'switch' | 'stash' | 'discard'; owner?: string }) => Promise<SafeSwitchResult>;
+  safeSwitch: (payload: {
+    branch?: string;
+    commitHash?: string;
+    repo?: string;
+    action?: 'check' | 'switch' | 'stash' | 'discard';
+    owner?: string;
+  }) => Promise<SafeSwitchResult>;
   popStash: (stashId?: string) => Promise<{ success: boolean; message: string }>;
   dropStash: (stashId?: string) => Promise<{ success: boolean; message: string }>;
   clearStash: () => Promise<{ success: boolean; message: string }>;
@@ -44,7 +61,13 @@ interface GitState {
     sourceBranch: string;
     targetBranch?: string;
     message?: string;
-  }) => Promise<{ success: boolean; message: string; commitHash?: string; hasConflicts?: boolean; conflictFiles?: string[] }>;
+  }) => Promise<{
+    success: boolean;
+    message: string;
+    commitHash?: string;
+    hasConflicts?: boolean;
+    conflictFiles?: string[];
+  }>;
 }
 
 const remoteUpdatesByRepo: Record<string, boolean> = {};
@@ -75,7 +98,7 @@ export const useGitStore = create<GitState>((set, get) => ({
       const res = await API.getGitStatus(repo);
       if (res.ok && res.data) {
         const filteredFiles = (res.data.files || []).filter(
-          (f) => f?.path && f.path !== ".docs.metadata.json",
+          (f) => f?.path && f.path !== '.docs.metadata.json'
         );
 
         if (!targetRepoName || useRepoStore.getState().activeRepo?.name === repo) {
@@ -91,7 +114,7 @@ export const useGitStore = create<GitState>((set, get) => ({
         }
       }
     } catch (e) {
-      console.warn("[gitStore] Erro ao carregar status do git:", e);
+      console.warn('[gitStore] Erro ao carregar status do git:', e);
     }
   },
 
@@ -106,7 +129,7 @@ export const useGitStore = create<GitState>((set, get) => ({
         }
       }
     } catch (e) {
-      console.warn("[gitStore] Erro ao carregar histórico git:", e);
+      console.warn('[gitStore] Erro ao carregar histórico git:', e);
     }
   },
 
@@ -116,7 +139,7 @@ export const useGitStore = create<GitState>((set, get) => ({
     try {
       const data = await API.getWorkspaceChanges(repo);
       const filtered = (data.changes || []).filter(
-        (c) => c?.path && c.path !== ".docs.metadata.json",
+        (c) => c?.path && c.path !== '.docs.metadata.json'
       );
       pendingChangesByRepo[repo] = filtered;
       if (!targetRepoName || useRepoStore.getState().activeRepo?.name === repo) {
@@ -124,25 +147,25 @@ export const useGitStore = create<GitState>((set, get) => ({
           pendingChanges: filtered,
           systemPendingChanges: [],
         });
-        useGovernanceStore.getState().setGuardrailStatus(
-          filtered.length === 0 ? "CLEAN" : data.guardrail || "CLEAN",
-        );
+        useGovernanceStore
+          .getState()
+          .setGuardrailStatus(filtered.length === 0 ? 'CLEAN' : data.guardrail || 'CLEAN');
       }
       await get().refreshGitStatus(repo);
     } catch (err) {
-      console.error("[gitStore] Erro ao buscar alterações pendentes:", err);
+      console.error('[gitStore] Erro ao buscar alterações pendentes:', err);
     }
   },
 
   discardChanges: async (path?: string, targetRepo?: string) => {
     const repo = useRepoStore.getState().activeRepo;
-    const repoName = targetRepo || repo?.name || "local";
-    const cleanPath = path ? path.replace(/^\/+/, "") : null;
+    const repoName = targetRepo || repo?.name || 'local';
+    const cleanPath = path ? path.replace(/^\/+/, '') : null;
 
     await API.discardWorkspaceChanges(cleanPath, repoName);
 
     const activeFile = useEditorStore.getState().activeFile;
-    const currentBranch = get().gitStatus?.branch || get().versionGraph?.currentBranch || "default";
+    const currentBranch = get().gitStatus?.branch || get().versionGraph?.currentBranch || 'default';
     if (cleanPath) {
       DraftStore.clearDocDraft(repoName, cleanPath, currentBranch);
       DraftStore.clearDocDraft(repoName, cleanPath);
@@ -157,7 +180,7 @@ export const useGitStore = create<GitState>((set, get) => ({
       useRepoStore.getState().loadTree(repoName),
     ]);
 
-    const activeClean = activeFile ? activeFile.replace(/^\/+/, "") : null;
+    const activeClean = activeFile ? activeFile.replace(/^\/+/, '') : null;
     if (!cleanPath || cleanPath === activeClean) {
       await useEditorStore.getState().reloadActiveFile(true);
     }
@@ -165,7 +188,7 @@ export const useGitStore = create<GitState>((set, get) => ({
 
   checkRemoteUpdates: async (targetRepoName?: string, force = false): Promise<boolean> => {
     const repoName = targetRepoName || useRepoStore.getState().activeRepo?.name;
-    if (!repoName || repoName === "local" || repoName === "default" || repoName === "_default") {
+    if (!repoName || repoName === 'local' || repoName === 'default' || repoName === '_default') {
       if (repoName) remoteUpdatesByRepo[repoName] = false;
       if (!targetRepoName || useRepoStore.getState().activeRepo?.name === repoName) {
         set({ hasRemoteUpdates: false, remoteUpdateInfo: null });
@@ -201,7 +224,7 @@ export const useGitStore = create<GitState>((set, get) => ({
         return hasUp;
       }
     } catch (err) {
-      console.warn("[gitStore] Erro ao verificar atualizações remotas:", err);
+      console.warn('[gitStore] Erro ao verificar atualizações remotas:', err);
     }
     return false;
   },
@@ -215,10 +238,11 @@ export const useGitStore = create<GitState>((set, get) => ({
       await get().refreshGitLog(15);
       await get().refreshVersionGraph();
     }
-    const rawData = res.data as { success?: boolean; message?: string; error?: string; commitHash?: string } | undefined;
+    const rawData = res.data as
+      { success?: boolean; message?: string; error?: string; commitHash?: string } | undefined;
     return {
       success: Boolean(res.ok && rawData?.success),
-      message: rawData?.message || rawData?.error || "Não foi possível salvar o checkpoint.",
+      message: rawData?.message || rawData?.error || 'Não foi possível salvar o checkpoint.',
       commitHash: rawData?.commitHash,
     };
   },
@@ -241,18 +265,9 @@ export const useGitStore = create<GitState>((set, get) => ({
     return res.data;
   },
 
-  createOrSwitchBranch: async (
-    branch: string,
-    baseBranch?: string,
-    displayTitle?: string,
-  ) => {
+  createOrSwitchBranch: async (branch: string, baseBranch?: string, displayTitle?: string) => {
     const repo = useRepoStore.getState().activeRepo;
-    const res = await API.createOrSwitchBranch(
-      branch,
-      repo?.name,
-      baseBranch,
-      displayTitle,
-    );
+    const res = await API.createOrSwitchBranch(branch, repo?.name, baseBranch, displayTitle);
     if (res.ok) {
       await get().refreshGitStatus();
       await get().refreshGitLog(15);

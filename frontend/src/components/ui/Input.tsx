@@ -1,8 +1,7 @@
-import React from "react";
-import { Search, X } from "lucide-react";
+import React from 'react';
+import { Search, X } from 'lucide-react';
 
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   startIcon?: React.ReactNode;
   leftIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
@@ -23,17 +22,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       clearable = false,
       onClear,
       value,
-      className = "",
+      className = '',
       ...props
     },
-    ref,
+    ref
   ) => {
-    const errorClass = hasError ? "ui-input--error" : "";
+    const errorClass = hasError ? 'ui-input--error' : '';
     const prefixIcon = leftIcon || startIcon;
     const suffixIcon = rightIcon || endIcon;
-    const leftPadClass = prefixIcon ? "ui-input--with-left-icon" : "";
-    const rightPadClass =
-      suffixIcon || onClear || clearable ? "ui-input--with-right-icon" : "";
+    const leftPadClass = prefixIcon ? 'ui-input--with-left-icon' : '';
+    const rightPadClass = suffixIcon || onClear || clearable ? 'ui-input--with-right-icon' : '';
 
     return (
       <div className="ui-input-wrap">
@@ -54,9 +52,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             type="button"
             className="ui-input-icon-right"
             style={{
-              background: "transparent",
-              border: "none",
-              cursor: "pointer",
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
               padding: 0,
             }}
             onClick={onClear}
@@ -69,16 +67,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
       </div>
     );
-  },
+  }
 );
 
-Input.displayName = "Input";
+Input.displayName = 'Input';
 
-export interface SearchInputProps
-  extends Omit<InputProps, "startIcon" | "type"> {}
+export interface SearchInputProps extends Omit<InputProps, 'startIcon' | 'type'> {}
 
 export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
-  ({ placeholder = "Buscar...", onClear, ...props }, ref) => {
+  ({ placeholder = 'Buscar...', onClear, ...props }, ref) => {
     return (
       <Input
         ref={ref}
@@ -90,7 +87,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         {...props}
       />
     );
-  },
+  }
 );
 
-SearchInput.displayName = "SearchInput";
+SearchInput.displayName = 'SearchInput';

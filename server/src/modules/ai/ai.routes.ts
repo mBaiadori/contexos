@@ -7,12 +7,18 @@ import { skillsService } from '../skills/skills.service.js';
 import { providerManager } from './providers/ProviderManager.js';
 import { contextPointerService } from './context/ContextPointerService.js';
 import { ragService } from '../rag/rag.service.js';
-import { ProviderId, ProviderStreamEvent, ChatMediaAttachment } from './providers/provider.types.js';
+import {
+  ProviderId,
+  ProviderStreamEvent,
+  ChatMediaAttachment,
+} from './providers/provider.types.js';
 import { normalizeAttachments } from './providers/media-attachments.js';
 import { estimateTokens, calculateTokenCost } from './tokens.helper.js';
 
 function redactAttachmentPayloads<
-  T extends { attachments?: Array<{ id?: string; name?: string; mimeType?: string; size?: number }> },
+  T extends {
+    attachments?: Array<{ id?: string; name?: string; mimeType?: string; size?: number }>;
+  },
 >(body: T): T {
   if (!body || !Array.isArray(body.attachments)) return body;
   return {
@@ -81,7 +87,9 @@ export async function aiRoutes(fastify: FastifyInstance) {
       await provider.sendApproval(body.session_id, body.approved, body.custom_input);
       return reply.send({ success: true, session_id: body.session_id });
     } catch (err: unknown) {
-      return reply.status(500).send({ error: err instanceof Error ? err.message : 'Falha ao enviar aprovação' });
+      return reply
+        .status(500)
+        .send({ error: err instanceof Error ? err.message : 'Falha ao enviar aprovação' });
     }
   });
 
@@ -138,9 +146,12 @@ export async function aiRoutes(fastify: FastifyInstance) {
       });
     }
     const rawPrompt = (body.prompt || '').trim();
-    const prompt = rawPrompt || (attachments.length > 0 ? 'Analise as mídias/arquivos anexados.' : '');
+    const prompt =
+      rawPrompt || (attachments.length > 0 ? 'Analise as mídias/arquivos anexados.' : '');
     const isRawMode = Boolean(body.raw_mode);
-    const providerId = body.provider_id || (body.raw_mode ? 'direct-api' : cfg.ai_settings?.default_provider || 'direct-api');
+    const providerId =
+      body.provider_id ||
+      (body.raw_mode ? 'direct-api' : cfg.ai_settings?.default_provider || 'direct-api');
 
     if (!prompt) {
       return reply.status(400).send({ error: 'Prompt não pode ser vazio.' });
@@ -186,8 +197,12 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const currentAuthor = cfg.user?.name || cfg.user?.login || 'Developer';
 
       // Salva imediatamente a mensagem do usuário no histórico da sessão
-      aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, { model: provider.name, author: currentAuthor });
-      const savedCliSessionId = sessionStoreService.getCliSessionId(sessionId, provider.id) || undefined;
+      aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, {
+        model: provider.name,
+        author: currentAuthor,
+      });
+      const savedCliSessionId =
+        sessionStoreService.getCliSessionId(sessionId, provider.id) || undefined;
 
       try {
         const result = await provider.sendMessage(
@@ -206,20 +221,30 @@ export async function aiRoutes(fastify: FastifyInstance) {
             content: body.content,
             attachments,
             cliSessionId: savedCliSessionId,
-            onCliSessionId: (cliId) => sessionStoreService.setCliSessionId(sessionId, provider.id, cliId),
-            onCliSessionInvalid: () => sessionStoreService.clearCliSessionId(sessionId, provider.id),
+            onCliSessionId: (cliId) =>
+              sessionStoreService.setCliSessionId(sessionId, provider.id, cliId),
+            onCliSessionInvalid: () =>
+              sessionStoreService.clearCliSessionId(sessionId, provider.id),
           }
         );
 
         const durationMs = Date.now() - startTime;
-        const historyText = (body.history || []).map((h) => `${h.role || h.sender}: ${h.text || h.content || ''}`).join('\n');
-        const promptTokens = estimateTokens(prompt + (body.content ? `\n${body.content}` : '') + (briefing ? `\n${briefing}` : '') + (contextPointers?.join('\n') ? `\n${contextPointers.join('\n')}` : '') + (historyText ? `\n${historyText}` : ''));
+        const historyText = (body.history || [])
+          .map((h) => `${h.role || h.sender}: ${h.text || h.content || ''}`)
+          .join('\n');
+        const promptTokens = estimateTokens(
+          prompt +
+            (body.content ? `\n${body.content}` : '') +
+            (briefing ? `\n${briefing}` : '') +
+            (contextPointers?.join('\n') ? `\n${contextPointers.join('\n')}` : '') +
+            (historyText ? `\n${historyText}` : '')
+        );
         const completionTokens = estimateTokens(result.reply);
         const costInfo = calculateTokenCost(provider.name, promptTokens, completionTokens);
 
         const telemetryTurn: RawTurnTelemetryRecord = {
           turn_id: `turn-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-          turn_index: (body.history?.length ? Math.floor(body.history.length / 2) + 1 : 1),
+          turn_index: body.history?.length ? Math.floor(body.history.length / 2) + 1 : 1,
           session_id: sessionId,
           timestamp: new Date().toISOString(),
           duration_ms: durationMs,
@@ -254,7 +279,15 @@ export async function aiRoutes(fastify: FastifyInstance) {
           },
         };
 
-        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', result.reply, { model: provider.name, author: 'Agent' }, telemetryTurn);
+        aiService.appendChatEvent(
+          repoName,
+          filePath,
+          sessionId,
+          'model',
+          result.reply,
+          { model: provider.name, author: 'Agent' },
+          telemetryTurn
+        );
 
         return reply.send({
           reply: result.reply,
@@ -268,8 +301,12 @@ export async function aiRoutes(fastify: FastifyInstance) {
           usage: telemetryTurn.metrics,
         });
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Erro ao comunicar com o agente conectado.';
-        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', `⚠️ ${msg}`, { model: provider.name, author: 'Agent' });
+        const msg =
+          err instanceof Error ? err.message : 'Erro ao comunicar com o agente conectado.';
+        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', `⚠️ ${msg}`, {
+          model: provider.name,
+          author: 'Agent',
+        });
         return reply.status(500).send({ error: msg });
       }
     }
@@ -304,7 +341,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
 
     const aiSettings = {
       ...(cfg.ai_settings || { provider: 'gemini', model: 'gemini-2.5-flash', api_key: '' }),
-      allowed_tools: resolvedAllowedTools && resolvedAllowedTools.length > 0 ? resolvedAllowedTools : undefined,
+      allowed_tools:
+        resolvedAllowedTools && resolvedAllowedTools.length > 0 ? resolvedAllowedTools : undefined,
     };
 
     let ragContext = '';
@@ -318,7 +356,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
 
     const briefing = aiService.getBriefing(repoName, filePath);
     const basePrompt = body.assistant_prompt || cfg.settings?.global_system_prompt || '';
-    const customSystem = `${basePrompt}${resolvedSkillPrompt}${briefing ? `\n\n${briefing}` : ''}${ragContext ? `\n\n${ragContext}` : ''}`.trim();
+    const customSystem =
+      `${basePrompt}${resolvedSkillPrompt}${briefing ? `\n\n${briefing}` : ''}${ragContext ? `\n\n${ragContext}` : ''}`.trim();
 
     const result = await aiService.callLLM(
       aiSettings,
@@ -331,15 +370,24 @@ export async function aiRoutes(fastify: FastifyInstance) {
       attachments
     );
 
-    const durationMs = result.duration_ms || (Date.now() - startTime);
-    const historyText = (body.history || []).map((h) => `${h.role || h.sender}: ${h.text || h.content || ''}`).join('\n');
-    const promptTokens = result.usage?.prompt_tokens || estimateTokens(prompt + (body.content ? `\n${body.content}` : '') + (customSystem ? `\n${customSystem}` : '') + (historyText ? `\n${historyText}` : ''));
+    const durationMs = result.duration_ms || Date.now() - startTime;
+    const historyText = (body.history || [])
+      .map((h) => `${h.role || h.sender}: ${h.text || h.content || ''}`)
+      .join('\n');
+    const promptTokens =
+      result.usage?.prompt_tokens ||
+      estimateTokens(
+        prompt +
+          (body.content ? `\n${body.content}` : '') +
+          (customSystem ? `\n${customSystem}` : '') +
+          (historyText ? `\n${historyText}` : '')
+      );
     const completionTokens = result.usage?.completion_tokens || estimateTokens(result.reply);
     const costInfo = calculateTokenCost(result.model, promptTokens, completionTokens);
 
     const telemetryTurn: RawTurnTelemetryRecord = {
       turn_id: `turn-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      turn_index: (body.history?.length ? Math.floor(body.history.length / 2) + 1 : 1),
+      turn_index: body.history?.length ? Math.floor(body.history.length / 2) + 1 : 1,
       session_id: sessionId,
       timestamp: new Date().toISOString(),
       duration_ms: durationMs,
@@ -374,8 +422,24 @@ export async function aiRoutes(fastify: FastifyInstance) {
     };
 
     const currentAuthor = cfg.user?.name || cfg.user?.login || 'Developer';
-    aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, { model: result.model, author: currentAuthor }, telemetryTurn);
-    aiService.appendChatEvent(repoName, filePath, sessionId, 'model', result.reply, { model: result.model, author: 'Agent' }, telemetryTurn);
+    aiService.appendChatEvent(
+      repoName,
+      filePath,
+      sessionId,
+      'user',
+      prompt,
+      { model: result.model, author: currentAuthor },
+      telemetryTurn
+    );
+    aiService.appendChatEvent(
+      repoName,
+      filePath,
+      sessionId,
+      'model',
+      result.reply,
+      { model: result.model, author: 'Agent' },
+      telemetryTurn
+    );
 
     return reply.send({
       reply: result.reply,
@@ -429,9 +493,12 @@ export async function aiRoutes(fastify: FastifyInstance) {
       });
     }
     const rawPrompt = (body.prompt || '').trim();
-    const prompt = rawPrompt || (attachments.length > 0 ? 'Analise as mídias/arquivos anexados.' : '');
+    const prompt =
+      rawPrompt || (attachments.length > 0 ? 'Analise as mídias/arquivos anexados.' : '');
     const isRawMode = Boolean(body.raw_mode);
-    const providerId = body.provider_id || (body.raw_mode ? 'direct-api' : cfg.ai_settings?.default_provider || 'direct-api');
+    const providerId =
+      body.provider_id ||
+      (body.raw_mode ? 'direct-api' : cfg.ai_settings?.default_provider || 'direct-api');
 
     if (!prompt) {
       return reply.status(400).send({ error: 'Prompt não pode ser vazio.' });
@@ -519,7 +586,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
       }
     }
 
-    const briefing = `${aiService.getBriefing(repoName, filePath)}${streamRagContext ? `\n\n${streamRagContext}` : ''}`.trim();
+    const briefing =
+      `${aiService.getBriefing(repoName, filePath)}${streamRagContext ? `\n\n${streamRagContext}` : ''}`.trim();
 
     let resolvedSkillPrompt = '';
     // Para Direct API, injetamos a skill no system prompt; para CLI, ela vai via contextPointers on-demand
@@ -532,13 +600,18 @@ export async function aiRoutes(fastify: FastifyInstance) {
       }
     }
     const basePrompt = body.assistant_prompt || cfg.settings?.global_system_prompt || '';
-    const fullSystemPrompt = `${basePrompt}${resolvedSkillPrompt}${briefing ? `\n\n${briefing}` : ''}`.trim();
+    const fullSystemPrompt =
+      `${basePrompt}${resolvedSkillPrompt}${briefing ? `\n\n${briefing}` : ''}`.trim();
 
     const currentAuthor = cfg.user?.name || cfg.user?.login || 'Developer';
-    aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, { model: provider.name, author: currentAuthor });
-    const savedCliSessionId = providerId !== 'direct-api'
-      ? (sessionStoreService.getCliSessionId(sessionId, provider.id) || undefined)
-      : undefined;
+    aiService.appendChatEvent(repoName, filePath, sessionId, 'user', prompt, {
+      model: provider.name,
+      author: currentAuthor,
+    });
+    const savedCliSessionId =
+      providerId !== 'direct-api'
+        ? sessionStoreService.getCliSessionId(sessionId, provider.id) || undefined
+        : undefined;
 
     try {
       const result = await provider.sendMessage(sessionId, prompt, sendEvent, {
@@ -551,7 +624,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
         content: body.content || '',
         attachments,
         cliSessionId: savedCliSessionId,
-        onCliSessionId: (cliId) => sessionStoreService.setCliSessionId(sessionId, provider.id, cliId),
+        onCliSessionId: (cliId) =>
+          sessionStoreService.setCliSessionId(sessionId, provider.id, cliId),
         onCliSessionInvalid: () => sessionStoreService.clearCliSessionId(sessionId, provider.id),
       });
 
@@ -560,14 +634,23 @@ export async function aiRoutes(fastify: FastifyInstance) {
       }
 
       const durationMs = Date.now() - startTime;
-      const historyText = (body.history || []).map((h) => `${h.role || h.sender}: ${h.text || h.content || ''}`).join('\n');
-      const promptTokens = reportedUsage?.prompt_tokens || estimateTokens(prompt + (body.content ? `\n${body.content}` : '') + (fullSystemPrompt ? `\n${fullSystemPrompt}` : '') + (historyText ? `\n${historyText}` : ''));
+      const historyText = (body.history || [])
+        .map((h) => `${h.role || h.sender}: ${h.text || h.content || ''}`)
+        .join('\n');
+      const promptTokens =
+        reportedUsage?.prompt_tokens ||
+        estimateTokens(
+          prompt +
+            (body.content ? `\n${body.content}` : '') +
+            (fullSystemPrompt ? `\n${fullSystemPrompt}` : '') +
+            (historyText ? `\n${historyText}` : '')
+        );
       const completionTokens = reportedUsage?.completion_tokens || estimateTokens(accumulatedReply);
       const costInfo = calculateTokenCost(provider.name, promptTokens, completionTokens);
 
       const telemetryTurn: RawTurnTelemetryRecord = {
         turn_id: `turn-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-        turn_index: (body.history?.length ? Math.floor(body.history.length / 2) + 1 : 1),
+        turn_index: body.history?.length ? Math.floor(body.history.length / 2) + 1 : 1,
         session_id: sessionId,
         timestamp: new Date().toISOString(),
         duration_ms: durationMs,
@@ -586,7 +669,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
         },
         response: {
           reply: accumulatedReply,
-          tool_calls: executedToolCalls.length > 0 ? executedToolCalls : (result?.toolCalls || []),
+          tool_calls: executedToolCalls.length > 0 ? executedToolCalls : result?.toolCalls || [],
           stream_events: [...recordedEvents],
           finish_reason: 'stop',
           raw_response: result,
@@ -603,7 +686,15 @@ export async function aiRoutes(fastify: FastifyInstance) {
       };
 
       // 1. Persiste a mensagem e o turno de telemetria no disco ANTES do encerramento
-      aiService.appendChatEvent(repoName, filePath, sessionId, 'model', accumulatedReply, { model: provider.name, author: 'Agent' }, telemetryTurn);
+      aiService.appendChatEvent(
+        repoName,
+        filePath,
+        sessionId,
+        'model',
+        accumulatedReply,
+        { model: provider.name, author: 'Agent' },
+        telemetryTurn
+      );
 
       // 2. Envia telemetria para o frontend via SSE sem duplicar todo o array de eventos recebidos
       const streamTelemetryTurn: RawTurnTelemetryRecord = {
@@ -629,9 +720,15 @@ export async function aiRoutes(fastify: FastifyInstance) {
       console.error('[AI Stream] Erro durante streaming da sessão:', errorMsg);
       // Se já acumulou resposta da IA, preserva a resposta do modelo e não a substitui por mensagem de erro
       if (accumulatedReply.trim()) {
-        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', accumulatedReply, { model: provider.name, author: 'Agent' });
+        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', accumulatedReply, {
+          model: provider.name,
+          author: 'Agent',
+        });
       } else {
-        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', `⚠️ ${errorMsg}`, { model: provider.name, author: 'Agent' });
+        aiService.appendChatEvent(repoName, filePath, sessionId, 'model', `⚠️ ${errorMsg}`, {
+          model: provider.name,
+          author: 'Agent',
+        });
       }
       sendEvent({
         type: 'error',
@@ -699,7 +796,11 @@ export async function aiRoutes(fastify: FastifyInstance) {
     if (!sessionId) {
       return reply.status(400).send({ error: 'session_id é obrigatório' });
     }
-    const result = aiService.renameSession(repoName, sessionId, typeof body.title === 'string' ? body.title : '');
+    const result = aiService.renameSession(
+      repoName,
+      sessionId,
+      typeof body.title === 'string' ? body.title : ''
+    );
     if (!result.success) {
       return reply.status(404).send(result);
     }
@@ -709,16 +810,30 @@ export async function aiRoutes(fastify: FastifyInstance) {
   fastify.get('/api/chat/memory/actor', async (_request, reply) => {
     const cfg = loadConfig();
     return reply.send({
-      actor: cfg.user ? { name: cfg.user.name || cfg.user.login, role: 'Developer' } : { name: 'Dev Local', role: 'Developer' },
+      actor: cfg.user
+        ? { name: cfg.user.name || cfg.user.login, role: 'Developer' }
+        : { name: 'Dev Local', role: 'Developer' },
     });
   });
 
   fastify.post('/api/chat/memory/event', async (request, reply) => {
-    const body = request.body as { repo?: string; path?: string; session_id?: string; role?: string; text?: string };
+    const body = request.body as {
+      repo?: string;
+      path?: string;
+      session_id?: string;
+      role?: string;
+      text?: string;
+    };
     const cfg = loadConfig();
     const repoName = body.repo || cfg.active_repo?.name || 'local';
     const sessionId = body.session_id || `${Date.now()}`;
-    aiService.appendChatEvent(repoName, body.path || 'index.md', sessionId, body.role || 'user', body.text || '');
+    aiService.appendChatEvent(
+      repoName,
+      body.path || 'index.md',
+      sessionId,
+      body.role || 'user',
+      body.text || ''
+    );
     return reply.send({ success: true, session_id: sessionId });
   });
 
@@ -756,7 +871,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
   fastify.get('/api/chat/memory/export', async (request, reply) => {
     const query = request.query as { repo?: string; scope?: 'repo' | 'all' };
     const cfg = loadConfig();
-    const repoFilter = query.scope === 'all' ? 'all' : (query.repo || cfg.active_repo?.name || 'local');
+    const repoFilter =
+      query.scope === 'all' ? 'all' : query.repo || cfg.active_repo?.name || 'local';
     const { buffer, filename } = sessionStoreService.exportDatabase(repoFilter);
     return reply
       .header('Content-Type', 'application/x-sqlite3')
@@ -764,28 +880,34 @@ export async function aiRoutes(fastify: FastifyInstance) {
       .send(buffer);
   });
 
-  fastify.post('/api/chat/memory/import', { bodyLimit: 100 * 1024 * 1024 }, async (request, reply) => {
-    const query = request.query as { repo?: string; strategy?: ImportConflictStrategy };
-    const cfg = loadConfig();
-    const targetRepo = query.repo || cfg.active_repo?.name || 'keep_original';
-    const strategy: ImportConflictStrategy =
-      query.strategy === 'keep_local' || query.strategy === 'overwrite' ? query.strategy : 'merge';
+  fastify.post(
+    '/api/chat/memory/import',
+    { bodyLimit: 100 * 1024 * 1024 },
+    async (request, reply) => {
+      const query = request.query as { repo?: string; strategy?: ImportConflictStrategy };
+      const cfg = loadConfig();
+      const targetRepo = query.repo || cfg.active_repo?.name || 'keep_original';
+      const strategy: ImportConflictStrategy =
+        query.strategy === 'keep_local' || query.strategy === 'overwrite'
+          ? query.strategy
+          : 'merge';
 
-    const buffer = request.body;
-    if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-      return reply.status(400).send({ error: 'Arquivo .sqlite não enviado ou vazio.' });
-    }
+      const buffer = request.body;
+      if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+        return reply.status(400).send({ error: 'Arquivo .sqlite não enviado ou vazio.' });
+      }
 
-    try {
-      const summary = sessionStoreService.importDatabase(buffer, {
-        targetRepo,
-        conflictStrategy: strategy,
-      });
-      return reply.send(summary);
-    } catch (err: unknown) {
-      return reply.status(400).send({
-        error: err instanceof Error ? err.message : 'Falha ao importar banco SQLite.',
-      });
+      try {
+        const summary = sessionStoreService.importDatabase(buffer, {
+          targetRepo,
+          conflictStrategy: strategy,
+        });
+        return reply.send(summary);
+      } catch (err: unknown) {
+        return reply.status(400).send({
+          error: err instanceof Error ? err.message : 'Falha ao importar banco SQLite.',
+        });
+      }
     }
-  });
+  );
 }

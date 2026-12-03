@@ -1,1 +1,1 @@
-export { GovernanceMembersSubView, default } from "./governance-members";
+export { GovernanceMembersSubView, default } from './governance-members';

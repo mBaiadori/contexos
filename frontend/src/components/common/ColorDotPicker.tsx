@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import ReactDOM from "react-dom";
-import { Check } from "lucide-react";
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import ReactDOM from 'react-dom';
+import { Check } from 'lucide-react';
 
 // 32 Cores Harmonizadas (8 Matizes x 4 Variações Verticais com o Centro na cor Base 500)
 // Linha 0 (Topo): Tom Suave / Claro (250/300)
@@ -8,17 +8,17 @@ import { Check } from "lucide-react";
 // Linha 2 (Médio): Tom Vigoroso / Contraste (600)
 // Linha 3 (Base): Tom Profundo / Escuro (800)
 export const RAINBOW_28_HUES = [
-  { name: "Vermelho", colors: ["#fca5a5", "#ef4444", "#dc2626", "#991b1b"] },
-  { name: "Laranja", colors: ["#fed7aa", "#f97316", "#ea580c", "#9a3412"] },
+  { name: 'Vermelho', colors: ['#fca5a5', '#ef4444', '#dc2626', '#991b1b'] },
+  { name: 'Laranja', colors: ['#fed7aa', '#f97316', '#ea580c', '#9a3412'] },
   {
-    name: "Âmbar/Amarelo",
-    colors: ["#fef08a", "#eab308", "#ca8a04", "#854d0e"],
+    name: 'Âmbar/Amarelo',
+    colors: ['#fef08a', '#eab308', '#ca8a04', '#854d0e'],
   },
-  { name: "Verde", colors: ["#86efac", "#22c55e", "#16a34a", "#166534"] },
-  { name: "Ciano", colors: ["#67e8f9", "#06b6d4", "#0891b2", "#155e75"] },
-  { name: "Azul", colors: ["#93c5fd", "#3b82f6", "#2563eb", "#1e40af"] },
-  { name: "Roxo", colors: ["#d8b4fe", "#a855f7", "#9333ea", "#6b21a8"] },
-  { name: "Rosa", colors: ["#f472b6", "#ec4899", "#db2777", "#9d174d"] },
+  { name: 'Verde', colors: ['#86efac', '#22c55e', '#16a34a', '#166534'] },
+  { name: 'Ciano', colors: ['#67e8f9', '#06b6d4', '#0891b2', '#155e75'] },
+  { name: 'Azul', colors: ['#93c5fd', '#3b82f6', '#2563eb', '#1e40af'] },
+  { name: 'Roxo', colors: ['#d8b4fe', '#a855f7', '#9333ea', '#6b21a8'] },
+  { name: 'Rosa', colors: ['#f472b6', '#ec4899', '#db2777', '#9d174d'] },
 ];
 
 export interface ColorDotPickerProps {
@@ -28,14 +28,14 @@ export interface ColorDotPickerProps {
 }
 
 function isLightColor(hex: string): boolean {
-  const clean = hex.replace("#", "");
+  const clean = hex.replace('#', '');
   if (clean.length !== 6 && clean.length !== 3) return false;
   const full =
     clean.length === 3
       ? clean
-          .split("")
+          .split('')
           .map((c) => c + c)
-          .join("")
+          .join('')
       : clean;
   const r = parseInt(full.substring(0, 2), 16) || 0;
   const g = parseInt(full.substring(2, 4), 16) || 0;
@@ -46,7 +46,7 @@ function isLightColor(hex: string): boolean {
 
 function formatHex(val: string): string {
   let h = val.trim();
-  if (!h.startsWith("#")) h = "#" + h;
+  if (!h.startsWith('#')) h = '#' + h;
   return h;
 }
 
@@ -54,11 +54,7 @@ function isValidHex(val: string): boolean {
   return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(formatHex(val));
 }
 
-export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
-  color,
-  onChange,
-  size = 14,
-}) => {
+export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({ color, onChange, size = 14 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [customHex, setCustomHex] = useState(color);
   const [position, setPosition] = useState<{
@@ -83,12 +79,9 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
     const spaceAbove = rect.top;
 
     // Se o espaço abaixo for insuficiente para o popover e houver mais espaço acima, abre para cima
-    const isDropup =
-      spaceBelow < popoverHeight + margin + 12 && spaceAbove > spaceBelow;
+    const isDropup = spaceBelow < popoverHeight + margin + 12 && spaceAbove > spaceBelow;
 
-    let top = isDropup
-      ? rect.top - margin - popoverHeight
-      : rect.bottom + margin;
+    let top = isDropup ? rect.top - margin - popoverHeight : rect.bottom + margin;
 
     // Limites de segurança verticais da janela
     if (top < 12) top = 12;
@@ -100,10 +93,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
     let left = rect.left;
     // Se estourar a borda direita da viewport, alinha para dentro
     if (left + popoverWidth > viewportWidth - 16) {
-      left = Math.max(
-        16,
-        Math.min(rect.right - popoverWidth, viewportWidth - popoverWidth - 16),
-      );
+      left = Math.max(16, Math.min(rect.right - popoverWidth, viewportWidth - popoverWidth - 16));
     }
     if (left < 16) {
       left = 16;
@@ -144,7 +134,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         setIsOpen(false);
       }
     };
@@ -153,16 +143,16 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
       updatePosition();
     };
 
-    document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("scroll", handleScrollOrResize, true);
-    window.addEventListener("resize", handleScrollOrResize);
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
 
     return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("scroll", handleScrollOrResize, true);
-      window.removeEventListener("resize", handleScrollOrResize);
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
     };
   }, [isOpen, updatePosition]);
 
@@ -173,9 +163,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
         type="button"
         onClick={handleToggle}
         title={`Cor: ${color}. Clique para escolher.`}
-        className={`ui-color-dot-btn ${
-          isOpen ? "ui-color-dot-btn--active" : ""
-        }`}
+        className={`ui-color-dot-btn ${isOpen ? 'ui-color-dot-btn--active' : ''}`}
         style={{
           width: size,
           height: size,
@@ -185,7 +173,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
       />
 
       {isOpen &&
-        typeof document !== "undefined" &&
+        typeof document !== 'undefined' &&
         ReactDOM.createPortal(
           <div
             ref={popoverRef}
@@ -204,9 +192,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
                 <span
                   className="ui-color-picker-preview"
                   style={{
-                    backgroundColor: isValidHex(customHex)
-                      ? formatHex(customHex)
-                      : color,
+                    backgroundColor: isValidHex(customHex) ? formatHex(customHex) : color,
                   }}
                   title="Pré-visualização da cor"
                 />
@@ -218,7 +204,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
                   placeholder="#HEX"
                   onChange={(e) => setCustomHex(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+                    if (e.key === 'Enter') {
                       e.preventDefault();
                       handleApplyCustomHex();
                     }
@@ -240,12 +226,12 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
             {/* Label de seção da paleta */}
             <div
               style={{
-                fontSize: "9.5px",
+                fontSize: '9.5px',
                 fontWeight: 700,
-                color: "var(--color-outline, #64748b)",
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                padding: "0 2px",
+                color: 'var(--color-outline, #64748b)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                padding: '0 2px',
               }}
             >
               Paleta Harmonizada
@@ -256,8 +242,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
               {RAINBOW_28_HUES.map((hueGroup) => (
                 <div key={hueGroup.name} className="ui-stack ui-stack--xs">
                   {hueGroup.colors.map((hex) => {
-                    const isSelected =
-                      color.toLowerCase() === hex.toLowerCase();
+                    const isSelected = color.toLowerCase() === hex.toLowerCase();
                     return (
                       <button
                         key={hex}
@@ -268,7 +253,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
                         }}
                         title={`${hueGroup.name}: ${hex}`}
                         className={`ui-color-swatch-btn ${
-                          isSelected ? "ui-color-swatch-btn--selected" : ""
+                          isSelected ? 'ui-color-swatch-btn--selected' : ''
                         }`}
                         style={{ backgroundColor: hex }}
                         aria-label={`${hueGroup.name} ${hex}`}
@@ -277,7 +262,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
                           <Check
                             size={10}
                             style={{
-                              color: isLightColor(hex) ? "#0f172a" : "#ffffff",
+                              color: isLightColor(hex) ? '#0f172a' : '#ffffff',
                               strokeWidth: 3,
                             }}
                           />
@@ -289,7 +274,7 @@ export const ColorDotPicker: React.FC<ColorDotPickerProps> = ({
               ))}
             </div>
           </div>,
-          document.body,
+          document.body
         )}
     </div>
   );

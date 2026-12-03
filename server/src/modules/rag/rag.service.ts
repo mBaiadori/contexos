@@ -24,7 +24,7 @@ export class RagService {
     const now = Date.now();
 
     // Reutiliza cache em RAM se tiver menos de 15 segundos e não for forçado
-    if (!force && cached && (now - cached.lastIndexedAt < 15000)) {
+    if (!force && cached && now - cached.lastIndexedAt < 15000) {
       return cached;
     }
 
@@ -171,7 +171,9 @@ export class RagService {
 
     const lines: string[] = ['\n[REFERÊNCIAS RELEVANTES DO PROJETO (RAG)]'];
     for (const res of results) {
-      lines.push(`--- Documento: ${res.relativePath} (${res.sectionTitle}) [Relevância: ${res.relevancePercent}%] ---`);
+      lines.push(
+        `--- Documento: ${res.relativePath} (${res.sectionTitle}) [Relevância: ${res.relevancePercent}%] ---`
+      );
       lines.push(res.snippet);
       lines.push('');
     }

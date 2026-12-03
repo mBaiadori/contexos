@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from 'react';
 
 interface CopilotSkillsBarProps {
   templateSkills: string[];
@@ -30,8 +30,8 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
         setIsDropdownOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const getSkillTitle = (id: string) => {
@@ -43,28 +43,28 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
     <div
       ref={dropdownRef}
       style={{
-        position: "relative",
-        display: "flex",
-        alignItems: "center",
-        gap: "5px",
-        flexWrap: "wrap",
+        position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '5px',
+        flexWrap: 'wrap',
       }}
     >
       <div
         style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "3px",
-          fontSize: "10.5px",
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '3px',
+          fontSize: '10.5px',
           fontWeight: 600,
-          color: "var(--color-on-surface-variant, #475569)",
+          color: 'var(--color-on-surface-variant, #475569)',
         }}
       >
         <span
           className="material-symbols-outlined"
           style={{
-            fontSize: "14px",
-            color: "var(--color-primary, #2563eb)",
+            fontSize: '14px',
+            color: 'var(--color-primary, #2563eb)',
           }}
         >
           auto_awesome
@@ -82,26 +82,24 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
             type="button"
             onClick={() => onToggleSkill(skillId)}
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "2px 8px",
-              borderRadius: "12px",
-              border: "1px solid",
-              fontSize: "10.5px",
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '2px 8px',
+              borderRadius: '12px',
+              border: '1px solid',
+              fontSize: '10.5px',
               fontWeight: 600,
-              cursor: "pointer",
+              cursor: 'pointer',
               background: isSkillActive
-                ? "var(--color-primary-container, #eff6ff)"
-                : "var(--color-surface-container, #f1f5f9)",
-              color: isSkillActive
-                ? "var(--color-primary, #1d4ed8)"
-                : "var(--text-muted, #64748b)",
+                ? 'var(--color-primary-container, #eff6ff)'
+                : 'var(--color-surface-container, #f1f5f9)',
+              color: isSkillActive ? 'var(--color-primary, #1d4ed8)' : 'var(--text-muted, #64748b)',
               borderColor: isSkillActive
-                ? "var(--color-primary, #3b82f6)"
-                : "var(--color-outline-variant, #cbd5e1)",
-              transition: "all 0.15s ease",
-              maxWidth: "150px",
+                ? 'var(--color-primary, #3b82f6)'
+                : 'var(--color-outline-variant, #cbd5e1)',
+              transition: 'all 0.15s ease',
+              maxWidth: '150px',
             }}
             title={
               isSkillActive
@@ -112,18 +110,18 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
             <span
               className="material-symbols-outlined"
               style={{
-                fontSize: "13px",
-                color: isSkillActive ? "#10b981" : "#94a3b8",
+                fontSize: '13px',
+                color: isSkillActive ? '#10b981' : '#94a3b8',
                 flexShrink: 0,
               }}
             >
-              {isSkillActive ? "check_circle" : "radio_button_unchecked"}
+              {isSkillActive ? 'check_circle' : 'radio_button_unchecked'}
             </span>
             <span
               style={{
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               {skillName}
@@ -139,24 +137,24 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
           <div
             key={`extra-skill-${skillId}`}
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: "12px",
-              background: "var(--color-primary-container, #d2e3fc)",
-              border: "1px solid var(--color-primary, #1a73e8)",
-              overflow: "hidden",
+              display: 'inline-flex',
+              alignItems: 'center',
+              borderRadius: '12px',
+              background: 'var(--color-primary-container, #d2e3fc)',
+              border: '1px solid var(--color-primary, #1a73e8)',
+              overflow: 'hidden',
             }}
           >
             <span
               style={{
-                padding: "2px 6px 2px 8px",
-                fontSize: "10.5px",
+                padding: '2px 6px 2px 8px',
+                fontSize: '10.5px',
                 fontWeight: 600,
-                color: "var(--color-on-primary-container, #041e49)",
-                maxWidth: "120px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                color: 'var(--color-on-primary-container, #041e49)',
+                maxWidth: '120px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
               title={`Skill extra ativa: ${skillName}`}
             >
@@ -170,28 +168,21 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
               }}
               title={`Remover skill ${skillName}`}
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "2px 5px",
-                border: "none",
-                borderLeft: "1px solid rgba(26,115,232,0.3)",
-                background: "rgba(255,255,255,0.4)",
-                color: "var(--color-on-primary-container, #041e49)",
-                cursor: "pointer",
-                height: "100%",
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '2px 5px',
+                border: 'none',
+                borderLeft: '1px solid rgba(26,115,232,0.3)',
+                background: 'rgba(255,255,255,0.4)',
+                color: 'var(--color-on-primary-container, #041e49)',
+                cursor: 'pointer',
+                height: '100%',
               }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = "rgba(239,68,68,0.15)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "rgba(255,255,255,0.4)")
-              }
+              onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.15)')}
+              onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.4)')}
             >
-              <span
-                className="material-symbols-outlined"
-                style={{ fontSize: "12px" }}
-              >
+              <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
                 close
               </span>
             </button>
@@ -204,25 +195,22 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
         type="button"
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "2px",
-          padding: "2px 7px",
-          borderRadius: "12px",
-          fontSize: "10.5px",
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '2px',
+          padding: '2px 7px',
+          borderRadius: '12px',
+          fontSize: '10.5px',
           fontWeight: 600,
-          cursor: "pointer",
-          background: "var(--color-surface-container, #f1f5f9)",
-          color: "var(--color-primary, #2563eb)",
-          border: "1px dashed var(--color-outline-variant, #cbd5e1)",
-          transition: "all 0.15s ease",
+          cursor: 'pointer',
+          background: 'var(--color-surface-container, #f1f5f9)',
+          color: 'var(--color-primary, #2563eb)',
+          border: '1px dashed var(--color-outline-variant, #cbd5e1)',
+          transition: 'all 0.15s ease',
         }}
         title="Adicionar ou alternar outras skills para a conversa no popover"
       >
-        <span
-          className="material-symbols-outlined"
-          style={{ fontSize: "13px" }}
-        >
+        <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
           add
         </span>
         <span>Skill</span>
@@ -232,53 +220,48 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
       {isDropdownOpen && (
         <div
           style={{
-            position: "absolute",
-            top: "calc(100% + 6px)",
+            position: 'absolute',
+            top: 'calc(100% + 6px)',
             right: 0,
             zIndex: 1100,
-            width: "290px",
-            background: "var(--color-surface, #ffffff)",
-            border: "1px solid var(--color-outline-variant, #cbd5e1)",
-            borderRadius: "10px",
-            boxShadow: "0 10px 28px rgba(0, 0, 0, 0.18)",
-            padding: "8px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-            maxHeight: "360px",
-            overflowY: "auto",
-            animation: "fadeIn 0.12s ease-out",
+            width: '290px',
+            background: 'var(--color-surface, #ffffff)',
+            border: '1px solid var(--color-outline-variant, #cbd5e1)',
+            borderRadius: '10px',
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.18)',
+            padding: '8px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
+            maxHeight: '360px',
+            overflowY: 'auto',
+            animation: 'fadeIn 0.12s ease-out',
           }}
         >
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "3px 6px 6px 6px",
-              borderBottom: "1px solid #f1f5f9",
-              fontSize: "11px",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '3px 6px 6px 6px',
+              borderBottom: '1px solid #f1f5f9',
+              fontSize: '11px',
               fontWeight: 600,
-              color: "#334155",
+              color: '#334155',
             }}
           >
             <span>Skills de Contexto / Chat</span>
             <span
               style={{
-                fontSize: "9.5px",
-                padding: "1px 5px",
-                borderRadius: "4px",
-                background:
-                  activeSkillIds.length > 0
-                    ? "rgba(16,185,129,0.12)"
-                    : "#f1f5f9",
-                color: activeSkillIds.length > 0 ? "#059669" : "#64748b",
+                fontSize: '9.5px',
+                padding: '1px 5px',
+                borderRadius: '4px',
+                background: activeSkillIds.length > 0 ? 'rgba(16,185,129,0.12)' : '#f1f5f9',
+                color: activeSkillIds.length > 0 ? '#059669' : '#64748b',
                 fontWeight: 700,
               }}
             >
-              {activeSkillIds.length > 0
-                ? `${activeSkillIds.length} ATIVA(S)`
-                : "DESATIVADAS"}
+              {activeSkillIds.length > 0 ? `${activeSkillIds.length} ATIVA(S)` : 'DESATIVADAS'}
             </span>
           </div>
 
@@ -288,36 +271,34 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
               type="button"
               onClick={onClearAllSkills}
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "5px 8px",
-                borderRadius: "6px",
-                border: "1px solid #fca5a5",
-                background: "#fef2f2",
-                color: "#dc2626",
-                cursor: "pointer",
-                fontSize: "11px",
-                textAlign: "left",
-                transition: "background 0.12s ease",
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '5px 8px',
+                borderRadius: '6px',
+                border: '1px solid #fca5a5',
+                background: '#fef2f2',
+                color: '#dc2626',
+                cursor: 'pointer',
+                fontSize: '11px',
+                textAlign: 'left',
+                transition: 'background 0.12s ease',
               }}
             >
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
                 }}
               >
                 <span
                   className="material-symbols-outlined"
-                  style={{ fontSize: "14px", color: "#dc2626" }}
+                  style={{ fontSize: '14px', color: '#dc2626' }}
                 >
                   block
                 </span>
-                <span style={{ fontWeight: 600 }}>
-                  Desativar Todas as Skills
-                </span>
+                <span style={{ fontWeight: 600 }}>Desativar Todas as Skills</span>
               </div>
             </button>
           )}
@@ -327,11 +308,11 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
             <>
               <div
                 style={{
-                  fontSize: "10px",
+                  fontSize: '10px',
                   fontWeight: 700,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  padding: "4px 6px 2px",
+                  color: '#94a3b8',
+                  textTransform: 'uppercase',
+                  padding: '4px 6px 2px',
                 }}
               >
                 Skills do Template
@@ -345,53 +326,51 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
                     type="button"
                     onClick={() => onToggleSkill(skillId)}
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "5px 8px",
-                      borderRadius: "6px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '5px 8px',
+                      borderRadius: '6px',
                       border: isSelected
-                        ? "1px solid var(--color-primary, #2563eb)"
-                        : "1px solid transparent",
+                        ? '1px solid var(--color-primary, #2563eb)'
+                        : '1px solid transparent',
                       background: isSelected
-                        ? "var(--color-primary-container, #eff6ff)"
-                        : "transparent",
+                        ? 'var(--color-primary-container, #eff6ff)'
+                        : 'transparent',
                       color: isSelected
-                        ? "var(--color-primary, #1d4ed8)"
-                        : "var(--color-on-surface, #1e293b)",
-                      cursor: "pointer",
-                      fontSize: "11px",
-                      textAlign: "left",
-                      transition: "background 0.12s ease",
+                        ? 'var(--color-primary, #1d4ed8)'
+                        : 'var(--color-on-surface, #1e293b)',
+                      cursor: 'pointer',
+                      fontSize: '11px',
+                      textAlign: 'left',
+                      transition: 'background 0.12s ease',
                     }}
                   >
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        overflow: "hidden",
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        overflow: 'hidden',
                       }}
                     >
                       <span
                         className="material-symbols-outlined"
                         style={{
-                          fontSize: "14px",
+                          fontSize: '14px',
                           color: isSelected
-                            ? "var(--color-primary, #2563eb)"
-                            : "var(--text-muted, #94a3b8)",
+                            ? 'var(--color-primary, #2563eb)'
+                            : 'var(--text-muted, #94a3b8)',
                         }}
                       >
-                        {isSelected
-                          ? "check_circle"
-                          : "radio_button_unchecked"}
+                        {isSelected ? 'check_circle' : 'radio_button_unchecked'}
                       </span>
                       <span
                         style={{
                           fontWeight: isSelected ? 600 : 400,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                         }}
                       >
                         {skillName}
@@ -406,13 +385,13 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
           {/* Section: Extra / Available Skills */}
           <div
             style={{
-              fontSize: "10px",
+              fontSize: '10px',
               fontWeight: 700,
-              color: "#94a3b8",
-              textTransform: "uppercase",
-              padding: "4px 6px 2px",
-              borderTop: "1px solid #f1f5f9",
-              marginTop: "2px",
+              color: '#94a3b8',
+              textTransform: 'uppercase',
+              padding: '4px 6px 2px',
+              borderTop: '1px solid #f1f5f9',
+              marginTop: '2px',
             }}
           >
             Todas as Skills
@@ -428,53 +407,51 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
                   type="button"
                   onClick={() => onToggleSkill(skill.id)}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "5px 8px",
-                    borderRadius: "6px",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '5px 8px',
+                    borderRadius: '6px',
                     border: isSelected
-                      ? "1px solid var(--color-primary, #2563eb)"
-                      : "1px solid transparent",
+                      ? '1px solid var(--color-primary, #2563eb)'
+                      : '1px solid transparent',
                     background: isSelected
-                      ? "var(--color-primary-container, #eff6ff)"
-                      : "transparent",
+                      ? 'var(--color-primary-container, #eff6ff)'
+                      : 'transparent',
                     color: isSelected
-                      ? "var(--color-primary, #1d4ed8)"
-                      : "var(--color-on-surface, #1e293b)",
-                    cursor: "pointer",
-                    fontSize: "11px",
-                    textAlign: "left",
-                    transition: "background 0.12s ease",
+                      ? 'var(--color-primary, #1d4ed8)'
+                      : 'var(--color-on-surface, #1e293b)',
+                    cursor: 'pointer',
+                    fontSize: '11px',
+                    textAlign: 'left',
+                    transition: 'background 0.12s ease',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      overflow: "hidden",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      overflow: 'hidden',
                     }}
                   >
                     <span
                       className="material-symbols-outlined"
                       style={{
-                        fontSize: "14px",
+                        fontSize: '14px',
                         color: isSelected
-                          ? "var(--color-primary, #2563eb)"
-                          : "var(--text-muted, #94a3b8)",
+                          ? 'var(--color-primary, #2563eb)'
+                          : 'var(--text-muted, #94a3b8)',
                       }}
                     >
-                      {isSelected
-                        ? "check_circle"
-                        : "radio_button_unchecked"}
+                      {isSelected ? 'check_circle' : 'radio_button_unchecked'}
                     </span>
                     <span
                       style={{
                         fontWeight: isSelected ? 600 : 400,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {skill.title || skill.name || skill.id}
@@ -486,9 +463,9 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
 
           <div
             style={{
-              borderTop: "1px solid #f1f5f9",
-              paddingTop: "6px",
-              marginTop: "4px",
+              borderTop: '1px solid #f1f5f9',
+              paddingTop: '6px',
+              marginTop: '4px',
             }}
           >
             <button
@@ -498,25 +475,22 @@ export const CopilotSkillsBar: React.FC<CopilotSkillsBarProps> = ({
                 onOpenSkillsHub();
               }}
               style={{
-                width: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "4px",
-                padding: "5px",
-                borderRadius: "5px",
-                border: "none",
-                background: "var(--color-surface-container, #f8fafc)",
-                color: "var(--color-primary, #2563eb)",
-                fontSize: "10.5px",
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                padding: '5px',
+                borderRadius: '5px',
+                border: 'none',
+                background: 'var(--color-surface-container, #f8fafc)',
+                color: 'var(--color-primary, #2563eb)',
+                fontSize: '10.5px',
                 fontWeight: 600,
-                cursor: "pointer",
+                cursor: 'pointer',
               }}
             >
-              <span
-                className="material-symbols-outlined"
-                style={{ fontSize: "13px" }}
-              >
+              <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
                 hub
               </span>
               Abrir Skills Hub Completo

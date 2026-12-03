@@ -61,42 +61,42 @@ export function useEditorGitWatcher({
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Perform background sync to workspace and refresh git
-  const doSync = useCallback(async (targetPath: string, targetContent: string): Promise<boolean> => {
-    if (!targetPath) return false;
-    setIsSyncing(true);
-    setSyncError(null);
-    try {
-      const res = await API.saveWorkspaceFile({
-        path: targetPath,
-        content: targetContent,
-      });
+  const doSync = useCallback(
+    async (targetPath: string, targetContent: string): Promise<boolean> => {
+      if (!targetPath) return false;
+      setIsSyncing(true);
+      setSyncError(null);
+      try {
+        const res = await API.saveWorkspaceFile({
+          path: targetPath,
+          content: targetContent,
+        });
 
-      if (res.ok) {
-        setLastSyncedAt(new Date());
-        // Trigger background git and pending changes refresh asynchronously
-        Promise.all([
-          refreshPendingChanges(),
-          refreshGitStatus()
-        ]).catch(err =>
-          console.warn('[useEditorGitWatcher] Erro ao atualizar status Git:', err)
-        );
-        if (onAutoSaved) {
-          onAutoSaved();
+        if (res.ok) {
+          setLastSyncedAt(new Date());
+          // Trigger background git and pending changes refresh asynchronously
+          Promise.all([refreshPendingChanges(), refreshGitStatus()]).catch((err) =>
+            console.warn('[useEditorGitWatcher] Erro ao atualizar status Git:', err)
+          );
+          if (onAutoSaved) {
+            onAutoSaved();
+          }
+          return true;
+        } else {
+          const errMsg = res.data?.error || 'Erro ao sincronizar com workspace';
+          setSyncError(errMsg);
+          return false;
         }
-        return true;
-      } else {
-        const errMsg = res.data?.error || 'Erro ao sincronizar com workspace';
-        setSyncError(errMsg);
+      } catch (err: unknown) {
+        console.error('[useEditorGitWatcher] Falha ao sincronizar documento:', err);
+        setSyncError(err instanceof Error ? err.message : 'Erro inesperado');
         return false;
+      } finally {
+        setIsSyncing(false);
       }
-    } catch (err: unknown) {
-      console.error('[useEditorGitWatcher] Falha ao sincronizar documento:', err);
-      setSyncError(err instanceof Error ? err.message : 'Erro inesperado');
-      return false;
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [refreshPendingChanges, refreshGitStatus, onAutoSaved]);
+    },
+    [refreshPendingChanges, refreshGitStatus, onAutoSaved]
+  );
 
   // Immediate flush of any pending debounced change
   const flushSync = useCallback(async (): Promise<boolean> => {

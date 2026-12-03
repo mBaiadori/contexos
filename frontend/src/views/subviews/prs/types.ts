@@ -1,10 +1,10 @@
-import type { PR } from "../../../types";
+import type { PR } from '../../../types';
 
 export interface PRsSubViewProps {
   onOpenDiffModal?: () => void;
 }
 
-export type PRStatusFilter = "all" | "open" | "merged" | "closed";
+export type PRStatusFilter = 'all' | 'open' | 'merged' | 'closed';
 
 export interface MergeabilityInfo {
   mergeable: boolean;
@@ -23,13 +23,13 @@ export interface PRFileDiffData {
 
 export interface ActionLoadingState {
   id: number | string;
-  action: "merge" | "reject" | "rollback";
+  action: 'merge' | 'reject' | 'rollback';
 }
 
 export interface ActionFeedbackState {
   id: number | string;
   message: string;
-  type: "success" | "error";
+  type: 'success' | 'error';
 }
 
 export interface ActiveConflictPR {

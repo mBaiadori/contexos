@@ -1,26 +1,9 @@
-import React from "react";
-import {
-  FileText,
-  Lock,
-  SlidersHorizontal,
-  Sparkles,
-  Tag,
-  Type,
-  X,
-} from "lucide-react";
-import {
-  SelectDropdown,
-  type SelectOption,
-} from "../../../../components/common/SelectDropdown";
-import {
-  Badge,
-  Chip,
-  FormField,
-  IconButton,
-  Input,
-} from "../../../../components/ui";
-import type { SkillItem } from "../../../../types";
-import type { BadgePreset } from "../types";
+import React from 'react';
+import { FileText, Lock, SlidersHorizontal, Sparkles, Tag, Type, X } from 'lucide-react';
+import { SelectDropdown, type SelectOption } from '../../../../components/common/SelectDropdown';
+import { Badge, Chip, FormField, IconButton, Input } from '../../../../components/ui';
+import type { SkillItem } from '../../../../types';
+import type { BadgePreset } from '../types';
 
 interface TemplatePropertiesPanelProps {
   onClose: () => void;
@@ -81,46 +64,43 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
     <div
       id="template-properties-panel"
       style={{
-        background: "var(--color-surface-container)",
-        borderBottom: "1px solid var(--color-outline-variant)",
-        padding: "16px 24px 20px 24px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "14px",
+        background: 'var(--color-surface-container)',
+        borderBottom: '1px solid var(--color-outline-variant)',
+        padding: '16px 24px 20px 24px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
         flexShrink: 0,
-        boxShadow: "0 4px 18px rgba(0, 0, 0, 0.08)",
+        boxShadow: '0 4px 18px rgba(0, 0, 0, 0.08)',
       }}
     >
       {/* Header do Painel */}
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          borderBottom: "1px solid var(--color-outline-variant)",
-          paddingBottom: "10px",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid var(--color-outline-variant)',
+          paddingBottom: '10px',
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <SlidersHorizontal
-            size={16}
-            style={{ color: "var(--color-primary)" }}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <SlidersHorizontal size={16} style={{ color: 'var(--color-primary)' }} />
           <div>
             <span
               style={{
-                fontSize: "13.5px",
+                fontSize: '13.5px',
                 fontWeight: 700,
-                color: "var(--color-on-surface)",
+                color: 'var(--color-on-surface)',
               }}
             >
               Propriedades do Template
             </span>
             <span
               style={{
-                fontSize: "12px",
-                color: "var(--color-on-surface-variant)",
-                marginLeft: "8px",
+                fontSize: '12px',
+                color: 'var(--color-on-surface-variant)',
+                marginLeft: '8px',
               }}
             >
               Identificação, metadados de catálogo e skills recomendadas
@@ -140,36 +120,28 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
       {/* Linha 1: Título, Slug, Categoria e Badge */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1.2fr 1fr 1.1fr 0.9fr",
-          gap: "14px",
-          alignItems: "flex-start",
+          display: 'grid',
+          gridTemplateColumns: '1.2fr 1fr 1.1fr 0.9fr',
+          gap: '14px',
+          alignItems: 'flex-start',
         }}
       >
         {/* Título */}
-        <FormField
-          label="Título do Template"
-          required
-          helperText="Nome de exibição principal"
-        >
+        <FormField label="Título do Template" required helperText="Nome de exibição principal">
           <Input
             id="tpl-prop-title"
             placeholder="ex: Especificação de Microsserviço"
             value={tplTitle}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => onTitleChange(e.target.value)}
-            startIcon={
-              <Type size={14} style={{ color: "var(--color-outline)" }} />
-            }
+            startIcon={<Type size={14} style={{ color: 'var(--color-outline)' }} />}
           />
         </FormField>
 
         {/* Slug / Arquivo */}
         <FormField
-          label={`Slug / Arquivo ${!isEditMode ? "*" : ""}`}
+          label={`Slug / Arquivo ${!isEditMode ? '*' : ''}`}
           helperText={
-            isEditMode
-              ? "Identificador fixo após criação"
-              : `templates/${tplId || "slug"}.md`
+            isEditMode ? 'Identificador fixo após criação' : `templates/${tplId || 'slug'}.md`
           }
         >
           <Input
@@ -178,18 +150,18 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
             value={tplId}
             disabled={isEditMode}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setTplId(e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ""))
+              setTplId(e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ''))
             }
             startIcon={
               isEditMode ? (
-                <Lock size={13} style={{ color: "var(--color-outline)" }} />
+                <Lock size={13} style={{ color: 'var(--color-outline)' }} />
               ) : (
-                <FileText size={13} style={{ color: "var(--color-outline)" }} />
+                <FileText size={13} style={{ color: 'var(--color-outline)' }} />
               )
             }
             style={{
-              fontFamily: "var(--font-mono, monospace)",
-              fontSize: "12.5px",
+              fontFamily: 'var(--font-mono, monospace)',
+              fontSize: '12.5px',
             }}
           />
         </FormField>
@@ -213,15 +185,12 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
         </FormField>
 
         {/* Badge com Presets */}
-        <FormField
-          label="Badge / Tipo"
-          helperText="Etiqueta curta de classificação"
-        >
+        <FormField label="Badge / Tipo" helperText="Etiqueta curta de classificação">
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "6px",
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
             }}
           >
             <Input
@@ -235,9 +204,9 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
                 updateActiveEditingTemplate({ badge: val });
               }}
               style={{
-                textTransform: "uppercase",
+                textTransform: 'uppercase',
                 fontWeight: 600,
-                letterSpacing: "0.5px",
+                letterSpacing: '0.5px',
               }}
               rightIcon={
                 tplBadge ? (
@@ -261,9 +230,9 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
             />
             <div
               style={{
-                display: "flex",
-                gap: "4px",
-                flexWrap: "wrap",
+                display: 'flex',
+                gap: '4px',
+                flexWrap: 'wrap',
               }}
             >
               {badgePresets.map((preset) => {
@@ -292,10 +261,10 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
       {/* Linha 2: Descrição e Tags de Busca */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1.4fr 1.2fr",
-          gap: "14px",
-          alignItems: "flex-start",
+          display: 'grid',
+          gridTemplateColumns: '1.4fr 1.2fr',
+          gap: '14px',
+          alignItems: 'flex-start',
         }}
       >
         {/* Descrição */}
@@ -323,16 +292,16 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
         >
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "6px",
-              padding: "6px 10px",
-              background: "var(--color-surface-container-high)",
-              border: "1px solid var(--color-outline-variant)",
-              borderRadius: "var(--radius-md, 6px)",
-              minHeight: "38px",
-              boxSizing: "border-box",
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 10px',
+              background: 'var(--color-surface-container-high)',
+              border: '1px solid var(--color-outline-variant)',
+              borderRadius: 'var(--radius-md, 6px)',
+              minHeight: '38px',
+              boxSizing: 'border-box',
             }}
           >
             {tplTags.map((tag) => (
@@ -351,28 +320,22 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
               id="tpl-new-tag-input"
               type="text"
               placeholder={
-                tplTags.length === 0
-                  ? "Adicionar tag (ex: backend, rest)..."
-                  : "+ tag..."
+                tplTags.length === 0 ? 'Adicionar tag (ex: backend, rest)...' : '+ tag...'
               }
               value={tagInputValue}
               onChange={(e) => {
                 const val = e.target.value;
-                if (val.includes(",")) {
-                  val.split(",").forEach((part) => onAddTag(part));
+                if (val.includes(',')) {
+                  val.split(',').forEach((part) => onAddTag(part));
                 } else {
                   setTagInputValue(val);
                 }
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === ",") {
+                if (e.key === 'Enter' || e.key === ',') {
                   e.preventDefault();
                   onAddTag(tagInputValue);
-                } else if (
-                  e.key === "Backspace" &&
-                  !tagInputValue &&
-                  tplTags.length > 0
-                ) {
+                } else if (e.key === 'Backspace' && !tagInputValue && tplTags.length > 0) {
                   onRemoveTag(tplTags[tplTags.length - 1]);
                 }
               }}
@@ -382,13 +345,13 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
                 }
               }}
               style={{
-                border: "none",
-                background: "transparent",
-                outline: "none",
-                fontSize: "12px",
-                color: "var(--color-on-surface)",
+                border: 'none',
+                background: 'transparent',
+                outline: 'none',
+                fontSize: '12px',
+                color: 'var(--color-on-surface)',
                 flex: 1,
-                minWidth: "110px",
+                minWidth: '110px',
               }}
             />
           </div>
@@ -398,55 +361,52 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
       {/* Linha 3: Skills com SelectDropdown e visualização de chips */}
       <div
         style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-          background: "var(--color-surface-container-low)",
-          padding: "12px 14px",
-          borderRadius: "var(--radius-md, 8px)",
-          border: "1px solid var(--color-outline-variant)",
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          background: 'var(--color-surface-container-low)',
+          padding: '12px 14px',
+          borderRadius: 'var(--radius-md, 8px)',
+          border: '1px solid var(--color-outline-variant)',
         }}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "8px",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px',
           }}
         >
           <div>
             <div
               style={{
-                fontSize: "12px",
+                fontSize: '12px',
                 fontWeight: 700,
-                color: "var(--color-on-surface)",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
+                color: 'var(--color-on-surface)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
               }}
             >
-              <Sparkles
-                size={13}
-                style={{ color: "var(--color-primary)" }}
-              />
+              <Sparkles size={13} style={{ color: 'var(--color-primary)' }} />
               Skills
             </div>
             <div
               style={{
-                fontSize: "11.5px",
-                color: "var(--color-on-surface-variant)",
-                marginTop: "2px",
+                fontSize: '11.5px',
+                color: 'var(--color-on-surface-variant)',
+                marginTop: '2px',
               }}
             >
-              Vincule diretrizes técnicas para o Copilot carregar
-              automaticamente durante a edição deste modelo.
+              Vincule diretrizes técnicas para o Copilot carregar automaticamente durante a edição
+              deste modelo.
             </div>
           </div>
 
           {/* Dropdown com busca para seleção de skills */}
-          <div style={{ minWidth: "280px", maxWidth: "420px", flex: 1 }}>
+          <div style={{ minWidth: '280px', maxWidth: '420px', flex: 1 }}>
             <SelectDropdown
               id="tpl-skill-picker"
               value=""
@@ -464,29 +424,28 @@ export const TemplatePropertiesPanel: React.FC<TemplatePropertiesPanelProps> = (
         {/* Lista de Skills Selecionadas */}
         <div
           style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "6px",
-            marginTop: "4px",
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '6px',
+            marginTop: '4px',
           }}
         >
           {tplSkills.length === 0 ? (
             <span
               style={{
-                fontSize: "11.5px",
-                color: "var(--color-outline)",
-                fontStyle: "italic",
-                padding: "4px 2px",
+                fontSize: '11.5px',
+                color: 'var(--color-outline)',
+                fontStyle: 'italic',
+                padding: '4px 2px',
               }}
             >
-              Nenhuma skill vinculada. Escolha uma skill acima para conectar
-              regras especializadas de IA.
+              Nenhuma skill vinculada. Escolha uma skill acima para conectar regras especializadas
+              de IA.
             </span>
           ) : (
             tplSkills.map((skillId) => {
               const skillInfo = availableSkills.find((s) => s.id === skillId);
-              const skillLabel =
-                skillInfo?.title || skillInfo?.name || skillId;
+              const skillLabel = skillInfo?.title || skillInfo?.name || skillId;
               return (
                 <Chip
                   key={skillId}

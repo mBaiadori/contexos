@@ -41,7 +41,10 @@ describe('Fase 0 (B1 & R1): Git Recursion Prevention, Dependency Strictness & Co
 
     const result = await getGitBranches(tmpRepoDir);
     assert.strictEqual(result.current, 'main');
-    assert.ok(gitCalls <= 3, `getGitBranches executou ${gitCalls} chamadas git (máximo permitido: 3)`);
+    assert.ok(
+      gitCalls <= 3,
+      `getGitBranches executou ${gitCalls} chamadas git (máximo permitido: 3)`
+    );
   });
 
   test('0.1.2: getDefaultBranch só pode chamar executeGit diretamente, NUNCA getGitBranches', async () => {

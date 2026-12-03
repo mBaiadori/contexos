@@ -5,6 +5,7 @@
 **Prioridade:** P2.  
 **Esforço:** Médio.  
 **Arquivos Principais:**
+
 - `server/src/modules/rag/rag.indexer.ts`
 - `server/src/modules/dictionary/dictionary.service.ts`
 - `server/src/modules/wiki/wiki.service.ts`
@@ -26,7 +27,9 @@
 ## Passos de Execução
 
 ### 4.1 RED — Teste de Gravação Concorrente na Cadeia de Auditoria
+
 Criar teste em `server/src/modules/audit/audit-concurrency.test.ts`:
+
 - Disparar 20 chamadas simultâneas com `Promise.all`:
   ```typescript
   await Promise.all(
@@ -48,7 +51,9 @@ Criar teste em `server/src/modules/audit/audit-concurrency.test.ts`:
 ---
 
 ### 4.2 Mutex Sequencial em `audit-chain.service.ts`
+
 Implementar fila encadeada de Promises para serializar escritas concorrentes no mesmo projeto:
+
 ```typescript
 // server/src/modules/audit/audit-chain.service.ts
 const writeQueues = new Map<string, Promise<unknown>>();
@@ -65,7 +70,10 @@ export async function recordAuditEvent(
   });
 
   // Atualiza a fila segurando o encadeamento
-  writeQueues.set(key, nextOperation.catch(() => {}));
+  writeQueues.set(
+    key,
+    nextOperation.catch(() => {})
+  );
   return nextOperation;
 }
 ```
@@ -73,6 +81,7 @@ export async function recordAuditEvent(
 ---
 
 ### 4.3 Migração para `writeJsonAtomic` e `writeTextAtomic`
+
 1. Em `server/src/modules/rag/rag.indexer.ts`:
    ```typescript
    import { writeJsonAtomic } from '../../utils/atomic-write.js';
@@ -90,13 +99,21 @@ export async function recordAuditEvent(
    - Gravar notas com `writeTextAtomic(fullPath, finalContent)`.
    - Adicionar chamada de auditoria e rascunho:
      ```typescript
-     recordChange(repoName, `.spec-memory/wiki/${cleanCat}/${cleanSlug}.md`, changeType, oldContent, finalContent);
+     recordChange(
+       repoName,
+       `.spec-memory/wiki/${cleanCat}/${cleanSlug}.md`,
+       changeType,
+       oldContent,
+       finalContent
+     );
      ```
 
 ---
 
 ### 4.4 Adição de Timeout em `executeGitCommandWithProgress`
+
 Em `server/src/utils/git-core.ts`:
+
 - Adicionar opção `timeoutMs?: number` (padrão: 60.000 ms).
 - Instanciar `setTimeout` que emite `child.kill('SIGTERM')` e resolve com erro de timeout descritivo caso a execução exceda o tempo limite.
 

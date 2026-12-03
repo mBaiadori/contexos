@@ -34,7 +34,10 @@ export class RateLimiter {
     return this.refillIntervalMs;
   }
 
-  public consume(key: string, cost = 1): { allowed: boolean; remaining: number; retryAfterSec?: number } {
+  public consume(
+    key: string,
+    cost = 1
+  ): { allowed: boolean; remaining: number; retryAfterSec?: number } {
     const now = Date.now();
     let bucket = this.buckets.get(key);
 

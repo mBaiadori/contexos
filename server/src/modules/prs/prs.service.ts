@@ -1,15 +1,15 @@
-import type { PRApprovalAudit } from "./prs-types.js";
-import { prsStorageService } from "./prs-storage.service.js";
-import type { PRRecord } from "./prs-types.js";
-import { prsQueryService } from "./prs-query.service.js";
-import { prsSummaryService } from "./prs-summary.service.js";
-import { prsLifecycleService } from "./prs-lifecycle.service.js";
+import type { PRApprovalAudit } from './prs-types.js';
+import { prsStorageService } from './prs-storage.service.js';
+import type { PRRecord } from './prs-types.js';
+import { prsQueryService } from './prs-query.service.js';
+import { prsSummaryService } from './prs-summary.service.js';
+import { prsLifecycleService } from './prs-lifecycle.service.js';
 
-export type { PRApprovalAudit } from "./prs-types.js";
-export { prsStorageService, PRsStorageService } from "./prs-storage.service.js";
-export { prsQueryService, PRsQueryService } from "./prs-query.service.js";
-export { prsSummaryService, PRsSummaryService } from "./prs-summary.service.js";
-export { prsLifecycleService, PRsLifecycleService } from "./prs-lifecycle.service.js";
+export type { PRApprovalAudit } from './prs-types.js';
+export { prsStorageService, PRsStorageService } from './prs-storage.service.js';
+export { prsQueryService, PRsQueryService } from './prs-query.service.js';
+export { prsSummaryService, PRsSummaryService } from './prs-summary.service.js';
+export { prsLifecycleService, PRsLifecycleService } from './prs-lifecycle.service.js';
 
 /**
  * PRsService Facade
@@ -30,7 +30,7 @@ export class PRsService {
 
   findPRAcrossRepos(
     prId: number | string,
-    preferredRepo?: string,
+    preferredRepo?: string
   ): { pr: PRRecord; repoName: string; prs: PRRecord[] } | null {
     return prsStorageService.findPRAcrossRepos(prId, preferredRepo);
   }
@@ -55,7 +55,7 @@ export class PRsService {
       limit?: number;
       status?: string;
       search?: string;
-    },
+    }
   ) {
     return prsQueryService.getPRs(targetRepoQuery, userLogin, paginationOptions);
   }
@@ -65,7 +65,7 @@ export class PRsService {
     filePath: string,
     commitHash?: string,
     prId?: string | number,
-    userLogin?: string,
+    userLogin?: string
   ) {
     return prsQueryService.getPRFileDiff(repoName, filePath, commitHash, prId, userLogin);
   }
@@ -74,7 +74,7 @@ export class PRsService {
     repoName: string,
     prId: number | string,
     filePath: string,
-    userLogin?: string,
+    userLogin?: string
   ) {
     return prsQueryService.getPRFileContent(repoName, prId, filePath, userLogin);
   }
@@ -87,17 +87,14 @@ export class PRsService {
     return prsSummaryService.generatePRSummary(repoNameQuery);
   }
 
-  async checkConflictingProposals(
-    repoNameParam?: string,
-    filesToCheck?: string[],
-  ) {
+  async checkConflictingProposals(repoNameParam?: string, filesToCheck?: string[]) {
     return prsSummaryService.checkConflictingProposals(repoNameParam, filesToCheck);
   }
 
   afterPRHeadChanged(
     repoName: string,
     pr: PRRecord,
-    ctx: { actor: string; file?: string; newHead?: string },
+    ctx: { actor: string; file?: string; newHead?: string }
   ): void {
     prsLifecycleService.afterPRHeadChanged(repoName, pr, ctx);
   }
@@ -120,8 +117,7 @@ export class PRsService {
   async approvePR(
     prId: number | string,
     payloadOrApprover?:
-      | string
-      | { approver?: string; role?: string; comment?: string; repo?: string },
+      string | { approver?: string; role?: string; comment?: string; repo?: string }
   ) {
     return prsLifecycleService.approvePR(prId, payloadOrApprover);
   }
@@ -137,7 +133,7 @@ export class PRsService {
       author?: string;
       repo?: string;
     },
-    userLogin?: string,
+    userLogin?: string
   ) {
     return prsLifecycleService.editPRFile(payload, userLogin);
   }
@@ -146,19 +142,11 @@ export class PRsService {
     return prsLifecycleService.mergePR(prId, repoNameParam);
   }
 
-  async rejectPR(
-    prId: number | string,
-    reason?: string,
-    repoNameParam?: string,
-  ) {
+  async rejectPR(prId: number | string, reason?: string, repoNameParam?: string) {
     return prsLifecycleService.rejectPR(prId, reason, repoNameParam);
   }
 
-  async rollbackRevision(payload: {
-    id?: string | number;
-    commit_hash?: string;
-    repo?: string;
-  }) {
+  async rollbackRevision(payload: { id?: string | number; commit_hash?: string; repo?: string }) {
     return prsLifecycleService.rollbackRevision(payload);
   }
 }

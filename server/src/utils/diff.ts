@@ -6,7 +6,11 @@ export interface DiffResult {
   diff_text: string;
 }
 
-export function computeDiff(oldContent: string = '', newContent: string = '', filePath: string = ''): DiffResult {
+export function computeDiff(
+  oldContent: string = '',
+  newContent: string = '',
+  filePath: string = ''
+): DiffResult {
   const oldLines = oldContent ? oldContent.split('\n') : [];
   const newLines = newContent ? newContent.split('\n') : [];
 

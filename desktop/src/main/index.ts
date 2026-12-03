@@ -49,7 +49,10 @@ function isPortFreeOnHost(port: number, host: string): Promise<boolean> {
  * Encontra uma porta TCP livre a partir de startPort
  * Suporta resiliência multiplataforma (macOS, Windows, Linux) checando 127.0.0.1 e 0.0.0.0 com exclusive: true
  */
-async function findAvailablePort(startPort: number = 4100, maxAttempts: number = 50): Promise<number> {
+async function findAvailablePort(
+  startPort: number = 4100,
+  maxAttempts: number = 50
+): Promise<number> {
   for (let i = 0; i < maxAttempts; i++) {
     const port = startPort + i;
 
@@ -110,7 +113,9 @@ async function startEmbeddedServer(): Promise<number> {
     ? path.resolve(__dirname, '../../../server/dist/server.prod.cjs')
     : path.join(process.resourcesPath, 'server/server.prod.cjs');
 
-  console.log(`[Desktop Main] Inicializando backend protegido na porta ${port}... (caminho: ${serverProdCjs})`);
+  console.log(
+    `[Desktop Main] Inicializando backend protegido na porta ${port}... (caminho: ${serverProdCjs})`
+  );
 
   let started = false;
 
@@ -157,7 +162,9 @@ async function startEmbeddedServer(): Promise<number> {
     await new Promise((r) => setTimeout(r, 200));
   }
 
-  console.warn('[Desktop Main] Timeout no polling do servidor, prosseguindo com carregamento da janela...');
+  console.warn(
+    '[Desktop Main] Timeout no polling do servidor, prosseguindo com carregamento da janela...'
+  );
   return port;
 }
 
@@ -173,7 +180,7 @@ function createMainWindow(port: number) {
     path.join(__dirname, '../../resources/icon.png'),
     path.join(process.resourcesPath || '', 'icon.png'),
   ];
-  const windowIcon = iconCandidates.find(p => fs.existsSync(p));
+  const windowIcon = iconCandidates.find((p) => fs.existsSync(p));
 
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -212,7 +219,9 @@ function createMainWindow(port: number) {
       const parsed = new URL(navigationUrl);
       const isLocal =
         (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') &&
-        (parsed.port === String(activeServerPort) || parsed.port === '5173' || parsed.port === '5174');
+        (parsed.port === String(activeServerPort) ||
+          parsed.port === '5173' ||
+          parsed.port === '5174');
 
       if (!isLocal) {
         event.preventDefault();
@@ -228,7 +237,9 @@ function createMainWindow(port: number) {
       const parsed = new URL(navigationUrl);
       const isLocal =
         (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') &&
-        (parsed.port === String(activeServerPort) || parsed.port === '5173' || parsed.port === '5174');
+        (parsed.port === String(activeServerPort) ||
+          parsed.port === '5173' ||
+          parsed.port === '5174');
 
       if (!isLocal) {
         event.preventDefault();
@@ -266,7 +277,9 @@ function validateIpcSender(event: Electron.IpcMainInvokeEvent): void {
 ipcMain.handle('secure-store:encrypt', async (event, plainText: string) => {
   validateIpcSender(event);
   if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error('Armazenamento seguro indisponível no sistema operacional (safeStorage indisponível).');
+    throw new Error(
+      'Armazenamento seguro indisponível no sistema operacional (safeStorage indisponível).'
+    );
   }
   const buffer = safeStorage.encryptString(plainText);
   return buffer.toString('base64');
@@ -275,7 +288,9 @@ ipcMain.handle('secure-store:encrypt', async (event, plainText: string) => {
 ipcMain.handle('secure-store:decrypt', async (event, encryptedBase64: string) => {
   validateIpcSender(event);
   if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error('Armazenamento seguro indisponível no sistema operacional (safeStorage indisponível).');
+    throw new Error(
+      'Armazenamento seguro indisponível no sistema operacional (safeStorage indisponível).'
+    );
   }
   const buffer = Buffer.from(encryptedBase64, 'base64');
   return safeStorage.decryptString(buffer);

@@ -51,7 +51,12 @@ export function validateRepoName(name: string): string {
   }
 
   // Bloqueio rigoroso de qualquer tentativa de traversal
-  if (trimmed === '.' || trimmed === '..' || trimmed.includes('..') || /(^|[/\\])\.{1,2}([/\\]|$)/.test(trimmed)) {
+  if (
+    trimmed === '.' ||
+    trimmed === '..' ||
+    trimmed.includes('..') ||
+    /(^|[/\\])\.{1,2}([/\\]|$)/.test(trimmed)
+  ) {
     throw new Error(`Identificador de repositório inválido ou path traversal detectado: "${name}"`);
   }
 
@@ -69,7 +74,9 @@ export function validateRepoName(name: string): string {
   if (trimmed.includes('/') || trimmed.includes('\\')) {
     const parts = trimmed.split(/[/\\]/);
     if (parts.length !== 2 || parts.some((p) => !p)) {
-      throw new Error(`Identificador de repositório inválido ou path traversal detectado: "${name}"`);
+      throw new Error(
+        `Identificador de repositório inválido ou path traversal detectado: "${name}"`
+      );
     }
     const cleanOwner = sanitizeRepoSegment(parts[0]);
     const cleanRepo = sanitizeRepoSegment(parts[1]);
@@ -83,8 +90,17 @@ export function validateRepoName(name: string): string {
  * Converte qualquer entrada (string "owner/repo", objeto com owner/name, etc.) em RepoRef canônico.
  */
 export function parseRepoRef(
-  input: string | { owner?: string | { login?: string } | null; repo?: string; name?: string; full_name?: string } | null | undefined,
-  fallbackOwner?: string,
+  input:
+    | string
+    | {
+        owner?: string | { login?: string } | null;
+        repo?: string;
+        name?: string;
+        full_name?: string;
+      }
+    | null
+    | undefined,
+  fallbackOwner?: string
 ): RepoRef | null {
   if (!input) return null;
 
@@ -143,7 +159,10 @@ export function parseRepoRef(
     if (!rawOwner && rawRepo) {
       try {
         const cfg = loadConfig();
-        if (cfg.active_repo?.name?.toLowerCase() === rawRepo.toLowerCase() && cfg.active_repo?.owner) {
+        if (
+          cfg.active_repo?.name?.toLowerCase() === rawRepo.toLowerCase() &&
+          cfg.active_repo?.owner
+        ) {
           rawOwner = cfg.active_repo.owner;
         } else {
           rawOwner = cfg.active_repo?.owner || cfg.user?.login || 'local';
@@ -184,13 +203,16 @@ export function repoFullName(ref: RepoRef): string {
  */
 export function resolveRepoDirPath(refOrRepo: RepoRef | string, ownerOrOrg?: string): string {
   const ref =
-    typeof refOrRepo === 'object' && refOrRepo !== null && 'owner' in refOrRepo && 'repo' in refOrRepo
+    typeof refOrRepo === 'object' &&
+    refOrRepo !== null &&
+    'owner' in refOrRepo &&
+    'repo' in refOrRepo
       ? (refOrRepo as RepoRef)
       : parseRepoRef(refOrRepo, ownerOrOrg);
 
   if (!ref) {
     throw new Error(
-      `Não foi possível resolver o repositório. Identificador inválido: "${String(refOrRepo)}" (owner: "${ownerOrOrg}")`,
+      `Não foi possível resolver o repositório. Identificador inválido: "${String(refOrRepo)}" (owner: "${ownerOrOrg}")`
     );
   }
 
@@ -261,13 +283,10 @@ export function isPathInside(parentDir: string, targetPath: string): boolean {
   const realParent = resolveRealPath(parentDir);
   const realTarget = resolveRealPath(targetPath);
 
-  return (
-    realTarget === realParent ||
-    realTarget.startsWith(realParent + path.sep)
-  );
+  return realTarget === realParent || realTarget.startsWith(realParent + path.sep);
 }
 
-export function assertPathInside(parentDir: string, targetPath: string, label = "Caminho"): string {
+export function assertPathInside(parentDir: string, targetPath: string, label = 'Caminho'): string {
   if (!isPathInside(parentDir, targetPath)) {
     throw new Error(`${label} fora do diretório permitido: ${targetPath}`);
   }
@@ -278,7 +297,7 @@ export function assertPathInside(parentDir: string, targetPath: string, label = 
  * Resolve e valida rigorosamente que o caminho resultante está contido dentro do diretório raiz autorizado,
  * prevenindo escapes por '..', caminhos absolutos forçados e symlinks maliciosos.
  */
-export function resolveSafeRepoPath(baseDir: string, userPath: string, label = "Caminho"): string {
+export function resolveSafeRepoPath(baseDir: string, userPath: string, label = 'Caminho'): string {
   if (!userPath || typeof userPath !== 'string') {
     throw new Error(`${label} inválido ou não informado.`);
   }
@@ -289,4 +308,3 @@ export function resolveSafeRepoPath(baseDir: string, userPath: string, label = "
   }
   return resolved;
 }
-

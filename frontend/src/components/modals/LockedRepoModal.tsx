@@ -125,16 +125,29 @@ export const LockedRepoModal: React.FC<LockedRepoModalProps> = ({
                   Bloqueado
                 </span>
               </h2>
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-on-surface-variant, #64748b)' }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '13px',
+                  color: 'var(--color-on-surface-variant, #64748b)',
+                }}
+              >
                 Repositório protegido por políticas de governança
               </p>
             </div>
           </div>
-          <IconButton icon={<X size={18} />} aria-label="Fechar" onClick={onClose} variant="ghost" />
+          <IconButton
+            icon={<X size={18} />}
+            aria-label="Fechar"
+            onClick={onClose}
+            variant="ghost"
+          />
         </div>
 
         {/* Conteúdo */}
-        <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div
+          style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '18px' }}
+        >
           <div
             style={{
               padding: '14px 16px',
@@ -146,21 +159,45 @@ export const LockedRepoModal: React.FC<LockedRepoModalProps> = ({
               gap: '6px',
             }}
           >
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-on-surface-variant, #64748b)', fontWeight: 600 }}>
+            <span
+              style={{
+                fontSize: '11px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                color: 'var(--color-on-surface-variant, #64748b)',
+                fontWeight: 600,
+              }}
+            >
               Repositório Alvo
             </span>
-            <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-on-surface, #0f172a)', fontFamily: 'monospace' }}>
+            <span
+              style={{
+                fontSize: '15px',
+                fontWeight: 600,
+                color: 'var(--color-on-surface, #0f172a)',
+                fontFamily: 'monospace',
+              }}
+            >
               {repoDisplayName}
             </span>
             {repo.description && (
-              <span style={{ fontSize: '12px', color: 'var(--color-on-surface-variant, #64748b)', marginTop: '2px' }}>
+              <span
+                style={{
+                  fontSize: '12px',
+                  color: 'var(--color-on-surface-variant, #64748b)',
+                  marginTop: '2px',
+                }}
+              >
                 {repo.description}
               </span>
             )}
           </div>
 
-          <div style={{ fontSize: '13px', color: 'var(--color-on-surface, #334155)', lineHeight: 1.6 }}>
-            Você não possui permissão de leitura ou acesso à equipe autorizada deste repositório na organização <strong>{targetOrg}</strong>.
+          <div
+            style={{ fontSize: '13px', color: 'var(--color-on-surface, #334155)', lineHeight: 1.6 }}
+          >
+            Você não possui permissão de leitura ou acesso à equipe autorizada deste repositório na
+            organização <strong>{targetOrg}</strong>.
           </div>
 
           <div
@@ -179,7 +216,10 @@ export const LockedRepoModal: React.FC<LockedRepoModalProps> = ({
           >
             <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong>Como obter acesso:</strong> Solicite a um <strong>Owner</strong> ou <strong>Admin</strong> da organização a vinculação do seu usuário a uma <strong>Equipe (Team)</strong> com acesso ou a inclusão como <strong>Colaborador</strong>.
+              <strong>Como obter acesso:</strong> Solicite a um <strong>Owner</strong> ou{' '}
+              <strong>Admin</strong> da organização a vinculação do seu usuário a uma{' '}
+              <strong>Equipe (Team)</strong> com acesso ou a inclusão como{' '}
+              <strong>Colaborador</strong>.
             </div>
           </div>
 

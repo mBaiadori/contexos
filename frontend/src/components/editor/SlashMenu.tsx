@@ -10,18 +10,102 @@ export interface SlashCommandItem {
 }
 
 export const SLASH_COMMANDS: SlashCommandItem[] = [
-  { id: 'paragraph', title: 'Parágrafo', desc: 'Texto comum sem formatação especial', icon: 'notes', category: 'Estrutura', template: '\n\n' },
-  { id: 'h1', title: 'Título 1', desc: 'Seção principal do documento', icon: 'format_h1', category: 'Estrutura', template: '\n# ' },
-  { id: 'h2', title: 'Título 2', desc: 'Subseção intermediária', icon: 'format_h2', category: 'Estrutura', template: '\n## ' },
-  { id: 'h3', title: 'Título 3', desc: 'Subtítulo detalhado', icon: 'format_h3', category: 'Estrutura', template: '\n### ' },
-  { id: 'bullet', title: 'Lista de Marcadores', desc: 'Lista simples com marcadores', icon: 'format_list_bulleted', category: 'Listas', template: '\n- ' },
-  { id: 'number', title: 'Lista Numerada', desc: 'Lista com numeração sequencial', icon: 'format_list_numbered', category: 'Listas', template: '\n1. ' },
-  { id: 'todo', title: 'Lista de Tarefas', desc: 'Checklist interativo de tarefas', icon: 'check_box', category: 'Listas', template: '\n- [ ] ' },
-  { id: 'callout', title: 'Caixa de Destaque', desc: 'Nota importante ou aviso', icon: 'info', category: 'Avançado', template: '\n> [!NOTE]\n> ' },
-  { id: 'code', title: 'Bloco de Código', desc: 'Trecho de código com syntax highlight', icon: 'code', category: 'Avançado', template: '\n```typescript\n\n```\n' },
-  { id: 'table', title: 'Tabela Dinâmica', desc: 'Tabela com linhas e colunas', icon: 'table_chart', category: 'Avançado', template: '\n| Coluna 1 | Coluna 2 |\n|---|---|\n| Item 1 | Item 2 |\n' },
-  { id: 'mermaid', title: 'Diagrama Mermaid', desc: 'Fluxograma ou arquitetura visual', icon: 'schema', category: 'Avançado', template: '\n```mermaid\ngraph TD\n  A[Início] --> B[Processo]\n```\n' },
-  { id: 'divider', title: 'Divisor', desc: 'Linha horizontal de separação', icon: 'horizontal_rule', category: 'Estrutura', template: '\n---\n' }
+  {
+    id: 'paragraph',
+    title: 'Parágrafo',
+    desc: 'Texto comum sem formatação especial',
+    icon: 'notes',
+    category: 'Estrutura',
+    template: '\n\n',
+  },
+  {
+    id: 'h1',
+    title: 'Título 1',
+    desc: 'Seção principal do documento',
+    icon: 'format_h1',
+    category: 'Estrutura',
+    template: '\n# ',
+  },
+  {
+    id: 'h2',
+    title: 'Título 2',
+    desc: 'Subseção intermediária',
+    icon: 'format_h2',
+    category: 'Estrutura',
+    template: '\n## ',
+  },
+  {
+    id: 'h3',
+    title: 'Título 3',
+    desc: 'Subtítulo detalhado',
+    icon: 'format_h3',
+    category: 'Estrutura',
+    template: '\n### ',
+  },
+  {
+    id: 'bullet',
+    title: 'Lista de Marcadores',
+    desc: 'Lista simples com marcadores',
+    icon: 'format_list_bulleted',
+    category: 'Listas',
+    template: '\n- ',
+  },
+  {
+    id: 'number',
+    title: 'Lista Numerada',
+    desc: 'Lista com numeração sequencial',
+    icon: 'format_list_numbered',
+    category: 'Listas',
+    template: '\n1. ',
+  },
+  {
+    id: 'todo',
+    title: 'Lista de Tarefas',
+    desc: 'Checklist interativo de tarefas',
+    icon: 'check_box',
+    category: 'Listas',
+    template: '\n- [ ] ',
+  },
+  {
+    id: 'callout',
+    title: 'Caixa de Destaque',
+    desc: 'Nota importante ou aviso',
+    icon: 'info',
+    category: 'Avançado',
+    template: '\n> [!NOTE]\n> ',
+  },
+  {
+    id: 'code',
+    title: 'Bloco de Código',
+    desc: 'Trecho de código com syntax highlight',
+    icon: 'code',
+    category: 'Avançado',
+    template: '\n```typescript\n\n```\n',
+  },
+  {
+    id: 'table',
+    title: 'Tabela Dinâmica',
+    desc: 'Tabela com linhas e colunas',
+    icon: 'table_chart',
+    category: 'Avançado',
+    template: '\n| Coluna 1 | Coluna 2 |\n|---|---|\n| Item 1 | Item 2 |\n',
+  },
+  {
+    id: 'mermaid',
+    title: 'Diagrama Mermaid',
+    desc: 'Fluxograma ou arquitetura visual',
+    icon: 'schema',
+    category: 'Avançado',
+    template: '\n```mermaid\ngraph TD\n  A[Início] --> B[Processo]\n```\n',
+  },
+  {
+    id: 'divider',
+    title: 'Divisor',
+    desc: 'Linha horizontal de separação',
+    icon: 'horizontal_rule',
+    category: 'Estrutura',
+    template: '\n---\n',
+  },
 ];
 
 interface SlashMenuProps {
@@ -37,13 +121,14 @@ export const SlashMenu: React.FC<SlashMenuProps> = ({
   onClose,
   onSelect,
   position,
-  filterText
+  filterText,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const filtered = SLASH_COMMANDS.filter(cmd =>
-    cmd.title.toLowerCase().includes(filterText.toLowerCase()) ||
-    cmd.desc.toLowerCase().includes(filterText.toLowerCase())
+  const filtered = SLASH_COMMANDS.filter(
+    (cmd) =>
+      cmd.title.toLowerCase().includes(filterText.toLowerCase()) ||
+      cmd.desc.toLowerCase().includes(filterText.toLowerCase())
   );
 
   useEffect(() => {
@@ -56,10 +141,10 @@ export const SlashMenu: React.FC<SlashMenuProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev + 1) % (filtered.length || 1));
+        setSelectedIndex((prev) => (prev + 1) % (filtered.length || 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev - 1 + filtered.length) % (filtered.length || 1));
+        setSelectedIndex((prev) => (prev - 1 + filtered.length) % (filtered.length || 1));
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (filtered[selectedIndex]) {
@@ -91,10 +176,18 @@ export const SlashMenu: React.FC<SlashMenuProps> = ({
         width: '280px',
         maxHeight: '320px',
         overflowY: 'auto',
-        padding: '6px'
+        padding: '6px',
       }}
     >
-      <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--color-outline)', padding: '4px 8px', fontWeight: 700 }}>
+      <div
+        style={{
+          fontSize: '11px',
+          textTransform: 'uppercase',
+          color: 'var(--color-outline)',
+          padding: '4px 8px',
+          fontWeight: 700,
+        }}
+      >
         Comandos Básicos
       </div>
       {filtered.map((cmd, idx) => (
@@ -110,11 +203,17 @@ export const SlashMenu: React.FC<SlashMenuProps> = ({
             borderRadius: '6px',
             cursor: 'pointer',
             background: idx === selectedIndex ? 'var(--color-primary-container)' : 'transparent',
-            color: idx === selectedIndex ? 'var(--color-on-primary-container)' : 'var(--color-on-surface)'
+            color:
+              idx === selectedIndex
+                ? 'var(--color-on-primary-container)'
+                : 'var(--color-on-surface)',
           }}
           onMouseEnter={() => setSelectedIndex(idx)}
         >
-          <span className="material-symbols-outlined icon-sm" style={{ color: 'var(--color-primary)' }}>
+          <span
+            className="material-symbols-outlined icon-sm"
+            style={{ color: 'var(--color-primary)' }}
+          >
             {cmd.icon}
           </span>
           <div style={{ display: 'flex', flexDirection: 'column' }}>

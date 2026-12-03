@@ -9,36 +9,33 @@ import {
   Settings,
   ShieldCheck,
   SpellCheck,
-} from "lucide-react";
-import React, { useState } from "react";
+} from 'lucide-react';
+import React, { useState } from 'react';
 
 export type SubViewType =
-  | "editor"
-  | "versions"
-  | "dictionary"
-  | "wiki"
-  | "templates"
-  | "skills"
-  | "aicenter"
-  | "prs"
-  | "governance"
-  | "settings";
+  | 'editor'
+  | 'versions'
+  | 'dictionary'
+  | 'wiki'
+  | 'templates'
+  | 'skills'
+  | 'aicenter'
+  | 'prs'
+  | 'governance'
+  | 'settings';
 
-export const MODULES_SIDEBAR_COLLAPSED_KEY = "spec_modules_sidebar_collapsed";
+export const MODULES_SIDEBAR_COLLAPSED_KEY = 'spec_modules_sidebar_collapsed';
 
 interface SidebarNavProps {
   activeView: SubViewType;
   onSelectView: (view: SubViewType) => void;
 }
 
-export const SidebarNav: React.FC<SidebarNavProps> = ({
-  activeView,
-  onSelectView,
-}) => {
+export const SidebarNav: React.FC<SidebarNavProps> = ({ activeView, onSelectView }) => {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(MODULES_SIDEBAR_COLLAPSED_KEY);
-      return saved === "true";
+      return saved === 'true';
     } catch {
       return false;
     }
@@ -56,67 +53,64 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   const navItems = [
     {
-      id: "editor" as SubViewType,
-      label: "Documentos",
+      id: 'editor' as SubViewType,
+      label: 'Documentos',
       icon: <FileText size={19} />,
-      title: "Documentos",
+      title: 'Documentos',
     },
     {
-      id: "versions" as SubViewType,
-      label: "Versões",
+      id: 'versions' as SubViewType,
+      label: 'Versões',
       icon: <GitBranch size={19} />,
-      title: "Linha do Tempo & Comparação de Versões",
+      title: 'Linha do Tempo & Comparação de Versões',
     },
     {
-      id: "prs" as SubViewType,
-      label: "Publicações",
+      id: 'prs' as SubViewType,
+      label: 'Publicações',
       icon: <GitPullRequest size={19} />,
-      title: "Pedidos de Publicação na Versão Oficial",
+      title: 'Pedidos de Publicação na Versão Oficial',
     },
     {
-      id: "templates" as SubViewType,
-      label: "Templates",
+      id: 'templates' as SubViewType,
+      label: 'Templates',
       icon: <BookTemplate size={19} />,
-      title: "Templates & Assistentes de Documentos",
+      title: 'Templates & Assistentes de Documentos',
     },
     {
-      id: "aicenter" as SubViewType,
-      label: "AI Center",
+      id: 'aicenter' as SubViewType,
+      label: 'AI Center',
       icon: <Cpu size={19} />,
-      title: "AI Center: Skills, Personas, Ferramentas Nativas & MCP",
-      isActive: activeView === "aicenter" || activeView === "skills",
+      title: 'AI Center: Skills, Personas, Ferramentas Nativas & MCP',
+      isActive: activeView === 'aicenter' || activeView === 'skills',
     },
     {
-      id: "governance" as SubViewType,
-      label: "Governança",
+      id: 'governance' as SubViewType,
+      label: 'Governança',
       icon: <ShieldCheck size={19} />,
-      title: "Membros, Quórum, Proteção de Branch & Cofre de Segurança",
+      title: 'Membros, Quórum, Proteção de Branch & Cofre de Segurança',
     },
     {
-      id: "wiki" as SubViewType,
-      label: "Conhecimento",
+      id: 'wiki' as SubViewType,
+      label: 'Conhecimento',
       icon: <BookOpen size={19} />,
-      title: "Base de Conhecimento & Decisões",
+      title: 'Base de Conhecimento & Decisões',
     },
     {
-      id: "dictionary" as SubViewType,
-      label: "Dicionário",
+      id: 'dictionary' as SubViewType,
+      label: 'Dicionário',
       icon: <SpellCheck size={19} />,
-      title: "Dicionário Ubíquo & Vocabulário Oficial",
+      title: 'Dicionário Ubíquo & Vocabulário Oficial',
     },
     {
-      id: "settings" as SubViewType,
-      label: "Configurações",
+      id: 'settings' as SubViewType,
+      label: 'Configurações',
       icon: <Settings size={19} />,
-      title: "Configurações do Projeto, Equipe & IA",
+      title: 'Configurações do Projeto, Equipe & IA',
     },
   ];
 
   return (
-    <aside
-      className={`dash-sidebar-nav ${isCollapsed ? "collapsed" : ""}`}
-      id="dash-sidebar-nav"
-    >
+    <aside className={`dash-sidebar-nav ${isCollapsed ? 'collapsed' : ''}`} id="dash-sidebar-nav">
       <div className="dash-menu">
         <div className="dash-menu-header-row">
           <span className="dash-menu-header">Módulos</span>
@@ -124,12 +118,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             id="btn-toggle-global-sidebar"
             className="dash-sidebar-toggle-top"
             aria-expanded={!isCollapsed}
-            aria-label={
-              isCollapsed ? "Expandir Menu Lateral" : "Recolher Menu Lateral"
-            }
-            title={
-              isCollapsed ? "Expandir Menu Lateral" : "Recolher Menu Lateral"
-            }
+            aria-label={isCollapsed ? 'Expandir Menu Lateral' : 'Recolher Menu Lateral'}
+            title={isCollapsed ? 'Expandir Menu Lateral' : 'Recolher Menu Lateral'}
             onClick={handleToggleCollapse}
           >
             <span className="toggle-arrow">
@@ -139,25 +129,22 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         </div>
 
         {navItems.map((item) => {
-          const isItemActive =
-            item.isActive !== undefined
-              ? item.isActive
-              : activeView === item.id;
+          const isItemActive = item.isActive !== undefined ? item.isActive : activeView === item.id;
           return (
             <button
               key={item.id}
-              className={`dash-nav-item ${isItemActive ? "active" : ""}`}
+              className={`dash-nav-item ${isItemActive ? 'active' : ''}`}
               data-view={item.id}
               title={item.title}
               onClick={() => onSelectView(item.id)}
-              style={{ position: "relative" }}
+              style={{ position: 'relative' }}
             >
               <span
                 className="nav-icon"
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
                 {item.icon}
@@ -171,12 +158,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       <div
         className="dash-sidebar-footer"
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: isCollapsed ? "10px 0" : "10px 12px",
-          minHeight: "40px",
-          borderTop: "1px solid var(--border-subtle, rgba(0, 0, 0, 0.08))",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: isCollapsed ? '10px 0' : '10px 12px',
+          minHeight: '40px',
+          borderTop: '1px solid var(--border-subtle, rgba(0, 0, 0, 0.08))',
         }}
       >
         {isCollapsed ? (
@@ -185,10 +172,10 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             alt="Contexos"
             title="Contexos"
             style={{
-              width: "18px",
-              height: "18px",
-              objectFit: "contain",
-              display: "block",
+              width: '18px',
+              height: '18px',
+              objectFit: 'contain',
+              display: 'block',
             }}
           />
         ) : (
@@ -198,12 +185,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             title="contexos"
             className="dash-sidebar-logo"
             style={{
-              width: "100%",
-              maxWidth: "96px",
-              height: "auto",
-              maxHeight: "16px",
-              objectFit: "contain",
-              display: "block",
+              width: '100%',
+              maxWidth: '96px',
+              height: 'auto',
+              maxHeight: '16px',
+              objectFit: 'contain',
+              display: 'block',
             }}
           />
         )}

@@ -1,5 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
+import fs from 'node:fs';
+import path from 'node:path';
 
 export interface CliValidationResult {
   valid: boolean;
@@ -14,10 +14,10 @@ const FORBIDDEN_SHELL_CHARS = /[;&|`$\r\n\0]/;
  */
 export function validateCliExecutable(
   cliPath: string,
-  allowedBinaryNames: string[],
+  allowedBinaryNames: string[]
 ): CliValidationResult {
-  if (!cliPath || typeof cliPath !== "string") {
-    return { valid: false, error: "Caminho do binário inválido ou não fornecido." };
+  if (!cliPath || typeof cliPath !== 'string') {
+    return { valid: false, error: 'Caminho do binário inválido ou não fornecido.' };
   }
 
   const trimmed = cliPath.trim();
@@ -44,12 +44,18 @@ export function validateCliExecutable(
   try {
     fs.accessSync(realPath, fs.constants.X_OK);
   } catch {
-    return { valid: false, error: `Arquivo existe mas não possui permissão de executável: ${realPath}` };
+    return {
+      valid: false,
+      error: `Arquivo existe mas não possui permissão de executável: ${realPath}`,
+    };
   }
 
   const stat = fs.statSync(realPath);
   if (stat.isDirectory()) {
-    return { valid: false, error: `Caminho aponta para um diretório, não um executável: ${realPath}` };
+    return {
+      valid: false,
+      error: `Caminho aponta para um diretório, não um executável: ${realPath}`,
+    };
   }
 
   // Permissões seguras: rejeita binários graváveis por todos os usuários (world-writable)
@@ -69,7 +75,7 @@ export function validateCliExecutable(
   if (!isAllowed) {
     return {
       valid: false,
-      error: `Nome do binário ('${baseName}') não consta na allowlist de executáveis autorizados (${allowedBinaryNames.join(", ")}).`,
+      error: `Nome do binário ('${baseName}') não consta na allowlist de executáveis autorizados (${allowedBinaryNames.join(', ')}).`,
     };
   }
 

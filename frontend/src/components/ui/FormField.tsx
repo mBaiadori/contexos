@@ -1,5 +1,5 @@
-import React from "react";
-import { AlertCircle } from "lucide-react";
+import React from 'react';
+import { AlertCircle } from 'lucide-react';
 
 export interface FormFieldProps {
   label?: React.ReactNode;
@@ -17,7 +17,7 @@ export const FormField: React.FC<FormFieldProps> = ({
   helperText,
   error,
   children,
-  className = "",
+  className = '',
   htmlFor,
 }) => {
   return (

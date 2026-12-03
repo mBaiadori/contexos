@@ -1,7 +1,7 @@
-import React from "react";
-import { Card, CardHeader, CardContent, Stack, Divider, Row } from "../../../../components/ui";
-import { TaxonomyChipEditor } from "../../../../components/common/TaxonomyChipEditor";
-import type { TaxonomyItem } from "../../../../types";
+import React from 'react';
+import { Card, CardHeader, CardContent, Stack, Divider, Row } from '../../../../components/ui';
+import { TaxonomyChipEditor } from '../../../../components/common/TaxonomyChipEditor';
+import type { TaxonomyItem } from '../../../../types';
 
 interface TaxonomySectionProps {
   categories: TaxonomyItem[];
@@ -151,19 +151,17 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
   handleAddStatus,
 }) => {
   return (
-    <section id="categories-tags" style={{ scrollMarginTop: "72px" }}>
-      <Card variant="elevated" style={{ overflow: "visible" }}>
+    <section id="categories-tags" style={{ scrollMarginTop: '72px' }}>
+      <Card variant="elevated" style={{ overflow: 'visible' }}>
         <CardHeader
           title="Taxonomia & Governança"
           subtitle="Personalize categorias, tags, badges e status com cores integradas do sistema."
         />
-        <CardContent style={{ overflow: "visible" }}>
+        <CardContent style={{ overflow: 'visible' }}>
           <Stack gap="md">
             {/* 1.1 Categorias */}
             <Stack gap="xs">
-              <span className="ui-text-subtitle ui-text-bold">
-                Categorias
-              </span>
+              <span className="ui-text-subtitle ui-text-bold">Categorias</span>
               <TaxonomyChipEditor
                 items={categories}
                 editingIndex={editingCatIndex}
@@ -184,7 +182,7 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
                 onSaveAdd={handleAddCategory}
                 onCancelAdd={() => {
                   setIsAddingCategory(false);
-                  setNewCatName("");
+                  setNewCatName('');
                 }}
                 placeholder="categoria..."
                 addTooltip="Adicionar Categoria"
@@ -196,9 +194,7 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
             {/* 1.2 Tipos de Documento / Badges */}
             <Stack gap="xs">
               <Row align="center" justify="between">
-                <span className="ui-text-subtitle ui-text-bold">
-                  Tipos de Documento (Badges)
-                </span>
+                <span className="ui-text-subtitle ui-text-bold">Tipos de Documento (Badges)</span>
               </Row>
               <TaxonomyChipEditor
                 items={badges}
@@ -220,7 +216,7 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
                 onSaveAdd={handleAddBadge}
                 onCancelAdd={() => {
                   setIsAddingBadge(false);
-                  setNewBadgeName("");
+                  setNewBadgeName('');
                 }}
                 placeholder="tipo..."
                 addTooltip="Adicionar Tipo de Documento / Badge"
@@ -252,7 +248,7 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
                 onSaveAdd={handleAddTag}
                 onCancelAdd={() => {
                   setIsAddingTag(false);
-                  setNewTagName("");
+                  setNewTagName('');
                 }}
                 placeholder="tag..."
                 addTooltip="Adicionar Tag"
@@ -263,9 +259,7 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
 
             {/* 1.4 Status */}
             <Stack gap="xs">
-              <span className="ui-text-subtitle ui-text-bold">
-                Status de Documento
-              </span>
+              <span className="ui-text-subtitle ui-text-bold">Status de Documento</span>
               <TaxonomyChipEditor
                 items={statuses}
                 editingIndex={editingStatusIndex}
@@ -286,7 +280,7 @@ export const TaxonomySection: React.FC<TaxonomySectionProps> = ({
                 onSaveAdd={handleAddStatus}
                 onCancelAdd={() => {
                   setIsAddingStatus(false);
-                  setNewStatusName("");
+                  setNewStatusName('');
                 }}
                 placeholder="status..."
                 addTooltip="Adicionar Status"

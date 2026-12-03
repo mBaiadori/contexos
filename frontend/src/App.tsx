@@ -28,7 +28,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
           height: '100vh',
           background: 'var(--color-surface, #1e1e2e)',
           color: 'var(--color-outline, #a6adc8)',
-          fontFamily: 'var(--font-sans, system-ui)'
+          fontFamily: 'var(--font-sans, system-ui)',
         }}
       >
         {t('loadingPlatform')}
@@ -105,7 +105,12 @@ const AdminAuthRoute: React.FC = () => {
 
 const OrgRepoRedirect: React.FC = () => {
   const { org, repoName } = useParams<{ org: string; repoName: string }>();
-  return <Navigate to={`/org/${encodeURIComponent(org || '')}/repo/${encodeURIComponent(repoName || '')}/editor`} replace />;
+  return (
+    <Navigate
+      to={`/org/${encodeURIComponent(org || '')}/repo/${encodeURIComponent(repoName || '')}/editor`}
+      replace
+    />
+  );
 };
 
 const RepoRedirect: React.FC = () => {
@@ -138,10 +143,22 @@ const RootRedirect: React.FC = () => {
   // Redireciona apenas se houver repositório ativo explicitamente clonado localmente.
   // NUNCA seleciona automaticamente repos[0] na inicialização, mantendo o estado neutro.
   if (activeRepo && activeRepo.is_cloned_locally) {
-    const owner = activeRepo.owner || (activeRepo.full_name?.includes('/') ? activeRepo.full_name.split('/')[0] : '');
-    const repoName = activeRepo.name || (activeRepo.full_name?.includes('/') ? activeRepo.full_name.split('/')[1] : activeRepo.full_name) || '';
+    const owner =
+      activeRepo.owner ||
+      (activeRepo.full_name?.includes('/') ? activeRepo.full_name.split('/')[0] : '');
+    const repoName =
+      activeRepo.name ||
+      (activeRepo.full_name?.includes('/')
+        ? activeRepo.full_name.split('/')[1]
+        : activeRepo.full_name) ||
+      '';
     if (owner && owner !== 'local' && owner !== 'personal') {
-      return <Navigate to={`/org/${encodeURIComponent(owner)}/repo/${encodeURIComponent(repoName)}/editor`} replace />;
+      return (
+        <Navigate
+          to={`/org/${encodeURIComponent(owner)}/repo/${encodeURIComponent(repoName)}/editor`}
+          replace
+        />
+      );
     }
     return <Navigate to={`/repo/${encodeURIComponent(repoName)}/editor`} replace />;
   }
@@ -160,7 +177,15 @@ export const App: React.FC = () => {
         <WorkspaceProvider>
           <SecurityProvider>
             <AIProvider>
-              <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: '100%',
+                  height: '100vh',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                }}
+              >
                 <ErrorBoundary>
                   <Routes>
                     {/* Rotas de Autenticação */}

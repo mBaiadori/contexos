@@ -1,15 +1,11 @@
-import { create } from "zustand";
-import { API } from "../services/api";
-import { DraftStore } from "../services/draft-store";
-import type { DocumentMetadataItem } from "../types";
-import { useRepoStore } from "./repoStore";
-import { useGitStore } from "./gitStore";
+import { create } from 'zustand';
+import { API } from '../services/api';
+import { DraftStore } from '../services/draft-store';
+import type { DocumentMetadataItem } from '../types';
+import { useRepoStore } from './repoStore';
+import { useGitStore } from './gitStore';
 
-export type AutoSaveStatus =
-  | "Pronto"
-  | "Salvando..."
-  | "Salvo no disco"
-  | "Erro";
+export type AutoSaveStatus = 'Pronto' | 'Salvando...' | 'Salvo no disco' | 'Erro';
 
 interface FileCacheEntry {
   content: string;
@@ -42,7 +38,10 @@ interface EditorState {
   clearFileCache: (cancelPendingAutoSave?: boolean) => void;
   updateFileMetadata: (partialMeta: Partial<DocumentMetadataItem>) => Promise<void>;
   updateDocumentTitle: (newTitle: string) => Promise<void>;
-  saveCurrentFile: (meta?: Record<string, any>, content?: string) => Promise<{ success: boolean; error?: string }>;
+  saveCurrentFile: (
+    meta?: Record<string, any>,
+    content?: string
+  ) => Promise<{ success: boolean; error?: string }>;
   flushPendingSave: () => Promise<void>;
 }
 
@@ -54,12 +53,12 @@ let gitRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 const getCurrentBranchKey = (): string => {
   const gitState = useGitStore.getState();
-  const branch = gitState.gitStatus?.branch || gitState.versionGraph?.currentBranch || "default";
-  return branch.trim() || "default";
+  const branch = gitState.gitStatus?.branch || gitState.versionGraph?.currentBranch || 'default';
+  return branch.trim() || 'default';
 };
 
 const makeCacheKey = (repoName: string, filePath: string, branch?: string): string => {
-  const b = (branch || getCurrentBranchKey()).trim() || "default";
+  const b = (branch || getCurrentBranchKey()).trim() || 'default';
   return `${repoName}@${b}:${filePath}`;
 };
 
@@ -69,12 +68,18 @@ const scheduleGitRefresh = (immediate = false) => {
     gitRefreshTimer = null;
   }
   if (immediate) {
-    useGitStore.getState().refreshPendingChanges().catch(() => {});
+    useGitStore
+      .getState()
+      .refreshPendingChanges()
+      .catch(() => {});
     return;
   }
   // Debounce de 3.5s durante digitação contínua para poupar subprocessos Git no macOS
   gitRefreshTimer = setTimeout(() => {
-    useGitStore.getState().refreshPendingChanges().catch(() => {});
+    useGitStore
+      .getState()
+      .refreshPendingChanges()
+      .catch(() => {});
     gitRefreshTimer = null;
   }, 3500);
 };
@@ -84,14 +89,14 @@ const performDiskSave = async (
   content: string,
   meta: Record<string, any>,
   targetRepo?: string,
-  immediateGit = false,
+  immediateGit = false
 ): Promise<{ success: boolean; error?: string }> => {
-  if (!file) return { success: false, error: "Nenhum arquivo ativo para salvar" };
+  if (!file) return { success: false, error: 'Nenhum arquivo ativo para salvar' };
   const repoName = targetRepo || useRepoStore.getState().activeRepo?.name;
-  if (!repoName) return { success: false, error: "Nenhum repositório selecionado" };
+  if (!repoName) return { success: false, error: 'Nenhum repositório selecionado' };
   const branchAtSave = getCurrentBranchKey();
 
-  useEditorStore.setState({ isSaving: true, saveStatus: "Salvando..." });
+  useEditorStore.setState({ isSaving: true, saveStatus: 'Salvando...' });
 
   try {
     const res = await API.saveWorkspaceFile({ path: file, content, meta, repo: repoName });
@@ -117,31 +122,33 @@ const performDiskSave = async (
       });
 
       if (res.data?.tree) {
-        useRepoStore.getState().setTreeForRepo(repoName, res.data.tree as import("../types").TreeNode[]);
+        useRepoStore
+          .getState()
+          .setTreeForRepo(repoName, res.data.tree as import('../types').TreeNode[]);
       }
 
-      useEditorStore.setState({ saveStatus: "Salvo no disco" });
+      useEditorStore.setState({ saveStatus: 'Salvo no disco' });
       window.dispatchEvent(
-        new CustomEvent("workspace:document-saved", {
+        new CustomEvent('workspace:document-saved', {
           detail: { filePath: file, meta: res.data?.meta },
-        }),
+        })
       );
 
       if (statusTimer) clearTimeout(statusTimer);
       statusTimer = setTimeout(() => {
-        useEditorStore.setState({ saveStatus: "Pronto" });
+        useEditorStore.setState({ saveStatus: 'Pronto' });
       }, 2200);
 
       scheduleGitRefresh(immediateGit);
       return { success: true };
     } else {
-      useEditorStore.setState({ saveStatus: "Erro" });
-      return { success: false, error: "Falha ao gravar no workspace" };
+      useEditorStore.setState({ saveStatus: 'Erro' });
+      return { success: false, error: 'Falha ao gravar no workspace' };
     }
   } catch (err: unknown) {
-    console.error("[editorStore] Erro ao gravar arquivo no disco:", err);
-    useEditorStore.setState({ saveStatus: "Erro" });
-    const msg = err instanceof Error ? err.message : "Erro ao gravar no disco";
+    console.error('[editorStore] Erro ao gravar arquivo no disco:', err);
+    useEditorStore.setState({ saveStatus: 'Erro' });
+    const msg = err instanceof Error ? err.message : 'Erro ao gravar no disco';
     return { success: false, error: msg };
   } finally {
     useEditorStore.setState({ isSaving: false });
@@ -149,12 +156,12 @@ const performDiskSave = async (
 };
 
 export const useEditorStore = create<EditorState>((set, get) => ({
-  activeFile: "",
-  activeDocRepo: "",
-  fileContent: "",
-  originalContent: "",
+  activeFile: '',
+  activeDocRepo: '',
+  fileContent: '',
+  originalContent: '',
   fileMetadata: {},
-  saveStatus: "Pronto",
+  saveStatus: 'Pronto',
   isSaving: false,
   isLoadingFile: false,
   hasUnsavedChanges: false,
@@ -178,7 +185,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           rawContent: content,
         },
         500,
-        activeBranch,
+        activeBranch
       );
 
       const cacheKey = makeCacheKey(currentRepo.name, activeFile, activeBranch);
@@ -209,7 +216,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
   },
   setOriginalContent: (content) =>
-    set((state) => ({ originalContent: content, hasUnsavedChanges: state.fileContent !== content })),
+    set((state) => ({
+      originalContent: content,
+      hasUnsavedChanges: state.fileContent !== content,
+    })),
   setFileMetadata: (meta) => set({ fileMetadata: meta }),
   setSaveStatus: (saveStatus) => set({ saveStatus }),
   setIsSaving: (isSaving) => set({ isSaving }),
@@ -239,9 +249,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!rawFilePath) {
       fileCache.clear();
       set({
-        activeFile: "",
-        fileContent: "",
-        originalContent: "",
+        activeFile: '',
+        fileContent: '',
+        originalContent: '',
         fileMetadata: {},
         hasUnsavedChanges: false,
       });
@@ -249,17 +259,17 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     if (!currentRepoName) return;
 
-    const hashIndex = rawFilePath.indexOf("#");
+    const hashIndex = rawFilePath.indexOf('#');
     const cleanPath = hashIndex !== -1 ? rawFilePath.slice(0, hashIndex) : rawFilePath;
-    const hash = hashIndex !== -1 ? rawFilePath.slice(hashIndex) : "";
+    const hash = hashIndex !== -1 ? rawFilePath.slice(hashIndex) : '';
 
     if (hash) {
       if (window.location.hash !== hash) {
         try {
           window.history.replaceState(
             window.history.state,
-            "",
-            window.location.pathname + window.location.search + hash,
+            '',
+            window.location.pathname + window.location.search + hash
           );
         } catch {}
       }
@@ -268,8 +278,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         try {
           window.history.replaceState(
             window.history.state,
-            "",
-            window.location.pathname + window.location.search,
+            '',
+            window.location.pathname + window.location.search
           );
         } catch {}
       }
@@ -279,9 +289,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (cleanPath === activeFile && currentRepoName === activeDocRepo) {
       if (hash) {
         window.dispatchEvent(
-          new CustomEvent("workspace:navigate-fragment", {
+          new CustomEvent('workspace:navigate-fragment', {
             detail: { hash, filePath: cleanPath },
-          }),
+          })
         );
       }
       return;
@@ -300,8 +310,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ isLoadingFile: true });
 
     try {
-      let content = "";
-      let original = "";
+      let content = '';
+      let original = '';
       let meta: Record<string, any> = {};
 
       if (draft) {
@@ -317,11 +327,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (!draft && !cached) {
         const data = await API.getProjectFile(cleanPath, currentRepoName);
         if (!data || (data as { error?: string }).error) {
-          throw new Error((data as { error?: string }).error || "Arquivo não encontrado");
+          throw new Error((data as { error?: string }).error || 'Arquivo não encontrado');
         }
         const activeDraft = DraftStore.getDocDraft(currentRepoName, cleanPath, activeBranch);
-        content = activeDraft ? activeDraft.rawContent : data.content || "";
-        original = data.content || "";
+        content = activeDraft ? activeDraft.rawContent : data.content || '';
+        original = data.content || '';
         meta = data.meta || {};
 
         fileCache.set(cacheKey, {
@@ -338,7 +348,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         originalContent: original,
         fileMetadata: meta,
         hasUnsavedChanges: content !== original,
-        saveStatus: "Pronto",
+        saveStatus: 'Pronto',
       });
 
       if (draft || cached) {
@@ -350,11 +360,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
               get().activeFile === cleanPath &&
               getCurrentBranchKey() === activeBranch
             ) {
-              const freshOriginal = data.content || "";
+              const freshOriginal = data.content || '';
               const hasActiveDraft = !!DraftStore.getDocDraft(
                 currentRepoName,
                 cleanPath,
-                activeBranch,
+                activeBranch
               );
               const nextContent = hasActiveDraft ? get().fileContent : freshOriginal;
               set({
@@ -376,21 +386,21 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (hash) {
         setTimeout(() => {
           window.dispatchEvent(
-            new CustomEvent("workspace:navigate-fragment", {
+            new CustomEvent('workspace:navigate-fragment', {
               detail: { hash, filePath: cleanPath },
-            }),
+            })
           );
         }, 150);
       }
     } catch (err: unknown) {
-      console.error("[editorStore] Erro ao carregar arquivo:", err);
+      console.error('[editorStore] Erro ao carregar arquivo:', err);
       window.dispatchEvent(
-        new CustomEvent("workspace:file-load-error", {
+        new CustomEvent('workspace:file-load-error', {
           detail: {
             path: cleanPath,
             message: `Documento "${cleanPath}" não foi encontrado no workspace.`,
           },
-        }),
+        })
       );
     } finally {
       set({ isLoadingFile: false });
@@ -411,7 +421,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
       const data = await API.getProjectFile(activeFile, currentRepo.name);
       if (data && !(data as { error?: string }).error) {
-        const content = data.content || "";
+        const content = data.content || '';
         const meta = data.meta || {};
         fileCache.set(makeCacheKey(currentRepo.name, activeFile, activeBranch), {
           content,
@@ -423,11 +433,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           originalContent: content,
           fileMetadata: meta,
           hasUnsavedChanges: false,
-          saveStatus: "Pronto",
+          saveStatus: 'Pronto',
         });
       }
     } catch (err) {
-      console.warn("[editorStore] Erro ao recarregar arquivo ativo:", err);
+      console.warn('[editorStore] Erro ao recarregar arquivo ativo:', err);
     }
   },
 

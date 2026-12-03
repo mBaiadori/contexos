@@ -14,6 +14,7 @@ Esta regra estabelece o padrão obrigatório para estruturação, sugestão, edi
 **Nunca introduza listas estáticas, catálogos, opções de seleção (dropdowns), templates ou taxonomias fixas diretamente no código de frontend (`ui/js/`, `ui/html`).**
 
 Todos os dados de domínio, camadas arquiteturais, níveis de criticidade/importância, badges, templates e workflows devem ser:
+
 1. Definidos no arquivo de configuração raiz de schemas: `projects/project.config.json` (ou `projects_config.json`).
 2. Servidos dinamicamente pelos endpoints do backend (`server.py`, ex: `/api/projects/config`).
 3. Consumidos e renderizados dinamicamente pelo frontend (`API.getProjectConfig()`).
@@ -39,6 +40,7 @@ Sempre que a interface apresentar itens configuráveis (ex: Domínios, Subdomín
 ## 3. Checklist de Implementação de Novos Campos / Listas
 
 Ao criar ou estender qualquer nova aba, modal ou formulário:
+
 - [ ] O schema e as sugestões padrão foram adicionados em `projects/project.config.json`?
 - [ ] O endpoint correspondente em `server.py` (`get_project_config` ou similar) expõe a chave de sugestões?
 - [ ] O JavaScript da UI obtém a lista via API em tempo de execução?
@@ -50,6 +52,7 @@ Ao criar ou estender qualquer nova aba, modal ou formulário:
 ## 4. Validação de Identificadores (Slugs) & Prevenção de Conflitos
 
 Para todos os identificadores de Domínios (`#dominio`) e Subdomínios (`#dominio/subdominio`):
+
 1. **Formato Padrão (`kebab-case`)**: Devem conter apenas caracteres alfanuméricos minúsculos e hífens (`^[a-z0-9]+(-[a-z0-9]+)*$`), sem acentos ou caracteres especiais.
 2. **Nomespacing Hierárquico de Subdomínios**:
    - Subdomínios devem ser sempre referenciados com o prefixo de seu domínio pai (ex: `#financeiro/faturamento`, `#engenharia/backend`), refletindo sua hierarquia física de diretórios (`domains/<dominio>/<subdominio>/index.md`).

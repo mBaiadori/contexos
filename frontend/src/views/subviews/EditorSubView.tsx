@@ -1,1 +1,1 @@
-export { EditorSubView, default } from "./editor";
+export { EditorSubView, default } from './editor';

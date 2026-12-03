@@ -1,7 +1,7 @@
-import React from "react";
+import React from 'react';
 
-export type CardVariant = "default" | "elevated" | "flat";
-export type CardPadding = "none" | "sm" | "md" | "lg" | "xl";
+export type CardVariant = 'default' | 'elevated' | 'flat';
+export type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
@@ -10,13 +10,13 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Card: React.FC<CardProps> = ({
   children,
-  variant = "default",
+  variant = 'default',
   padding,
-  className = "",
+  className = '',
   ...props
 }) => {
-  const variantClass = variant !== "default" ? `ui-card--${variant}` : "";
-  const paddingClass = padding ? `ui-card--p-${padding}` : "";
+  const variantClass = variant !== 'default' ? `ui-card--${variant}` : '';
+  const paddingClass = padding ? `ui-card--p-${padding}` : '';
   return (
     <div className={`ui-card ${variantClass} ${paddingClass} ${className}`.trim()} {...props}>
       {children}
@@ -24,8 +24,7 @@ export const Card: React.FC<CardProps> = ({
   );
 };
 
-export interface CardHeaderProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface CardHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
@@ -38,7 +37,7 @@ export const CardHeader: React.FC<CardHeaderProps> = ({
   actions,
   action,
   children,
-  className = "",
+  className = '',
   ...props
 }) => {
   const headerActions = actions || action;
@@ -59,11 +58,7 @@ export const CardHeader: React.FC<CardHeaderProps> = ({
 
 export interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardContent: React.FC<CardContentProps> = ({
-  children,
-  className = "",
-  ...props
-}) => {
+export const CardContent: React.FC<CardContentProps> = ({ children, className = '', ...props }) => {
   return (
     <div className={`ui-card__content ${className}`.trim()} {...props}>
       {children}
@@ -73,11 +68,7 @@ export const CardContent: React.FC<CardContentProps> = ({
 
 export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardFooter: React.FC<CardFooterProps> = ({
-  children,
-  className = "",
-  ...props
-}) => {
+export const CardFooter: React.FC<CardFooterProps> = ({ children, className = '', ...props }) => {
   return (
     <div className={`ui-card__footer ${className}`.trim()} {...props}>
       {children}

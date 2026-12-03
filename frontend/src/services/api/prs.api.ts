@@ -5,11 +5,11 @@ export const prsApi = {
   async getPRs(
     repo?: string,
     params?: { page?: number; limit?: number; status?: string; search?: string }
-  ): Promise<{ 
-    prs: PR[]; 
-    repo?: Repo; 
-    selected_repo?: string; 
-    all_prs_count?: number; 
+  ): Promise<{
+    prs: PR[];
+    repo?: Repo;
+    selected_repo?: string;
+    all_prs_count?: number;
     total?: number;
     page?: number;
     limit?: number;
@@ -33,7 +33,18 @@ export const prsApi = {
   async checkConflicts(
     files?: string[],
     repo?: string
-  ): Promise<ApiResponse<{ hasConflicts: boolean; conflicts: Array<{ id: number | string; title: string; branch: string; author?: string; matchingFiles: string[] }> }>> {
+  ): Promise<
+    ApiResponse<{
+      hasConflicts: boolean;
+      conflicts: Array<{
+        id: number | string;
+        title: string;
+        branch: string;
+        author?: string;
+        matchingFiles: string[];
+      }>;
+    }>
+  > {
     const res = await fetch('/api/prs/check-conflicts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -54,7 +65,7 @@ export const prsApi = {
     const res = await fetch('/api/workspace/create-pr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -66,16 +77,20 @@ export const prsApi = {
     const res = await fetch('/api/prs/approve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, ...(options || {}) })
+      body: JSON.stringify({ id, ...(options || {}) }),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getPRFile(params: {
-    pr_id: number | string;
-    path: string;
-    repo?: string;
-  }): Promise<ApiResponse<{ pr_id: number | string; branch: string; head_sha: string; filePath: string; content: string }>> {
+  async getPRFile(params: { pr_id: number | string; path: string; repo?: string }): Promise<
+    ApiResponse<{
+      pr_id: number | string;
+      branch: string;
+      head_sha: string;
+      filePath: string;
+      content: string;
+    }>
+  > {
     const query = new URLSearchParams();
     query.set('pr_id', String(params.pr_id));
     query.set('path', params.path);
@@ -101,15 +116,19 @@ export const prsApi = {
     const res = await fetch('/api/prs/edit-file', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getPRMergeability(params: {
-    pr_id: number | string;
-    repo?: string;
-  }): Promise<ApiResponse<{ mergeable: boolean; behind_by: number; ahead_by: number; conflicts: Array<{ path: string; is_encrypted: boolean }> }>> {
+  async getPRMergeability(params: { pr_id: number | string; repo?: string }): Promise<
+    ApiResponse<{
+      mergeable: boolean;
+      behind_by: number;
+      ahead_by: number;
+      conflicts: Array<{ path: string; is_encrypted: boolean }>;
+    }>
+  > {
     const query = new URLSearchParams();
     query.set('pr_id', String(params.pr_id));
     if (params.repo) query.set('repo', params.repo);
@@ -117,11 +136,17 @@ export const prsApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getPRConflict(params: {
-    pr_id: number | string;
-    path: string;
-    repo?: string;
-  }): Promise<ApiResponse<{ filePath: string; base: string; ours: string; theirs: string; merged: string; hasConflicts: boolean; conflictCount: number }>> {
+  async getPRConflict(params: { pr_id: number | string; path: string; repo?: string }): Promise<
+    ApiResponse<{
+      filePath: string;
+      base: string;
+      ours: string;
+      theirs: string;
+      merged: string;
+      hasConflicts: boolean;
+      conflictCount: number;
+    }>
+  > {
     const query = new URLSearchParams();
     query.set('pr_id', String(params.pr_id));
     query.set('path', params.path);
@@ -139,7 +164,7 @@ export const prsApi = {
     const res = await fetch('/api/prs/resolve-conflict', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -147,11 +172,13 @@ export const prsApi = {
   async updatePRFromBase(payload: {
     pr_id: number | string;
     repo?: string;
-  }): Promise<ApiResponse<{ success?: boolean; message?: string; newCommitHash?: string; error?: string }>> {
+  }): Promise<
+    ApiResponse<{ success?: boolean; message?: string; newCommitHash?: string; error?: string }>
+  > {
     const res = await fetch('/api/prs/update-from-base', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -160,7 +187,7 @@ export const prsApi = {
     const res = await fetch('/api/prs/merge', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, repo })
+      body: JSON.stringify({ id, repo }),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -169,21 +196,43 @@ export const prsApi = {
     const res = await fetch('/api/prs/reject', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, reason, repo })
+      body: JSON.stringify({ id, reason, repo }),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async rollbackVersion(payload: { id?: number | string; commit_hash?: string; repo?: string }): Promise<ApiResponse<{ success?: boolean; message?: string; new_commit_hash?: string; error?: string }>> {
+  async rollbackVersion(payload: {
+    id?: number | string;
+    commit_hash?: string;
+    repo?: string;
+  }): Promise<
+    ApiResponse<{ success?: boolean; message?: string; new_commit_hash?: string; error?: string }>
+  > {
     const res = await fetch('/api/prs/rollback', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getPRFileDiff(params: { path: string; commit?: string; pr_id?: number | string; repo?: string }): Promise<ApiResponse<{ diff: string; old_content?: string; new_content?: string; additions?: number; deletions?: number; restricted?: boolean; error?: string; message?: string }>> {
+  async getPRFileDiff(params: {
+    path: string;
+    commit?: string;
+    pr_id?: number | string;
+    repo?: string;
+  }): Promise<
+    ApiResponse<{
+      diff: string;
+      old_content?: string;
+      new_content?: string;
+      additions?: number;
+      deletions?: number;
+      restricted?: boolean;
+      error?: string;
+      message?: string;
+    }>
+  > {
     const query = new URLSearchParams();
     query.set('path', params.path);
     if (params.commit) query.set('commit', params.commit);

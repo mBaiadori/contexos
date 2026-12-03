@@ -23,7 +23,7 @@ describe('NotionEditorEngine Security Tests', () => {
     const parsed = engine.parseInlineMarkdown(maliciousMd);
 
     expect(parsed.toLowerCase()).not.toContain('href="javascript:');
-    expect(parsed.toLowerCase()).not.toContain('href=\'javascript:');
+    expect(parsed.toLowerCase()).not.toContain("href='javascript:");
   });
 
   it('parseInlineMarkdown should neutralize data: URLs in markdown links', () => {

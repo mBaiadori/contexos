@@ -1,4 +1,4 @@
-import type { ScannedFile } from "../types";
+import type { ScannedFile } from '../types';
 
 interface FileSystemEntryLike {
   isFile?: boolean;
@@ -6,20 +6,17 @@ interface FileSystemEntryLike {
   name: string;
   file?: (cb: (f: File) => void, err?: (e: unknown) => void) => void;
   createReader?: () => {
-    readEntries: (
-      cb: (entries: FileSystemEntryLike[]) => void,
-      err?: (e: unknown) => void,
-    ) => void;
+    readEntries: (cb: (entries: FileSystemEntryLike[]) => void, err?: (e: unknown) => void) => void;
   };
 }
 
 // Utilitário: Escanear recursivamente arquivos e pastas arrastados do SO / Finder / Explorer
 export const scanDataTransferItems = async (
-  items: DataTransferItemList,
+  items: DataTransferItemList
 ): Promise<ScannedFile[]> => {
   const result: ScannedFile[] = [];
 
-  const traverseEntry = async (entry: FileSystemEntryLike | null, currentPath: string = "") => {
+  const traverseEntry = async (entry: FileSystemEntryLike | null, currentPath: string = '') => {
     if (!entry) return;
     if (entry.isFile && entry.file) {
       try {
@@ -29,7 +26,7 @@ export const scanDataTransferItems = async (
         const rel = currentPath ? `${currentPath}/${entry.name}` : entry.name;
         result.push({ file, relativePath: rel });
       } catch (err) {
-        console.warn("[FileTree] Falha ao ler arquivo de entrada:", entry.name, err);
+        console.warn('[FileTree] Falha ao ler arquivo de entrada:', entry.name, err);
       }
     } else if (entry.isDirectory && entry.createReader) {
       const dirReader = entry.createReader();
@@ -47,22 +44,22 @@ export const scanDataTransferItems = async (
 
       try {
         const entries = await readAllEntries();
-        const nextPath = currentPath
-          ? `${currentPath}/${entry.name}`
-          : entry.name;
+        const nextPath = currentPath ? `${currentPath}/${entry.name}` : entry.name;
         for (const childEntry of entries) {
           await traverseEntry(childEntry, nextPath);
         }
       } catch (err) {
-        console.warn("[FileTree] Falha ao ler pasta:", entry.name, err);
+        console.warn('[FileTree] Falha ao ler pasta:', entry.name, err);
       }
     }
   };
 
   const promises: Promise<void>[] = [];
   for (let i = 0; i < items.length; i++) {
-    const item = items[i] as DataTransferItem & { webkitGetAsEntry?: () => FileSystemEntryLike | null };
-    if (item.kind === "file") {
+    const item = items[i] as DataTransferItem & {
+      webkitGetAsEntry?: () => FileSystemEntryLike | null;
+    };
+    if (item.kind === 'file') {
       const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
       if (entry) {
         promises.push(traverseEntry(entry));
@@ -93,31 +90,31 @@ export const filesToScannedList = (fileList: FileList): ScannedFile[] => {
 // Utilitário: Processar arquivos para payload de upload (Texto ou Base64)
 export const processFilesForUpload = async (scannedFiles: ScannedFile[]) => {
   const textExts = [
-    "md",
-    "markdown",
-    "txt",
-    "json",
-    "yaml",
-    "yml",
-    "csv",
-    "tsv",
-    "js",
-    "ts",
-    "jsx",
-    "tsx",
-    "html",
-    "css",
-    "scss",
-    "svg",
-    "xml",
-    "env",
-    "sh",
-    "py",
-    "sql",
-    "gitignore",
-    "conf",
-    "ini",
-    "toml",
+    'md',
+    'markdown',
+    'txt',
+    'json',
+    'yaml',
+    'yml',
+    'csv',
+    'tsv',
+    'js',
+    'ts',
+    'jsx',
+    'tsx',
+    'html',
+    'css',
+    'scss',
+    'svg',
+    'xml',
+    'env',
+    'sh',
+    'py',
+    'sql',
+    'gitignore',
+    'conf',
+    'ini',
+    'toml',
   ];
 
   const payload: Array<{
@@ -130,10 +127,8 @@ export const processFilesForUpload = async (scannedFiles: ScannedFile[]) => {
   for (const item of scannedFiles) {
     const file = item.file;
     const name = file.name;
-    const ext = name.includes(".")
-      ? name.split(".").pop()?.toLowerCase() || ""
-      : "";
-    const isText = textExts.includes(ext) || file.type.startsWith("text/");
+    const ext = name.includes('.') ? name.split('.').pop()?.toLowerCase() || '' : '';
+    const isText = textExts.includes(ext) || file.type.startsWith('text/');
 
     if (isText) {
       try {
@@ -169,7 +164,7 @@ export const readFileAsBase64 = (file: File): Promise<string> => {
     const reader = new FileReader();
     reader.onload = () => {
       const res = reader.result as string;
-      const commaIdx = res.indexOf(",");
+      const commaIdx = res.indexOf(',');
       resolve(commaIdx >= 0 ? res.substring(commaIdx + 1) : res);
     };
     reader.onerror = reject;
@@ -178,10 +173,10 @@ export const readFileAsBase64 = (file: File): Promise<string> => {
 };
 
 export const getExpandedStorageKey = (repoName?: string) =>
-  `spec_tree_expanded_folders_${repoName || "default"}`;
+  `spec_tree_expanded_folders_${repoName || 'default'}`;
 
 export const getSelectedFolderStorageKey = (repoName?: string) =>
-  `spec_tree_selected_folder_${repoName || "default"}`;
+  `spec_tree_selected_folder_${repoName || 'default'}`;
 
 export const getScrollStorageKey = (repoName?: string) =>
-  `spec_tree_scroll_${repoName || "default"}`;
+  `spec_tree_scroll_${repoName || 'default'}`;

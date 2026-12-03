@@ -1,17 +1,17 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import type { TreeNode } from "../../../types";
+import { useState, useEffect, useRef, useCallback } from 'react';
+import type { TreeNode } from '../../../types';
 import {
   getExpandedStorageKey,
   getSelectedFolderStorageKey,
   getScrollStorageKey,
-} from "../utils/fileTreeUtils";
+} from '../utils/fileTreeUtils';
 
 interface UseFileTreeStateProps {
   repoName: string;
   activeFile: string;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
-  showToast: (message: string, type?: "info" | "warning") => void;
+  showToast: (message: string, type?: 'info' | 'warning') => void;
 }
 
 export const useFileTreeState = ({
@@ -21,7 +21,7 @@ export const useFileTreeState = ({
   onToggleCollapse,
   showToast,
 }: UseFileTreeStateProps) => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem(getExpandedStorageKey(repoName));
@@ -32,9 +32,9 @@ export const useFileTreeState = ({
 
   const [selectedFolder, setSelectedFolder] = useState<string>(() => {
     try {
-      return sessionStorage.getItem(getSelectedFolderStorageKey(repoName)) || "";
+      return sessionStorage.getItem(getSelectedFolderStorageKey(repoName)) || '';
     } catch {
-      return "";
+      return '';
     }
   });
 
@@ -49,7 +49,7 @@ export const useFileTreeState = ({
       const savedExpanded = localStorage.getItem(getExpandedStorageKey(repoName));
       setExpandedFolders(savedExpanded ? JSON.parse(savedExpanded) : {});
       const savedFolder = sessionStorage.getItem(getSelectedFolderStorageKey(repoName));
-      setSelectedFolder(savedFolder || "");
+      setSelectedFolder(savedFolder || '');
     } catch {
       setExpandedFolders({});
     }
@@ -58,10 +58,10 @@ export const useFileTreeState = ({
   // Auto-expande pastas ancestrais do activeFile
   useEffect(() => {
     if (!activeFile) return;
-    const parts = activeFile.split("/").filter(Boolean);
+    const parts = activeFile.split('/').filter(Boolean);
     if (parts.length > 1) {
       const ancestors: Record<string, boolean> = {};
-      let acc = "";
+      let acc = '';
       for (let i = 0; i < parts.length - 1; i++) {
         acc = acc ? `${acc}/${parts[i]}` : parts[i];
         ancestors[acc] = true;
@@ -75,10 +75,7 @@ export const useFileTreeState = ({
     if (expandedSaveTimerRef.current) clearTimeout(expandedSaveTimerRef.current);
     expandedSaveTimerRef.current = setTimeout(() => {
       try {
-        localStorage.setItem(
-          getExpandedStorageKey(repoName),
-          JSON.stringify(expandedFolders),
-        );
+        localStorage.setItem(getExpandedStorageKey(repoName), JSON.stringify(expandedFolders));
       } catch {}
     }, 200);
     return () => {
@@ -110,7 +107,7 @@ export const useFileTreeState = ({
         } catch {}
       }, 100);
     },
-    [repoName],
+    [repoName]
   );
 
   // Restaura posição de scroll
@@ -152,13 +149,13 @@ export const useFileTreeState = ({
       }
 
       if (searchTerm) {
-        setSearchTerm("");
+        setSearchTerm('');
       }
 
-      const parts = targetPath.split("/");
+      const parts = targetPath.split('/');
       parts.pop();
       const parentPaths: string[] = [];
-      let currentAcc = "";
+      let currentAcc = '';
       for (const part of parts) {
         currentAcc = currentAcc ? `${currentAcc}/${part}` : part;
         parentPaths.push(currentAcc);
@@ -179,21 +176,21 @@ export const useFileTreeState = ({
           const safeSelector = `[data-tree-path="${CSS.escape(targetPath)}"]`;
           const element = document.querySelector(safeSelector) as HTMLElement;
           if (element) {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
-            element.classList.add("is-revealed");
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            element.classList.add('is-revealed');
             setTimeout(() => {
-              element.classList.remove("is-revealed");
+              element.classList.remove('is-revealed');
             }, 2000);
           }
         } catch (err) {
-          console.warn("[FileTree] Falha ao rolar para elemento:", err);
+          console.warn('[FileTree] Falha ao rolar para elemento:', err);
         }
       }, 150);
     };
 
-    window.addEventListener("spec:reveal-in-tree", handleReveal);
+    window.addEventListener('spec:reveal-in-tree', handleReveal);
     return () => {
-      window.removeEventListener("spec:reveal-in-tree", handleReveal);
+      window.removeEventListener('spec:reveal-in-tree', handleReveal);
     };
   }, [isCollapsed, onToggleCollapse, searchTerm]);
 
@@ -208,19 +205,19 @@ export const useFileTreeState = ({
 
   const handleCollapseAllFolders = useCallback(() => {
     setExpandedFolders({});
-    showToast("Todas as pastas foram recolhidas.", "info");
+    showToast('Todas as pastas foram recolhidas.', 'info');
   }, [showToast]);
 
   const handleExpandAllFolders = useCallback(
     (
       tree: TreeNode[],
       treesByRepo: Record<string, TreeNode[]>,
-      setCollapsedRepos: React.Dispatch<React.SetStateAction<Record<string, boolean>>>,
+      setCollapsedRepos: React.Dispatch<React.SetStateAction<Record<string, boolean>>>
     ) => {
       const allFolderPaths: Record<string, boolean> = {};
       const collectDirs = (nodes: TreeNode[]) => {
         for (const n of nodes) {
-          const isDir = n.type === "dir" || n.type === "directory" || n.is_directory;
+          const isDir = n.type === 'dir' || n.type === 'directory' || n.is_directory;
           if (isDir) {
             allFolderPaths[n.path] = true;
             if (n.children) collectDirs(n.children);
@@ -235,9 +232,9 @@ export const useFileTreeState = ({
 
       setExpandedFolders(allFolderPaths);
       setCollapsedRepos({});
-      showToast("Todas as pastas e repositórios foram expandidos.", "info");
+      showToast('Todas as pastas e repositórios foram expandidos.', 'info');
     },
-    [showToast],
+    [showToast]
   );
 
   return {

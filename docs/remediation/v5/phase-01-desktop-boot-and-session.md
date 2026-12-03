@@ -5,6 +5,7 @@
 **Prioridade:** P0.  
 **Esforço:** Pequeno.  
 **Arquivos Principais:**
+
 - `desktop/src/main/index.ts`
 - `desktop/src/preload/index.ts`
 - `server/src/app.ts`
@@ -25,7 +26,9 @@
 ## Passos de Execução
 
 ### 1.1 RED — Teste de Rota Pública e Handshake
+
 Validar que a rota consultada pelo Electron no boot responde com status 200 sem necessidade de credenciais:
+
 - Criar teste em `server/src/security/desktop-integration.test.ts` verificando que:
   - `GET /api/health` retorna `200 OK` com `{ status: "ok" }` sem cabeçalhos de autenticação.
   - `GET /api/status` retorna `401 Unauthorized` na ausência de token (comprovando que não deve ser usado como health check anônimo).
@@ -33,7 +36,9 @@ Validar que a rota consultada pelo Electron no boot responde com status 200 sem 
 ---
 
 ### 1.2 Correção do Polling no Electron (`desktop/src/main/index.ts`)
+
 Substituir a chamada de polling de `/api/status` para `/api/health`:
+
 ```typescript
 // desktop/src/main/index.ts
 console.log(`[Desktop Main] Aguardando inicialização do servidor HTTP na porta ${port}...`);
@@ -54,6 +59,7 @@ for (let attempt = 1; attempt <= 30; attempt++) {
 ---
 
 ### 1.3 Alinhamento de Token no Preload do Electron
+
 1. Em `desktop/src/main/index.ts`, adicionar handler IPC seguro para fornecer o token de sessão gerado localmente em disco:
    ```typescript
    ipcMain.handle('desktop:get-session-token', async () => {
@@ -73,7 +79,8 @@ for (let attempt = 1; attempt <= 30; attempt++) {
      platform: process.platform,
      getSessionToken: () => ipcRenderer.invoke('desktop:get-session-token'),
      encrypt: (plainText: string) => ipcRenderer.invoke('secure-store:encrypt', plainText),
-     decrypt: (encryptedBase64: string) => ipcRenderer.invoke('secure-store:decrypt', encryptedBase64),
+     decrypt: (encryptedBase64: string) =>
+       ipcRenderer.invoke('secure-store:decrypt', encryptedBase64),
    });
    ```
 3. Em `frontend/src/services/api/client.ts`, caso esteja em ambiente Desktop (`window.desktopBridge?.isDesktop`), tentar obter o token diretamente via `desktopBridge.getSessionToken()` antes de recorrer ao fallback de rede.
@@ -81,7 +88,9 @@ for (let attempt = 1; attempt <= 30; attempt++) {
 ---
 
 ### 1.4 Sanitização de Ambiente no `AntigravityAdapter.ts`
+
 Em `server/src/modules/ai/providers/AntigravityAdapter.ts`, restringir as variáveis de ambiente repassadas para o subprocesso CLI do agente:
+
 ```typescript
 const safeEnv: NodeJS.ProcessEnv = {
   PATH: process.env.PATH || '',

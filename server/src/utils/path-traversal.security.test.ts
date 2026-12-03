@@ -140,7 +140,12 @@ describe('Fase 0 (SEC-01, C15): Path Traversal Containment & Safe Path Resolutio
   });
 
   test('0.1.9: Arquivos legítimos devem continuar sendo lidos e gravados normalmente', async () => {
-    const saved = await workspaceService.saveFile('docs/manual.md', '# Manual de Teste', {}, repoName);
+    const saved = await workspaceService.saveFile(
+      'docs/manual.md',
+      '# Manual de Teste',
+      {},
+      repoName
+    );
     assert.strictEqual(saved.success, true);
 
     const loaded = workspaceService.getFile('docs/manual.md', repoName);

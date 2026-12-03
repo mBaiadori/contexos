@@ -1,1 +1,1 @@
-export { SkillsSubView, default } from "./skills";
+export { SkillsSubView, default } from './skills';

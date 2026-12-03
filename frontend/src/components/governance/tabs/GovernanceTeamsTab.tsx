@@ -1,7 +1,7 @@
-import React from "react";
-import { Users, Plus, Trash2, UserCheck, ChevronDown, ChevronUp, X } from "lucide-react";
-import { Spinner, Button } from "../../ui";
-import type { OrganizationTeamInfo, OrgTeamMemberInfo } from "../../../types";
+import React from 'react';
+import { Users, Plus, Trash2, UserCheck, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { Spinner, Button } from '../../ui';
+import type { OrganizationTeamInfo, OrgTeamMemberInfo } from '../../../types';
 
 export interface GovernanceTeamsTabProps {
   orgLogin: string;
@@ -9,8 +9,8 @@ export interface GovernanceTeamsTabProps {
   setShowCreateTeam: (show: boolean) => void;
   newTeamName: string;
   setNewTeamName: (name: string) => void;
-  newTeamPrivacy: "closed" | "secret";
-  setNewTeamPrivacy: (privacy: "closed" | "secret") => void;
+  newTeamPrivacy: 'closed' | 'secret';
+  setNewTeamPrivacy: (privacy: 'closed' | 'secret') => void;
   newTeamDesc: string;
   setNewTeamDesc: (desc: string) => void;
   handleCreateOrgTeam: (e: React.FormEvent) => Promise<void>;
@@ -51,12 +51,12 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
   isMutating,
 }) => {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
         }}
       >
         <span className="access-gov-section-title" style={{ margin: 0 }}>
@@ -77,25 +77,25 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
         <form
           onSubmit={handleCreateOrgTeam}
           style={{
-            background: "var(--md-sys-color-surface-container-low, #f8fafc)",
-            border: "1px solid var(--border-subtle, #e2e8f0)",
-            borderRadius: "10px",
-            padding: "14px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px",
+            background: 'var(--md-sys-color-surface-container-low, #f8fafc)',
+            border: '1px solid var(--border-subtle, #e2e8f0)',
+            borderRadius: '10px',
+            padding: '14px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
           }}
         >
           <div
             style={{
-              fontSize: "12px",
+              fontSize: '12px',
               fontWeight: 600,
-              color: "var(--text-heading, #0f172a)",
+              color: 'var(--text-heading, #0f172a)',
             }}
           >
             Criar Novo Time no GitHub
           </div>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
             <input
               type="text"
               placeholder="Nome do Time (ex: Engenharia, Frontend, QA)"
@@ -107,9 +107,9 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
             />
             <select
               value={newTeamPrivacy}
-              onChange={(e) => setNewTeamPrivacy(e.target.value as "closed" | "secret")}
+              onChange={(e) => setNewTeamPrivacy(e.target.value as 'closed' | 'secret')}
               className="access-gov-select"
-              style={{ width: "130px" }}
+              style={{ width: '130px' }}
             >
               <option value="closed">Visível (Closed)</option>
               <option value="secret">Secreto (Secret)</option>
@@ -124,16 +124,12 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
           />
           <div
             style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: "8px",
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '8px',
             }}
           >
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowCreateTeam(false)}
-            >
+            <Button variant="ghost" size="sm" onClick={() => setShowCreateTeam(false)}>
               Cancelar
             </Button>
             <Button
@@ -142,7 +138,7 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
               type="submit"
               disabled={isMutating || !newTeamName.trim()}
             >
-              {isMutating ? <Spinner size="sm" /> : "Criar Time na Org"}
+              {isMutating ? <Spinner size="sm" /> : 'Criar Time na Org'}
             </Button>
           </div>
         </form>
@@ -157,25 +153,25 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
               <div
                 key={team.slug}
                 style={{
-                  background: "var(--md-sys-color-surface, #ffffff)",
-                  border: "1px solid var(--border-subtle, #e2e8f0)",
-                  borderRadius: "8px",
-                  overflow: "hidden",
+                  background: 'var(--md-sys-color-surface, #ffffff)',
+                  border: '1px solid var(--border-subtle, #e2e8f0)',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
                 }}
               >
                 <div
                   style={{
-                    padding: "10px 12px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    padding: '10px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
                     }}
                   >
                     <div className="access-gov-icon-box">
@@ -184,19 +180,19 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
                     <div>
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
                         }}
                       >
                         <span className="access-gov-name">{team.name}</span>
                         <span
                           style={{
-                            fontSize: "10.5px",
-                            padding: "1px 6px",
-                            borderRadius: "4px",
-                            background: "rgba(99, 102, 241, 0.1)",
-                            color: "#4f46e5",
+                            fontSize: '10.5px',
+                            padding: '1px 6px',
+                            borderRadius: '4px',
+                            background: 'rgba(99, 102, 241, 0.1)',
+                            color: '#4f46e5',
                             fontWeight: 600,
                           }}
                         >
@@ -206,7 +202,7 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
                       {team.description && (
                         <span
                           className="access-gov-sub"
-                          style={{ display: "block", marginTop: "2px" }}
+                          style={{ display: 'block', marginTop: '2px' }}
                         >
                           {team.description}
                         </span>
@@ -216,24 +212,20 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
 
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
                     }}
                   >
                     <button
                       type="button"
                       onClick={() => handleToggleTeamMembers(team.slug)}
                       className="access-gov-tab-btn"
-                      style={{ border: "1px solid #e2e8f0" }}
+                      style={{ border: '1px solid #e2e8f0' }}
                     >
                       <UserCheck size={12} />
                       <span>Membros</span>
-                      {isExpanded ? (
-                        <ChevronUp size={12} />
-                      ) : (
-                        <ChevronDown size={12} />
-                      )}
+                      {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                     </button>
 
                     <button
@@ -252,26 +244,23 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
                 {isExpanded && (
                   <div
                     style={{
-                      borderTop: "1px solid var(--border-subtle, #e2e8f0)",
-                      background:
-                        "var(--md-sys-color-surface-container-lowest, #fcfdfe)",
-                      padding: "12px 14px",
+                      borderTop: '1px solid var(--border-subtle, #e2e8f0)',
+                      background: 'var(--md-sys-color-surface-container-lowest, #fcfdfe)',
+                      padding: '12px 14px',
                     }}
                   >
                     <div
                       style={{
-                        display: "flex",
-                        gap: "8px",
-                        marginBottom: "10px",
+                        display: 'flex',
+                        gap: '8px',
+                        marginBottom: '10px',
                       }}
                     >
                       <input
                         type="text"
                         placeholder="Adicionar membro ao time (@username)..."
                         value={addTeamMemberUsername}
-                        onChange={(e) =>
-                          setAddTeamMemberUsername(e.target.value)
-                        }
+                        onChange={(e) => setAddTeamMemberUsername(e.target.value)}
                         className="access-gov-search-input"
                         style={{ flex: 1 }}
                       />
@@ -288,11 +277,11 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
                     {isLoadingTeamMembers ? (
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          fontSize: "11px",
-                          color: "#64748b",
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          fontSize: '11px',
+                          color: '#64748b',
                         }}
                       >
                         <Spinner size="sm" /> Carregando membros...
@@ -300,48 +289,46 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
                     ) : teamMembersList.length > 0 ? (
                       <div
                         style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "6px",
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '6px',
                         }}
                       >
                         {teamMembersList.map((m) => (
                           <div
                             key={m.login}
                             style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              padding: "3px 8px",
-                              borderRadius: "9999px",
-                              background: "rgba(2, 132, 199, 0.08)",
-                              border: "1px solid rgba(2, 132, 199, 0.25)",
-                              fontSize: "11px",
-                              color: "#0369a1",
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '3px 8px',
+                              borderRadius: '9999px',
+                              background: 'rgba(2, 132, 199, 0.08)',
+                              border: '1px solid rgba(2, 132, 199, 0.25)',
+                              fontSize: '11px',
+                              color: '#0369a1',
                             }}
                           >
                             <img
                               src={m.avatar_url}
                               alt={m.login}
                               style={{
-                                width: "16px",
-                                height: "16px",
-                                borderRadius: "9999px",
+                                width: '16px',
+                                height: '16px',
+                                borderRadius: '9999px',
                               }}
                             />
                             <span>@{m.login}</span>
                             <button
                               type="button"
-                              onClick={() =>
-                                handleRemoveMemberFromTeam(team.slug, m.login)
-                              }
+                              onClick={() => handleRemoveMemberFromTeam(team.slug, m.login)}
                               style={{
-                                border: "none",
-                                background: "transparent",
-                                cursor: "pointer",
-                                color: "#94a3b8",
-                                padding: "0 2px",
-                                display: "inline-flex",
+                                border: 'none',
+                                background: 'transparent',
+                                cursor: 'pointer',
+                                color: '#94a3b8',
+                                padding: '0 2px',
+                                display: 'inline-flex',
                               }}
                               title="Remover do time"
                             >
@@ -353,9 +340,9 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
                     ) : (
                       <div
                         style={{
-                          fontSize: "11px",
-                          color: "#94a3b8",
-                          fontStyle: "italic",
+                          fontSize: '11px',
+                          color: '#94a3b8',
+                          fontStyle: 'italic',
                         }}
                       >
                         Nenhum membro neste time ainda. Adicione membros acima.
@@ -369,8 +356,8 @@ export const GovernanceTeamsTab: React.FC<GovernanceTeamsTabProps> = ({
         </div>
       ) : (
         <div className="access-gov-empty">
-          Nenhum time criado nesta organização ainda. Use o botão "Novo Time"
-          acima para organizar seus times de desenvolvimento.
+          Nenhum time criado nesta organização ainda. Use o botão "Novo Time" acima para organizar
+          seus times de desenvolvimento.
         </div>
       )}
     </div>

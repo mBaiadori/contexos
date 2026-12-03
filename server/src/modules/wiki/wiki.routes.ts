@@ -3,7 +3,12 @@ import { wikiService } from './wiki.service.js';
 
 export async function wikiRoutes(fastify: FastifyInstance) {
   fastify.get('/api/chat/memory/wiki', async (request, reply) => {
-    const query = (request.query || {}) as { repo?: string; category?: string; q?: string; query?: string };
+    const query = (request.query || {}) as {
+      repo?: string;
+      category?: string;
+      q?: string;
+      query?: string;
+    };
     const repoName = query.repo;
     const category = query.category;
     const searchQuery = query.q || query.query;
@@ -44,7 +49,9 @@ export async function wikiRoutes(fastify: FastifyInstance) {
       );
       return reply.send({ ok: true, ...result });
     } catch (err: unknown) {
-      return reply.status(400).send({ ok: false, error: err instanceof Error ? err.message : String(err) });
+      return reply
+        .status(400)
+        .send({ ok: false, error: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -58,7 +65,9 @@ export async function wikiRoutes(fastify: FastifyInstance) {
       );
       return reply.send({ ok: true, ...result });
     } catch (err: unknown) {
-      return reply.status(400).send({ ok: false, error: err instanceof Error ? err.message : String(err) });
+      return reply
+        .status(400)
+        .send({ ok: false, error: err instanceof Error ? err.message : String(err) });
     }
   });
 }

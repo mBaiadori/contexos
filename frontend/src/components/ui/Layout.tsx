@@ -1,16 +1,10 @@
-import React from "react";
+import React from 'react';
 
-export type SpacingGap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
-export type SurfaceBg =
-  | "surface"
-  | "low"
-  | "high"
-  | "lowest"
-  | "primary-subtle"
-  | "transparent";
+export type SpacingGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type SurfaceBg = 'surface' | 'low' | 'high' | 'lowest' | 'primary-subtle' | 'transparent';
 
-export type SurfaceBorder = "none" | "subtle" | "default" | "dashed" | "primary";
-export type SurfaceRounded = "none" | "xs" | "sm" | "md" | "lg" | "full";
+export type SurfaceBorder = 'none' | 'subtle' | 'default' | 'dashed' | 'primary';
+export type SurfaceRounded = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'full';
 export type SurfaceElevation = 0 | 1 | 2 | 3;
 
 /* ========================================================================= */
@@ -24,7 +18,7 @@ export interface PageContainerProps extends React.HTMLAttributes<HTMLDivElement>
 
 export const PageContainer: React.FC<PageContainerProps> = ({
   children,
-  className = "",
+  className = '',
   ...props
 }) => {
   return (
@@ -36,22 +30,22 @@ export const PageContainer: React.FC<PageContainerProps> = ({
 
 export interface PageBodyProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
-  variant?: "normal" | "compact" | "flush";
+  variant?: 'normal' | 'compact' | 'flush';
   className?: string;
 }
 
 export const PageBody: React.FC<PageBodyProps> = ({
   children,
-  variant = "normal",
-  className = "",
+  variant = 'normal',
+  className = '',
   ...props
 }) => {
   const variantClass =
-    variant === "compact"
-      ? "ui-page-body--compact"
-      : variant === "flush"
-      ? "ui-page-body--flush"
-      : "";
+    variant === 'compact'
+      ? 'ui-page-body--compact'
+      : variant === 'flush'
+        ? 'ui-page-body--flush'
+        : '';
 
   return (
     <div className={`ui-page-body ${variantClass} ${className}`.trim()} {...props}>
@@ -72,22 +66,22 @@ export interface SurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   padding?: SpacingGap;
   p?: SpacingGap;
   elevation?: SurfaceElevation;
-  flex?: boolean | "row" | "column" | "center";
+  flex?: boolean | 'row' | 'column' | 'center';
   gap?: SpacingGap;
-  align?: "start" | "center" | "end" | "stretch";
-  justify?: "start" | "center" | "end" | "between";
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  justify?: 'start' | 'center' | 'end' | 'between';
   wrap?: boolean;
   fullWidth?: boolean;
   fullHeight?: boolean;
-  overflow?: "visible" | "hidden" | "auto";
+  overflow?: 'visible' | 'hidden' | 'auto';
   className?: string;
 }
 
 export const Surface: React.FC<SurfaceProps> = ({
   children,
-  bg = "surface",
-  border = "subtle",
-  rounded = "sm",
+  bg = 'surface',
+  border = 'subtle',
+  rounded = 'sm',
   padding,
   p,
   elevation = 0,
@@ -99,11 +93,11 @@ export const Surface: React.FC<SurfaceProps> = ({
   fullWidth,
   fullHeight,
   overflow,
-  className = "",
+  className = '',
   style,
   ...props
 }) => {
-  const pad = p || padding || "md";
+  const pad = p || padding || 'md';
   const bgClass = `ui-surface--bg-${bg}`;
   const borderClass = `ui-surface--border-${border}`;
   const roundedClass = `ui-surface--rounded-${rounded}`;
@@ -112,53 +106,53 @@ export const Surface: React.FC<SurfaceProps> = ({
 
   const flexStyles: React.CSSProperties = {};
   if (flex) {
-    flexStyles.display = "flex";
-    if (flex === "column") flexStyles.flexDirection = "column";
-    if (flex === "row") flexStyles.flexDirection = "row";
-    if (flex === "center") {
-      flexStyles.alignItems = "center";
-      flexStyles.justifyContent = "center";
+    flexStyles.display = 'flex';
+    if (flex === 'column') flexStyles.flexDirection = 'column';
+    if (flex === 'row') flexStyles.flexDirection = 'row';
+    if (flex === 'center') {
+      flexStyles.alignItems = 'center';
+      flexStyles.justifyContent = 'center';
     }
   }
 
   if (gap) {
     const gapMap: Record<SpacingGap, string> = {
-      none: "0",
-      xs: "4px",
-      sm: "8px",
-      md: "12px",
-      lg: "16px",
-      xl: "24px",
+      none: '0',
+      xs: '4px',
+      sm: '8px',
+      md: '12px',
+      lg: '16px',
+      xl: '24px',
     };
     flexStyles.gap = gapMap[gap];
   }
 
   if (align) {
     const alignMap = {
-      start: "flex-start",
-      center: "center",
-      end: "flex-end",
-      stretch: "stretch",
+      start: 'flex-start',
+      center: 'center',
+      end: 'flex-end',
+      stretch: 'stretch',
     };
     flexStyles.alignItems = alignMap[align];
   }
 
   if (justify) {
     const justifyMap = {
-      start: "flex-start",
-      center: "center",
-      end: "flex-end",
-      between: "space-between",
+      start: 'flex-start',
+      center: 'center',
+      end: 'flex-end',
+      between: 'space-between',
     };
     flexStyles.justifyContent = justifyMap[justify];
   }
 
   if (wrap !== undefined) {
-    flexStyles.flexWrap = wrap ? "wrap" : "nowrap";
+    flexStyles.flexWrap = wrap ? 'wrap' : 'nowrap';
   }
 
-  if (fullWidth) flexStyles.width = "100%";
-  if (fullHeight) flexStyles.height = "100%";
+  if (fullWidth) flexStyles.width = '100%';
+  if (fullHeight) flexStyles.height = '100%';
   if (overflow) flexStyles.overflow = overflow;
 
   return (
@@ -187,14 +181,11 @@ export interface PanelProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Panel: React.FC<PanelProps> = ({
   children,
   subtle = false,
-  className = "",
+  className = '',
   ...props
 }) => {
   return (
-    <div
-      className={`ui-panel ${subtle ? "ui-panel--subtle" : ""} ${className}`.trim()}
-      {...props}
-    >
+    <div className={`ui-panel ${subtle ? 'ui-panel--subtle' : ''} ${className}`.trim()} {...props}>
       {children}
     </div>
   );
@@ -202,7 +193,7 @@ export const Panel: React.FC<PanelProps> = ({
 
 export const PanelHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   children,
-  className = "",
+  className = '',
   ...props
 }) => (
   <div className={`ui-panel--header ${className}`.trim()} {...props}>
@@ -212,7 +203,7 @@ export const PanelHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 
 export const PanelBody: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   children,
-  className = "",
+  className = '',
   ...props
 }) => (
   <div className={`ui-panel--body ${className}`.trim()} {...props}>
@@ -222,7 +213,7 @@ export const PanelBody: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 
 export const PanelFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   children,
-  className = "",
+  className = '',
   ...props
 }) => (
   <div className={`ui-panel--footer ${className}`.trim()} {...props}>
@@ -238,32 +229,32 @@ export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   gap?: SpacingGap;
   p?: SpacingGap;
-  align?: "start" | "center" | "end" | "stretch";
-  justify?: "start" | "center" | "end" | "between";
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  justify?: 'start' | 'center' | 'end' | 'between';
   fullWidth?: boolean;
   className?: string;
 }
 
 export const Stack: React.FC<StackProps> = ({
   children,
-  gap = "md",
+  gap = 'md',
   p,
   align,
   justify,
   fullWidth = true,
-  className = "",
+  className = '',
   style,
   ...props
 }) => {
-  const padClass = p ? `ui-surface--p-${p}` : "";
-  const alignClass = align ? `ui-row--align-${align}` : "";
-  const justifyClass = justify ? `ui-row--justify-${justify}` : "";
+  const padClass = p ? `ui-surface--p-${p}` : '';
+  const alignClass = align ? `ui-row--align-${align}` : '';
+  const justifyClass = justify ? `ui-row--justify-${justify}` : '';
 
   return (
     <div
       className={`ui-stack ui-stack--${gap} ${padClass} ${alignClass} ${justifyClass} ${className}`.trim()}
       style={{
-        ...(fullWidth ? { width: "100%" } : {}),
+        ...(fullWidth ? { width: '100%' } : {}),
         ...style,
       }}
       {...props}
@@ -281,8 +272,8 @@ export interface RowProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   gap?: SpacingGap;
   p?: SpacingGap;
-  align?: "start" | "center" | "end" | "stretch";
-  justify?: "start" | "center" | "end" | "between";
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  justify?: 'start' | 'center' | 'end' | 'between';
   wrap?: boolean;
   fullWidth?: boolean;
   className?: string;
@@ -290,26 +281,26 @@ export interface RowProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Row: React.FC<RowProps> = ({
   children,
-  gap = "sm",
+  gap = 'sm',
   p,
-  align = "center",
-  justify = "start",
+  align = 'center',
+  justify = 'start',
   wrap = false,
   fullWidth = false,
-  className = "",
+  className = '',
   style,
   ...props
 }) => {
   const alignClass = `ui-row--align-${align}`;
   const justifyClass = `ui-row--justify-${justify}`;
-  const wrapClass = wrap ? "ui-row--wrap" : "ui-row--nowrap";
-  const padClass = p ? `ui-surface--p-${p}` : "";
+  const wrapClass = wrap ? 'ui-row--wrap' : 'ui-row--nowrap';
+  const padClass = p ? `ui-surface--p-${p}` : '';
 
   return (
     <div
       className={`ui-row ui-row--${gap} ${padClass} ${alignClass} ${justifyClass} ${wrapClass} ${className}`.trim()}
       style={{
-        ...(fullWidth ? { width: "100%" } : {}),
+        ...(fullWidth ? { width: '100%' } : {}),
         ...style,
       }}
       {...props}
@@ -335,33 +326,33 @@ export const Grid: React.FC<GridProps> = ({
   children,
   cols,
   minItemWidth,
-  gap = "md",
-  className = "",
+  gap = 'md',
+  className = '',
   style,
   ...props
 }) => {
   const customStyle: React.CSSProperties = { ...style };
 
-  let gridClass = "ui-grid";
+  let gridClass = 'ui-grid';
 
   if (minItemWidth) {
     customStyle.gridTemplateColumns = `repeat(auto-fill, minmax(${minItemWidth}px, 1fr))`;
     customStyle.gap =
-      gap === "xs"
-        ? "4px"
-        : gap === "sm"
-        ? "8px"
-        : gap === "md"
-        ? "16px"
-        : gap === "lg"
-        ? "20px"
-        : "24px";
+      gap === 'xs'
+        ? '4px'
+        : gap === 'sm'
+          ? '8px'
+          : gap === 'md'
+            ? '16px'
+            : gap === 'lg'
+              ? '20px'
+              : '24px';
   } else if (cols === 2) {
-    gridClass = "ui-grid-2cols";
+    gridClass = 'ui-grid-2cols';
   } else if (cols === 3) {
-    gridClass = "ui-grid-3cols";
+    gridClass = 'ui-grid-3cols';
   } else {
-    gridClass = "ui-grid-cards";
+    gridClass = 'ui-grid-cards';
   }
 
   return (
@@ -392,10 +383,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   left,
   right,
   wrap = false,
-  className = "",
+  className = '',
   ...props
 }) => {
-  const wrapClass = wrap ? "ui-toolbar--wrap" : "";
+  const wrapClass = wrap ? 'ui-toolbar--wrap' : '';
 
   return (
     <div className={`ui-toolbar ${wrapClass} ${className}`.trim()} {...props}>
@@ -410,7 +401,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 /* SECTION                                                                   */
 /* ========================================================================= */
 
-export interface SectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+export interface SectionProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   children: React.ReactNode;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -423,7 +414,7 @@ export const Section: React.FC<SectionProps> = ({
   title,
   subtitle,
   actions,
-  className = "",
+  className = '',
   ...props
 }) => {
   return (
@@ -450,6 +441,6 @@ export interface DividerProps extends React.HTMLAttributes<HTMLHRElement> {
   className?: string;
 }
 
-export const Divider: React.FC<DividerProps> = ({ className = "", ...props }) => {
+export const Divider: React.FC<DividerProps> = ({ className = '', ...props }) => {
   return <hr className={`ui-divider ${className}`.trim()} {...props} />;
 };

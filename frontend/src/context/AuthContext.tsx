@@ -31,9 +31,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (window.desktopBridge?.getVersion) {
-      window.desktopBridge.getVersion().then((v: string) => {
-        if (v) setVersion(v);
-      }).catch(() => {});
+      window.desktopBridge
+        .getVersion()
+        .then((v: string) => {
+          if (v) setVersion(v);
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -46,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {}
       }
       const status = await API.getStatus();
-      if (status.version && (!window.desktopBridge?.getVersion)) {
+      if (status.version && !window.desktopBridge?.getVersion) {
         setVersion(status.version);
       }
       if (status.authenticated && status.user) {
@@ -76,11 +79,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     refreshAuth();
-    const win = typeof window !== 'undefined' ? (window as unknown as { desktopBridge?: { getVersion?: () => Promise<string> } }) : null;
+    const win =
+      typeof window !== 'undefined'
+        ? (window as unknown as { desktopBridge?: { getVersion?: () => Promise<string> } })
+        : null;
     if (win?.desktopBridge?.getVersion) {
-      win.desktopBridge.getVersion().then((v: string) => {
-        if (v) setVersion(v);
-      }).catch(() => {});
+      win.desktopBridge
+        .getVersion()
+        .then((v: string) => {
+          if (v) setVersion(v);
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -97,7 +106,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return { success: false, error: res.data.error || 'Falha ao autenticar com token GitHub' };
     } catch (err: unknown) {
-      return { success: false, error: err instanceof Error ? err.message : 'Erro de conexão com o servidor' };
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Erro de conexão com o servidor',
+      };
     }
   };
 
@@ -117,7 +129,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return { success: false, error: res.data.error || 'Falha ao alternar conta' };
     } catch (err: unknown) {
-      return { success: false, error: err instanceof Error ? err.message : 'Erro ao alternar perfil' };
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Erro ao alternar perfil',
+      };
     } finally {
       setIsLoading(false);
     }
@@ -140,7 +155,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return { success: false, error: 'Falha ao remover conta' };
     } catch (err: unknown) {
-      return { success: false, error: err instanceof Error ? err.message : 'Erro ao remover conta' };
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Erro ao remover conta',
+      };
     }
   };
 
@@ -155,12 +173,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         useRepoStore.getState().refreshEffectivePermission();
         return { success: true };
       }
-      setUser({ login: 'local_dev', name: 'Desenvolvedor Local', role: 'Administrador Local', is_local: true });
+      setUser({
+        login: 'local_dev',
+        name: 'Desenvolvedor Local',
+        role: 'Administrador Local',
+        is_local: true,
+      });
       setProvider('local');
       useRepoStore.getState().clearPermissionsCache();
       return { success: true };
     } catch (err) {
-      setUser({ login: 'local_dev', name: 'Desenvolvedor Local', role: 'Administrador Local', is_local: true });
+      setUser({
+        login: 'local_dev',
+        name: 'Desenvolvedor Local',
+        role: 'Administrador Local',
+        is_local: true,
+      });
       setProvider('local');
       useRepoStore.getState().clearPermissionsCache();
       return { success: true };
@@ -194,7 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         switchAccount,
         removeAccount,
         logout,
-        refreshAuth
+        refreshAuth,
       }}
     >
       {children}

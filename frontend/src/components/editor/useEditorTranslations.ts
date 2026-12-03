@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import { API } from "../../services/api";
-import { parseFrontmatter, serializeFrontmatter } from "../../services/frontmatter";
-import type { SupportedLanguage, SyncToMainPreview, DocumentMetadataItem } from "../../types";
-import type { NotionEditorEngine } from "./notion-editor-engine";
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { API } from '../../services/api';
+import { parseFrontmatter, serializeFrontmatter } from '../../services/frontmatter';
+import type { SupportedLanguage, SyncToMainPreview, DocumentMetadataItem } from '../../types';
+import type { NotionEditorEngine } from './notion-editor-engine';
 
 interface UseEditorTranslationsOptions {
   filePath: string | null;
@@ -20,7 +20,7 @@ interface UseEditorTranslationsOptions {
   } | null>;
   titleValueRef: React.MutableRefObject<string>;
   setTitleValue: (title: string) => void;
-  setEditorToast: (toast: { text: string; type: "success" | "warning" | "info" } | null) => void;
+  setEditorToast: (toast: { text: string; type: 'success' | 'warning' | 'info' } | null) => void;
   isInternalChangeRef: React.MutableRefObject<boolean>;
   engineChangeTimerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>;
   onChangeRef: React.MutableRefObject<(val: string) => void>;
@@ -47,8 +47,8 @@ export function useEditorTranslations({
   updateFileMetadataRef,
   onReload,
 }: UseEditorTranslationsOptions) {
-  const [activeLanguage, setActiveLanguage] = useState<string>("pt-BR");
-  const [defaultLanguage, setDefaultLanguage] = useState<string>("pt-BR");
+  const [activeLanguage, setActiveLanguage] = useState<string>('pt-BR');
+  const [defaultLanguage, setDefaultLanguage] = useState<string>('pt-BR');
   const [supportedLanguages, setSupportedLanguages] = useState<SupportedLanguage[]>([]);
   const [isTranslationOutdated, setIsTranslationOutdated] = useState(false);
   const [syncPreview, setSyncPreview] = useState<SyncToMainPreview | null>(null);
@@ -68,7 +68,7 @@ export function useEditorTranslations({
   }>({
     hasFrontmatter: false,
     metadata: {},
-    body: "",
+    body: '',
   });
 
   // Carregar dados de tradução e idiomas suportados quando o arquivo ativo muda
@@ -77,7 +77,7 @@ export function useEditorTranslations({
     API.listTranslations(filePath)
       .then((res) => {
         if (res.ok && res.data) {
-          const defLang = res.data.defaultLanguage || "pt-BR";
+          const defLang = res.data.defaultLanguage || 'pt-BR';
           setDefaultLanguage(defLang);
           setActiveLanguage(defLang);
           setSupportedLanguages(res.data.supportedLanguages || []);
@@ -90,8 +90,7 @@ export function useEditorTranslations({
   const saveActiveTranslation = useCallback(async () => {
     if (
       !filePath ||
-      activeLanguageRef.current.toLowerCase() ===
-        defaultLanguageRef.current.toLowerCase()
+      activeLanguageRef.current.toLowerCase() === defaultLanguageRef.current.toLowerCase()
     ) {
       return;
     }
@@ -100,16 +99,14 @@ export function useEditorTranslations({
       engineChangeTimerRef.current = null;
     }
 
-    const currentMd = engineRef.current
-      ? engineRef.current.getMarkdown()
-      : docBodyRef.current;
+    const currentMd = engineRef.current ? engineRef.current.getMarkdown() : docBodyRef.current;
 
     const meta = {
       ...(translationParsedRef.current?.metadata || {}),
-      title: titleValueRef.current || translationParsedRef.current?.metadata?.title || "",
+      title: titleValueRef.current || translationParsedRef.current?.metadata?.title || '',
     };
 
-    const fullTransContent = serializeFrontmatter(meta, currentMd ? currentMd.trim() : "");
+    const fullTransContent = serializeFrontmatter(meta, currentMd ? currentMd.trim() : '');
 
     try {
       await API.saveTranslation({
@@ -118,7 +115,7 @@ export function useEditorTranslations({
         content: fullTransContent,
       });
     } catch (e) {
-      console.warn("[NotionEditor] Falha ao salvar tradução:", e);
+      console.warn('[NotionEditor] Falha ao salvar tradução:', e);
     }
   }, [filePath, engineChangeTimerRef, engineRef, docBodyRef, titleValueRef]);
 
@@ -126,14 +123,10 @@ export function useEditorTranslations({
   const handleSelectLanguage = useCallback(
     async (lang: string) => {
       if (!filePath) return;
-      const isTargetMain =
-        lang.toLowerCase() === defaultLanguageRef.current.toLowerCase();
+      const isTargetMain = lang.toLowerCase() === defaultLanguageRef.current.toLowerCase();
 
       // Se estiver saindo de uma tradução, grava rascunho de tradução com metadados completos
-      if (
-        activeLanguageRef.current.toLowerCase() !==
-        defaultLanguageRef.current.toLowerCase()
-      ) {
+      if (activeLanguageRef.current.toLowerCase() !== defaultLanguageRef.current.toLowerCase()) {
         await saveActiveTranslation();
       }
 
@@ -142,21 +135,21 @@ export function useEditorTranslations({
         setIsTranslationOutdated(false);
 
         // Restaura o corpo e o título oficial no editor a partir do buffer oficial intacto
-        const rawOfficial = officialContentRef.current || content || "";
+        const rawOfficial = officialContentRef.current || content || '';
         const mainParsed = parseFrontmatter(rawOfficial);
         const metaTitle =
           mainParsed.metadata?.title !== undefined
             ? mainParsed.metadata.title
             : fileMetadata?.title !== undefined
-            ? fileMetadata.title
-            : docMetadata?.title || "";
+              ? fileMetadata.title
+              : docMetadata?.title || '';
         setTitleValue(metaTitle);
         parsedRef.current = mainParsed;
         docBodyRef.current = mainParsed.body;
 
         if (engineRef.current) {
           isInternalChangeRef.current = true;
-          engineRef.current.setMarkdown(mainParsed.body || "");
+          engineRef.current.setMarkdown(mainParsed.body || '');
         }
         if (onReload) onReload();
         return;
@@ -171,15 +164,11 @@ export function useEditorTranslations({
           // Traduções carregam Frontmatter para metadados locais (title, etc.) e corpo traduzido
           const parsedTrans = parseFrontmatter(res.data.content);
           translationParsedRef.current = parsedTrans;
-          const transBody = parsedTrans.hasFrontmatter
-            ? parsedTrans.body
-            : res.data.content || "";
+          const transBody = parsedTrans.hasFrontmatter ? parsedTrans.body : res.data.content || '';
           docBodyRef.current = transBody;
 
           const transTitle =
-            parsedTrans.metadata?.title !== undefined
-              ? parsedTrans.metadata.title
-              : "";
+            parsedTrans.metadata?.title !== undefined ? parsedTrans.metadata.title : '';
           setTitleValue(transTitle);
 
           if (engineRef.current) {
@@ -192,7 +181,7 @@ export function useEditorTranslations({
           text:
             (err instanceof Error ? err.message : undefined) ||
             `Não foi possível carregar a tradução (${lang.toUpperCase()}).`,
-          type: "warning",
+          type: 'warning',
         });
         setTimeout(() => setEditorToast(null), 3000);
       }
@@ -211,15 +200,14 @@ export function useEditorTranslations({
       isInternalChangeRef,
       onReload,
       setEditorToast,
-    ],
+    ]
   );
 
   // Atualizar tradução existente que esteja desatualizada em relação ao documento oficial
   const handleUpdateFromMain = useCallback(async () => {
     if (
       !filePath ||
-      activeLanguageRef.current.toLowerCase() ===
-        defaultLanguageRef.current.toLowerCase()
+      activeLanguageRef.current.toLowerCase() === defaultLanguageRef.current.toLowerCase()
     )
       return;
     setIsUpdatingFromMain(true);
@@ -233,15 +221,11 @@ export function useEditorTranslations({
         setIsTranslationOutdated(false);
         const parsedTrans = parseFrontmatter(res.data.content);
         translationParsedRef.current = parsedTrans;
-        const transBody = parsedTrans.hasFrontmatter
-          ? parsedTrans.body
-          : res.data.content || "";
+        const transBody = parsedTrans.hasFrontmatter ? parsedTrans.body : res.data.content || '';
         docBodyRef.current = transBody;
 
         const transTitle =
-          parsedTrans.metadata?.title !== undefined
-            ? parsedTrans.metadata.title
-            : "";
+          parsedTrans.metadata?.title !== undefined ? parsedTrans.metadata.title : '';
         setTitleValue(transTitle);
 
         if (engineRef.current) {
@@ -250,22 +234,22 @@ export function useEditorTranslations({
         }
         setEditorToast({
           text: `Tradução (${activeLanguageRef.current.toUpperCase()}) atualizada com sucesso a partir do documento oficial!`,
-          type: "success",
+          type: 'success',
         });
         setTimeout(() => setEditorToast(null), 3000);
       } else {
         setEditorToast({
           text:
             (res.data as { error?: string } | undefined)?.error ||
-            "Erro ao atualizar tradução do documento oficial.",
-          type: "warning",
+            'Erro ao atualizar tradução do documento oficial.',
+          type: 'warning',
         });
         setTimeout(() => setEditorToast(null), 3000);
       }
     } catch (err: unknown) {
       setEditorToast({
-        text: err instanceof Error ? err.message : "Falha na comunicação ao atualizar tradução.",
-        type: "warning",
+        text: err instanceof Error ? err.message : 'Falha na comunicação ao atualizar tradução.',
+        type: 'warning',
       });
       setTimeout(() => setEditorToast(null), 3000);
     } finally {
@@ -278,9 +262,7 @@ export function useEditorTranslations({
     if (!filePath) return;
     setIsSyncingToMain(true);
     try {
-      const currentMd = engineRef.current
-        ? engineRef.current.getMarkdown()
-        : docBodyRef.current;
+      const currentMd = engineRef.current ? engineRef.current.getMarkdown() : docBodyRef.current;
 
       const res = await API.syncTranslationToMain({
         path: filePath,
@@ -295,15 +277,15 @@ export function useEditorTranslations({
         setEditorToast({
           text:
             (res.data as { error?: string } | undefined)?.error ||
-            "Erro ao preparar sincronização para o documento oficial.",
-          type: "warning",
+            'Erro ao preparar sincronização para o documento oficial.',
+          type: 'warning',
         });
         setTimeout(() => setEditorToast(null), 3000);
       }
     } catch (err: unknown) {
       setEditorToast({
-        text: err instanceof Error ? err.message : "Falha na comunicação ao sincronizar tradução.",
-        type: "warning",
+        text: err instanceof Error ? err.message : 'Falha na comunicação ao sincronizar tradução.',
+        type: 'warning',
       });
       setTimeout(() => setEditorToast(null), 3000);
     } finally {
@@ -321,8 +303,8 @@ export function useEditorTranslations({
       });
       if (res.ok) {
         setEditorToast({
-          text: "Documento oficial atualizado com sucesso a partir da tradução!",
-          type: "success",
+          text: 'Documento oficial atualizado com sucesso a partir da tradução!',
+          type: 'success',
         });
         setTimeout(() => setEditorToast(null), 3500);
 
@@ -339,8 +321,8 @@ export function useEditorTranslations({
           mainParsed.metadata?.title !== undefined
             ? mainParsed.metadata.title
             : fileMetadata?.title !== undefined
-            ? fileMetadata.title
-            : docMetadata?.title || "";
+              ? fileMetadata.title
+              : docMetadata?.title || '';
         setTitleValue(metaTitle);
         parsedRef.current = mainParsed;
         docBodyRef.current = mainParsed.body;
@@ -364,8 +346,9 @@ export function useEditorTranslations({
       } else {
         setEditorToast({
           text:
-            (res.data as { error?: string } | undefined)?.error || "Erro ao atualizar documento oficial.",
-          type: "warning",
+            (res.data as { error?: string } | undefined)?.error ||
+            'Erro ao atualizar documento oficial.',
+          type: 'warning',
         });
         setTimeout(() => setEditorToast(null), 3000);
       }
@@ -384,7 +367,7 @@ export function useEditorTranslations({
       updateFileMetadataRef,
       onReload,
       setEditorToast,
-    ],
+    ]
   );
 
   return {

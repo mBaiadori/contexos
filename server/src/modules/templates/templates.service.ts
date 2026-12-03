@@ -96,7 +96,7 @@ export class TemplatesService {
     }
 
     const now = new Date().toISOString();
-    const promptText = data.prompt !== undefined ? data.prompt : (data.systemPrompt || '');
+    const promptText = data.prompt !== undefined ? data.prompt : data.systemPrompt || '';
     const newTemplate: ProjectTemplate = {
       id,
       templateName: data.templateName || data.title,
@@ -139,9 +139,12 @@ export class TemplatesService {
 
     const current = existing[idx];
     const now = new Date().toISOString();
-    const promptText = partial.prompt !== undefined
-      ? partial.prompt
-      : (partial.systemPrompt !== undefined ? partial.systemPrompt : current.prompt);
+    const promptText =
+      partial.prompt !== undefined
+        ? partial.prompt
+        : partial.systemPrompt !== undefined
+          ? partial.systemPrompt
+          : current.prompt;
 
     const updated: ProjectTemplate = {
       ...current,

@@ -134,7 +134,9 @@ async function main() {
 
   console.log(`\n${c.bright}${c.magenta}🚀 Contexos Release Automation${c.reset}`);
   if (isDryRun) {
-    console.log(`${c.yellow}[MODO DRY-RUN: Nenhuma alteração real será salva ou enviada]${c.reset}`);
+    console.log(
+      `${c.yellow}[MODO DRY-RUN: Nenhuma alteração real será salva ou enviada]${c.reset}`
+    );
   }
 
   // 1. Validar status do Git
@@ -261,9 +263,13 @@ async function main() {
   if (noPush || isDryRun) {
     if (noPush) {
       logWarn('Push ignorado conforme solicitado (--no-push).');
-      console.log(`Para publicar manualmente, execute:\n  git push origin ${currentBranch} && git push origin ${tagName}`);
+      console.log(
+        `Para publicar manualmente, execute:\n  git push origin ${currentBranch} && git push origin ${tagName}`
+      );
     } else {
-      console.log(`  [DRY-RUN] Executaria: git push origin ${currentBranch} && git push origin ${tagName}`);
+      console.log(
+        `  [DRY-RUN] Executaria: git push origin ${currentBranch} && git push origin ${tagName}`
+      );
     }
   } else {
     console.log(`Enviando branch "${currentBranch}" e tag "${tagName}" para o origin...`);
@@ -272,9 +278,13 @@ async function main() {
     logSuccess('Push de branch e tag concluído com sucesso!');
   }
 
-  console.log(`\n${c.bright}${c.green}🎉 Release v${nextVersion} finalizada com sucesso!${c.reset}`);
+  console.log(
+    `\n${c.bright}${c.green}🎉 Release v${nextVersion} finalizada com sucesso!${c.reset}`
+  );
   if (!noPush && !isDryRun) {
-    console.log(`${c.cyan}O workflow "Release Desktop App" do GitHub Actions foi iniciado automaticamente para compilar os instaladores.${c.reset}\n`);
+    console.log(
+      `${c.cyan}O workflow "Release Desktop App" do GitHub Actions foi iniciado automaticamente para compilar os instaladores.${c.reset}\n`
+    );
   }
 }
 

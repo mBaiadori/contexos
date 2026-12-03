@@ -1,4 +1,4 @@
-import type { GitGraphCommit, GitGraphCommitBranch } from "../../../types";
+import type { GitGraphCommit, GitGraphCommitBranch } from '../../../types';
 
 export interface GraphEdge {
   id: string;
@@ -28,14 +28,14 @@ export interface GraphLayout {
 
 // Paleta harmoniosa e de alto contraste inspirada em design moderno
 export const LANE_COLORS = [
-  "#2563eb", // Azul royal (Lane 0 / Linha Principal)
-  "#8b5cf6", // Violeta / Roxo
-  "#059669", // Verde Esmeralda
-  "#d97706", // Âmbar / Laranja
-  "#0891b2", // Ciano escuro
-  "#e11d48", // Rosa rubi
-  "#4f46e5", // Índigo
-  "#0d9488", // Teal
+  '#2563eb', // Azul royal (Lane 0 / Linha Principal)
+  '#8b5cf6', // Violeta / Roxo
+  '#059669', // Verde Esmeralda
+  '#d97706', // Âmbar / Laranja
+  '#0891b2', // Ciano escuro
+  '#e11d48', // Rosa rubi
+  '#4f46e5', // Índigo
+  '#0d9488', // Teal
 ];
 
 export function getLaneColor(laneIndex: number): string {
@@ -163,7 +163,7 @@ export function layoutGitGraph(commits: GitGraphCommit[]): GraphLayout {
   const maxLaneUsed = Math.max(
     0,
     ...rows.map((r) => r.lane),
-    ...edges.map((e) => Math.max(e.fromLane, e.toLane)),
+    ...edges.map((e) => Math.max(e.fromLane, e.toLane))
   );
 
   return {
@@ -183,12 +183,7 @@ export interface BezierCoordinates {
 /**
  * Gera o path SVG cúbico suave entre duas coordenadas (linha reta se mesmo lane, curva Bézier se trocar de lane)
  */
-export function getGraphEdgePath(
-  fromX: number,
-  fromY: number,
-  toX: number,
-  toY: number,
-): string {
+export function getGraphEdgePath(fromX: number, fromY: number, toX: number, toY: number): string {
   if (Math.abs(fromX - toX) < 1) {
     return `M ${fromX} ${fromY} L ${toX} ${toY}`;
   }

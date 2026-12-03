@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 export interface StatCardProps {
   title: React.ReactNode;
@@ -18,13 +18,13 @@ export const StatCard: React.FC<StatCardProps> = ({
   icon,
   iconBgColor,
   iconColor,
-  className = "",
+  className = '',
   onClick,
 }) => {
   return (
     <div
       className={`ui-stat-card ${className}`.trim()}
-      style={{ cursor: onClick ? "pointer" : "default" }}
+      style={{ cursor: onClick ? 'pointer' : 'default' }}
       onClick={onClick}
     >
       {icon && (
@@ -41,9 +41,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       <div className="ui-stat-card__content">
         <div className="ui-stat-card__value">{value}</div>
         <div className="ui-stat-card__title">{title}</div>
-        {subtitle && (
-          <div className="ui-stat-card__subtitle">{subtitle}</div>
-        )}
+        {subtitle && <div className="ui-stat-card__subtitle">{subtitle}</div>}
       </div>
     </div>
   );

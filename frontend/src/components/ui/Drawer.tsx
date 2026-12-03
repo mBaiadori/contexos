@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect } from "react";
-import { IconButton } from "./IconButton";
-import { X } from "lucide-react";
-import { useBackdropClose } from "./useBackdropClose";
+import React, { useCallback, useEffect } from 'react';
+import { IconButton } from './IconButton';
+import { X } from 'lucide-react';
+import { useBackdropClose } from './useBackdropClose';
 
 export interface DrawerProps {
   isOpen: boolean;
@@ -29,7 +29,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   headerActions,
   children,
   footer,
-  maxWidth = "580px",
+  maxWidth = '580px',
   zIndex = 1000,
   closeOnBackdrop = true,
   closeOnEscape = true,
@@ -39,18 +39,18 @@ export const Drawer: React.FC<DrawerProps> = ({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (closeOnEscape && e.key === "Escape") {
+      if (closeOnEscape && e.key === 'Escape') {
         onClose();
       }
     },
-    [closeOnEscape, onClose],
+    [closeOnEscape, onClose]
   );
 
   useEffect(() => {
     if (!isOpen) return;
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, handleKeyDown]);
 
@@ -59,13 +59,13 @@ export const Drawer: React.FC<DrawerProps> = ({
   return (
     <div
       style={{
-        position: "fixed",
+        position: 'fixed',
         inset: 0,
-        background: "rgba(0, 0, 0, 0.5)",
-        backdropFilter: "blur(4px)",
+        background: 'rgba(0, 0, 0, 0.5)',
+        backdropFilter: 'blur(4px)',
         zIndex,
-        display: "flex",
-        justifyContent: "flex-end",
+        display: 'flex',
+        justifyContent: 'flex-end',
       }}
       {...backdropHandlers}
     >
@@ -74,60 +74,47 @@ export const Drawer: React.FC<DrawerProps> = ({
         aria-modal="true"
         aria-label={ariaLabel}
         style={{
-          width: "100%",
+          width: '100%',
           maxWidth,
-          height: "100%",
-          background: "var(--color-surface, #ffffff)",
-          color: "var(--color-on-surface, #202124)",
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-          boxShadow: "-12px 0 36px rgba(15, 23, 42, 0.16)",
+          height: '100%',
+          background: 'var(--color-surface, #ffffff)',
+          color: 'var(--color-on-surface, #202124)',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          boxShadow: '-12px 0 36px rgba(15, 23, 42, 0.16)',
         }}
       >
         {(title || subtitle || headerActions) && (
           <div
             style={{
-              padding: "16px 20px",
-              borderBottom: "1px solid var(--color-outline-variant, #e2e8f0)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
+              padding: '16px 20px',
+              borderBottom: '1px solid var(--color-outline-variant, #e2e8f0)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
               flexShrink: 0,
             }}
           >
             <div style={{ minWidth: 0, flex: 1 }}>
-              {title && (
-                <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0 }}>
-                  {title}
-                </h3>
-              )}
-              {subtitle && (
-                <div style={{ marginTop: "2px" }}>{subtitle}</div>
-              )}
+              {title && <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>{title}</h3>}
+              {subtitle && <div style={{ marginTop: '2px' }}>{subtitle}</div>}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
               {headerActions}
-              <IconButton
-                size="sm"
-                variant="ghost"
-                tooltip="Fechar (Esc)"
-                onClick={onClose}
-              >
+              <IconButton size="sm" variant="ghost" tooltip="Fechar (Esc)" onClick={onClose}>
                 <X size={18} />
               </IconButton>
             </div>
           </div>
         )}
-        <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
-          {children}
-        </div>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>{children}</div>
         {footer && (
           <div
             style={{
-              padding: "14px 20px",
-              borderTop: "1px solid var(--color-outline-variant, #e2e8f0)",
+              padding: '14px 20px',
+              borderTop: '1px solid var(--color-outline-variant, #e2e8f0)',
               flexShrink: 0,
             }}
           >

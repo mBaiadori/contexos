@@ -8,7 +8,8 @@ const __dirname = path.dirname(__filename);
 
 const TARGET_DIR = path.resolve(__dirname, '../resources/git-win');
 const GIT_EXE = path.join(TARGET_DIR, 'cmd', 'git.exe');
-const MINGIT_URL = 'https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.4/MinGit-2.56.0.4-64-bit.zip';
+const MINGIT_URL =
+  'https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.4/MinGit-2.56.0.4-64-bit.zip';
 const ZIP_TEMP = path.resolve(__dirname, '../resources/mingit-temp.zip');
 
 async function downloadFile(url, dest) {
@@ -19,7 +20,9 @@ async function downloadFile(url, dest) {
   }
   const arrayBuffer = await res.arrayBuffer();
   fs.writeFileSync(dest, Buffer.from(arrayBuffer));
-  console.log(`[ensure-mingit] Download concluído (${(arrayBuffer.byteLength / 1024 / 1024).toFixed(1)} MB).`);
+  console.log(
+    `[ensure-mingit] Download concluído (${(arrayBuffer.byteLength / 1024 / 1024).toFixed(1)} MB).`
+  );
 }
 
 async function main() {

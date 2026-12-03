@@ -1,28 +1,21 @@
-import fs from "node:fs";
-import path from "node:path";
-import { execFile } from "node:child_process";
-import { resolveRepoDir } from "../../config/constants.js";
-import { loadConfig } from "../../config/storage.js";
-import {
-  loadHiddenFiles,
-  isPathHidden,
-} from "../../utils/hidden-files.js";
-import { isPathInside } from "../../utils/repo-ref.js";
-import {
-  docsMetadataService,
-  type DocumentMetadataItem,
-} from "./docs-metadata.service.js";
-import type { TreeNode } from "./workspace-types.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { resolveRepoDir } from '../../config/constants.js';
+import { loadConfig } from '../../config/storage.js';
+import { loadHiddenFiles, isPathHidden } from '../../utils/hidden-files.js';
+import { isPathInside } from '../../utils/repo-ref.js';
+import { docsMetadataService, type DocumentMetadataItem } from './docs-metadata.service.js';
+import type { TreeNode } from './workspace-types.js';
 
 export function getRepoDir(repoName: string, ownerOrOrg?: string): string {
   const cfg = loadConfig();
   let effectiveOwner =
-    ownerOrOrg ||
-    (cfg.active_repo?.name === repoName ? cfg.active_repo?.owner : undefined);
-  if (!effectiveOwner && repoName && repoName.includes("/")) {
-    effectiveOwner = repoName.split("/")[0];
+    ownerOrOrg || (cfg.active_repo?.name === repoName ? cfg.active_repo?.owner : undefined);
+  if (!effectiveOwner && repoName && repoName.includes('/')) {
+    effectiveOwner = repoName.split('/')[0];
   }
-  return resolveRepoDir(repoName || "local", effectiveOwner);
+  return resolveRepoDir(repoName || 'local', effectiveOwner);
 }
 
 export class WorkspaceTreeService {
@@ -42,7 +35,7 @@ export class WorkspaceTreeService {
     dir: string,
     baseDir: string,
     docsMetadata?: DocumentMetadataItem[] | Map<string, DocumentMetadataItem>,
-    hiddenFiles?: string[],
+    hiddenFiles?: string[]
   ): TreeNode[] {
     if (!fs.existsSync(dir)) return [];
     const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -62,7 +55,7 @@ export class WorkspaceTreeService {
       }
 
       const fullPath = path.join(dir, entry.name);
-      const relPath = path.relative(baseDir, fullPath).replace(/\\/g, "/");
+      const relPath = path.relative(baseDir, fullPath).replace(/\\/g, '/');
 
       if (isPathHidden(relPath, hiddenList) || isPathHidden(entry.name, hiddenList)) continue;
 
@@ -72,7 +65,7 @@ export class WorkspaceTreeService {
         nodes.push({
           name: entry.name,
           path: relPath,
-          type: "directory",
+          type: 'directory',
           children,
         });
       } else if (entry.isFile()) {
@@ -81,23 +74,20 @@ export class WorkspaceTreeService {
         nodes.push({
           name: entry.name,
           path: relPath,
-          type: "file",
-          title:
-            docMeta?.title ||
-            docMeta?.name ||
-            entry.name.replace(/\.[^/.]+$/, ""),
-          categories: docMeta?.categories || "",
-          category: docMeta?.categories || "",
-          status: docMeta?.status || "",
+          type: 'file',
+          title: docMeta?.title || docMeta?.name || entry.name.replace(/\.[^/.]+$/, ''),
+          categories: docMeta?.categories || '',
+          category: docMeta?.categories || '',
+          status: docMeta?.status || '',
         });
       }
     }
 
     return nodes.sort((a, b) => {
-      const aIsDir = a.type === "directory";
-      const bIsDir = b.type === "directory";
+      const aIsDir = a.type === 'directory';
+      const bIsDir = b.type === 'directory';
       if (aIsDir === bIsDir) {
-        return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+        return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       }
       return aIsDir ? -1 : 1;
     });
@@ -106,13 +96,13 @@ export class WorkspaceTreeService {
   async getTree(
     targetRepoName?: string,
     ownerOrOrgOrForce?: string | boolean,
-    forceRefresh = false,
+    forceRefresh = false
   ) {
-    const isBool = typeof ownerOrOrgOrForce === "boolean";
+    const isBool = typeof ownerOrOrgOrForce === 'boolean';
     const actualOwner = isBool ? undefined : ownerOrOrgOrForce;
     const actualForce = isBool ? ownerOrOrgOrForce : forceRefresh;
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repoName, actualOwner);
 
     if (!fs.existsSync(repoDir)) {
@@ -151,12 +141,12 @@ export class WorkspaceTreeService {
 
   revealInOS(
     relPath?: string,
-    repoName?: string,
+    repoName?: string
   ): { success: boolean; message: string; fullPath: string } {
     const cfg = loadConfig();
-    const repo = repoName || cfg.active_repo?.name || "local";
+    const repo = repoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repo);
-    const cleanRel = (relPath || "").trim().replace(/^\/+/, "");
+    const cleanRel = (relPath || '').trim().replace(/^\/+/, '');
     const targetPath = cleanRel ? path.resolve(repoDir, cleanRel) : repoDir;
 
     if (!isPathInside(repoDir, targetPath)) {
@@ -164,70 +154,48 @@ export class WorkspaceTreeService {
     }
 
     if (!fs.existsSync(targetPath)) {
-      throw new Error(
-        `Arquivo ou diretório não encontrado no disco: ${cleanRel || targetPath}`,
-      );
+      throw new Error(`Arquivo ou diretório não encontrado no disco: ${cleanRel || targetPath}`);
     }
 
     const platform = process.platform;
     const isDirectory = fs.statSync(targetPath).isDirectory();
 
     try {
-      if (platform === "darwin") {
+      if (platform === 'darwin') {
         if (isDirectory) {
-          execFile("open", [targetPath], (err) => {
-            if (err)
-              console.error(
-                "[revealInOS] Error opening directory on macOS:",
-                err,
-              );
+          execFile('open', [targetPath], (err) => {
+            if (err) console.error('[revealInOS] Error opening directory on macOS:', err);
           });
         } else {
-          execFile("open", ["-R", targetPath], (err) => {
-            if (err)
-              console.error("[revealInOS] Error revealing file on macOS:", err);
+          execFile('open', ['-R', targetPath], (err) => {
+            if (err) console.error('[revealInOS] Error revealing file on macOS:', err);
           });
         }
-      } else if (platform === "win32") {
+      } else if (platform === 'win32') {
         if (isDirectory) {
-          execFile("explorer.exe", [targetPath], (err) => {
-            if (err)
-              console.error(
-                "[revealInOS] Error opening folder on Windows:",
-                err,
-              );
+          execFile('explorer.exe', [targetPath], (err) => {
+            if (err) console.error('[revealInOS] Error opening folder on Windows:', err);
           });
         } else {
-          execFile(
-            "explorer.exe",
-            [`/select,${targetPath.replace(/\//g, "\\")}`],
-            (err) => {
-              if (err)
-                console.error(
-                  "[revealInOS] Error selecting file in Windows Explorer:",
-                  err,
-                );
-            },
-          );
+          execFile('explorer.exe', [`/select,${targetPath.replace(/\//g, '\\')}`], (err) => {
+            if (err) console.error('[revealInOS] Error selecting file in Windows Explorer:', err);
+          });
         }
       } else {
         const openDir = isDirectory ? targetPath : path.dirname(targetPath);
-        execFile("xdg-open", [openDir], (err) => {
-          if (err)
-            console.error("[revealInOS] Error opening via xdg-open:", err);
+        execFile('xdg-open', [openDir], (err) => {
+          if (err) console.error('[revealInOS] Error opening via xdg-open:', err);
         });
       }
     } catch (err: unknown) {
-      console.error("[revealInOS] Execution failure:", err);
+      console.error('[revealInOS] Execution failure:', err);
       const errMsg = err instanceof Error ? err.message : String(err);
-      throw new Error(
-        `Falha ao abrir gerenciador de arquivos do sistema: ${errMsg}`,
-      );
+      throw new Error(`Falha ao abrir gerenciador de arquivos do sistema: ${errMsg}`);
     }
 
     return {
       success: true,
-      message: `Aberto no gerenciador de arquivos do SO: ${cleanRel || "Raiz do projeto"}`,
+      message: `Aberto no gerenciador de arquivos do SO: ${cleanRel || 'Raiz do projeto'}`,
       fullPath: targetPath,
     };
   }

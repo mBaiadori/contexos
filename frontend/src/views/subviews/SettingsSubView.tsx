@@ -1,1 +1,1 @@
-export { SettingsSubView, default } from "./settings";
+export { SettingsSubView, default } from './settings';

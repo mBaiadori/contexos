@@ -1,6 +1,6 @@
 # Context OS — Modelo de Ameaça (Threat Model)
 
-*Versão 1.0 — Em conformidade com a Remediação v4 e LGPD*
+_Versão 1.0 — Em conformidade com a Remediação v4 e LGPD_
 
 ---
 
@@ -9,6 +9,7 @@
 O **Context OS** é uma plataforma desktop e web para governança viva de especificações, versionamento Git e automação autônoma de engenharia com agentes de Inteligência Artificial.
 
 A aplicação opera localmente na máquina do usuário, combinando:
+
 1. **Frontend**: Single-Page Application (SPA) em TypeScript/React empacotada via Vite.
 2. **Backend**: Servidor local em Node.js/Fastify (porta padrão `4100`) escutando estritamente em interfaces loopback (`127.0.0.1` e `localhost`).
 3. **Desktop**: Wrapper Electron para distribuição desktop multiplataforma (macOS, Windows e Linux).
@@ -18,14 +19,14 @@ A aplicação opera localmente na máquina do usuário, combinando:
 
 ## 2. Ativos Críticos (Assets)
 
-| Ativo | Descrição | Nível de Sensibilidade |
-|---|---|---|
-| **Tokens de Acesso Git** | Personal Access Tokens (PATs) e OAuth tokens de provedores Git (GitHub, Forgejo, GitLab). | **Crítico** |
-| **Chaves de API de IA** | Chaves para Google Gemini, OpenAI, Anthropic e provedores locais. | **Crítico** |
-| **Documentação & Código** | Especificações de negócios, código proprietário, relatórios confidenciais e registros de RH. | **Alto** |
-| **Credenciais de Sessão** | Tokens de autenticação efêmeros entre UI e backend local (`ctxos_session`). | **Alto** |
-| **Scripts e Custom Tools** | Ferramentas e automações JavaScript personalizadas no workspace `.tools/`. | **Alto** |
-| **Trilha de Auditoria** | Registros encadeados por hash SHA-256 de aprovações, commits, pushes e chamadas de IA. | **Alto** |
+| Ativo                      | Descrição                                                                                    | Nível de Sensibilidade |
+| -------------------------- | -------------------------------------------------------------------------------------------- | ---------------------- |
+| **Tokens de Acesso Git**   | Personal Access Tokens (PATs) e OAuth tokens de provedores Git (GitHub, Forgejo, GitLab).    | **Crítico**            |
+| **Chaves de API de IA**    | Chaves para Google Gemini, OpenAI, Anthropic e provedores locais.                            | **Crítico**            |
+| **Documentação & Código**  | Especificações de negócios, código proprietário, relatórios confidenciais e registros de RH. | **Alto**               |
+| **Credenciais de Sessão**  | Tokens de autenticação efêmeros entre UI e backend local (`ctxos_session`).                  | **Alto**               |
+| **Scripts e Custom Tools** | Ferramentas e automações JavaScript personalizadas no workspace `.tools/`.                   | **Alto**               |
+| **Trilha de Auditoria**    | Registros encadeados por hash SHA-256 de aprovações, commits, pushes e chamadas de IA.       | **Alto**               |
 
 ---
 
@@ -83,19 +84,23 @@ Para garantir clareza arquitetural e evitar falsa sensação de segurança, os s
 ## 6. Mecanismos de Proteção Implementados
 
 ### 6.1 Prevenção de Injeção de Comandos (Git & Shell)
+
 - **Zero invocação de shell**: Todos os comandos Git utilizam `execFile` ou `spawn` diretamente (`shell: false`), impossibilitando injeção via quebras de aspas, ponto-e-vírgula (`;`), pipes (`|`), crases (`` ` ``) ou expansões do tipo `$(whoami)`.
 - **Validação estrita de referências**: Validadores estritos (`assertBranchName`, `assertCommitish`, `assertRemoteName`, `assertGitPath`) barram injeção de flags como `--upload-pack`, `-f` ou caracteres de controle.
 
 ### 6.2 Proteção contra Ataques Baseados em Navegador
+
 - **Content-Security-Policy (CSP)**: Implementado via `@fastify/helmet` com `default-src 'self'`.
 - **CORS Estrito**: Apenas a origem do frontend configurada é permitida; tentativas de origens não autorizadas respondem com HTTP 403 Forbidden estruturado.
 - **Cookies de Sessão**: O cookie `ctxos_session` utiliza `Path=/api`, `HttpOnly`, `SameSite=Strict` e tempo de expiração de 12 horas (`Max-Age=43200`) com renovação deslizante.
 
 ### 6.3 Sandbox de Custom Tools
+
 - Ferramentas personalizadas são executadas em contexto VM hermético sem acesso a protótipos do host (`Buffer`, `process`, `fetch` desabilitados).
 - Execução isolada com Node Permission Model (`--permission`) restringindo acessos a disco e proibindo child processes.
 - Aprovações de ferramentas exigem cabeçalho `X-ContextOS-Confirm: <hash>` e gravam a identidade real do usuário logado (`os.userInfo().username`).
 
 ### 6.4 Privacidade LGPD e Modelos de IA
+
 - **Classificação de Documentos**: Documentos classificados como `confidential` ou `restricted` são barrados de envio para provedores de nuvem externos (Gemini, OpenAI, Anthropic), sendo autorizados apenas para instâncias locais (Ollama/On-Premise).
 - **Leitura Dinâmica**: A política é lida dinamicamente do `.project.config.json` via WorkspaceContext.

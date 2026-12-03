@@ -1,6 +1,6 @@
-import React from "react";
-import { Plus, RefreshCw } from "lucide-react";
-import { Badge, Button } from "../../../../components/ui";
+import React from 'react';
+import { Plus, RefreshCw } from 'lucide-react';
+import { Badge, Button } from '../../../../components/ui';
 
 interface TemplatesHeaderProps {
   templatesCount: number;
@@ -16,34 +16,34 @@ export const TemplatesHeader: React.FC<TemplatesHeaderProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "space-between",
-        marginBottom: "20px",
-        flexWrap: "wrap",
-        gap: "16px",
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        marginBottom: '20px',
+        flexWrap: 'wrap',
+        gap: '16px',
       }}
     >
       <div>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <h1
             style={{
               margin: 0,
-              fontSize: "22px",
+              fontSize: '22px',
               fontWeight: 700,
-              color: "var(--color-on-surface)",
-              letterSpacing: "-0.02em",
+              color: 'var(--color-on-surface)',
+              letterSpacing: '-0.02em',
             }}
           >
             Gerenciador de Templates
           </h1>
           <Badge variant="primary" size="md">
-            {templatesCount} {templatesCount === 1 ? "modelo" : "modelos"}
+            {templatesCount} {templatesCount === 1 ? 'modelo' : 'modelos'}
           </Badge>
         </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Button
           id="btn-refresh-templates"
           variant="secondary"

@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import type { UpdaterStatusEvent } from "../services/api/client";
+import { create } from 'zustand';
+import type { UpdaterStatusEvent } from '../services/api/client';
 
 export interface UpdateInfoState extends UpdaterStatusEvent {
   percent?: number;
@@ -23,8 +23,7 @@ export const useUpdaterStore = create<UpdaterStore>((set, get) => ({
     if (isInitialized) return;
     isInitialized = true;
 
-    const bridge =
-      typeof window !== "undefined" ? window.desktopBridge : undefined;
+    const bridge = typeof window !== 'undefined' ? window.desktopBridge : undefined;
     if (!bridge) return;
 
     // 1. Tentar ler imediatamente o último status em cache (ex: checado antes no login ou no main)
@@ -52,7 +51,7 @@ export const useUpdaterStore = create<UpdaterStore>((set, get) => ({
             ...(prev.updateInfo || {}),
             ...data,
           },
-          isChecking: data.status === "checking",
+          isChecking: data.status === 'checking',
         }));
       });
     }
@@ -62,7 +61,7 @@ export const useUpdaterStore = create<UpdaterStore>((set, get) => ({
       bridge.onUpdaterProgress((prog) => {
         set((prev) => ({
           updateInfo: {
-            status: prev.updateInfo?.status || "available",
+            status: prev.updateInfo?.status || 'available',
             ...prev.updateInfo,
             percent: prog.percent,
           },
@@ -74,17 +73,16 @@ export const useUpdaterStore = create<UpdaterStore>((set, get) => ({
     const currentInfo = get().updateInfo;
     if (
       !currentInfo ||
-      (currentInfo.status !== "available-manual" &&
-        currentInfo.status !== "available" &&
-        currentInfo.status !== "downloaded")
+      (currentInfo.status !== 'available-manual' &&
+        currentInfo.status !== 'available' &&
+        currentInfo.status !== 'downloaded')
     ) {
       get().checkForUpdates();
     }
   },
 
   checkForUpdates: async () => {
-    const bridge =
-      typeof window !== "undefined" ? window.desktopBridge : undefined;
+    const bridge = typeof window !== 'undefined' ? window.desktopBridge : undefined;
     if (!bridge?.checkForUpdates) return;
 
     set({ isChecking: true });
@@ -108,15 +106,14 @@ export const useUpdaterStore = create<UpdaterStore>((set, get) => ({
   },
 
   applyUpdate: () => {
-    const bridge =
-      typeof window !== "undefined" ? window.desktopBridge : undefined;
+    const bridge = typeof window !== 'undefined' ? window.desktopBridge : undefined;
     const { updateInfo } = get();
     if (!bridge) return;
 
     set((prev) => ({
       updateInfo: prev.updateInfo
-        ? { ...prev.updateInfo, status: "updating" }
-        : { status: "updating" },
+        ? { ...prev.updateInfo, status: 'updating' }
+        : { status: 'updating' },
     }));
 
     if (bridge.quitAndInstallUpdate) {

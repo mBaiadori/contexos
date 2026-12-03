@@ -30,9 +30,17 @@ interface SecurityContextType {
   activeAIToken: { token: string; expires_at: string } | null;
   hasFolderAccess: (folderName: string) => boolean;
   canAccessDoc: (doc: { department?: string; path?: string }) => boolean;
-  grantFolderAccess: (user: string, folders: string[]) => Promise<{ success: boolean; message?: string; error?: string }>;
-  revokeFolderAccess: (user: string, folders: string[]) => Promise<{ success: boolean; message?: string; error?: string }>;
-  generateAIToken: (ttlMinutes?: number) => Promise<{ success: boolean; token?: string; error?: string }>;
+  grantFolderAccess: (
+    user: string,
+    folders: string[]
+  ) => Promise<{ success: boolean; message?: string; error?: string }>;
+  revokeFolderAccess: (
+    user: string,
+    folders: string[]
+  ) => Promise<{ success: boolean; message?: string; error?: string }>;
+  generateAIToken: (
+    ttlMinutes?: number
+  ) => Promise<{ success: boolean; token?: string; error?: string }>;
 }
 
 const SecurityContext = createContext<SecurityContextType | undefined>(undefined);
@@ -42,13 +50,23 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const currentRepoName = activeRepo?.name;
   const { user } = useAuth();
 
-  const [activeAIToken, setActiveAIToken] = useState<{ token: string; expires_at: string } | null>(null);
+  const [activeAIToken, setActiveAIToken] = useState<{ token: string; expires_at: string } | null>(
+    null
+  );
 
   const departments = useMemo<DepartmentConfig[]>(() => {
-    if (projectConfig?.departments && Array.isArray(projectConfig.departments) && projectConfig.departments.length > 0) {
+    if (
+      projectConfig?.departments &&
+      Array.isArray(projectConfig.departments) &&
+      projectConfig.departments.length > 0
+    ) {
       return projectConfig.departments;
     }
-    if (projectMetaOptions?.departments && Array.isArray(projectMetaOptions.departments) && projectMetaOptions.departments.length > 0) {
+    if (
+      projectMetaOptions?.departments &&
+      Array.isArray(projectMetaOptions.departments) &&
+      projectMetaOptions.departments.length > 0
+    ) {
       return projectMetaOptions.departments;
     }
 
@@ -92,7 +110,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       { departments?: string[]; allowed_paths?: string[] }
     >;
     const userMeta = Object.entries(collabs).find(([k]) => k.toLowerCase() === cleanLogin)?.[1];
-    const userDepts: string[] = isOwner ? ['*'] : (userMeta?.departments || ['*']);
+    const userDepts: string[] = isOwner ? ['*'] : userMeta?.departments || ['*'];
 
     return {
       login: cleanLogin,
@@ -106,7 +124,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         icon: d.icon,
         fileCount: 0,
         authorizedMembers: [],
-        hasAccess: isOwner || userDepts.includes('*') || userDepts.includes(d.id) || userDepts.includes(d.folder.toLowerCase()),
+        hasAccess:
+          isOwner ||
+          userDepts.includes('*') ||
+          userDepts.includes(d.id) ||
+          userDepts.includes(d.folder.toLowerCase()),
       })),
     };
   }, [user?.login, activeRepo, projectConfig?.governance_collaborators, departments]);
@@ -118,7 +140,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (folderName: string): boolean => {
       if (!folderName || folderName === 'public' || folderName === 'docs/public') return true;
       if (myAccess?.isOwner) return true;
-      const cleanFolder = folderName.replace(/\\/g, '/').replace(/^\/+/, '').split('/')[0].toLowerCase();
+      const cleanFolder = folderName
+        .replace(/\\/g, '/')
+        .replace(/^\/+/, '')
+        .split('/')[0]
+        .toLowerCase();
       const folderItem = myAccess?.folders?.find(
         (f) => f.folder.toLowerCase() === cleanFolder || f.id.toLowerCase() === cleanFolder
       );
@@ -141,7 +167,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (userMeta?.allowed_paths && Array.isArray(userMeta.allowed_paths)) {
       if (!userMeta.allowed_paths.includes('*') && !userMeta.allowed_paths.includes('/**')) {
         return userMeta.allowed_paths.map((pattern: string) =>
-          pattern.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/\*+$/, '').toLowerCase()
+          pattern
+            .replace(/\\/g, '/')
+            .replace(/^\/+/, '')
+            .replace(/\/\*+$/, '')
+            .toLowerCase()
         );
       }
     }
@@ -171,7 +201,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (doc.path && userAllowedPaths && userAllowedPaths.length > 0) {
         const cleanDocPath = doc.path.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
         const hasPathAccess = userAllowedPaths.some(
-          (cleanPattern: string) => cleanDocPath === cleanPattern || cleanDocPath.startsWith(cleanPattern + '/')
+          (cleanPattern: string) =>
+            cleanDocPath === cleanPattern || cleanDocPath.startsWith(cleanPattern + '/')
         );
         if (!hasPathAccess) {
           return false;

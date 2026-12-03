@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { parseSpreadsheet } from '../../../utils/spreadsheet';
-import { FileSpreadsheet, Download, Search, RefreshCw, AlertCircle, Laptop, FolderGit2 } from 'lucide-react';
+import {
+  FileSpreadsheet,
+  Download,
+  Search,
+  RefreshCw,
+  AlertCircle,
+  Laptop,
+  FolderGit2,
+} from 'lucide-react';
 import { useWorkspace } from '../../../context/WorkspaceContext';
 import { API } from '../../../services/api';
 
@@ -250,13 +258,39 @@ export const ExcelViewer: React.FC<ExcelViewerProps> = ({ filePath }) => {
       </div>
 
       {/* Main Sheet Grid Area with right padding */}
-      <div style={{ flex: 1, overflow: 'auto', position: 'relative', padding: '16px 32px 32px 16px', background: '#ffffff' }}>
+      <div
+        style={{
+          flex: 1,
+          overflow: 'auto',
+          position: 'relative',
+          padding: '16px 32px 32px 16px',
+          background: '#ffffff',
+        }}
+      >
         {isLoading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94a3b8' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              color: '#94a3b8',
+            }}
+          >
             Processando planilha Excel...
           </div>
         ) : error ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#dc2626', gap: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              color: '#dc2626',
+              gap: '8px',
+            }}
+          >
             <AlertCircle size={32} />
             <div>{error}</div>
             <button
@@ -275,8 +309,23 @@ export const ExcelViewer: React.FC<ExcelViewerProps> = ({ filePath }) => {
             </button>
           </div>
         ) : (
-          <div style={{ border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden', display: 'inline-block', minWidth: '100%' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', fontFamily: 'system-ui, sans-serif' }}>
+          <div
+            style={{
+              border: '1px solid #e2e8f0',
+              borderRadius: '6px',
+              overflow: 'hidden',
+              display: 'inline-block',
+              minWidth: '100%',
+            }}
+          >
+            <table
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                fontSize: '12.5px',
+                fontFamily: 'system-ui, sans-serif',
+              }}
+            >
               <thead>
                 <tr style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 2 }}>
                   <th
@@ -348,7 +397,9 @@ export const ExcelViewer: React.FC<ExcelViewerProps> = ({ filePath }) => {
                         }}
                         title={String(row[colIdx] ?? '')}
                       >
-                        {row[colIdx] !== undefined && row[colIdx] !== null ? String(row[colIdx]) : ''}
+                        {row[colIdx] !== undefined && row[colIdx] !== null
+                          ? String(row[colIdx])
+                          : ''}
                       </td>
                     ))}
                   </tr>
@@ -381,7 +432,8 @@ export const ExcelViewer: React.FC<ExcelViewerProps> = ({ filePath }) => {
                 padding: '6px 14px',
                 borderRadius: '4px 4px 0 0',
                 border: '1px solid',
-                borderColor: activeSheet === name ? '#e2e8f0 #e2e8f0 transparent #e2e8f0' : 'transparent',
+                borderColor:
+                  activeSheet === name ? '#e2e8f0 #e2e8f0 transparent #e2e8f0' : 'transparent',
                 background: activeSheet === name ? '#ffffff' : 'transparent',
                 color: activeSheet === name ? '#1a73e8' : '#64748b',
                 fontWeight: activeSheet === name ? 600 : 400,

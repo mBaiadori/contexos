@@ -14,22 +14,28 @@ import {
   OrgInvitePayload,
   EffectiveUserPermission,
   GovernanceActionWorkflowStatus,
-} from "./governance.types.js";
-import { governanceConfigService } from "./governance-config.service.js";
-import { governanceCollaboratorsService } from "./governance-collaborators.service.js";
-import { governanceRulesService } from "./governance-rules.service.js";
-import { governanceTeamsService } from "./governance-teams.service.js";
+} from './governance.types.js';
+import { governanceConfigService } from './governance-config.service.js';
+import { governanceCollaboratorsService } from './governance-collaborators.service.js';
+import { governanceRulesService } from './governance-rules.service.js';
+import { governanceTeamsService } from './governance-teams.service.js';
 import {
   governancePermissionsService,
   clearEffectivePermissionCache,
-} from "./governance-permissions.service.js";
+} from './governance-permissions.service.js';
 
 export { clearEffectivePermissionCache };
-export { governanceConfigService, GovernanceConfigService } from "./governance-config.service.js";
-export { governanceCollaboratorsService, GovernanceCollaboratorsService } from "./governance-collaborators.service.js";
-export { governanceRulesService, GovernanceRulesService } from "./governance-rules.service.js";
-export { governanceTeamsService, GovernanceTeamsService } from "./governance-teams.service.js";
-export { governancePermissionsService, GovernancePermissionsService } from "./governance-permissions.service.js";
+export { governanceConfigService, GovernanceConfigService } from './governance-config.service.js';
+export {
+  governanceCollaboratorsService,
+  GovernanceCollaboratorsService,
+} from './governance-collaborators.service.js';
+export { governanceRulesService, GovernanceRulesService } from './governance-rules.service.js';
+export { governanceTeamsService, GovernanceTeamsService } from './governance-teams.service.js';
+export {
+  governancePermissionsService,
+  GovernancePermissionsService,
+} from './governance-permissions.service.js';
 
 /**
  * GovernanceService Facade
@@ -47,7 +53,7 @@ export class GovernanceService {
 
   public logAudit(
     repoName: string | undefined,
-    entry: Omit<GovernanceAuditLogEntry, "id" | "timestamp">,
+    entry: Omit<GovernanceAuditLogEntry, 'id' | 'timestamp'>
   ): void {
     governanceConfigService.logAudit(repoName, entry);
   }
@@ -126,11 +132,7 @@ export class GovernanceService {
     return governanceCollaboratorsService.updateCollaboratorClearance(payload);
   }
 
-  handleFolderRename(
-    oldFolderPath: string,
-    newFolderPath: string,
-    repoName?: string,
-  ): void {
+  handleFolderRename(oldFolderPath: string, newFolderPath: string, repoName?: string): void {
     governanceCollaboratorsService.handleFolderRename(oldFolderPath, newFolderPath, repoName);
   }
 
@@ -140,14 +142,12 @@ export class GovernanceService {
 
   async saveDepartments(
     departments: DepartmentConfig[],
-    repoName?: string,
+    repoName?: string
   ): Promise<{ success: boolean; departments: DepartmentConfig[] }> {
     return governanceCollaboratorsService.saveDepartments(departments, repoName);
   }
 
-  async getBranchProtection(
-    repoName?: string,
-  ): Promise<BranchProtectionStatus> {
+  async getBranchProtection(repoName?: string): Promise<BranchProtectionStatus> {
     return governanceRulesService.getBranchProtection(repoName);
   }
 
@@ -184,14 +184,12 @@ export class GovernanceService {
     return governanceRulesService.scanRepositorySecrets(repoName);
   }
 
-  async getGovernanceWorkflowStatus(
-    repoName?: string,
-  ): Promise<GovernanceActionWorkflowStatus> {
+  async getGovernanceWorkflowStatus(repoName?: string): Promise<GovernanceActionWorkflowStatus> {
     return governanceRulesService.getGovernanceWorkflowStatus(repoName);
   }
 
   async installGovernanceWorkflow(
-    repoName?: string,
+    repoName?: string
   ): Promise<{ success: boolean; message: string }> {
     return governanceRulesService.installGovernanceWorkflow(repoName);
   }
@@ -237,15 +235,12 @@ export class GovernanceService {
 
   async deleteOrgTeam(
     org: string,
-    teamSlug: string,
+    teamSlug: string
   ): Promise<{ success: boolean; message?: string }> {
     return governanceTeamsService.deleteOrgTeam(org, teamSlug);
   }
 
-  async getOrgTeamMembers(
-    org: string,
-    teamSlug: string,
-  ): Promise<OrgTeamMemberInfo[]> {
+  async getOrgTeamMembers(org: string, teamSlug: string): Promise<OrgTeamMemberInfo[]> {
     return governanceTeamsService.getOrgTeamMembers(org, teamSlug);
   }
 
@@ -253,7 +248,7 @@ export class GovernanceService {
     org: string,
     teamSlug: string,
     username: string,
-    role: "member" | "maintainer" = "member",
+    role: 'member' | 'maintainer' = 'member'
   ): Promise<{ success: boolean; message?: string }> {
     return governanceTeamsService.addMemberToOrgTeam(org, teamSlug, username, role);
   }
@@ -261,27 +256,25 @@ export class GovernanceService {
   async removeMemberFromOrgTeam(
     org: string,
     teamSlug: string,
-    username: string,
+    username: string
   ): Promise<{ success: boolean; message?: string }> {
     return governanceTeamsService.removeMemberFromOrgTeam(org, teamSlug, username);
   }
 
-  async inviteOrgMember(
-    payload: OrgInvitePayload,
-  ): Promise<{ success: boolean; message: string }> {
+  async inviteOrgMember(payload: OrgInvitePayload): Promise<{ success: boolean; message: string }> {
     return governanceTeamsService.inviteOrgMember(payload);
   }
 
   async removeOrgMember(
     org: string,
-    username: string,
+    username: string
   ): Promise<{ success: boolean; message: string }> {
     return governanceTeamsService.removeOrgMember(org, username);
   }
 
   async getEffectiveUserPermission(
     repoName?: string,
-    orgLogin?: string,
+    orgLogin?: string
   ): Promise<EffectiveUserPermission> {
     return governancePermissionsService.getEffectiveUserPermission(repoName, orgLogin);
   }

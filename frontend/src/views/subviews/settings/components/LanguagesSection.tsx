@@ -1,7 +1,7 @@
-import React from "react";
-import { Globe, Zap, Sparkles } from "lucide-react";
-import { Card, CardHeader, CardContent, Stack, Divider, Badge } from "../../../../components/ui";
-import type { SupportedLanguage } from "../../../../types";
+import React from 'react';
+import { Globe, Zap, Sparkles } from 'lucide-react';
+import { Card, CardHeader, CardContent, Stack, Divider, Badge } from '../../../../components/ui';
+import type { SupportedLanguage } from '../../../../types';
 
 interface LanguagesSectionProps {
   defaultLanguage: string;
@@ -35,21 +35,17 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
   handleSaveLanguages,
 }) => {
   return (
-    <section id="languages-governance" style={{ scrollMarginTop: "72px" }}>
+    <section id="languages-governance" style={{ scrollMarginTop: '72px' }}>
       <Card variant="elevated">
         <CardHeader
           title={
             <div className="ui-row ui-row--align-center ui-row--sm">
-              <Globe size={17} style={{ color: "#0ea5e9" }} />
+              <Globe size={17} style={{ color: '#0ea5e9' }} />
               <span>Idiomas do Projeto</span>
             </div>
           }
           subtitle="Configure o idioma oficial do projeto, os idiomas disponíveis para tradução sob demanda e o motor de tradução."
-          actions={
-            <Badge variant="primary">
-              OFICIAL: {defaultLanguage.toUpperCase()}
-            </Badge>
-          }
+          actions={<Badge variant="primary">OFICIAL: {defaultLanguage.toUpperCase()}</Badge>}
         />
 
         <CardContent>
@@ -58,9 +54,9 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
             <Stack gap="xs">
               <div
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
                 }}
               >
                 <div>
@@ -68,23 +64,23 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                     Idiomas Habilitados no Projeto
                   </span>
                   <div className="ui-text-body-sm ui-text-muted">
-                    Idiomas disponíveis para a documentação e traduções sob demanda. Clique em um idioma para defini-lo como oficial.
+                    Idiomas disponíveis para a documentação e traduções sob demanda. Clique em um
+                    idioma para defini-lo como oficial.
                   </div>
                 </div>
               </div>
 
               <div
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: "8px",
-                  marginTop: "6px",
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginTop: '6px',
                 }}
               >
                 {supportedLanguages.map((lang) => {
-                  const isDefault =
-                    lang.code.toLowerCase() === defaultLanguage.toLowerCase();
+                  const isDefault = lang.code.toLowerCase() === defaultLanguage.toLowerCase();
 
                   return (
                     <div
@@ -104,7 +100,7 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                         }
                       }}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+                        if (e.key === 'Enter' || e.key === ' ') {
                           if (isDefault) return;
                           if (docMetadataListLength > 0) {
                             setLanguageChangeDialog({
@@ -123,26 +119,26 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                           : `Clique para definir ${lang.label} como o idioma oficial do projeto`
                       }
                       style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        padding: "6px 12px",
-                        borderRadius: "20px",
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '6px 12px',
+                        borderRadius: '20px',
                         border: isDefault
-                          ? "1.5px solid #0ea5e9"
-                          : "1px solid var(--color-outline-variant, #cbd5e1)",
+                          ? '1.5px solid #0ea5e9'
+                          : '1px solid var(--color-outline-variant, #cbd5e1)',
                         background: isDefault
-                          ? "rgba(14, 165, 233, 0.08)"
-                          : "var(--color-surface-container-low, #f8fafc)",
-                        color: "var(--color-on-surface, #1e293b)",
-                        fontSize: "12.5px",
+                          ? 'rgba(14, 165, 233, 0.08)'
+                          : 'var(--color-surface-container-low, #f8fafc)',
+                        color: 'var(--color-on-surface, #1e293b)',
+                        fontSize: '12.5px',
                         fontWeight: 500,
-                        cursor: isDefault ? "default" : "pointer",
-                        userSelect: "none",
-                        transition: "all 0.15s ease",
+                        cursor: isDefault ? 'default' : 'pointer',
+                        userSelect: 'none',
+                        transition: 'all 0.15s ease',
                       }}
                     >
-                      <span style={{ fontSize: "15px" }}>{lang.flag}</span>
+                      <span style={{ fontSize: '15px' }}>{lang.flag}</span>
                       <span>
                         {lang.label} ({lang.code.toUpperCase()})
                       </span>
@@ -150,11 +146,11 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                       {isDefault ? (
                         <span
                           style={{
-                            fontSize: "10px",
-                            padding: "1px 5px",
-                            borderRadius: "4px",
-                            background: "#0ea5e9",
-                            color: "#ffffff",
+                            fontSize: '10px',
+                            padding: '1px 5px',
+                            borderRadius: '4px',
+                            background: '#0ea5e9',
+                            color: '#ffffff',
                             fontWeight: 600,
                           }}
                         >
@@ -167,14 +163,12 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                           onClick={(e) => {
                             e.stopPropagation();
                             const updated = supportedLanguages.filter(
-                              (l) =>
-                                l.code.toLowerCase() !== lang.code.toLowerCase(),
+                              (l) => l.code.toLowerCase() !== lang.code.toLowerCase()
                             );
                             setSupportedLanguages(updated);
                             let nextDefault = defaultLanguage;
                             if (
-                              defaultLanguage.toLowerCase() ===
-                                lang.code.toLowerCase() &&
+                              defaultLanguage.toLowerCase() === lang.code.toLowerCase() &&
                               updated.length > 0
                             ) {
                               nextDefault = updated[0].code;
@@ -186,22 +180,19 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                             });
                           }}
                           style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            background: "transparent",
-                            border: "none",
-                            padding: "2px",
-                            cursor: "pointer",
-                            color: "var(--color-outline, #64748b)",
-                            borderRadius: "50%",
-                            transition: "color 0.15s ease",
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: 'transparent',
+                            border: 'none',
+                            padding: '2px',
+                            cursor: 'pointer',
+                            color: 'var(--color-outline, #64748b)',
+                            borderRadius: '50%',
+                            transition: 'color 0.15s ease',
                           }}
                         >
-                          <span
-                            className="material-symbols-outlined"
-                            style={{ fontSize: "15px" }}
-                          >
+                          <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                             close
                           </span>
                         </button>
@@ -214,28 +205,25 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
                   type="button"
                   id="btn-add-language-inline"
                   onClick={() => {
-                    setLanguageSearchFilter("");
+                    setLanguageSearchFilter('');
                     setIsAddLanguageModalOpen(true);
                   }}
                   style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    padding: "6px 12px",
-                    borderRadius: "20px",
-                    border: "1.5px dashed var(--primary, #0ea5e9)",
-                    background: "rgba(14, 165, 233, 0.05)",
-                    color: "var(--primary, #0ea5e9)",
-                    fontSize: "12.5px",
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 12px',
+                    borderRadius: '20px',
+                    border: '1.5px dashed var(--primary, #0ea5e9)',
+                    background: 'rgba(14, 165, 233, 0.05)',
+                    color: 'var(--primary, #0ea5e9)',
+                    fontSize: '12.5px',
                     fontWeight: 600,
-                    cursor: "pointer",
-                    transition: "all 0.15s ease",
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
                   }}
                 >
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ fontSize: "16px" }}
-                  >
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
                     add
                   </span>
                   <span>Adicionar Idioma</span>
@@ -248,9 +236,7 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
             {/* Motor de Tradução Padrão */}
             <Stack gap="xs">
               <div>
-                <span className="ui-text-subtitle ui-text-bold">
-                  Motor de Tradução Padrão
-                </span>
+                <span className="ui-text-subtitle ui-text-bold">Motor de Tradução Padrão</span>
                 <div className="ui-text-body-sm ui-text-muted">
                   Escolha o motor utilizado por padrão ao solicitar traduções sob demanda.
                 </div>
@@ -258,95 +244,93 @@ export const LanguagesSection: React.FC<LanguagesSectionProps> = ({
 
               <div
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "12px",
-                  marginTop: "6px",
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '12px',
+                  marginTop: '6px',
                 }}
               >
                 <div
                   onClick={() => {
-                    setTranslationEngine("lightweight-local");
-                    handleSaveLanguages({ translationEngine: "lightweight-local" });
+                    setTranslationEngine('lightweight-local');
+                    handleSaveLanguages({ translationEngine: 'lightweight-local' });
                   }}
                   style={{
-                    padding: "12px",
-                    borderRadius: "8px",
+                    padding: '12px',
+                    borderRadius: '8px',
                     border:
-                      translationEngine === "lightweight-local"
-                        ? "2px solid #0ea5e9"
-                        : "1px solid var(--color-outline-variant, #e2e8f0)",
+                      translationEngine === 'lightweight-local'
+                        ? '2px solid #0ea5e9'
+                        : '1px solid var(--color-outline-variant, #e2e8f0)',
                     background:
-                      translationEngine === "lightweight-local"
-                        ? "rgba(14, 165, 233, 0.08)"
-                        : "var(--color-surface, #ffffff)",
-                    cursor: "pointer",
+                      translationEngine === 'lightweight-local'
+                        ? 'rgba(14, 165, 233, 0.08)'
+                        : 'var(--color-surface, #ffffff)',
+                    cursor: 'pointer',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      marginBottom: "4px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '4px',
                     }}
                   >
-                    <Zap size={16} style={{ color: "#0ea5e9" }} />
-                    <strong style={{ fontSize: "13px" }}>
-                      Motor Leve de Servidor
-                    </strong>
+                    <Zap size={16} style={{ color: '#0ea5e9' }} />
+                    <strong style={{ fontSize: '13px' }}>Motor Leve de Servidor</strong>
                   </div>
                   <p
                     style={{
-                      fontSize: "11.5px",
-                      color: "var(--color-outline, #64748b)",
+                      fontSize: '11.5px',
+                      color: 'var(--color-outline, #64748b)',
                       margin: 0,
                     }}
                   >
-                    Execução rápida no servidor. Não consome tokens de IA e mantém diagramas e frontmatter preservados.
+                    Execução rápida no servidor. Não consome tokens de IA e mantém diagramas e
+                    frontmatter preservados.
                   </p>
                 </div>
 
                 <div
                   onClick={() => {
-                    setTranslationEngine("ai-contextual");
-                    handleSaveLanguages({ translationEngine: "ai-contextual" });
+                    setTranslationEngine('ai-contextual');
+                    handleSaveLanguages({ translationEngine: 'ai-contextual' });
                   }}
                   style={{
-                    padding: "12px",
-                    borderRadius: "8px",
+                    padding: '12px',
+                    borderRadius: '8px',
                     border:
-                      translationEngine === "ai-contextual"
-                        ? "2px solid #8b5cf6"
-                        : "1px solid var(--color-outline-variant, #e2e8f0)",
+                      translationEngine === 'ai-contextual'
+                        ? '2px solid #8b5cf6'
+                        : '1px solid var(--color-outline-variant, #e2e8f0)',
                     background:
-                      translationEngine === "ai-contextual"
-                        ? "rgba(139, 92, 246, 0.08)"
-                        : "var(--color-surface, #ffffff)",
-                    cursor: "pointer",
+                      translationEngine === 'ai-contextual'
+                        ? 'rgba(139, 92, 246, 0.08)'
+                        : 'var(--color-surface, #ffffff)',
+                    cursor: 'pointer',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      marginBottom: "4px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '4px',
                     }}
                   >
-                    <Sparkles size={16} style={{ color: "#8b5cf6" }} />
-                    <strong style={{ fontSize: "13px" }}>
-                      IA Contextual & Semântica (LLM)
-                    </strong>
+                    <Sparkles size={16} style={{ color: '#8b5cf6' }} />
+                    <strong style={{ fontSize: '13px' }}>IA Contextual & Semântica (LLM)</strong>
                   </div>
                   <p
                     style={{
-                      fontSize: "11.5px",
-                      color: "var(--color-outline, #64748b)",
+                      fontSize: '11.5px',
+                      color: 'var(--color-outline, #64748b)',
                       margin: 0,
                     }}
                   >
-                    Tradução adaptada ao contexto do projeto com alinhamento terminológico fino do Dicionário.
+                    Tradução adaptada ao contexto do projeto com alinhamento terminológico fino do
+                    Dicionário.
                   </p>
                 </div>
               </div>

@@ -12,46 +12,54 @@
   --bg-card: var(--md-sys-color-surface, #ffffff);
   --bg-input: var(--md-sys-color-surface-container-lowest, #ffffff);
   --bg-input-focus: var(--md-sys-color-surface, #ffffff);
-  
+
   /* Borders */
   --border: var(--md-sys-color-outline-variant, #c4c7c5);
   --border-subtle: var(--md-sys-color-surface-container-highest, #dadce0);
   --border-strong: var(--md-sys-color-outline, #747775);
   --border-focus: var(--md-sys-color-primary, #1a73e8);
-  
+
   /* Typography Colors */
   --text-main: var(--md-sys-color-on-surface, #202124);
   --text-heading: var(--md-sys-color-on-surface, #202124);
   --text-muted: var(--md-sys-color-on-surface-variant, #5f6368);
   --text-dim: var(--md-sys-color-outline, #747775);
-  
+
   /* Brand / Primary Accent */
   --primary: var(--md-sys-color-primary, #1e40af);
   --primary-hover: #1e3a8a;
   --primary-subtle: var(--md-sys-color-primary-container, #dbeafe);
   --primary-text: var(--md-sys-color-on-primary-container, #0c2340);
   --accent-glow: rgba(30, 64, 175, 0.16);
-  
+
   /* Status Colors */
   --success: var(--md-sys-color-tertiary, #188038);
   --success-bg: var(--md-sys-color-tertiary-container, #ceead6);
   --success-text: var(--md-sys-color-on-tertiary-container, #0d652d);
-  
+
   --warning: var(--md-sys-color-warning, #f29900);
   --warning-bg: var(--md-sys-color-warning-container, #fef7e0);
   --warning-text: #5c3b00;
-  
+
   --danger: var(--md-sys-color-error, #d93025);
   --danger-bg: var(--md-sys-color-error-container, #fce8e6);
   --danger-text: var(--md-sys-color-on-error-container, #c5221f);
   --danger-hover: #a51d1a;
-  
+
   --info: var(--md-sys-color-info, #1a73e8);
   --info-bg: var(--md-sys-color-primary-container, #d2e3fc);
   --info-text: var(--md-sys-color-on-primary-container, #041e49);
 
   /* Fonts */
-  --font-sans: var(--md-sys-typescale-font-plain, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  --font-sans: var(
+    --md-sys-typescale-font-plain,
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif
+  );
   --font-heading: var(--md-sys-typescale-font-brand, 'Outfit', 'Inter', -apple-system, sans-serif);
   --font-mono: var(--md-sys-typescale-font-code, 'JetBrains Mono', monospace);
 
@@ -71,13 +79,16 @@
 }
 
 /* Universal Reset & Box Model */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
+html,
+body {
   height: 100%;
   font-family: var(--font-sans);
   background-color: var(--bg-app);
@@ -87,7 +98,8 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
-  transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+  transition: background-color var(--md-sys-motion-duration-short)
+    var(--md-sys-motion-easing-standard);
 }
 
 body {
@@ -130,17 +142,37 @@ body {
 }
 
 /* Typography Scale (Material 3 Hierarchy) */
-h1, h2, h3, h4, h5 {
+h1,
+h2,
+h3,
+h4,
+h5 {
   font-family: var(--font-heading);
   color: var(--text-heading);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-h1 { font-size: 22px; line-height: 1.3; font-weight: 700; }
-h2 { font-size: 18px; line-height: 1.35; font-weight: 600; }
-h3 { font-size: 15px; line-height: 1.4; font-weight: 600; }
-h4 { font-size: 13.5px; line-height: 1.4; font-weight: 600; }
+h1 {
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+h2 {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+h3 {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+h4 {
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 600;
+}
 
 p {
   color: var(--text-main);
@@ -320,9 +352,15 @@ p {
   gap: 12px;
 }
 
-.flex-1 { flex: 1; }
-.flex-2 { flex: 2; }
-.flex-3 { flex: 3; }
+.flex-1 {
+  flex: 1;
+}
+.flex-2 {
+  flex: 2;
+}
+.flex-3 {
+  flex: 3;
+}
 
 .form-group label {
   font-size: 12px;
@@ -335,8 +373,8 @@ p {
   color: var(--text-muted);
 }
 
-input[type="text"],
-input[type="password"],
+input[type='text'],
+input[type='password'],
 select,
 textarea {
   font-family: var(--font-sans);
@@ -351,16 +389,16 @@ textarea {
   width: 100%;
 }
 
-input[type="text"]:hover,
-input[type="password"]:hover,
+input[type='text']:hover,
+input[type='password']:hover,
 select:hover,
 textarea:hover {
   background-color: var(--bg-input-focus);
   border-color: var(--border-strong);
 }
 
-input[type="text"]:focus,
-input[type="password"]:focus,
+input[type='text']:focus,
+input[type='password']:focus,
 select:focus,
 textarea:focus {
   background-color: var(--bg-input-focus);
@@ -389,7 +427,7 @@ textarea {
   color: var(--text-main);
 }
 
-.form-group-checkbox input[type="checkbox"] {
+.form-group-checkbox input[type='checkbox'] {
   width: 16px;
   height: 16px;
   accent-color: var(--primary);
@@ -432,7 +470,8 @@ textarea {
 /* =============================================================================
 // BADGES & PILLS
 // ============================================================================= */
-.pill, .badge {
+.pill,
+.badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -499,8 +538,14 @@ textarea {
 }
 
 @keyframes modalPop {
-  from { opacity: 0; transform: scale(0.96) translateY(6px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .modal-header {
@@ -533,7 +578,8 @@ textarea {
 /* =============================================================================
 // LOADING & EMPTY STATES
 // ============================================================================= */
-.loading-state, .empty-state {
+.loading-state,
+.empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -557,7 +603,9 @@ textarea {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* =============================================================================

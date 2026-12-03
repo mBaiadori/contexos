@@ -1,34 +1,34 @@
 # 🚀 Plano de Implementação: Arquitetura de Agentes Conectados (Agent Harness Multi-Provider)
 
 > **Documento de Rastreamento e Fonte de Verdade Arquitetural**  
-> *Este arquivo serve como guia de implementação para conectar o chat a CLIs/Agentes locais já autenticados (iniciando pelo Antigravity / `agy`), mantendo o modo livre direto (API) e operando como um proxy visual com aprovação de ações.*
+> _Este arquivo serve como guia de implementação para conectar o chat a CLIs/Agentes locais já autenticados (iniciando pelo Antigravity / `agy`), mantendo o modo livre direto (API) e operando como um proxy visual com aprovação de ações._
 
 ---
 
 ## 📌 Status Geral de Execução
 
-| Fase | Título | Status | Dependências |
-| :--- | :--- | :---: | :--- |
-| **Fase 1** | Arquitetura de Provedores no Backend & `AntigravityAdapter` | 🟢 **Concluído** | Nenhuma |
-| **Fase 2** | Serviço de Orientação de Contexto (`ContextPointerService`) | 🟢 **Concluído** | Fase 1 |
-| **Fase 3** | Endpoints de Sessão, Streaming SSE & Controle de Aprovação | 🟢 **Concluído** | Fase 1, 2 |
-| **Fase 4** | Frontend: Seletor de Provedor, Chat Híbrido & Modal de Aprovação | 🟢 **Concluído** | Fase 3 |
-| **Fase 5** | Testes E2E, Validação de Permissões & Documentação Final | 🟢 **Concluído** | Fase 4 |
+| Fase       | Título                                                           |      Status      | Dependências |
+| :--------- | :--------------------------------------------------------------- | :--------------: | :----------- |
+| **Fase 1** | Arquitetura de Provedores no Backend & `AntigravityAdapter`      | 🟢 **Concluído** | Nenhuma      |
+| **Fase 2** | Serviço de Orientação de Contexto (`ContextPointerService`)      | 🟢 **Concluído** | Fase 1       |
+| **Fase 3** | Endpoints de Sessão, Streaming SSE & Controle de Aprovação       | 🟢 **Concluído** | Fase 1, 2    |
+| **Fase 4** | Frontend: Seletor de Provedor, Chat Híbrido & Modal de Aprovação | 🟢 **Concluído** | Fase 3       |
+| **Fase 5** | Testes E2E, Validação de Permissões & Documentação Final         | 🟢 **Concluído** | Fase 4       |
 
-*Legenda: ⚪ Não Iniciado | 🟡 Em Andamento | 🟢 Concluído / Validado | 🔴 Bloqueado*
+_Legenda: ⚪ Não Iniciado | 🟡 Em Andamento | 🟢 Concluído / Validado | 🔴 Bloqueado_
 
 ---
 
 ## 🛡️ Princípios Invariantes (Não-Negociáveis)
 
 1. **Zero Regressão no Modo Livre (RAW / Direct API):**
-   * O fluxo de chat direto via chaves de API existentes (Gemini, OpenAI, Anthropic) continua funcionando normalmente.
+   - O fluxo de chat direto via chaves de API existentes (Gemini, OpenAI, Anthropic) continua funcionando normalmente.
 2. **Orientação Leve por Ponteiros (Sem Inundação de Contexto):**
-   * Como o agente conectado já possui ferramentas de leitura/busca na máquina, o software envia apenas **diretrizes e caminhos de arquivos** (ex: `.dictionary.json`, `.project.config.json`, repositório ativo), deixando a exploração para o agente.
+   - Como o agente conectado já possui ferramentas de leitura/busca na máquina, o software envia apenas **diretrizes e caminhos de arquivos** (ex: `.dictionary.json`, `.project.config.json`, repositório ativo), deixando a exploração para o agente.
 3. **Segurança e Human-in-the-Loop:**
-   * Perguntas de confirmação da CLI (`y/n`, execuções destrutivas) são capturadas pelo backend e apresentadas na UI para aprovação visual do usuário.
+   - Perguntas de confirmação da CLI (`y/n`, execuções destrutivas) são capturadas pelo backend e apresentadas na UI para aprovação visual do usuário.
 4. **Padrão Adapter Desacoplado:**
-   * Toda CLI/Harness implementa a mesma interface `IAgentProvider`, facilitando a adição futura de Claude Code, Aider, Copilot CLI, etc.
+   - Toda CLI/Harness implementa a mesma interface `IAgentProvider`, facilitando a adição futura de Claude Code, Aider, Copilot CLI, etc.
 
 ---
 
@@ -80,6 +80,7 @@ flowchart TD
 ---
 
 ### 🔹 FASE 1: Arquitetura de Provedores no Backend & `AntigravityAdapter`
+
 **Objetivo:** Criar a infraestrutura de tipos, o gerenciador de provedores e o primeiro adaptador conectado para o Antigravity (`agy`).
 
 - [x] **1.1** Criar `server/src/modules/ai/providers/provider.types.ts`:
@@ -95,6 +96,7 @@ flowchart TD
 ---
 
 ### 🔹 FASE 2: Serviço de Orientação de Contexto (`ContextPointerService`)
+
 **Objetivo:** Montar briefings enxutos com ponteiros de diretórios, regras de negócio e dicionários.
 
 - [x] **2.1** Criar `server/src/modules/ai/context/ContextPointerService.ts`:
@@ -108,6 +110,7 @@ flowchart TD
 ---
 
 ### 🔹 FASE 3: Endpoints de Sessão, Streaming SSE & Controle de Aprovação
+
 **Objetivo:** Expor rotas de controle e canal de streaming em tempo real para a interface.
 
 - [x] **3.1** Atualizar `server/src/modules/ai/ai.routes.ts`:
@@ -121,6 +124,7 @@ flowchart TD
 ---
 
 ### 🔹 FASE 4: Interface do Usuário (Frontend)
+
 **Objetivo:** Prover uma experiência fluida no chat com alternador de modo, status do agente e cartões visuais de aprovação.
 
 - [x] **4.1** Atualizar `frontend/src/services/api.ts`:
@@ -136,6 +140,7 @@ flowchart TD
 ---
 
 ### 🔹 FASE 5: Testes E2E, Validação de Permissões & Documentação
+
 **Objetivo:** Homologar o fluxo ponta a ponta sem falhas de compilação e atualizar o registro de arquitetura.
 
 - [x] **5.1** Compilação TypeScript validada com 0 erros no backend (`server/` com `tsc`).
@@ -147,8 +152,8 @@ flowchart TD
 
 ## 📝 Registro de Decisões e Changelog
 
-* **2026-09-28:** Conclusão da implementação do **Agent Harness Multi-Provider** com adaptador conectado nativo para o **Antigravity**.
+- **2026-09-28:** Conclusão da implementação do **Agent Harness Multi-Provider** com adaptador conectado nativo para o **Antigravity**.
   - Criados: `provider.types.ts`, `DirectApiProvider.ts`, `AntigravityAdapter.ts`, `ProviderManager.ts`, `ContextPointerService.ts`, `AgentApprovalCard.tsx`.
   - Atualizados: `ai.routes.ts`, `storage.ts`, `api.ts`, `copilotStore.ts`, `AIContext.tsx`, `AICopilotPanel.tsx`.
   - Builds validados: Backend (Fastify/TS) e Frontend (React/Vite/TS) compilando com 100% de sucesso.
-* **2026-09-28:** Criação do documento `docs/CONNECTED_AGENT_HARNESS_PLAN.md`. Definição da arquitetura desacoplada via *Adapter Pattern*, priorizando o Antigravity como primeiro harness conectado e mantendo a orientação leve por ponteiros de contexto.
+- **2026-09-28:** Criação do documento `docs/CONNECTED_AGENT_HARNESS_PLAN.md`. Definição da arquitetura desacoplada via _Adapter Pattern_, priorizando o Antigravity como primeiro harness conectado e mantendo a orientação leve por ponteiros de contexto.

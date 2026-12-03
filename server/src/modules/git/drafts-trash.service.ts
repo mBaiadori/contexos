@@ -1,15 +1,15 @@
-import fs from "fs";
-import path from "path";
-import { executeGit } from "../../utils/git.js";
-import { loadConfig } from "../../config/storage.js";
-import { resolveRepoDir } from "../../config/constants.js";
-import { workspaceService } from "../workspace/workspace.service.js";
+import fs from 'fs';
+import path from 'path';
+import { executeGit } from '../../utils/git.js';
+import { loadConfig } from '../../config/storage.js';
+import { resolveRepoDir } from '../../config/constants.js';
+import { workspaceService } from '../workspace/workspace.service.js';
 
 export interface DiscardedDraftItem {
   id: string;
   discardedAt: string;
   fromBranch: string;
-  source: "stash" | "workspace" | "safe_switch";
+  source: 'stash' | 'workspace' | 'safe_switch';
   message?: string;
   fileCount: number;
   files: Array<{
@@ -24,7 +24,7 @@ export interface DiscardedDraftItem {
 
 export class DraftsTrashService {
   private getTrashDir(repoDir: string): string {
-    const trashDir = path.join(repoDir, ".drafts-trash");
+    const trashDir = path.join(repoDir, '.drafts-trash');
     if (!fs.existsSync(trashDir)) {
       fs.mkdirSync(trashDir, { recursive: true });
     }
@@ -32,14 +32,14 @@ export class DraftsTrashService {
   }
 
   private getIndexPath(trashDir: string): string {
-    return path.join(trashDir, "trash-index.json");
+    return path.join(trashDir, 'trash-index.json');
   }
 
   private loadIndex(trashDir: string): DiscardedDraftItem[] {
     const indexPath = this.getIndexPath(trashDir);
     if (!fs.existsSync(indexPath)) return [];
     try {
-      const content = fs.readFileSync(indexPath, "utf-8");
+      const content = fs.readFileSync(indexPath, 'utf-8');
       return JSON.parse(content);
     } catch {
       return [];
@@ -48,7 +48,7 @@ export class DraftsTrashService {
 
   private saveIndex(trashDir: string, items: DiscardedDraftItem[]): void {
     const indexPath = this.getIndexPath(trashDir);
-    fs.writeFileSync(indexPath, JSON.stringify(items, null, 2), "utf-8");
+    fs.writeFileSync(indexPath, JSON.stringify(items, null, 2), 'utf-8');
   }
 
   private getRepoDir(repoName?: string, ownerParam?: string): string {
@@ -56,12 +56,9 @@ export class DraftsTrashService {
       return repoName;
     }
     const cfg = loadConfig();
-    const activeRepoName = repoName || cfg.active_repo?.name || "local";
+    const activeRepoName = repoName || cfg.active_repo?.name || 'local';
     const effectiveOwner =
-      ownerParam ||
-      (cfg.active_repo?.name === activeRepoName
-        ? cfg.active_repo?.owner
-        : undefined);
+      ownerParam || (cfg.active_repo?.name === activeRepoName ? cfg.active_repo?.owner : undefined);
 
     return resolveRepoDir(activeRepoName, effectiveOwner);
   }
@@ -75,7 +72,7 @@ export class DraftsTrashService {
   async moveToTrash(
     draft: {
       fromBranch?: string;
-      source?: "stash" | "workspace" | "safe_switch";
+      source?: 'stash' | 'workspace' | 'safe_switch';
       message?: string;
       files?: Array<{ path: string; additions?: number; deletions?: number; status?: string }>;
       patch?: string;
@@ -92,22 +89,22 @@ export class DraftsTrashService {
     const newItem: DiscardedDraftItem = {
       id,
       discardedAt: new Date().toISOString(),
-      fromBranch: draft.fromBranch || "Principal",
-      source: draft.source || "workspace",
-      message: draft.message || "Rascunho descartado",
+      fromBranch: draft.fromBranch || 'Principal',
+      source: draft.source || 'workspace',
+      message: draft.message || 'Rascunho descartado',
       fileCount: draft.files?.length || 0,
       files: draft.files || [],
-      patch: draft.patch || "",
+      patch: draft.patch || '',
       summary: draft.summary,
     };
 
     // Salvar o patch individual se houver
     if (draft.patch) {
-      const patchesDir = path.join(trashDir, "patches");
+      const patchesDir = path.join(trashDir, 'patches');
       if (!fs.existsSync(patchesDir)) {
         fs.mkdirSync(patchesDir, { recursive: true });
       }
-      fs.writeFileSync(path.join(patchesDir, `${id}.patch`), draft.patch, "utf-8");
+      fs.writeFileSync(path.join(patchesDir, `${id}.patch`), draft.patch, 'utf-8');
     }
 
     items.unshift(newItem);
@@ -130,19 +127,22 @@ export class DraftsTrashService {
     }
 
     if (!item.patch || !item.patch.trim()) {
-      return { success: false, message: "Rascunho não contém patch válido para restauração." };
+      return { success: false, message: 'Rascunho não contém patch válido para restauração.' };
     }
 
     // Tentar aplicar patch via git apply (garante trailing newline exigido pelo git apply)
     const tempPatchPath = path.join(trashDir, `temp-${Date.now()}.patch`);
-    const normalizedPatch = item.patch.endsWith("\n") ? item.patch : `${item.patch}\n`;
-    fs.writeFileSync(tempPatchPath, normalizedPatch, "utf-8");
+    const normalizedPatch = item.patch.endsWith('\n') ? item.patch : `${item.patch}\n`;
+    fs.writeFileSync(tempPatchPath, normalizedPatch, 'utf-8');
 
     try {
-      const applyRes = await executeGit(["apply", "--whitespace=nowarn", tempPatchPath], repoDir);
+      const applyRes = await executeGit(['apply', '--whitespace=nowarn', tempPatchPath], repoDir);
       if (!applyRes.success) {
         // Tentar git apply com 3way se disponível
-        const apply3WayRes = await executeGit(["apply", "-3", "--whitespace=nowarn", tempPatchPath], repoDir);
+        const apply3WayRes = await executeGit(
+          ['apply', '-3', '--whitespace=nowarn', tempPatchPath],
+          repoDir
+        );
         if (!apply3WayRes.success) {
           return {
             success: false,
@@ -154,14 +154,14 @@ export class DraftsTrashService {
       // Remover da lixeira após restauração bem sucedida
       const updatedItems = items.filter((i) => i.id !== id);
       this.saveIndex(trashDir, updatedItems);
-      const patchFile = path.join(trashDir, "patches", `${id}.patch`);
+      const patchFile = path.join(trashDir, 'patches', `${id}.patch`);
       if (fs.existsSync(patchFile)) {
         try {
           fs.unlinkSync(patchFile);
         } catch {}
       }
 
-      workspaceService.invalidateTreeCache(repoName || "local");
+      workspaceService.invalidateTreeCache(repoName || 'local');
 
       return {
         success: true,
@@ -188,14 +188,14 @@ export class DraftsTrashService {
     const updatedItems = items.filter((i) => i.id !== id);
 
     this.saveIndex(trashDir, updatedItems);
-    const patchFile = path.join(trashDir, "patches", `${id}.patch`);
+    const patchFile = path.join(trashDir, 'patches', `${id}.patch`);
     if (fs.existsSync(patchFile)) {
       try {
         fs.unlinkSync(patchFile);
       } catch {}
     }
 
-    return { success: true, message: "Rascunho descartado excluído permanentemente da lixeira." };
+    return { success: true, message: 'Rascunho descartado excluído permanentemente da lixeira.' };
   }
 
   async clearTrash(
@@ -205,13 +205,13 @@ export class DraftsTrashService {
     const repoDir = this.getRepoDir(repoName, ownerParam);
     const trashDir = this.getTrashDir(repoDir);
     this.saveIndex(trashDir, []);
-    const patchesDir = path.join(trashDir, "patches");
+    const patchesDir = path.join(trashDir, 'patches');
     if (fs.existsSync(patchesDir)) {
       try {
         fs.rmSync(patchesDir, { recursive: true, force: true });
       } catch {}
     }
-    return { success: true, message: "Lixeira de rascunhos esvaziada com sucesso." };
+    return { success: true, message: 'Lixeira de rascunhos esvaziada com sucesso.' };
   }
 }
 

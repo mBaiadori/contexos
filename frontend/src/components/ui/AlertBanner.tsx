@@ -1,13 +1,7 @@
-import React from "react";
-import {
-  CheckCircle2,
-  AlertCircle,
-  AlertTriangle,
-  Info,
-  X,
-} from "lucide-react";
+import React from 'react';
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 
-export type AlertType = "success" | "error" | "warning" | "info";
+export type AlertType = 'success' | 'error' | 'warning' | 'info';
 
 export interface AlertBannerProps {
   type?: AlertType;
@@ -22,25 +16,25 @@ export interface AlertBannerProps {
 
 export const AlertBanner: React.FC<AlertBannerProps> = ({
   type,
-  variant = "info",
+  variant = 'info',
   title,
   message,
   children,
   onClose,
   action,
-  className = "",
+  className = '',
 }) => {
   const alertType = type || variant;
 
   const getIcon = () => {
     switch (alertType) {
-      case "success":
+      case 'success':
         return <CheckCircle2 size={18} className="ui-alert__icon" />;
-      case "error":
+      case 'error':
         return <AlertCircle size={18} className="ui-alert__icon" />;
-      case "warning":
+      case 'warning':
         return <AlertTriangle size={18} className="ui-alert__icon" />;
-      case "info":
+      case 'info':
       default:
         return <Info size={18} className="ui-alert__icon" />;
     }
@@ -51,9 +45,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
       {getIcon()}
       <div className="ui-alert__content">
         {title && <h4 className="ui-alert__title">{title}</h4>}
-        {(message || children) && (
-          <div className="ui-alert__message">{message || children}</div>
-        )}
+        {(message || children) && <div className="ui-alert__message">{message || children}</div>}
       </div>
       {action && <div className="ui-alert__action">{action}</div>}
       {onClose && (

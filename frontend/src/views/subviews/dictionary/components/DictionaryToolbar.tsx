@@ -1,7 +1,7 @@
-import React from "react";
-import { ArrowUpDown, Filter, Layers, LayoutGrid, List } from "lucide-react";
-import { SearchInput } from "../../../../components/ui";
-import { DDD_CATEGORIES, type SortOption, type ViewMode } from "../types";
+import React from 'react';
+import { ArrowUpDown, Filter, Layers, LayoutGrid, List } from 'lucide-react';
+import { SearchInput } from '../../../../components/ui';
+import { DDD_CATEGORIES, type SortOption, type ViewMode } from '../types';
 
 interface DictionaryToolbarProps {
   searchTerm: string;
@@ -45,72 +45,75 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
   return (
     <div
       style={{
-        background: "var(--color-surface, #ffffff)",
-        borderRadius: "10px",
-        border: "1px solid var(--color-outline-variant, #e2e8f0)",
-        padding: "10px 14px",
-        marginBottom: "16px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "10px",
+        background: 'var(--color-surface, #ffffff)',
+        borderRadius: '10px',
+        border: '1px solid var(--color-outline-variant, #e2e8f0)',
+        padding: '10px 14px',
+        marginBottom: '16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
       }}
     >
       {/* Main Controls Row */}
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "10px",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '10px',
         }}
       >
         {/* Search Input */}
-        <div style={{ flex: "1 1 260px", maxWidth: "440px" }}>
+        <div style={{ flex: '1 1 260px', maxWidth: '440px' }}>
           <SearchInput
             id="dict-search-input"
             placeholder="Buscar termo, codename, sinônimo..."
             value={searchTerm}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value)}
-            onClear={() => onSearchChange("")}
+            onClear={() => onSearchChange('')}
           />
         </div>
 
         {/* Filter Selectors & View Mode */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            flexWrap: "wrap",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            flexWrap: 'wrap',
           }}
         >
           {/* Domain Filter */}
           <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              background: "var(--color-surface-container, #f8fafc)",
-              border: "1px solid var(--color-outline-variant, #e2e8f0)",
-              borderRadius: "6px",
-              padding: "0 8px",
-              height: "32px",
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: 'var(--color-surface-container, #f8fafc)',
+              border: '1px solid var(--color-outline-variant, #e2e8f0)',
+              borderRadius: '6px',
+              padding: '0 8px',
+              height: '32px',
             }}
           >
-            <Filter size={13} style={{ color: "var(--color-on-surface-variant, #64748b)", marginRight: "5px" }} />
+            <Filter
+              size={13}
+              style={{ color: 'var(--color-on-surface-variant, #64748b)', marginRight: '5px' }}
+            />
             <select
               id="dict-domain-filter"
               value={selectedDomainFilter}
               onChange={(e) => onSelectDomainFilter(e.target.value)}
               style={{
-                border: "none",
-                background: "transparent",
-                color: "var(--color-on-surface, #1e293b)",
-                fontSize: "12.5px",
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--color-on-surface, #1e293b)',
+                fontSize: '12.5px',
                 fontWeight: 500,
-                cursor: "pointer",
-                outline: "none",
-                padding: "4px 0",
+                cursor: 'pointer',
+                outline: 'none',
+                padding: '4px 0',
               }}
             >
               <option value="ALL">Todos os Domínios</option>
@@ -125,29 +128,32 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
           {/* DDD Category Filter */}
           <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              background: "var(--color-surface-container, #f8fafc)",
-              border: "1px solid var(--color-outline-variant, #e2e8f0)",
-              borderRadius: "6px",
-              padding: "0 8px",
-              height: "32px",
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: 'var(--color-surface-container, #f8fafc)',
+              border: '1px solid var(--color-outline-variant, #e2e8f0)',
+              borderRadius: '6px',
+              padding: '0 8px',
+              height: '32px',
             }}
           >
-            <Layers size={13} style={{ color: "var(--color-on-surface-variant, #64748b)", marginRight: "5px" }} />
+            <Layers
+              size={13}
+              style={{ color: 'var(--color-on-surface-variant, #64748b)', marginRight: '5px' }}
+            />
             <select
               id="dict-category-filter"
               value={selectedCategoryFilter}
               onChange={(e) => onSelectCategoryFilter(e.target.value)}
               style={{
-                border: "none",
-                background: "transparent",
-                color: "var(--color-on-surface, #1e293b)",
-                fontSize: "12.5px",
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--color-on-surface, #1e293b)',
+                fontSize: '12.5px',
                 fontWeight: 500,
-                cursor: "pointer",
-                outline: "none",
-                padding: "4px 0",
+                cursor: 'pointer',
+                outline: 'none',
+                padding: '4px 0',
               }}
             >
               <option value="ALL">Todos os Tipos (DDD)</option>
@@ -162,29 +168,32 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
           {/* Sort selector */}
           <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              background: "var(--color-surface-container, #f8fafc)",
-              border: "1px solid var(--color-outline-variant, #e2e8f0)",
-              borderRadius: "6px",
-              padding: "0 8px",
-              height: "32px",
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: 'var(--color-surface-container, #f8fafc)',
+              border: '1px solid var(--color-outline-variant, #e2e8f0)',
+              borderRadius: '6px',
+              padding: '0 8px',
+              height: '32px',
             }}
           >
-            <ArrowUpDown size={13} style={{ color: "var(--color-on-surface-variant, #64748b)", marginRight: "5px" }} />
+            <ArrowUpDown
+              size={13}
+              style={{ color: 'var(--color-on-surface-variant, #64748b)', marginRight: '5px' }}
+            />
             <select
               id="dict-sort-select"
               value={sortOption}
               onChange={(e) => onSortChange(e.target.value as SortOption)}
               style={{
-                border: "none",
-                background: "transparent",
-                color: "var(--color-on-surface, #1e293b)",
-                fontSize: "12.5px",
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--color-on-surface, #1e293b)',
+                fontSize: '12.5px',
                 fontWeight: 500,
-                cursor: "pointer",
-                outline: "none",
-                padding: "4px 0",
+                cursor: 'pointer',
+                outline: 'none',
+                padding: '4px 0',
               }}
             >
               <option value="name-asc">Ordem (A-Z)</option>
@@ -197,33 +206,36 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
           {/* View Mode Toggle */}
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              background: "var(--color-surface-container, #f1f5f9)",
-              padding: "2px",
-              borderRadius: "6px",
-              border: "1px solid var(--color-outline-variant, #e2e8f0)",
-              height: "28px",
+              display: 'flex',
+              alignItems: 'center',
+              background: 'var(--color-surface-container, #f1f5f9)',
+              padding: '2px',
+              borderRadius: '6px',
+              border: '1px solid var(--color-outline-variant, #e2e8f0)',
+              height: '28px',
             }}
           >
             <button
               type="button"
               id="btn-view-mode-table"
-              onClick={() => onViewModeChange("table")}
+              onClick={() => onViewModeChange('table')}
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                padding: "3px 8px",
-                borderRadius: "4px",
-                border: "none",
-                fontSize: "12px",
-                fontWeight: viewMode === "table" ? 600 : 500,
-                cursor: "pointer",
-                background: viewMode === "table" ? "var(--color-surface, #ffffff)" : "transparent",
-                color: viewMode === "table" ? "var(--color-on-surface, #0f172a)" : "var(--color-on-surface-variant, #64748b)",
-                boxShadow: viewMode === "table" ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
-                transition: "all 0.15s ease",
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '3px 8px',
+                borderRadius: '4px',
+                border: 'none',
+                fontSize: '12px',
+                fontWeight: viewMode === 'table' ? 600 : 500,
+                cursor: 'pointer',
+                background: viewMode === 'table' ? 'var(--color-surface, #ffffff)' : 'transparent',
+                color:
+                  viewMode === 'table'
+                    ? 'var(--color-on-surface, #0f172a)'
+                    : 'var(--color-on-surface-variant, #64748b)',
+                boxShadow: viewMode === 'table' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                transition: 'all 0.15s ease',
               }}
             >
               <List size={13} />
@@ -232,21 +244,24 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
             <button
               type="button"
               id="btn-view-mode-grid"
-              onClick={() => onViewModeChange("grid")}
+              onClick={() => onViewModeChange('grid')}
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                padding: "3px 8px",
-                borderRadius: "4px",
-                border: "none",
-                fontSize: "12px",
-                fontWeight: viewMode === "grid" ? 600 : 500,
-                cursor: "pointer",
-                background: viewMode === "grid" ? "var(--color-surface, #ffffff)" : "transparent",
-                color: viewMode === "grid" ? "var(--color-on-surface, #0f172a)" : "var(--color-on-surface-variant, #64748b)",
-                boxShadow: viewMode === "grid" ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
-                transition: "all 0.15s ease",
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '3px 8px',
+                borderRadius: '4px',
+                border: 'none',
+                fontSize: '12px',
+                fontWeight: viewMode === 'grid' ? 600 : 500,
+                cursor: 'pointer',
+                background: viewMode === 'grid' ? 'var(--color-surface, #ffffff)' : 'transparent',
+                color:
+                  viewMode === 'grid'
+                    ? 'var(--color-on-surface, #0f172a)'
+                    : 'var(--color-on-surface-variant, #64748b)',
+                boxShadow: viewMode === 'grid' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                transition: 'all 0.15s ease',
               }}
             >
               <LayoutGrid size={13} />
@@ -260,27 +275,29 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
       {termsCount > 5 && (
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "3px",
-            overflowX: "auto",
-            paddingTop: "6px",
-            borderTop: "1px solid var(--color-outline-variant, #f1f5f9)",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '3px',
+            overflowX: 'auto',
+            paddingTop: '6px',
+            borderTop: '1px solid var(--color-outline-variant, #f1f5f9)',
           }}
         >
           <button
             type="button"
-            onClick={() => onSelectLetter("ALL")}
+            onClick={() => onSelectLetter('ALL')}
             style={{
-              padding: "2px 8px",
-              borderRadius: "4px",
-              border: "none",
-              fontSize: "11px",
-              fontWeight: selectedLetter === "ALL" ? 600 : 500,
-              cursor: "pointer",
-              background: selectedLetter === "ALL" ? "var(--color-primary, #1a73e8)" : "transparent",
-              color: selectedLetter === "ALL" ? "#ffffff" : "var(--color-on-surface-variant, #64748b)",
-              transition: "all 0.15s ease",
+              padding: '2px 8px',
+              borderRadius: '4px',
+              border: 'none',
+              fontSize: '11px',
+              fontWeight: selectedLetter === 'ALL' ? 600 : 500,
+              cursor: 'pointer',
+              background:
+                selectedLetter === 'ALL' ? 'var(--color-primary, #1a73e8)' : 'transparent',
+              color:
+                selectedLetter === 'ALL' ? '#ffffff' : 'var(--color-on-surface-variant, #64748b)',
+              transition: 'all 0.15s ease',
             }}
           >
             Todos ({termsCount})
@@ -293,19 +310,19 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
                 type="button"
                 onClick={() => onSelectLetter(ltr)}
                 style={{
-                  minWidth: "22px",
-                  height: "22px",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "4px",
-                  border: "none",
-                  fontSize: "11px",
+                  minWidth: '22px',
+                  height: '22px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '4px',
+                  border: 'none',
+                  fontSize: '11px',
                   fontWeight: isActive ? 600 : 500,
-                  cursor: "pointer",
-                  background: isActive ? "var(--color-primary, #1a73e8)" : "transparent",
-                  color: isActive ? "#ffffff" : "var(--color-on-surface-variant, #64748b)",
-                  transition: "all 0.15s ease",
+                  cursor: 'pointer',
+                  background: isActive ? 'var(--color-primary, #1a73e8)' : 'transparent',
+                  color: isActive ? '#ffffff' : 'var(--color-on-surface-variant, #64748b)',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 {ltr}
@@ -318,14 +335,14 @@ export const DictionaryToolbar: React.FC<DictionaryToolbarProps> = ({
               type="button"
               onClick={onClearFilters}
               style={{
-                marginLeft: "auto",
-                padding: "2px 6px",
-                background: "transparent",
-                border: "none",
-                fontSize: "11px",
-                color: "var(--color-primary, #1a73e8)",
-                cursor: "pointer",
-                textDecoration: "underline",
+                marginLeft: 'auto',
+                padding: '2px 6px',
+                background: 'transparent',
+                border: 'none',
+                fontSize: '11px',
+                color: 'var(--color-primary, #1a73e8)',
+                cursor: 'pointer',
+                textDecoration: 'underline',
               }}
             >
               Limpar Filtros

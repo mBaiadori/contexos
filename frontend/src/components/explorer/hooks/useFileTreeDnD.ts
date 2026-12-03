@@ -1,12 +1,12 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import type { TreeNode, Repo } from "../../../types";
-import type { DraggedItem, ScannedFile } from "../types";
-import { API } from "../../../services/api";
+import { useState, useRef, useEffect, useCallback } from 'react';
+import type { TreeNode, Repo } from '../../../types';
+import type { DraggedItem, ScannedFile } from '../types';
+import { API } from '../../../services/api';
 import {
   scanDataTransferItems,
   filesToScannedList,
   processFilesForUpload,
-} from "../utils/fileTreeUtils";
+} from '../utils/fileTreeUtils';
 
 interface UseFileTreeDnDProps {
   activeRepo: Repo | null;
@@ -17,10 +17,10 @@ interface UseFileTreeDnDProps {
     old_path: string,
     new_path: string,
     sourceRepo?: string,
-    targetRepo?: string,
+    targetRepo?: string
   ) => Promise<{ success: boolean; error?: string }>;
   onOpenFile: (path: string) => void;
-  showToast: (message: string, type?: "info" | "warning") => void;
+  showToast: (message: string, type?: 'info' | 'warning') => void;
   expandedFolders: Record<string, boolean>;
   setExpandedFolders: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   collapsedRepos: Record<string, boolean>;
@@ -47,9 +47,9 @@ export const useFileTreeDnD = ({
   const [isDragOverRoot, setIsDragOverRoot] = useState(false);
   const [isExternalDragActive, setIsExternalDragActive] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [importProgressMessage, setImportProgressMessage] = useState("");
-  const [targetUploadFolder, setTargetUploadFolder] = useState<string>("");
-  const [targetUploadRepo, setTargetUploadRepo] = useState<string>("");
+  const [importProgressMessage, setImportProgressMessage] = useState('');
+  const [targetUploadFolder, setTargetUploadFolder] = useState<string>('');
+  const [targetUploadRepo, setTargetUploadRepo] = useState<string>('');
 
   const dragHoverTimerRef = useRef<any>(null);
   const hoveredFolderForExpansionRef = useRef<string | null>(null);
@@ -60,7 +60,7 @@ export const useFileTreeDnD = ({
   // Limpeza de DnD ao pressionar Escape ou soltar fora
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         setIsExternalDragActive(false);
         setDraggedItem(null);
         setDragOverTarget(null);
@@ -87,14 +87,14 @@ export const useFileTreeDnD = ({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("dragend", handleGlobalDragEnd);
-    window.addEventListener("drop", handleGlobalDragEnd);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('dragend', handleGlobalDragEnd);
+    window.addEventListener('drop', handleGlobalDragEnd);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("dragend", handleGlobalDragEnd);
-      window.removeEventListener("drop", handleGlobalDragEnd);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('dragend', handleGlobalDragEnd);
+      window.removeEventListener('drop', handleGlobalDragEnd);
     };
   }, []);
 
@@ -103,11 +103,11 @@ export const useFileTreeDnD = ({
       return (
         !draggedItem &&
         e.dataTransfer &&
-        (e.dataTransfer.types.includes("Files") ||
-          Array.from(e.dataTransfer.types).includes("Files"))
+        (e.dataTransfer.types.includes('Files') ||
+          Array.from(e.dataTransfer.types).includes('Files'))
       );
     },
-    [draggedItem],
+    [draggedItem]
   );
 
   const handlePaneDragEnter = useCallback(
@@ -118,7 +118,7 @@ export const useFileTreeDnD = ({
         setIsExternalDragActive(true);
       }
     },
-    [isExternalFileDrag],
+    [isExternalFileDrag]
   );
 
   const handlePaneDragLeave = useCallback(
@@ -134,23 +134,17 @@ export const useFileTreeDnD = ({
         }
       }
     },
-    [isExternalFileDrag],
+    [isExternalFileDrag]
   );
 
   const handleImportFiles = useCallback(
-    async (
-      scannedFiles: ScannedFile[],
-      targetFolder: string = "",
-      targetRepoName?: string,
-    ) => {
+    async (scannedFiles: ScannedFile[], targetFolder: string = '', targetRepoName?: string) => {
       if (!scannedFiles || scannedFiles.length === 0) return;
 
       const targetRepo = targetRepoName || activeRepo?.name;
       setIsImporting(true);
       const count = scannedFiles.length;
-      setImportProgressMessage(
-        `Lendo e processando ${count} arquivo${count > 1 ? "s" : ""}...`,
-      );
+      setImportProgressMessage(`Lendo e processando ${count} arquivo${count > 1 ? 's' : ''}...`);
 
       try {
         const filesPayload = await processFilesForUpload(scannedFiles);
@@ -158,7 +152,7 @@ export const useFileTreeDnD = ({
           ? `/${targetFolder}`
           : targetRepo
             ? `a raiz de ${targetRepo}`
-            : "a raiz do projeto";
+            : 'a raiz do projeto';
 
         setImportProgressMessage(`Importando para ${destLabel}...`);
 
@@ -178,8 +172,8 @@ export const useFileTreeDnD = ({
 
           const imported = res.data.importedFiles || [];
           showToast(
-            `${imported.length} arquivo${imported.length > 1 ? "s" : ""} importado${imported.length > 1 ? "s" : ""} com sucesso em ${destLabel}!`,
-            "info",
+            `${imported.length} arquivo${imported.length > 1 ? 's' : ''} importado${imported.length > 1 ? 's' : ''} com sucesso em ${destLabel}!`,
+            'info'
           );
 
           if (targetFolder) {
@@ -191,19 +185,17 @@ export const useFileTreeDnD = ({
           }
         } else {
           const errMsg =
-            res.data?.errors?.join(", ") ||
-            res.data?.error ||
-            "Falha ao importar arquivos.";
-          showToast(`Erro na importação: ${errMsg}`, "warning");
+            res.data?.errors?.join(', ') || res.data?.error || 'Falha ao importar arquivos.';
+          showToast(`Erro na importação: ${errMsg}`, 'warning');
         }
       } catch (err: unknown) {
         showToast(
-          `Erro ao conectar com o servidor: ${err instanceof Error ? err.message : "Erro desconhecido"}`,
-          "warning",
+          `Erro ao conectar com o servidor: ${err instanceof Error ? err.message : 'Erro desconhecido'}`,
+          'warning'
         );
       } finally {
         setIsImporting(false);
-        setImportProgressMessage("");
+        setImportProgressMessage('');
       }
     },
     [
@@ -214,7 +206,7 @@ export const useFileTreeDnD = ({
       showToast,
       setExpandedFolders,
       onOpenFile,
-    ],
+    ]
   );
 
   const executeMove = useCallback(
@@ -224,40 +216,35 @@ export const useFileTreeDnD = ({
       itemName: string,
       destinationLabel: string,
       sourceRepo?: string,
-      targetRepo?: string,
+      targetRepo?: string
     ) => {
-      const srcRepo = sourceRepo || activeRepo?.name || "default";
+      const srcRepo = sourceRepo || activeRepo?.name || 'default';
       const dstRepo = targetRepo || srcRepo;
       try {
         const res = await moveFileOrFolder(old_path, new_path, srcRepo, dstRepo);
         if (res.success) {
           showToast(
             `"${itemName}" movido com sucesso para ${dstRepo === srcRepo ? destinationLabel : `${dstRepo}/${destinationLabel}`}.`,
-            "info",
+            'info'
           );
         } else {
-          showToast(
-            `Erro ao mover: ${res.error || "Falha ao mover item"}`,
-            "warning",
-          );
+          showToast(`Erro ao mover: ${res.error || 'Falha ao mover item'}`, 'warning');
         }
       } catch (err: unknown) {
-        console.error("[FileTree] Falha ao mover item:", err);
-        showToast(err instanceof Error ? err.message : "Erro inesperado ao mover o item.", "warning");
+        console.error('[FileTree] Falha ao mover item:', err);
+        showToast(
+          err instanceof Error ? err.message : 'Erro inesperado ao mover o item.',
+          'warning'
+        );
       }
     },
-    [activeRepo?.name, moveFileOrFolder, showToast],
+    [activeRepo?.name, moveFileOrFolder, showToast]
   );
 
   const handleDragStart = useCallback(
-    (
-      e: React.DragEvent,
-      node: TreeNode,
-      isFolder: boolean,
-      repoNameForNode?: string,
-    ) => {
+    (e: React.DragEvent, node: TreeNode, isFolder: boolean, repoNameForNode?: string) => {
       e.stopPropagation();
-      const itemRepo = repoNameForNode || activeRepo?.name || "default";
+      const itemRepo = repoNameForNode || activeRepo?.name || 'default';
       const item: DraggedItem = {
         path: node.path,
         name: node.name,
@@ -265,10 +252,10 @@ export const useFileTreeDnD = ({
         repo: itemRepo,
       };
       setDraggedItem(item);
-      e.dataTransfer.setData("text/plain", node.path);
-      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData('text/plain', node.path);
+      e.dataTransfer.effectAllowed = 'move';
     },
-    [activeRepo?.name],
+    [activeRepo?.name]
   );
 
   const handleDragEnd = useCallback((e: React.DragEvent) => {
@@ -293,7 +280,7 @@ export const useFileTreeDnD = ({
       const isExt = isExternalFileDrag(e);
 
       if (isExt) {
-        e.dataTransfer.dropEffect = "copy";
+        e.dataTransfer.dropEffect = 'copy';
         setDragOverTarget(folderPath);
         setIsDragOverRoot(false);
       } else {
@@ -301,12 +288,11 @@ export const useFileTreeDnD = ({
         if (draggedItem.path === folderPath) return;
         if (
           draggedItem.isFolder &&
-          (folderPath === draggedItem.path ||
-            folderPath.startsWith(`${draggedItem.path}/`))
+          (folderPath === draggedItem.path || folderPath.startsWith(`${draggedItem.path}/`))
         ) {
           return;
         }
-        e.dataTransfer.dropEffect = "move";
+        e.dataTransfer.dropEffect = 'move';
         setDragOverTarget(folderPath);
         setIsDragOverRoot(false);
       }
@@ -323,7 +309,7 @@ export const useFileTreeDnD = ({
         }
       }
     },
-    [draggedItem, isExternalFileDrag, expandedFolders, setExpandedFolders],
+    [draggedItem, isExternalFileDrag, expandedFolders, setExpandedFolders]
   );
 
   const handleDragLeaveFolder = useCallback(
@@ -341,15 +327,11 @@ export const useFileTreeDnD = ({
         }
       }
     },
-    [dragOverTarget],
+    [dragOverTarget]
   );
 
   const handleDropOnFolder = useCallback(
-    async (
-      e: React.DragEvent,
-      targetFolderPath: string,
-      targetRepoName?: string,
-    ) => {
+    async (e: React.DragEvent, targetFolderPath: string, targetRepoName?: string) => {
       e.preventDefault();
       e.stopPropagation();
       setDragOverTarget(null);
@@ -372,16 +354,11 @@ export const useFileTreeDnD = ({
       }
 
       if (!draggedItem) return;
-      const {
-        path: sourcePath,
-        name: itemName,
-        isFolder,
-        repo: sourceRepo,
-      } = draggedItem;
+      const { path: sourcePath, name: itemName, isFolder, repo: sourceRepo } = draggedItem;
       setDraggedItem(null);
 
-      const srcRepo = sourceRepo || activeRepo?.name || "default";
-      const dstRepo = targetRepoName || activeRepo?.name || "default";
+      const srcRepo = sourceRepo || activeRepo?.name || 'default';
+      const dstRepo = targetRepoName || activeRepo?.name || 'default';
       const isCrossRepo = srcRepo.toLowerCase() !== dstRepo.toLowerCase();
 
       if (!isCrossRepo && sourcePath === targetFolderPath) return;
@@ -390,33 +367,16 @@ export const useFileTreeDnD = ({
         isFolder &&
         (targetFolderPath === sourcePath || targetFolderPath.startsWith(`${sourcePath}/`))
       ) {
-        showToast(
-          "Não é possível mover uma pasta para dentro de si mesma.",
-          "warning",
-        );
+        showToast('Não é possível mover uma pasta para dentro de si mesma.', 'warning');
         return;
       }
 
       const targetPath = `${targetFolderPath}/${itemName}`;
       if (!isCrossRepo && sourcePath === targetPath) return;
 
-      await executeMove(
-        sourcePath,
-        targetPath,
-        itemName,
-        targetFolderPath,
-        srcRepo,
-        dstRepo,
-      );
+      await executeMove(sourcePath, targetPath, itemName, targetFolderPath, srcRepo, dstRepo);
     },
-    [
-      isExternalFileDrag,
-      draggedItem,
-      activeRepo?.name,
-      handleImportFiles,
-      showToast,
-      executeMove,
-    ],
+    [isExternalFileDrag, draggedItem, activeRepo?.name, handleImportFiles, showToast, executeMove]
   );
 
   const handleDragOverFile = useCallback(
@@ -425,7 +385,7 @@ export const useFileTreeDnD = ({
       e.stopPropagation();
 
       if (isExternalFileDrag(e)) {
-        e.dataTransfer.dropEffect = "copy";
+        e.dataTransfer.dropEffect = 'copy';
         setDragOverTarget(filePath);
         setIsDragOverRoot(false);
         return;
@@ -433,11 +393,11 @@ export const useFileTreeDnD = ({
 
       if (!draggedItem) return;
       if (draggedItem.path === filePath) return;
-      e.dataTransfer.dropEffect = "move";
+      e.dataTransfer.dropEffect = 'move';
       setDragOverTarget(filePath);
       setIsDragOverRoot(false);
     },
-    [isExternalFileDrag, draggedItem],
+    [isExternalFileDrag, draggedItem]
   );
 
   const handleDragLeaveFile = useCallback(
@@ -448,15 +408,11 @@ export const useFileTreeDnD = ({
         setDragOverTarget(null);
       }
     },
-    [dragOverTarget],
+    [dragOverTarget]
   );
 
   const handleDropOnFile = useCallback(
-    async (
-      e: React.DragEvent,
-      targetFilePath: string,
-      targetRepoName?: string,
-    ) => {
+    async (e: React.DragEvent, targetFilePath: string, targetRepoName?: string) => {
       e.preventDefault();
       e.stopPropagation();
       setDragOverTarget(null);
@@ -464,9 +420,9 @@ export const useFileTreeDnD = ({
       setIsExternalDragActive(false);
       externalDragCounterRef.current = 0;
 
-      const segments = targetFilePath.split("/");
+      const segments = targetFilePath.split('/');
       segments.pop();
-      const parentDir = segments.join("/");
+      const parentDir = segments.join('/');
 
       if (
         isExternalFileDrag(e) ||
@@ -482,16 +438,11 @@ export const useFileTreeDnD = ({
       }
 
       if (!draggedItem) return;
-      const {
-        path: sourcePath,
-        name: itemName,
-        isFolder,
-        repo: sourceRepo,
-      } = draggedItem;
+      const { path: sourcePath, name: itemName, isFolder, repo: sourceRepo } = draggedItem;
       setDraggedItem(null);
 
-      const srcRepo = sourceRepo || activeRepo?.name || "default";
-      const dstRepo = targetRepoName || activeRepo?.name || "default";
+      const srcRepo = sourceRepo || activeRepo?.name || 'default';
+      const dstRepo = targetRepoName || activeRepo?.name || 'default';
       const isCrossRepo = srcRepo.toLowerCase() !== dstRepo.toLowerCase();
 
       if (!isCrossRepo && sourcePath === targetFilePath) return;
@@ -502,33 +453,16 @@ export const useFileTreeDnD = ({
         parentDir &&
         (parentDir === sourcePath || parentDir.startsWith(`${sourcePath}/`))
       ) {
-        showToast(
-          "Não é possível mover uma pasta para dentro de si mesma.",
-          "warning",
-        );
+        showToast('Não é possível mover uma pasta para dentro de si mesma.', 'warning');
         return;
       }
 
       const targetPath = parentDir ? `${parentDir}/${itemName}` : itemName;
       if (!isCrossRepo && sourcePath === targetPath) return;
 
-      await executeMove(
-        sourcePath,
-        targetPath,
-        itemName,
-        parentDir || "raiz",
-        srcRepo,
-        dstRepo,
-      );
+      await executeMove(sourcePath, targetPath, itemName, parentDir || 'raiz', srcRepo, dstRepo);
     },
-    [
-      isExternalFileDrag,
-      draggedItem,
-      activeRepo?.name,
-      handleImportFiles,
-      showToast,
-      executeMove,
-    ],
+    [isExternalFileDrag, draggedItem, activeRepo?.name, handleImportFiles, showToast, executeMove]
   );
 
   const handleDragOverRoot = useCallback(
@@ -537,7 +471,7 @@ export const useFileTreeDnD = ({
       e.stopPropagation();
 
       if (isExternalFileDrag(e)) {
-        e.dataTransfer.dropEffect = "copy";
+        e.dataTransfer.dropEffect = 'copy';
         setIsDragOverRoot(true);
         setDragOverTarget(null);
         return;
@@ -548,7 +482,7 @@ export const useFileTreeDnD = ({
         setDragOverTarget(null);
       }
     },
-    [isExternalFileDrag, draggedItem],
+    [isExternalFileDrag, draggedItem]
   );
 
   const handleDragLeaveRoot = useCallback((e: React.DragEvent) => {
@@ -575,7 +509,7 @@ export const useFileTreeDnD = ({
           ? await scanDataTransferItems(e.dataTransfer.items)
           : filesToScannedList(e.dataTransfer.files);
         if (scanned.length > 0) {
-          await handleImportFiles(scanned, selectedFolder || "");
+          await handleImportFiles(scanned, selectedFolder || '');
         }
         return;
       }
@@ -583,28 +517,16 @@ export const useFileTreeDnD = ({
       if (!draggedItem) return;
 
       const sourcePath = draggedItem.path;
-      const itemName = sourcePath.split("/").pop() || sourcePath;
+      const itemName = sourcePath.split('/').pop() || sourcePath;
 
-      if (!sourcePath.includes("/")) return;
+      if (!sourcePath.includes('/')) return;
 
       const targetPath = itemName;
       if (sourcePath === targetPath) return;
 
-      await executeMove(
-        sourcePath,
-        targetPath,
-        itemName,
-        "raiz",
-        draggedItem.repo,
-      );
+      await executeMove(sourcePath, targetPath, itemName, 'raiz', draggedItem.repo);
     },
-    [
-      isExternalFileDrag,
-      draggedItem,
-      selectedFolder,
-      handleImportFiles,
-      executeMove,
-    ],
+    [isExternalFileDrag, draggedItem, selectedFolder, handleImportFiles, executeMove]
   );
 
   const handleDragOverRepo = useCallback(
@@ -614,9 +536,9 @@ export const useFileTreeDnD = ({
 
       const isExt = isExternalFileDrag(e);
       if (isExt) {
-        e.dataTransfer.dropEffect = "copy";
+        e.dataTransfer.dropEffect = 'copy';
       } else {
-        e.dataTransfer.dropEffect = "move";
+        e.dataTransfer.dropEffect = 'move';
       }
 
       setDragOverTarget(`__repo__:${targetRepoName}`);
@@ -634,7 +556,7 @@ export const useFileTreeDnD = ({
         }
       }
     },
-    [isExternalFileDrag, collapsedRepos, setCollapsedRepos],
+    [isExternalFileDrag, collapsedRepos, setCollapsedRepos]
   );
 
   const handleDragLeaveRepo = useCallback(
@@ -657,7 +579,7 @@ export const useFileTreeDnD = ({
         }
       }
     },
-    [dragOverTarget],
+    [dragOverTarget]
   );
 
   const handleDropOnRepo = useCallback(
@@ -683,7 +605,7 @@ export const useFileTreeDnD = ({
           ? await scanDataTransferItems(e.dataTransfer.items)
           : filesToScannedList(e.dataTransfer.files);
         if (scanned.length > 0) {
-          await handleImportFiles(scanned, "", targetRepoName);
+          await handleImportFiles(scanned, '', targetRepoName);
         }
         return;
       }
@@ -692,24 +614,14 @@ export const useFileTreeDnD = ({
       const { path: sourcePath, name: itemName, repo: sourceRepo } = draggedItem;
       setDraggedItem(null);
 
-      const srcRepo = sourceRepo || activeRepo?.name || "default";
+      const srcRepo = sourceRepo || activeRepo?.name || 'default';
       const targetPath = itemName;
 
-      if (
-        srcRepo.toLowerCase() === targetRepoName.toLowerCase() &&
-        !sourcePath.includes("/")
-      ) {
+      if (srcRepo.toLowerCase() === targetRepoName.toLowerCase() && !sourcePath.includes('/')) {
         return;
       }
 
-      await executeMove(
-        sourcePath,
-        targetPath,
-        itemName,
-        "raiz",
-        srcRepo,
-        targetRepoName,
-      );
+      await executeMove(sourcePath, targetPath, itemName, 'raiz', srcRepo, targetRepoName);
     },
     [
       isExternalFileDrag,
@@ -718,7 +630,7 @@ export const useFileTreeDnD = ({
       setCollapsedRepos,
       handleImportFiles,
       executeMove,
-    ],
+    ]
   );
 
   return {

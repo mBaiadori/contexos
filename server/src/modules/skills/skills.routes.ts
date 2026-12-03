@@ -181,7 +181,11 @@ export async function skillsRoutes(fastify: FastifyInstance) {
     const repoName = body.repo || cfg.active_repo?.name || 'local';
     const { aiCenterService } = await import('./aicenter.service.js');
     try {
-      const result = await aiCenterService.executeToolTest(body.tool_name, body.args || {}, repoName);
+      const result = await aiCenterService.executeToolTest(
+        body.tool_name,
+        body.args || {},
+        repoName
+      );
       return reply.send(result);
     } catch (err: unknown) {
       return reply.status(400).send({ error: err instanceof Error ? err.message : String(err) });
@@ -257,7 +261,9 @@ export async function skillsRoutes(fastify: FastifyInstance) {
     const { customToolsService } = await import('./custom-tools.service.js');
     const tool = customToolsService.getProjectTool(repoName, params.id);
     if (!tool) {
-      return reply.status(404).send({ error: `Ferramenta customizada '${params.id}' não encontrada.` });
+      return reply
+        .status(404)
+        .send({ error: `Ferramenta customizada '${params.id}' não encontrada.` });
     }
     return reply.send({
       tool: {
@@ -272,11 +278,14 @@ export async function skillsRoutes(fastify: FastifyInstance) {
     const body = (request.body as { repo?: string }) || {};
     const cfg = loadConfig();
     const repoName = body.repo || cfg.active_repo?.name || 'local';
-    const { customToolsService, computeToolHash, createApprovalChallenge } = await import('./custom-tools.service.js');
+    const { customToolsService, computeToolHash, createApprovalChallenge } =
+      await import('./custom-tools.service.js');
 
     const tool = customToolsService.getProjectTool(repoName, params.id);
     if (!tool) {
-      return reply.status(404).send({ error: `Ferramenta customizada '${params.id}' não encontrada.` });
+      return reply
+        .status(404)
+        .send({ error: `Ferramenta customizada '${params.id}' não encontrada.` });
     }
 
     const currentHash = computeToolHash(tool);
@@ -295,16 +304,20 @@ export async function skillsRoutes(fastify: FastifyInstance) {
     const challengeHeader = request.headers['x-contextos-challenge'] as string | undefined;
     const cfg = loadConfig();
     const repoName = body.repo || cfg.active_repo?.name || 'local';
-    const { customToolsService, computeToolHash, consumeApprovalChallenge } = await import('./custom-tools.service.js');
+    const { customToolsService, computeToolHash, consumeApprovalChallenge } =
+      await import('./custom-tools.service.js');
 
     const tool = customToolsService.getProjectTool(repoName, params.id);
     if (!tool) {
-      return reply.status(404).send({ error: `Ferramenta customizada '${params.id}' não encontrada.` });
+      return reply
+        .status(404)
+        .send({ error: `Ferramenta customizada '${params.id}' não encontrada.` });
     }
 
     if (!confirmHeader) {
       return reply.status(409).send({
-        error: 'Aprovação de ferramenta exige confirmação explícita via cabeçalho X-ContextOS-Confirm com o hash atual do manifesto.',
+        error:
+          'Aprovação de ferramenta exige confirmação explícita via cabeçalho X-ContextOS-Confirm com o hash atual do manifesto.',
       });
     }
 
@@ -314,7 +327,8 @@ export async function skillsRoutes(fastify: FastifyInstance) {
     const isChallengeValid = consumeApprovalChallenge(challengeHeader, tool.id, confirmHeader);
     if (!isChallengeValid) {
       return reply.status(403).send({
-        error: 'Aprovação rejeitada: desafio expirado, inválido ou divergência no hash do manifesto.',
+        error:
+          'Aprovação rejeitada: desafio expirado, inválido ou divergência no hash do manifesto.',
       });
     }
 
@@ -372,16 +386,21 @@ export async function skillsRoutes(fastify: FastifyInstance) {
   });
 
   fastify.post('/api/aicenter/custom-tools/test', async (request, reply) => {
-    const body = request.body as { tool: CustomToolDefinition; args?: Record<string, unknown>; repo?: string };
+    const body = request.body as {
+      tool: CustomToolDefinition;
+      args?: Record<string, unknown>;
+      repo?: string;
+    };
     const cfg = loadConfig();
     const repoName = body.repo || cfg.active_repo?.name || 'local';
     const { customToolsService } = await import('./custom-tools.service.js');
     try {
-      const result = await customToolsService.executeCustomTool(body.tool, body.args || {}, { repoName });
+      const result = await customToolsService.executeCustomTool(body.tool, body.args || {}, {
+        repoName,
+      });
       return reply.send(result);
     } catch (err: unknown) {
       return reply.status(400).send({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 }
-

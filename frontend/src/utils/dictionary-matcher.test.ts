@@ -3,7 +3,7 @@ import {
   buildMatchEntries,
   decorateHtmlWithTerms,
   stripDictionaryHighlightSpans,
-  getTermSynonyms
+  getTermSynonyms,
 } from './dictionary-matcher';
 import type { DictionaryTerm } from '../types';
 

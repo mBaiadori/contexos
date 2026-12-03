@@ -11,7 +11,7 @@ export const dictionaryApi = {
     const res = await fetch('/api/dictionary/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ terms })
+      body: JSON.stringify({ terms }),
     });
     return { ok: res.ok, data: await res.json() };
   },

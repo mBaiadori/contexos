@@ -1,4 +1,4 @@
-import { DepartmentConfig } from "../governance/governance.types.js";
+import { DepartmentConfig } from '../governance/governance.types.js';
 
 export interface DocumentMetadataItem {
   id: string;
@@ -30,24 +30,19 @@ export interface ProjectMetadataOptions {
     color?: string;
   }>;
   tags: Array<string | { name: string; color?: string }>;
-  badges?: Array<
-    string | { name: string; color?: string; description?: string }
-  >;
+  badges?: Array<string | { name: string; color?: string; description?: string }>;
   departments?: DepartmentConfig[];
 }
 
 export function generateDocId(filePath: string): string {
   return filePath
-    .replace(/\.md$/, "")
-    .replace(/[\/\\]/g, "-")
-    .replace(/\s+/g, "-")
+    .replace(/\.md$/, '')
+    .replace(/[\/\\]/g, '-')
+    .replace(/\s+/g, '-')
     .toLowerCase();
 }
 
-export function areArraysEqual(
-  a: unknown[] | undefined,
-  b: unknown[] | undefined,
-): boolean {
+export function areArraysEqual(a: unknown[] | undefined, b: unknown[] | undefined): boolean {
   if (a === b) return true;
   if (!a && !b) return true;
   if (!a || !b) return false;
@@ -58,10 +53,7 @@ export function areArraysEqual(
   return true;
 }
 
-export function areMetadataItemsEqual(
-  a: DocumentMetadataItem,
-  b: DocumentMetadataItem,
-): boolean {
+export function areMetadataItemsEqual(a: DocumentMetadataItem, b: DocumentMetadataItem): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
   return (
@@ -82,7 +74,7 @@ export function areMetadataItemsEqual(
 
 export function areMetadataListsEqual(
   a: DocumentMetadataItem[] | undefined,
-  b: DocumentMetadataItem[] | undefined,
+  b: DocumentMetadataItem[] | undefined
 ): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -98,26 +90,26 @@ export function areMetadataListsEqual(
 }
 
 export function sanitizeMetadataForFrontmatter(
-  meta: Record<string, unknown> | null | undefined,
+  meta: Record<string, unknown> | null | undefined
 ): Record<string, unknown> {
-  if (!meta || typeof meta !== "object") return {};
+  if (!meta || typeof meta !== 'object') return {};
   const cleaned: Record<string, unknown> = {};
 
   const internalKeys = new Set([
-    "ext",
-    "name",
-    "path",
-    "links",
-    "updated_at",
-    "prompt",
-    "feedback_loops",
-    "lifecycle",
-    "stage",
-    "layer",
-    "parent",
-    "version",
-    "isDraft",
-    "id",
+    'ext',
+    'name',
+    'path',
+    'links',
+    'updated_at',
+    'prompt',
+    'feedback_loops',
+    'lifecycle',
+    'stage',
+    'layer',
+    'parent',
+    'version',
+    'isDraft',
+    'id',
   ]);
 
   for (const [key, rawVal] of Object.entries(meta)) {
@@ -125,74 +117,74 @@ export function sanitizeMetadataForFrontmatter(
     if (
       rawVal === undefined ||
       rawVal === null ||
-      rawVal === "{}" ||
-      (rawVal === "" && key !== "title")
+      rawVal === '{}' ||
+      (rawVal === '' && key !== 'title')
     ) {
       continue;
     }
 
-    if (key === "templateId") {
-      if (typeof rawVal === "string" && rawVal.trim().length > 0) {
+    if (key === 'templateId') {
+      if (typeof rawVal === 'string' && rawVal.trim().length > 0) {
         cleaned.templateId = rawVal.trim();
       }
       continue;
     }
 
-    if (key === "tags" || key === "approvers") {
+    if (key === 'tags' || key === 'approvers') {
       let arr: string[] = [];
       if (Array.isArray(rawVal)) {
         arr = rawVal;
-      } else if (typeof rawVal === "string") {
+      } else if (typeof rawVal === 'string') {
         const trimmed = rawVal.trim();
-        if (trimmed === "[]" || trimmed === "{}" || trimmed === "") {
+        if (trimmed === '[]' || trimmed === '{}' || trimmed === '') {
           cleaned[key] = [];
           continue;
         }
         try {
           const parsed = JSON.parse(trimmed);
           if (Array.isArray(parsed)) arr = parsed;
-          else arr = trimmed.split(",");
+          else arr = trimmed.split(',');
         } catch {
-          arr = trimmed.split(",");
+          arr = trimmed.split(',');
         }
       }
       const validItems = arr
-        .map((s) => (typeof s === "string" ? s.trim() : String(s)))
-        .filter((s) => s && s !== "[]" && s !== "{}" && s !== '""' && s !== "''");
+        .map((s) => (typeof s === 'string' ? s.trim() : String(s)))
+        .filter((s) => s && s !== '[]' && s !== '{}' && s !== '""' && s !== "''");
       cleaned[key] = validItems;
       continue;
     }
 
-    if (key === "category" && !cleaned.categories) {
+    if (key === 'category' && !cleaned.categories) {
       const trimmed = String(rawVal).trim();
-      if (trimmed && trimmed !== "[]" && trimmed !== "{}") {
+      if (trimmed && trimmed !== '[]' && trimmed !== '{}') {
         cleaned.categories = trimmed;
       }
       continue;
     }
 
-    if (typeof rawVal === "string") {
+    if (typeof rawVal === 'string') {
       const trimmed = rawVal.trim();
-      if (trimmed && trimmed !== "[]" && trimmed !== "{}") {
+      if (trimmed && trimmed !== '[]' && trimmed !== '{}') {
         cleaned[key] = trimmed;
       }
-    } else if (typeof rawVal === "number" || typeof rawVal === "boolean") {
+    } else if (typeof rawVal === 'number' || typeof rawVal === 'boolean') {
       cleaned[key] = rawVal;
     }
   }
 
   // Ordem canônica determinística
   const preferredOrder = [
-    "title",
-    "type",
-    "badge",
-    "classification",
-    "status",
-    "categories",
-    "tags",
-    "department",
-    "templateId",
-    "approvers",
+    'title',
+    'type',
+    'badge',
+    'classification',
+    'status',
+    'categories',
+    'tags',
+    'department',
+    'templateId',
+    'approvers',
   ];
   const sorted: Record<string, unknown> = {};
   const keys = Object.keys(cleaned).sort((a, b) => {
@@ -229,25 +221,25 @@ export function extractFrontmatterMeta(content: string): {
 
   const rawFm = match[1];
   const rawParsed: Record<string, unknown> = {};
-  const lines = rawFm.split("\n");
+  const lines = rawFm.split('\n');
   let currentListKey: string | null = null;
   let currentList: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     const trimmed = rawLine.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
+    if (!trimmed || trimmed.startsWith('#')) continue;
 
     // Item de lista yaml multiline (ex: "  - tag1" ou "- tag1")
-    if (currentListKey && trimmed.startsWith("-")) {
-      let itemVal = trimmed.replace(/^-\s*/, "").trim();
+    if (currentListKey && trimmed.startsWith('-')) {
+      let itemVal = trimmed.replace(/^-\s*/, '').trim();
       if (
         (itemVal.startsWith('"') && itemVal.endsWith('"')) ||
         (itemVal.startsWith("'") && itemVal.endsWith("'"))
       ) {
         itemVal = itemVal.slice(1, -1);
       }
-      if (itemVal && itemVal !== "[]" && itemVal !== "{}") {
+      if (itemVal && itemVal !== '[]' && itemVal !== '{}') {
         currentList.push(itemVal);
       }
       continue;
@@ -259,7 +251,7 @@ export function extractFrontmatterMeta(content: string): {
       currentList = [];
     }
 
-    const colonIdx = trimmed.indexOf(":");
+    const colonIdx = trimmed.indexOf(':');
     if (colonIdx === -1) continue;
 
     const key = trimmed.slice(0, colonIdx).trim();
@@ -273,31 +265,28 @@ export function extractFrontmatterMeta(content: string): {
     }
 
     // Remove aspas externas se existirem antes de checar formato
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1).trim();
     }
 
     // Se o valor for "[]" (array vazio legítimo)
-    if (val === "[]") {
-      if (key === "tags" || key === "approvers") {
+    if (val === '[]') {
+      if (key === 'tags' || key === 'approvers') {
         rawParsed[key] = [];
       }
       continue;
     }
 
-    if (!val || val === "{}") {
+    if (!val || val === '{}') {
       continue;
     }
 
     // Array inline (ex: ["rfc", "core"] ou [rfc, core])
-    if (val.startsWith("[") && val.endsWith("]")) {
+    if (val.startsWith('[') && val.endsWith(']')) {
       const inner = val.slice(1, -1).trim();
       if (inner) {
         const items = inner
-          .split(",")
+          .split(',')
           .map((s) => {
             let item = s.trim();
             if (
@@ -308,16 +297,16 @@ export function extractFrontmatterMeta(content: string): {
             }
             return item;
           })
-          .filter((item) => item && item !== "[]" && item !== "{}");
+          .filter((item) => item && item !== '[]' && item !== '{}');
         rawParsed[key] = items;
-      } else if (key === "tags" || key === "approvers") {
+      } else if (key === 'tags' || key === 'approvers') {
         rawParsed[key] = [];
       }
       continue;
     }
 
-    if (val === "true") rawParsed[key] = true;
-    else if (val === "false") rawParsed[key] = false;
+    if (val === 'true') rawParsed[key] = true;
+    else if (val === 'false') rawParsed[key] = false;
     else rawParsed[key] = val;
   }
 
@@ -330,9 +319,9 @@ export function extractFrontmatterMeta(content: string): {
 
 export function updateFrontmatterInMarkdown(
   content: string,
-  meta: Record<string, unknown>,
+  meta: Record<string, unknown>
 ): string {
-  if (!content) content = "";
+  if (!content) content = '';
   const match = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   let existingMeta: Record<string, unknown> = {};
   let body = content;
@@ -346,22 +335,22 @@ export function updateFrontmatterInMarkdown(
   const sanitized = sanitizeMetadataForFrontmatter(merged);
 
   if (Object.keys(sanitized).length === 0) {
-    return body.replace(/^\r?\n/, "");
+    return body.replace(/^\r?\n/, '');
   }
 
-  const lines = ["---"];
+  const lines = ['---'];
   for (const [k, v] of Object.entries(sanitized)) {
-    if (typeof v === "number" || typeof v === "boolean") {
+    if (typeof v === 'number' || typeof v === 'boolean') {
       lines.push(`${k}: ${v}`);
     } else if (Array.isArray(v)) {
-      lines.push(`${k}: [${v.map((item) => `"${item}"`).join(", ")}]`);
+      lines.push(`${k}: [${v.map((item) => `"${item}"`).join(', ')}]`);
     } else {
       lines.push(`${k}: "${v}"`);
     }
   }
-  lines.push("---");
-  const cleanBody = body.replace(/^\r?\n+/, "");
-  return lines.join("\n") + (cleanBody ? `\n\n${cleanBody}` : "\n");
+  lines.push('---');
+  const cleanBody = body.replace(/^\r?\n+/, '');
+  return lines.join('\n') + (cleanBody ? `\n\n${cleanBody}` : '\n');
 }
 
 export function extractDocLinksFromMarkdown(content: string): string[] {
@@ -372,17 +361,17 @@ export function extractDocLinksFromMarkdown(content: string): string[] {
   while ((match = regex.exec(content)) !== null) {
     const rawTarget = match[1].trim();
     if (
-      !rawTarget.startsWith("http://") &&
-      !rawTarget.startsWith("https://") &&
-      !rawTarget.startsWith("mailto:")
+      !rawTarget.startsWith('http://') &&
+      !rawTarget.startsWith('https://') &&
+      !rawTarget.startsWith('mailto:')
     ) {
-      const cleanTarget = rawTarget.split("#")[0].replace(/^\.?\//, "");
+      const cleanTarget = rawTarget.split('#')[0].replace(/^\.?\//, '');
       if (
-        cleanTarget.endsWith(".md") ||
-        cleanTarget.endsWith(".markdown") ||
+        cleanTarget.endsWith('.md') ||
+        cleanTarget.endsWith('.markdown') ||
         cleanTarget.length > 0 ||
-        rawTarget.startsWith("#") ||
-        rawTarget.startsWith(":~:text=")
+        rawTarget.startsWith('#') ||
+        rawTarget.startsWith(':~:text=')
       ) {
         if (!links.includes(rawTarget)) {
           links.push(rawTarget);
@@ -397,7 +386,7 @@ export function extractDocTitleFromMarkdown(content: string): string | null {
   if (!content) return null;
   const match = content.match(/^#\s+(.+)$/m);
   if (match && match[1]) {
-    return match[1].trim().replace(/^[\uD800-\uDBFF\uDC00-\uDFFF\s]+/g, ""); // remove initial emojis if any
+    return match[1].trim().replace(/^[\uD800-\uDBFF\uDC00-\uDFFF\s]+/g, ''); // remove initial emojis if any
   }
   return null;
 }

@@ -6,16 +6,21 @@ export const systemApi = {
     return res.json();
   },
 
-  async saveSettings(settings: Record<string, unknown>): Promise<ApiResponse<{ success?: boolean; error?: string }>> {
+  async saveSettings(
+    settings: Record<string, unknown>
+  ): Promise<ApiResponse<{ success?: boolean; error?: string }>> {
     const res = await fetch('/api/settings/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ settings })
+      body: JSON.stringify({ settings }),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async getOnboardingStatus(): Promise<{ needed: boolean; stepCompleted: { license: boolean; ai: boolean; workspace: boolean } }> {
+  async getOnboardingStatus(): Promise<{
+    needed: boolean;
+    stepCompleted: { license: boolean; ai: boolean; workspace: boolean };
+  }> {
     const res = await fetch('/api/system/onboarding/status');
     return res.json();
   },
@@ -31,7 +36,7 @@ export const systemApi = {
     const res = await fetch('/api/system/onboarding/complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -46,20 +51,24 @@ export const systemApi = {
     return { ok: res.ok, data: await res.json() };
   },
 
-  async activateLicense(key: string): Promise<ApiResponse<{ success: boolean; message: string; license: Record<string, unknown> }>> {
+  async activateLicense(
+    key: string
+  ): Promise<ApiResponse<{ success: boolean; message: string; license: Record<string, unknown> }>> {
     const res = await fetch('/api/system/license/activate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key })
+      body: JSON.stringify({ key }),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async createDemoWorkspace(name?: string): Promise<ApiResponse<{ success: boolean; path: string }>> {
+  async createDemoWorkspace(
+    name?: string
+  ): Promise<ApiResponse<{ success: boolean; path: string }>> {
     const res = await fetch('/api/workspace/demo/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name })
+      body: JSON.stringify({ name }),
     });
     return { ok: res.ok, data: await res.json() };
   },

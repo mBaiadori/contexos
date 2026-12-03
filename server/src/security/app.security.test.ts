@@ -61,7 +61,11 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
       assert.ok(json.token, 'Deve retornar o token de sessão');
       const setCookie = res.headers['set-cookie'];
       assert.ok(setCookie, 'Deve emitir Set-Cookie com ctxos_session');
-      assert.match(String(setCookie), /Max-Age=43200/i, 'Cookie deve conter Max-Age=43200 alinhado com 12h de sessão');
+      assert.match(
+        String(setCookie),
+        /Max-Age=43200/i,
+        'Cookie deve conter Max-Age=43200 alinhado com 12h de sessão'
+      );
     });
 
     it('deve recusar com 401 chamadas a /api/* sem token de sessão', async () => {
@@ -214,8 +218,13 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
       });
 
       assert.strictEqual(res.headers['x-content-type-options'], 'nosniff');
-      assert.ok(res.headers['x-frame-options'] === 'DENY' || res.headers['x-frame-options'] === 'SAMEORIGIN');
-      assert.ok(res.headers['referrer-policy'] === 'no-referrer' || res.headers['referrer-policy'] === 'strict-origin-when-cross-origin');
+      assert.ok(
+        res.headers['x-frame-options'] === 'DENY' || res.headers['x-frame-options'] === 'SAMEORIGIN'
+      );
+      assert.ok(
+        res.headers['referrer-policy'] === 'no-referrer' ||
+          res.headers['referrer-policy'] === 'strict-origin-when-cross-origin'
+      );
     });
 
     it('deve impor HTTP 429 (Too Many Requests) com Retry-After sob rajada de requisições em /api/auth/*', async () => {
@@ -235,7 +244,11 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
           break;
         }
       }
-      assert.strictEqual(triggered429, true, 'Deve disparar 429 após exceder 30 requisições/min em auth');
+      assert.strictEqual(
+        triggered429,
+        true,
+        'Deve disparar 429 após exceder 30 requisições/min em auth'
+      );
     });
   });
 
@@ -260,7 +273,11 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
       assert.strictEqual(res.statusCode, 200);
       const setCookie = res.headers['set-cookie'] as string;
       assert.ok(setCookie, 'Set-Cookie deve estar presente');
-      assert.match(setCookie, new RegExp(`Max-Age=${SESSION_TTL_SEC}`, 'i'), 'Deve conter Max-Age correspondente a SESSION_TTL_SEC (43200s)');
+      assert.match(
+        setCookie,
+        new RegExp(`Max-Age=${SESSION_TTL_SEC}`, 'i'),
+        'Deve conter Max-Age correspondente a SESSION_TTL_SEC (43200s)'
+      );
       assert.match(setCookie, /Path=\/api/i, 'Cookie deve ser restrito ao path /api');
     });
 
@@ -296,13 +313,17 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
           'x-contextos-token': getSessionToken(),
         },
       });
-      assert.strictEqual(res.statusCode, 403, `Esperado 403 mas retornou ${res.statusCode}: ${res.body}`);
+      assert.strictEqual(
+        res.statusCode,
+        403,
+        `Esperado 403 mas retornou ${res.statusCode}: ${res.body}`
+      );
       const json = JSON.parse(res.body);
       assert.match(json.error, /origem|CORS/i);
     });
 
     it('2.5 Token expirado deve retornar 401 com reason: "expired" (S1, C2)', async () => {
-      const sessionModule = await import('./session.js') as any;
+      const sessionModule = (await import('./session.js')) as any;
       if (typeof sessionModule._setSessionExpiryForTesting === 'function') {
         const token = sessionModule.getSessionToken();
         sessionModule._setSessionExpiryForTesting(Date.now() - 1000); // Expirado no passado
@@ -328,7 +349,7 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
     });
 
     it('2.5.1 POST /api/session/refresh deve renovar token expirado (inclusive com CONTEXT_OS_DESKTOP=1) e rejeitar token inválido', async () => {
-      const sessionModule = await import('./session.js') as any;
+      const sessionModule = (await import('./session.js')) as any;
       const prevDesktop = process.env.CONTEXT_OS_DESKTOP;
       process.env.CONTEXT_OS_DESKTOP = '1';
 
@@ -430,5 +451,3 @@ describe('Segurança de API e Autenticação de Sessão (Fase 3 - N3)', () => {
     });
   });
 });
-
-

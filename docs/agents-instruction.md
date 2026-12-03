@@ -1,4 +1,3 @@
-
 Atue como Engenheiro Principal de IA e Arquiteto de Software Especialista em Sistemas Agênticos.
 
 Seu objetivo é analisar todo este repositório — estrutura de arquivos, regras de negócio, modelos de documentos e integrações existentes — para propor a arquitetura definitiva e a estratégia de orquestração de agentes de IA para o nosso framework local.
@@ -21,15 +20,18 @@ Seu objetivo é analisar todo este repositório — estrutura de arquivos, regra
 1. Diagnóstico do Repositório:
 
    - Identifique quais componentes de negócio já existem e onde estão as lacunas na camada de orquestração de agentes.
+
 2. Desenho da Arquitetura de Agentes:
 
    - Definição clara dos papéis dos agentes (ex.: Especialista em Preenchimento, Auditor de Regras/Coerência, Integrador Git).
    - O padrão de orquestração recomendado (ex.: Grafo de Estados determinístico com ciclos de feedback vs. Hierarquia de Agentes).
    - Indicação de engine/biblioteca pronta mais adequada para embutir na máquina local (ex.: LangGraph, CrewAI ou loop enxuto nativo), justificando tecnicamente com base no código atual.
+
 3. Estratégia de Ferramentas e MCP (Model Context Protocol):
 
    - Quais ferramentas devem ser expostas como servidores/clientes MCP (ex.: operações Git, sistema de arquivos, linters de validação).
    - Divisão de responsabilidade: o que deve ser validado via código determinístico (schemas, regex) vs. o que deve ser delegado ao raciocínio dos agentes.
+
 4. Plano de Implementação Passo a Passo:
 
    - Roadmap técnico indicando os arquivos a serem criados/refatorados para integrar essa camada agêntica sem quebrar a lógica de negócio já presente.

@@ -8,10 +8,10 @@ const EVENT_LABELS: Record<NotificationEvent, string> = {
 };
 
 const DEFAULT_EVENT_COLORS: Record<NotificationEvent, string> = {
-  quorum_requested: '#F59E0B',   // Âmbar
-  quorum_approved: '#10B981',    // Esmeralda
+  quorum_requested: '#F59E0B', // Âmbar
+  quorum_approved: '#10B981', // Esmeralda
   compliance_violation: '#EF4444', // Vermelho
-  clearance_changed: '#3B82F6',   // Azul
+  clearance_changed: '#3B82F6', // Azul
 };
 
 /**
@@ -32,14 +32,15 @@ export function renderEmailHtml(payload: NotificationPayload): string {
     `
     : '';
 
-  const detailsSnippet = payload.details && Object.keys(payload.details).length > 0
-    ? `
+  const detailsSnippet =
+    payload.details && Object.keys(payload.details).length > 0
+      ? `
       <div style="margin-top: 20px; padding: 14px; background-color: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0; font-size: 13px; color: #475569;">
         <strong style="color: #1E293B;">Detalhes:</strong>
         <pre style="margin: 8px 0 0; font-family: ui-monospace, Menlo, Monaco, Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all;">${JSON.stringify(payload.details, null, 2)}</pre>
       </div>
     `
-    : '';
+      : '';
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">

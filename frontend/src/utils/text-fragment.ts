@@ -40,7 +40,10 @@ export function createTextFragmentFromSelection(selection: Selection): TextFragm
     const postRange = document.createRange();
     if (range.endContainer.parentNode) {
       postRange.setStart(range.endContainer, range.endOffset);
-      postRange.setEnd(range.endContainer.parentNode, range.endContainer.parentNode.childNodes.length);
+      postRange.setEnd(
+        range.endContainer.parentNode,
+        range.endContainer.parentNode.childNodes.length
+      );
       const postText = postRange.toString().trim();
       const postWords = postText.split(/\s+/).filter(Boolean);
       suffix = postWords.slice(0, 3).join(' ');
@@ -88,7 +91,7 @@ export function parseTextFragmentUrl(urlOrHash: string): TextFragmentQuery | nul
     } catch {
       decoded = unescape(rawFragment.replace(/\+/g, ' '));
     }
-    
+
     // Padrão W3C: [prefix-,]textStart[,textEnd][,-suffix]
     let prefix = '';
     let suffix = '';
@@ -111,7 +114,7 @@ export function parseTextFragmentUrl(urlOrHash: string): TextFragmentQuery | nul
     return {
       exact: exact.trim(),
       prefix: prefix ? prefix.trim() : undefined,
-      suffix: suffix ? suffix.trim() : undefined
+      suffix: suffix ? suffix.trim() : undefined,
     };
   } catch (e) {
     console.error('[TextFragment] Erro ao decodificar fragmento:', e);
@@ -139,8 +142,8 @@ export function levenshteinDistance(a: string, b: string): number {
       } else {
         matrix[i][j] = Math.min(
           matrix[i - 1][j - 1] + 1, // substituição
-          matrix[i][j - 1] + 1,     // inserção
-          matrix[i - 1][j] + 1      // deleção
+          matrix[i][j - 1] + 1, // inserção
+          matrix[i - 1][j] + 1 // deleção
         );
       }
     }
@@ -187,25 +190,32 @@ export function findTextFragmentInElement(
   // 1. Coletar todos os blocos relevantes do documento Notion
   const blockSelector = [
     'p',
-    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
     'li',
     'blockquote',
-    'pre', 'code',
+    'pre',
+    'code',
     '.notion-callout',
     '.notion-callout-content',
-    'td', 'th',
+    'td',
+    'th',
     '.notion-toggle-content',
     'summary',
     '.notion-todo-item',
     '.notion-todo-text',
     '.notion-code-block',
     '.notion-code-content',
-    'div[contenteditable="true"]'
+    'div[contenteditable="true"]',
   ].join(', ');
 
   let rawBlocks = Array.from(container.querySelectorAll(blockSelector)) as HTMLElement[];
   // Filtrar elementos que contenham texto e não sejam duplicatas puras
-  let blocks = rawBlocks.filter(b => (b.textContent || '').trim().length > 0);
+  let blocks = rawBlocks.filter((b) => (b.textContent || '').trim().length > 0);
 
   if (blocks.length === 0 && (container.textContent || '').trim()) {
     blocks = [container];
@@ -229,19 +239,35 @@ export function findTextFragmentInElement(
   if (exactCandidates.length > 0) {
     // Se houver prefixo, tentar desempate
     if (prefixNorm) {
-      const matchWithPrefix = exactCandidates.find(c => c.textNorm.includes(prefixNorm));
+      const matchWithPrefix = exactCandidates.find((c) => c.textNorm.includes(prefixNorm));
       if (matchWithPrefix) {
-        const range = createRangeFromNodeAndOffsets(matchWithPrefix.element, matchWithPrefix.index, matchWithPrefix.index + exactNorm.length);
-        return { element: matchWithPrefix.element, range: range || document.createRange(), isExact: true };
+        const range = createRangeFromNodeAndOffsets(
+          matchWithPrefix.element,
+          matchWithPrefix.index,
+          matchWithPrefix.index + exactNorm.length
+        );
+        return {
+          element: matchWithPrefix.element,
+          range: range || document.createRange(),
+          isExact: true,
+        };
       }
     }
 
     // Se houver sufixo, tentar desempate
     if (suffixNorm) {
-      const matchWithSuffix = exactCandidates.find(c => c.textNorm.includes(suffixNorm));
+      const matchWithSuffix = exactCandidates.find((c) => c.textNorm.includes(suffixNorm));
       if (matchWithSuffix) {
-        const range = createRangeFromNodeAndOffsets(matchWithSuffix.element, matchWithSuffix.index, matchWithSuffix.index + exactNorm.length);
-        return { element: matchWithSuffix.element, range: range || document.createRange(), isExact: true };
+        const range = createRangeFromNodeAndOffsets(
+          matchWithSuffix.element,
+          matchWithSuffix.index,
+          matchWithSuffix.index + exactNorm.length
+        );
+        return {
+          element: matchWithSuffix.element,
+          range: range || document.createRange(),
+          isExact: true,
+        };
       }
     }
 
@@ -252,16 +278,20 @@ export function findTextFragmentInElement(
       return currLen < prevLen ? curr : prev;
     }, exactCandidates[0]);
 
-    const range = createRangeFromNodeAndOffsets(bestExact.element, bestExact.index, bestExact.index + exactNorm.length);
+    const range = createRangeFromNodeAndOffsets(
+      bestExact.element,
+      bestExact.index,
+      bestExact.index + exactNorm.length
+    );
     return { element: bestExact.element, range: range || document.createRange(), isExact: true };
   }
 
   // ETAPA 2: Busca por Subsequência de Palavras (caso pontuações ou tags inline tenham quebrado a string exata)
-  const targetWords = exactNorm.split(' ').filter(w => w.length > 1);
+  const targetWords = exactNorm.split(' ').filter((w) => w.length > 1);
   if (targetWords.length >= 2) {
     for (const block of blocks) {
       const textNorm = normalizeForSearch(block.textContent || '');
-      const allWordsPresent = targetWords.every(word => textNorm.includes(word));
+      const allWordsPresent = targetWords.every((word) => textNorm.includes(word));
       if (allWordsPresent) {
         const range = document.createRange();
         range.selectNodeContents(block);
@@ -311,11 +341,15 @@ export function findTextFragmentInElement(
 /**
  * Cria um Range no DOM apontando para as posições de caracteres dentro de um nó de texto.
  */
-function createRangeFromNodeAndOffsets(parent: HTMLElement, startOffset: number, endOffset: number): Range | null {
+function createRangeFromNodeAndOffsets(
+  parent: HTMLElement,
+  startOffset: number,
+  endOffset: number
+): Range | null {
   try {
     const range = document.createRange();
     const treeWalker = document.createTreeWalker(parent, NodeFilter.SHOW_TEXT, null);
-    
+
     let currentOffset = 0;
     let startNode: Node | null = null;
     let nodeStartOffset = 0;
@@ -325,18 +359,18 @@ function createRangeFromNodeAndOffsets(parent: HTMLElement, startOffset: number,
     let currentNode = treeWalker.nextNode();
     while (currentNode) {
       const nodeLength = currentNode.textContent?.length || 0;
-      
+
       if (!startNode && currentOffset + nodeLength >= startOffset) {
         startNode = currentNode;
         nodeStartOffset = Math.max(0, startOffset - currentOffset);
       }
-      
+
       if (!endNode && currentOffset + nodeLength >= endOffset) {
         endNode = currentNode;
         nodeEndOffset = Math.min(nodeLength, endOffset - currentOffset);
         break;
       }
-      
+
       currentOffset += nodeLength;
       currentNode = treeWalker.nextNode();
     }

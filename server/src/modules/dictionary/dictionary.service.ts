@@ -63,7 +63,13 @@ export class DictionaryService {
     const newContent = JSON.stringify(data, null, 2);
     writeJsonAtomic(dictPath, data, 2);
 
-    recordChange(repoName, '.dictionary.json', oldContent ? 'MODIFIED' : 'ADDED', oldContent, newContent);
+    recordChange(
+      repoName,
+      '.dictionary.json',
+      oldContent ? 'MODIFIED' : 'ADDED',
+      oldContent,
+      newContent
+    );
 
     return {
       success: true,

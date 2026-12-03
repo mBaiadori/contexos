@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { memo } from 'react';
 import {
   ChevronRight,
   FolderGit2,
@@ -12,11 +12,11 @@ import {
   Trash2,
   Lock,
   Mail,
-} from "lucide-react";
-import type { Repo, TreeNode } from "../../types";
-import { InlineCreateRow } from "./InlineCreateRow";
-import { FlatTreeList } from "./FlatTreeList";
-import { FileTreeNode } from "./FileTreeNode";
+} from 'lucide-react';
+import type { Repo, TreeNode } from '../../types';
+import { InlineCreateRow } from './InlineCreateRow';
+import { FlatTreeList } from './FlatTreeList';
+import { FileTreeNode } from './FileTreeNode';
 
 interface RepoTreeItemProps {
   repo: Repo;
@@ -43,7 +43,7 @@ interface RepoTreeItemProps {
   onDragLeaveRepo: (e: React.DragEvent, targetRepoName: string) => void;
   onDropOnRepo: (e: React.DragEvent, targetRepoName: string) => void;
   // FileTreeNode props
-  treeNodeProps: Omit<React.ComponentProps<typeof FileTreeNode>, "node" | "depth">;
+  treeNodeProps: Omit<React.ComponentProps<typeof FileTreeNode>, 'node' | 'depth'>;
 }
 
 export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
@@ -79,17 +79,17 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
         onClick={(e) => onSelectRepo(r, e)}
         className="tree-repo-header"
         style={{
-          backgroundColor: "rgba(245, 158, 11, 0.08)",
-          border: "1px dashed rgba(245, 158, 11, 0.35)",
-          cursor: "pointer",
+          backgroundColor: 'rgba(245, 158, 11, 0.08)',
+          border: '1px dashed rgba(245, 158, 11, 0.35)',
+          cursor: 'pointer',
         }}
-        title={`Convite pendente de @${r.inviter || "Admin"} para ${r.name}. Clique para aceitar e sincronizar.`}
+        title={`Convite pendente de @${r.inviter || 'Admin'} para ${r.name}. Clique para aceitar e sincronizar.`}
       >
         <div className="tree-repo-left">
           <Mail size={13} color="#f59e0b" style={{ flexShrink: 0 }} />
           <span
             className="tree-repo-name"
-            style={{ color: "var(--text-heading)", fontWeight: 600 }}
+            style={{ color: 'var(--text-heading)', fontWeight: 600 }}
           >
             {r.name}
           </span>
@@ -97,12 +97,12 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
         <span
           className="tree-repo-badge"
           style={{
-            backgroundColor: "rgba(245, 158, 11, 0.15)",
-            color: "#d97706",
-            border: "1px solid rgba(245, 158, 11, 0.3)",
-            fontSize: "10px",
-            padding: "2px 7px",
-            borderRadius: "9999px",
+            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+            color: '#d97706',
+            border: '1px solid rgba(245, 158, 11, 0.3)',
+            fontSize: '10px',
+            padding: '2px 7px',
+            borderRadius: '9999px',
             fontWeight: 600,
           }}
         >
@@ -113,8 +113,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
   }
 
   const isLocked =
-    Boolean(r.is_locked) ||
-    (r.permissions && !r.permissions.pull && !r.permissions.admin);
+    Boolean(r.is_locked) || (r.permissions && !r.permissions.pull && !r.permissions.admin);
 
   if (isLocked) {
     return (
@@ -127,10 +126,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
       >
         <div className="tree-repo-left">
           <Lock size={13} color="#ef4444" style={{ flexShrink: 0 }} />
-          <span
-            className="tree-repo-name"
-            style={{ color: "var(--text-heading)" }}
-          >
+          <span className="tree-repo-name" style={{ color: 'var(--text-heading)' }}>
             {r.name}
           </span>
         </div>
@@ -145,7 +141,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
     <div key={`org-repo-node-${r.name}`} className="tree-repo-root-item">
       {/* Linha da Pasta Raiz (Repositório) */}
       <div
-        className={`tree-repo-header ${isActive ? "is-active" : ""} ${isUncloned ? "is-uncloned" : ""} ${dragOverTarget === `__repo__:${r.name}` ? "drag-over" : ""}`}
+        className={`tree-repo-header ${isActive ? 'is-active' : ''} ${isUncloned ? 'is-uncloned' : ''} ${dragOverTarget === `__repo__:${r.name}` ? 'drag-over' : ''}`}
         onClick={(e) => onSelectRepo(r, e)}
         onDragOver={(e) => onDragOverRepo(e, r.name)}
         onDragLeave={(e) => onDragLeaveRepo(e, r.name)}
@@ -160,7 +156,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
           <span
             className="tree-caret"
             style={{
-              transform: !isCollapsed ? "rotate(90deg)" : "none",
+              transform: !isCollapsed ? 'rotate(90deg)' : 'none',
             }}
             onClick={(e) => onToggleCollapse(r, e)}
           >
@@ -171,10 +167,10 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             size={14}
             color={
               isActive
-                ? "var(--primary, #2563eb)"
+                ? 'var(--primary, #2563eb)'
                 : isUncloned
-                  ? "var(--md-sys-color-outline, #94a3b8)"
-                  : "#64748b"
+                  ? 'var(--md-sys-color-outline, #94a3b8)'
+                  : '#64748b'
             }
             style={{ flexShrink: 0 }}
           />
@@ -182,10 +178,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
           <span
             className="tree-repo-name"
             style={{
-              color:
-                isUncloned && !isActive
-                  ? "var(--md-sys-color-outline, #94a3b8)"
-                  : undefined,
+              color: isUncloned && !isActive ? 'var(--md-sys-color-outline, #94a3b8)' : undefined,
             }}
           >
             {r.name}
@@ -196,11 +189,11 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
               className="tree-repo-uncloned-tag"
               title="Repositório remoto (na nuvem). Ao selecionar, será sincronizado localmente."
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                color: "var(--md-sys-color-outline, #94a3b8)",
+                display: 'inline-flex',
+                alignItems: 'center',
+                color: 'var(--md-sys-color-outline, #94a3b8)',
                 opacity: 0.85,
-                marginLeft: "6px",
+                marginLeft: '6px',
               }}
             >
               <Cloud size={12} />
@@ -211,35 +204,27 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             <span
               className="tree-repo-drop-hint"
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "3px",
-                fontSize: "10px",
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+                fontSize: '10px',
                 fontWeight: 700,
-                color: "var(--primary, #2563eb)",
-                backgroundColor: "rgba(37, 99, 235, 0.14)",
-                padding: "1px 6px",
-                borderRadius: "4px",
-                marginLeft: "6px",
+                color: 'var(--primary, #2563eb)',
+                backgroundColor: 'rgba(37, 99, 235, 0.14)',
+                padding: '1px 6px',
+                borderRadius: '4px',
+                marginLeft: '6px',
               }}
             >
               Soltar na raiz
             </span>
           )}
 
-          {isActive && (
-            <span
-              className="tree-repo-active-dot"
-              title="Repositório ativo"
-            />
-          )}
+          {isActive && <span className="tree-repo-active-dot" title="Repositório ativo" />}
         </div>
 
         {/* Ações de Contexto no Nível Raiz do Repositório */}
-        <div
-          className="tree-repo-actions"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="tree-repo-actions" onClick={(e) => e.stopPropagation()}>
           {/* 1. Governança & Acessos */}
           <button
             type="button"
@@ -253,19 +238,12 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
           {/* 2. Sincronizar Git */}
           <button
             type="button"
-            className={`btn-tree-action ${loadingRepos[r.name] ? "is-loading" : ""}`}
-            title={
-              loadingRepos[r.name]
-                ? "Sincronizando..."
-                : "Sincronizar Repositório"
-            }
+            className={`btn-tree-action ${loadingRepos[r.name] ? 'is-loading' : ''}`}
+            title={loadingRepos[r.name] ? 'Sincronizando...' : 'Sincronizar Repositório'}
             disabled={loadingRepos[r.name]}
             onClick={(e) => onSyncRepo(r, e)}
           >
-            <RefreshCw
-              size={12}
-              className={loadingRepos[r.name] ? "spinning" : ""}
-            />
+            <RefreshCw size={12} className={loadingRepos[r.name] ? 'spinning' : ''} />
           </button>
 
           {/* 3. Abrir Repositório no Gerenciador de Arquivos do PC */}
@@ -275,7 +253,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             title={`Abrir repositório "${r.name}" no gerenciador de arquivos do PC`}
             onClick={(e) => {
               e.stopPropagation();
-              onOpenInOS("", e, r.name);
+              onOpenInOS('', e, r.name);
             }}
           >
             <Laptop size={12} />
@@ -288,7 +266,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             title={`Importar arquivos na raiz de "${r.name}"`}
             onClick={(e) => {
               e.stopPropagation();
-              onOpenImport("", r.name);
+              onOpenImport('', r.name);
             }}
           >
             <Upload size={12} />
@@ -302,7 +280,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             onClick={async (e) => {
               e.stopPropagation();
               if (!isActive) await onSelectRepo(r);
-              onStartInlineCreate("", false);
+              onStartInlineCreate('', false);
             }}
           >
             <FilePlus size={12} />
@@ -316,7 +294,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             onClick={async (e) => {
               e.stopPropagation();
               if (!isActive) await onSelectRepo(r);
-              onStartInlineCreate("", true);
+              onStartInlineCreate('', true);
             }}
           >
             <FolderPlus size={12} />
@@ -328,10 +306,10 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             className="btn-tree-action delete"
             title={
               canAdminRepo
-                ? "Excluir Repositório"
+                ? 'Excluir Repositório'
                 : r.is_cloned_locally
-                  ? "Desvincular Repositório Local"
-                  : "Opções do Repositório"
+                  ? 'Desvincular Repositório Local'
+                  : 'Opções do Repositório'
             }
             onClick={(e) => {
               e.stopPropagation();
@@ -346,13 +324,11 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
       {/* Conteúdo Expandido do Repositório */}
       {!isCollapsed && (
         <div
-          className={`tree-repo-children-container ${dragOverTarget === `__repo__:${r.name}` ? "drag-over-repo-container" : ""}`}
+          className={`tree-repo-children-container ${dragOverTarget === `__repo__:${r.name}` ? 'drag-over-repo-container' : ''}`}
           onDragOver={(e) => onDragOverRepo(e, r.name)}
           onDragLeave={(e) => onDragLeaveRepo(e, r.name)}
           onDrop={(e) => onDropOnRepo(e, r.name)}
         >
-
-
           {repoDisplayNodes.length > 0 ? (
             <FlatTreeList
               nodes={repoDisplayNodes}
@@ -362,7 +338,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
               scrollContainerRef={props.scrollContainerRef}
               treeNodeProps={treeNodeProps}
             />
-          ) : isActive && treeNodeProps.inlineCreating?.parentPath === "" ? (
+          ) : isActive && treeNodeProps.inlineCreating?.parentPath === '' ? (
             <InlineCreateRow
               inlineCreating={treeNodeProps.inlineCreating}
               inlineValue={treeNodeProps.inlineValue}
@@ -377,22 +353,19 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
             />
           ) : null}
 
-          {repoDisplayNodes.length === 0 && (
-            isRepoLoading ? (
+          {repoDisplayNodes.length === 0 &&
+            (isRepoLoading ? (
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "8px 12px",
-                  fontSize: "11.5px",
-                  color: "var(--md-sys-color-on-surface-variant, #5f6368)",
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 12px',
+                  fontSize: '11.5px',
+                  color: 'var(--md-sys-color-on-surface-variant, #5f6368)',
                 }}
               >
-                <span
-                  className="material-symbols-outlined spinning"
-                  style={{ fontSize: "14px" }}
-                >
+                <span className="material-symbols-outlined spinning" style={{ fontSize: '14px' }}>
                   progress_activity
                 </span>
                 <span>Carregando arquivos...</span>
@@ -401,33 +374,31 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
               <div
                 className="tree-repo-empty-hint"
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "16px 12px",
-                  textAlign: "center",
-                  backgroundColor:
-                    "var(--md-sys-color-surface-container-low, #f8f9fa)",
-                  borderRadius: "8px",
-                  margin: "4px 8px 8px 8px",
-                  border:
-                    "1px dashed var(--md-sys-color-outline-variant, #dadce0)",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '16px 12px',
+                  textAlign: 'center',
+                  backgroundColor: 'var(--md-sys-color-surface-container-low, #f8f9fa)',
+                  borderRadius: '8px',
+                  margin: '4px 8px 8px 8px',
+                  border: '1px dashed var(--md-sys-color-outline-variant, #dadce0)',
                 }}
               >
                 <span
                   style={{
-                    fontSize: "12px",
+                    fontSize: '12px',
                     fontWeight: 500,
-                    color: "var(--md-sys-color-on-surface, #202124)",
+                    color: 'var(--md-sys-color-on-surface, #202124)',
                   }}
                 >
                   Repositório Remoto (GitHub)
                 </span>
                 <span
                   style={{
-                    fontSize: "11px",
-                    color: "var(--md-sys-color-on-surface-variant, #5f6368)",
+                    fontSize: '11px',
+                    color: 'var(--md-sys-color-on-surface-variant, #5f6368)',
                     lineHeight: 1.3,
                   }}
                 >
@@ -437,14 +408,14 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
                   type="button"
                   className="btn btn-primary btn-sm"
                   style={{
-                    fontSize: "11.5px",
+                    fontSize: '11.5px',
                     fontWeight: 600,
-                    padding: "5px 10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    borderRadius: "6px",
-                    marginTop: "2px",
+                    padding: '5px 10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    borderRadius: '6px',
+                    marginTop: '2px',
                   }}
                   disabled={loadingRepos[r.name]}
                   onClick={(e) => onCloneRepo(r, e)}
@@ -452,7 +423,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
                   {loadingRepos[r.name] ? (
                     <span
                       className="material-symbols-outlined spinning"
-                      style={{ fontSize: "14px" }}
+                      style={{ fontSize: '14px' }}
                     >
                       progress_activity
                     </span>
@@ -466,55 +437,53 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
               <div
                 className="tree-repo-empty-hint"
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "16px 12px",
-                  textAlign: "center",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '16px 12px',
+                  textAlign: 'center',
                   border:
                     dragOverTarget === `__repo__:${r.name}`
-                      ? "1.5px dashed var(--primary, #2563eb)"
+                      ? '1.5px dashed var(--primary, #2563eb)'
                       : undefined,
                   backgroundColor:
-                    dragOverTarget === `__repo__:${r.name}`
-                      ? "rgba(37, 99, 235, 0.05)"
-                      : undefined,
-                  borderRadius: "6px",
-                  transition: "all 0.15s ease",
+                    dragOverTarget === `__repo__:${r.name}` ? 'rgba(37, 99, 235, 0.05)' : undefined,
+                  borderRadius: '6px',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 <span
                   style={{
-                    fontSize: "12px",
-                    color: "var(--text-muted)",
+                    fontSize: '12px',
+                    color: 'var(--text-muted)',
                   }}
                 >
                   Nenhum arquivo encontrado neste repositório.
                 </span>
                 <div
                   style={{
-                    display: "flex",
-                    gap: "6px",
-                    width: "100%",
-                    maxWidth: "220px",
+                    display: 'flex',
+                    gap: '6px',
+                    width: '100%',
+                    maxWidth: '220px',
                   }}
                 >
                   <button
                     className="btn btn-primary btn-sm"
                     style={{
                       flex: 1,
-                      fontSize: "11px",
-                      padding: "4px 6px",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "4px",
+                      fontSize: '11px',
+                      padding: '4px 6px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
                       if (!isActive) onSelectRepo(r);
-                      onStartInlineCreate("", false);
+                      onStartInlineCreate('', false);
                     }}
                   >
                     <FilePlus size={12} />
@@ -524,18 +493,18 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
                     className="btn btn-ghost btn-sm"
                     style={{
                       flex: 1,
-                      fontSize: "11px",
-                      padding: "4px 6px",
-                      border: "1px solid var(--border)",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "4px",
+                      fontSize: '11px',
+                      padding: '4px 6px',
+                      border: '1px solid var(--border)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
                       if (!isActive) onSelectRepo(r);
-                      onStartInlineCreate("", true);
+                      onStartInlineCreate('', true);
                     }}
                   >
                     <FolderPlus size={12} />
@@ -543,8 +512,7 @@ export const RepoTreeItem: React.FC<RepoTreeItemProps> = memo((props) => {
                   </button>
                 </div>
               </div>
-            ) : null
-          )}
+            ) : null)}
         </div>
       )}
     </div>

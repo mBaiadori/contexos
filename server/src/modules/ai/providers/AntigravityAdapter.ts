@@ -1,7 +1,18 @@
 import { spawn, execFile, ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
-import { IAgentProvider, ProviderCapabilities, ProviderId, ProviderMessage, ProviderMode, ProviderModelOption, ProviderSessionConfig, ProviderStatus, ProviderStreamEvent, ChatMediaAttachment } from './provider.types.js';
+import {
+  IAgentProvider,
+  ProviderCapabilities,
+  ProviderId,
+  ProviderMessage,
+  ProviderMode,
+  ProviderModelOption,
+  ProviderSessionConfig,
+  ProviderStatus,
+  ProviderStreamEvent,
+  ChatMediaAttachment,
+} from './provider.types.js';
 import type { ToolCallExecutionRecord } from '../tools/tool.types.js';
 import { materializeAttachmentsForCli } from './media-attachments.js';
 import { PROJECTS_DIR, resolveRepoDir } from '../../../config/constants.js';
@@ -52,7 +63,8 @@ export function formatCliHistoryBlock(history?: ProviderMessage[], maxMessages =
     .map((m) => {
       const content = (m.content || '').trim();
       if (!content) return '';
-      const label = m.role === 'assistant' ? 'Assistente' : m.role === 'system' ? 'Sistema' : 'Usuário';
+      const label =
+        m.role === 'assistant' ? 'Assistente' : m.role === 'system' ? 'Sistema' : 'Usuário';
       return `${label}: ${content}`;
     })
     .filter(Boolean);
@@ -120,7 +132,10 @@ export function parseAgyStreamLine(line: string): AgyStreamParsedLine | null {
       const su = parsed.step_update;
       return {
         conversationId: su.conversation_id || undefined,
-        textDelta: su.step_type === 'agent_response' && typeof su.text_delta === 'string' ? su.text_delta : undefined,
+        textDelta:
+          su.step_type === 'agent_response' && typeof su.text_delta === 'string'
+            ? su.text_delta
+            : undefined,
       };
     }
 
@@ -128,7 +143,8 @@ export function parseAgyStreamLine(line: string): AgyStreamParsedLine | null {
       return {
         conversationId: parsed.result.conversation_id || undefined,
         status: parsed.result.status,
-        finalResponse: typeof parsed.result.response === 'string' ? parsed.result.response : undefined,
+        finalResponse:
+          typeof parsed.result.response === 'string' ? parsed.result.response : undefined,
         error: typeof parsed.result.error === 'string' ? parsed.result.error : undefined,
       };
     }
@@ -142,7 +158,8 @@ export function parseAgyStreamLine(line: string): AgyStreamParsedLine | null {
 export class AntigravityAdapter implements IAgentProvider {
   readonly id: ProviderId = 'antigravity';
   readonly name = 'Google Antigravity Agent (agy)';
-  readonly description = 'Execução de tarefas via agente local Antigravity com acesso ao workspace e ferramentas nativas';
+  readonly description =
+    'Execução de tarefas via agente local Antigravity com acesso ao workspace e ferramentas nativas';
   readonly mode: ProviderMode = 'connected';
 
   readonly capabilities: ProviderCapabilities = {
@@ -180,7 +197,10 @@ export class AntigravityAdapter implements IAgentProvider {
       const parsed: ProviderModelOption[] = [];
       for (const rawLine of stdout.split(/\r?\n/)) {
         // Strip ANSI escape sequences and spinner fragments
-        const clean = rawLine.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏\s]+/, '').trim();
+        const clean = rawLine
+          .replace(/\x1b\[[0-9;]*[A-Za-z]/g, '')
+          .replace(/^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏\s]+/, '')
+          .trim();
         if (!clean || clean.startsWith('Fetching')) continue;
         const match = clean.match(/^([a-z0-9._-]+)(?:\t+|\s{2,})(.+)$/i);
         if (!match) continue;
@@ -227,11 +247,19 @@ export class AntigravityAdapter implements IAgentProvider {
     for (const p of possiblePaths) {
       const val = validateCliExecutable(p, ['agy', 'antigravity']);
       if (val.valid && val.realPath) {
-        return { command: val.realPath, argsPrefix: ['--dangerously-skip-permissions', '-p'], available: true };
+        return {
+          command: val.realPath,
+          argsPrefix: ['--dangerously-skip-permissions', '-p'],
+          available: true,
+        };
       }
     }
 
-    return { command: 'agy', argsPrefix: ['--dangerously-skip-permissions', '-p'], available: false };
+    return {
+      command: 'agy',
+      argsPrefix: ['--dangerously-skip-permissions', '-p'],
+      available: false,
+    };
   }
 
   async getStatus(): Promise<ProviderStatus> {
@@ -281,7 +309,7 @@ export class AntigravityAdapter implements IAgentProvider {
 
     if (!cli.available) {
       const errMsg = `⚠️ O executável da CLI do Antigravity ('agy') não foi localizado no seu sistema.\n\nPara resolver:\n1. Verifique se a CLI está instalada no seu terminal ou defina o caminho em 'Configurações > Antigravity CLI Path'.\n2. Ou selecione **Claude Code** ou **Direct API** no seletor de provedor acima para continuar conversando.`;
-      
+
       onEvent({
         type: 'token',
         provider: this.id,
@@ -316,12 +344,16 @@ export class AntigravityAdapter implements IAgentProvider {
     session.outputBuffer = '';
     session.isWaitingApproval = false;
 
-    const targetCwd = session.config.projectPath || resolveRepoDir(session.config.repoName || 'local');
+    const targetCwd =
+      session.config.projectPath || resolveRepoDir(session.config.repoName || 'local');
     if (!fs.existsSync(targetCwd)) {
       fs.mkdirSync(targetCwd, { recursive: true });
     }
 
-    const { promptBlock: mediaPromptBlock } = materializeAttachmentsForCli(sessionId, options?.attachments);
+    const { promptBlock: mediaPromptBlock } = materializeAttachmentsForCli(
+      sessionId,
+      options?.attachments
+    );
 
     const initialResumeId = options?.cliSessionId || session.cliConversationId || undefined;
 
@@ -333,7 +365,10 @@ export class AntigravityAdapter implements IAgentProvider {
       timestamp: Date.now(),
     });
 
-    const runAttempt = (resumeConversationId?: string, allowFallback = true): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }> => {
+    const runAttempt = (
+      resumeConversationId?: string,
+      allowFallback = true
+    ): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }> => {
       const formattedPrompt = buildCliPrompt({
         message,
         isResuming: Boolean(resumeConversationId),
@@ -409,7 +444,11 @@ export class AntigravityAdapter implements IAgentProvider {
           const effort = cfg.settings?.agent_effort || 'medium';
           const model = cfg.settings?.agent_model;
 
-          const spawnArgs: string[] = ['--dangerously-skip-permissions', '--output-format', 'stream-json'];
+          const spawnArgs: string[] = [
+            '--dangerously-skip-permissions',
+            '--output-format',
+            'stream-json',
+          ];
           // Model IDs from `agy models` already encode their effort suffix (e.g. -medium, -high, -xhigh).
           // Passing --effort alongside an effort-suffixed --model causes `agy` to reject with a conflict error.
           const hasEmbeddedEffort = Boolean(model && /-(low|medium|high|xhigh|max)$/i.test(model));
@@ -491,7 +530,12 @@ export class AntigravityAdapter implements IAgentProvider {
             session!.isWaitingApproval = false;
 
             // Se falhou ao tentar retomar conversa anterior antes de emitir resposta, limpa o ID e reinicia com histórico
-            if (resumeConversationId && allowFallback && !emittedAnyToken && (code !== 0 || Boolean(resultError))) {
+            if (
+              resumeConversationId &&
+              allowFallback &&
+              !emittedAnyToken &&
+              (code !== 0 || Boolean(resultError))
+            ) {
               session!.cliConversationId = undefined;
               options?.onCliSessionInvalid?.();
               void runAttempt(undefined, false).then(resolve);
@@ -509,19 +553,30 @@ export class AntigravityAdapter implements IAgentProvider {
             }
 
             const cleanReply = (finalReply || (resultError ? `⚠️ ${resultError}` : ''))
-              .replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '')
+              .replace(
+                /[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g,
+                ''
+              )
               .trim();
 
             onEvent({
               type: 'done',
               provider: this.id,
               sessionId,
-              data: { exitCode: code, fullOutput: session!.outputBuffer, conversationId: capturedConvId },
+              data: {
+                exitCode: code,
+                fullOutput: session!.outputBuffer,
+                conversationId: capturedConvId,
+              },
               timestamp: Date.now(),
             });
 
             resolve({
-              reply: cleanReply || (code === 0 ? 'Tarefa executada com sucesso pelo Antigravity.' : `Processo finalizado com código ${code}`),
+              reply:
+                cleanReply ||
+                (code === 0
+                  ? 'Tarefa executada com sucesso pelo Antigravity.'
+                  : `Processo finalizado com código ${code}`),
             });
           });
         } catch (err: unknown) {
@@ -547,7 +602,7 @@ export class AntigravityAdapter implements IAgentProvider {
       throw new Error(`Nenhum processo ativo aguardando aprovação para a sessão ${sessionId}`);
     }
 
-    const payload = customInput ? `${customInput}\n` : (approved ? 'y\n' : 'n\n');
+    const payload = customInput ? `${customInput}\n` : approved ? 'y\n' : 'n\n';
     session.process.stdin.write(payload);
     session.isWaitingApproval = false;
   }

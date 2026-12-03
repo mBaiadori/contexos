@@ -7,10 +7,12 @@ Plataforma de Governança de Especificações Orientadas a Domínio (Spec-Driven
 ## 🚀 Como Executar
 
 ### Pré-requisitos
+
 - **Node.js**: v20.x ou superior (testado com Node v24 LTS)
 - **Git**: v2.30+ instalado no sistema
 
 ### Instalação
+
 ```bash
 npm install
 npm --prefix server install
@@ -20,20 +22,27 @@ npm --prefix frontend install
 ### Ambientes de Desenvolvimento
 
 #### 1. Instância Padrão (`npm run dev`)
+
 Inicia o backend Fastify na porta **4100** e o frontend Vite na porta **5173**:
+
 ```bash
 npm run dev
 ```
+
 Acesse no navegador: `http://localhost:5173`
 
 #### 2. Segunda Instância para Colaboração (`npm run dev1`)
+
 Simula um segundo desenvolvedor/usuário concorrente em máquina local, utilizando um diretório de dados isolado (`.user2-data`) para evitar colisões de estado, cofre de senhas ou tokens de sessão:
+
 - **Porta do Servidor**: `4101`
 - **Porta do Frontend**: `5174`
 - **Variáveis aplicadas**: `CONTEXT_OS_USER_DATA=./.user2-data PORT=4101 VITE_PORT=5174 VITE_BACKEND_PORT=4101`
+
 ```bash
 npm run dev1
 ```
+
 Acesse no navegador: `http://localhost:5174`
 
 ---
@@ -41,11 +50,13 @@ Acesse no navegador: `http://localhost:5174`
 ## 🛡️ Pipeline de Verificação e Segurança (`npm run verify`)
 
 O repositório possui uma suíte estrita de segurança e qualidade executada em 6 estágios antes de qualquer merge ou deploy:
+
 ```bash
 npm run verify
 ```
 
 Estágios verificados:
+
 1. **Server TypeScript Typecheck** (`tsc -p server/tsconfig.json --noEmit`)
 2. **Server Test Suite** (`node:test` cobrindo injeção de comandos Git, isolamento de ferramentas customizadas, autenticação de sessão, prevenção de SSRF, canonicalização de symlinks e escrita atômica)
 3. **Frontend TypeScript Typecheck** (`tsc -p frontend/tsconfig.json --noEmit`)
@@ -54,7 +65,9 @@ Estágios verificados:
 6. **Static Security & Quality Guards** (`scripts/guards.mjs` monitorando limites estritos de `new Function`, `executeGitCommand`, e contagem de tipagem `any`)
 
 ### Limpeza de Processos de Teste Locais
+
 Caso algum processo de teste fique retido em segundo plano, utilize o utilitário de limpeza:
+
 ```bash
 ./scripts/kill-stale-tests.sh
 ```

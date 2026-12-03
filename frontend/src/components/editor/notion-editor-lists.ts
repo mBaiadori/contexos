@@ -7,7 +7,7 @@ export interface ListNavigationCallbacks {
 
 export function indentListItem(
   li: HTMLElement,
-  callbacks: Pick<ListNavigationCallbacks, 'placeCursorIn' | 'recordChange'>,
+  callbacks: Pick<ListNavigationCallbacks, 'placeCursorIn' | 'recordChange'>
 ): boolean {
   const prevLi = li.previousElementSibling as HTMLElement | null;
   if (!prevLi || prevLi.tagName.toLowerCase() !== 'li') {
@@ -37,7 +37,7 @@ export function indentListItem(
 
 export function outdentListItem(
   li: HTMLElement,
-  callbacks: Pick<ListNavigationCallbacks, 'canvas' | 'placeCursorIn' | 'recordChange'>,
+  callbacks: Pick<ListNavigationCallbacks, 'canvas' | 'placeCursorIn' | 'recordChange'>
 ): boolean {
   const currentList = li.parentElement;
   if (!currentList) return false;
@@ -143,7 +143,7 @@ export function outdentListItem(
 export function handleEnterInListItem(
   li: HTMLElement,
   e: KeyboardEvent,
-  callbacks: Pick<ListNavigationCallbacks, 'canvas' | 'placeCursorIn' | 'recordChange'>,
+  callbacks: Pick<ListNavigationCallbacks, 'canvas' | 'placeCursorIn' | 'recordChange'>
 ): boolean {
   let liText = '';
   let hasChildList = false;
@@ -187,7 +187,7 @@ export function handleEnterInListItem(
 export function handleBackspaceInListItem(
   li: HTMLElement,
   e: KeyboardEvent,
-  callbacks: Pick<ListNavigationCallbacks, 'canvas' | 'placeCursorIn' | 'recordChange'>,
+  callbacks: Pick<ListNavigationCallbacks, 'canvas' | 'placeCursorIn' | 'recordChange'>
 ): boolean {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) {
@@ -236,9 +236,7 @@ export function handleBackspaceInListItem(
   return false;
 }
 
-export function checkMarkdownInputRules(
-  callbacks: ListNavigationCallbacks,
-): void {
+export function checkMarkdownInputRules(callbacks: ListNavigationCallbacks): void {
   const selection = window.getSelection();
   if (!selection || !selection.rangeCount) return;
 

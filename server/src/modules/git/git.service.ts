@@ -1,8 +1,8 @@
-import fs from "fs";
-import path from "path";
-import { resolveRepoDir } from "../../config/constants.js";
-import { clearWorkspaceChanges, loadConfig, removeWorkspaceChange } from "../../config/storage.js";
-import { assertBranchName, assertCommitish } from "../../utils/git-validate.js";
+import fs from 'fs';
+import path from 'path';
+import { resolveRepoDir } from '../../config/constants.js';
+import { clearWorkspaceChanges, loadConfig, removeWorkspaceChange } from '../../config/storage.js';
+import { assertBranchName, assertCommitish } from '../../utils/git-validate.js';
 import {
   checkRemoteGitUpdates,
   cloneGitRepo,
@@ -24,12 +24,12 @@ import {
   mergeGitBranch,
   pullGitRepo,
   syncGit,
-} from "../../utils/git.js";
-import { parseRepoRef, resolveRepoDirPath } from "../../utils/repo-ref.js";
-import { eventsService } from "../events/events.service.js";
-import { prsService } from "../prs/prs.service.js";
-import { workspaceService } from "../workspace/workspace.service.js";
-import { draftsTrashService } from "./drafts-trash.service.js";
+} from '../../utils/git.js';
+import { parseRepoRef, resolveRepoDirPath } from '../../utils/repo-ref.js';
+import { eventsService } from '../events/events.service.js';
+import { prsService } from '../prs/prs.service.js';
+import { workspaceService } from '../workspace/workspace.service.js';
+import { draftsTrashService } from './drafts-trash.service.js';
 
 interface RepoPRItem {
   id?: string | number;
@@ -54,12 +54,9 @@ interface RepoPRItem {
 export class GitService {
   private getRepoDir(repoName?: string, ownerParam?: string): string {
     const cfg = loadConfig();
-    const activeRepoName = repoName || cfg.active_repo?.name || "local";
+    const activeRepoName = repoName || cfg.active_repo?.name || 'local';
     const effectiveOwner =
-      ownerParam ||
-      (cfg.active_repo?.name === activeRepoName
-        ? cfg.active_repo?.owner
-        : undefined);
+      ownerParam || (cfg.active_repo?.name === activeRepoName ? cfg.active_repo?.owner : undefined);
     return resolveRepoDir(activeRepoName, effectiveOwner);
   }
 
@@ -67,12 +64,10 @@ export class GitService {
     const cfg = loadConfig();
     const ref = parseRepoRef(
       payload.repo,
-      payload.owner || cfg.active_repo?.owner || cfg.user?.login,
+      payload.owner || cfg.active_repo?.owner || cfg.user?.login
     );
     if (!ref) {
-      throw new Error(
-        `Identificador de repositório inválido para clone: ${payload.repo}`,
-      );
+      throw new Error(`Identificador de repositório inválido para clone: ${payload.repo}`);
     }
 
     const repoDir = resolveRepoDirPath(ref);
@@ -81,25 +76,19 @@ export class GitService {
       remoteUrl = `https://github.com/${ref.owner}/${ref.repo}.git`;
     }
 
-    const res = await cloneGitRepo(
-      repoDir,
-      remoteUrl,
-      cfg.token,
-      cfg.user,
-      (p) => {
-        eventsService.broadcast("repo_progress", {
-          repo: ref.repo,
-          owner: ref.owner,
-          ...p,
-        });
-      },
-    );
-    if (res.success) {
-      workspaceService.invalidateTreeCache(ref.repo);
-      eventsService.broadcast("repo_progress", {
+    const res = await cloneGitRepo(repoDir, remoteUrl, cfg.token, cfg.user, (p) => {
+      eventsService.broadcast('repo_progress', {
         repo: ref.repo,
         owner: ref.owner,
-        stage: "Concluído",
+        ...p,
+      });
+    });
+    if (res.success) {
+      workspaceService.invalidateTreeCache(ref.repo);
+      eventsService.broadcast('repo_progress', {
+        repo: ref.repo,
+        owner: ref.owner,
+        stage: 'Concluído',
         percent: 100,
       });
     }
@@ -114,10 +103,10 @@ export class GitService {
 
   async pull(repoNameParam?: string, branch?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     const res = await pullGitRepo(repoDir, branch, cfg.token, (p) => {
-      eventsService.broadcast("repo_progress", {
+      eventsService.broadcast('repo_progress', {
         repo: repoName,
         owner: ownerParam,
         ...p,
@@ -125,23 +114,19 @@ export class GitService {
     });
     if (res.success) {
       workspaceService.invalidateTreeCache(repoName);
-      eventsService.broadcast("repo_progress", {
+      eventsService.broadcast('repo_progress', {
         repo: repoName,
         owner: ownerParam,
-        stage: "Concluído",
+        stage: 'Concluído',
         percent: 100,
       });
     }
     return res;
   }
 
-  async checkRemote(
-    repoNameParam?: string,
-    branch?: string,
-    ownerParam?: string,
-  ) {
+  async checkRemote(repoNameParam?: string, branch?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       return { hasUpdates: false, isCloned: false };
@@ -151,7 +136,7 @@ export class GitService {
 
   async getStatus(repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     const repoObj =
       cfg.repos?.find((r) => r.name === repoName) ||
@@ -165,7 +150,7 @@ export class GitService {
         active_repo: repoObj,
         isRepo: false,
         isCloned: false,
-        branch: "none",
+        branch: 'none',
         ahead: 0,
         behind: 0,
         isClean: true,
@@ -183,16 +168,12 @@ export class GitService {
     };
   }
 
-  async getDiff(
-    filePath?: string,
-    repoNameParam?: string,
-    ownerParam?: string,
-  ) {
+  async getDiff(filePath?: string, repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
-      return { diff: "", isClean: true };
+      return { diff: '', isClean: true };
     }
     return await getGitDiff(repoDir, filePath);
   }
@@ -201,10 +182,10 @@ export class GitService {
     baseBranch: string,
     headBranch: string,
     repoNameParam?: string,
-    ownerParam?: string,
+    ownerParam?: string
   ) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       return { baseBranch, headBranch, commits: [], files: [] };
@@ -212,13 +193,9 @@ export class GitService {
     return await compareGitBranches(repoDir, baseBranch, headBranch);
   }
 
-  async getLog(
-    limit: number = 20,
-    repoNameParam?: string,
-    ownerParam?: string,
-  ) {
+  async getLog(limit: number = 20, repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       return { repo_name: repoName, commits: [] };
@@ -231,10 +208,10 @@ export class GitService {
     filePath: string,
     limit: number = 30,
     repoNameParam?: string,
-    ownerParam?: string,
+    ownerParam?: string
   ) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       return { repo_name: repoName, file_path: filePath, commits: [] };
@@ -247,23 +224,23 @@ export class GitService {
     filePath: string,
     commitHash: string,
     repoNameParam?: string,
-    ownerParam?: string,
+    ownerParam?: string
   ) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
-      return { content: "" };
+      return { content: '' };
     }
     return await getFileContentAtCommit(repoDir, filePath, commitHash);
   }
 
   async getBranches(repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
-      return { current: "main", branches: ["main"] };
+      return { current: 'main', branches: ['main'] };
     }
     return await getGitBranches(repoDir);
   }
@@ -273,24 +250,19 @@ export class GitService {
     repoNameParam?: string,
     ownerParam?: string,
     baseBranch?: string,
-    displayTitle?: string,
+    displayTitle?: string
   ) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
-    const res = await createAndCheckoutBranch(
-      repoDir,
-      branchName,
-      baseBranch,
-      displayTitle,
-    );
+    const res = await createAndCheckoutBranch(repoDir, branchName, baseBranch, displayTitle);
     if (res.success && displayTitle?.trim()) {
       await executeGit(
-        ["config", `branch.${branchName}.title`, displayTitle.trim()],
-        repoDir,
+        ['config', `branch.${branchName}.title`, displayTitle.trim()],
+        repoDir
       ).catch(() => {});
     }
     workspaceService.invalidateTreeCache(repoName);
@@ -300,25 +272,24 @@ export class GitService {
   private async resolveDefaultBranch(
     repoName: string,
     repoDir: string,
-    cfg = loadConfig(),
+    cfg = loadConfig()
   ): Promise<string> {
     const isTargetActive = !repoName || cfg.active_repo?.name === repoName;
     const repoObj =
       cfg.repos?.find((r) => r?.name === repoName) ||
       (isTargetActive ? cfg.active_repo : undefined);
     const configuredDefault =
-      repoObj?.default_branch ||
-      (isTargetActive ? cfg.active_repo?.default_branch : undefined);
+      repoObj?.default_branch || (isTargetActive ? cfg.active_repo?.default_branch : undefined);
 
     if (configuredDefault) {
       const hasLocal = await executeGit(
-        ["show-ref", "--verify", "--quiet", `refs/heads/${configuredDefault}`],
-        repoDir,
+        ['show-ref', '--verify', '--quiet', `refs/heads/${configuredDefault}`],
+        repoDir
       );
       const hasRemote = !hasLocal.success
         ? await executeGit(
-            ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${configuredDefault}`],
-            repoDir,
+            ['show-ref', '--verify', '--quiet', `refs/remotes/origin/${configuredDefault}`],
+            repoDir
           )
         : { success: false };
       if (hasLocal.success || hasRemote.success) {
@@ -334,25 +305,25 @@ export class GitService {
     files?: string[],
     _userLogin?: string,
     repo?: string,
-    ownerParam?: string,
+    ownerParam?: string
   ) {
     const cfg = loadConfig();
-    const repoName = repo || cfg.active_repo?.name || "local";
+    const repoName = repo || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
 
-    const headExistsRes = await executeGit(["rev-parse", "--verify", "HEAD"], repoDir);
+    const headExistsRes = await executeGit(['rev-parse', '--verify', 'HEAD'], repoDir);
     if (headExistsRes.success) {
-      const symRefRes = await executeGit(["symbolic-ref", "-q", "--short", "HEAD"], repoDir);
-      const currentBranch = symRefRes.success ? symRefRes.stdout.trim() : "";
+      const symRefRes = await executeGit(['symbolic-ref', '-q', '--short', 'HEAD'], repoDir);
+      const currentBranch = symRefRes.success ? symRefRes.stdout.trim() : '';
 
       if (!currentBranch) {
         return {
           success: false,
           message:
-            "Não é possível salvar um checkpoint visualizando o histórico (HEAD desacoplado). Crie um rascunho de versão primeiro.",
+            'Não é possível salvar um checkpoint visualizando o histórico (HEAD desacoplado). Crie um rascunho de versão primeiro.',
         };
       }
 
@@ -367,16 +338,14 @@ export class GitService {
       try {
         const repoPRs: RepoPRItem[] = prsService.loadRepoPRs(repoName) || [];
         const hasMergedPR = repoPRs.some(
-          (p) => p.branch === currentBranch && p.status === "MERGED",
+          (p) => p.branch === currentBranch && p.status === 'MERGED'
         );
-        const hasOpenPR = repoPRs.some(
-          (p) => p.branch === currentBranch && p.status === "OPEN",
-        );
+        const hasOpenPR = repoPRs.some((p) => p.branch === currentBranch && p.status === 'OPEN');
         if (hasMergedPR && !hasOpenPR) {
           return {
             success: false,
             message:
-              "Esta versão já foi publicada na Versão Oficial e está bloqueada para novos checkpoints. Crie um novo rascunho de versão.",
+              'Esta versão já foi publicada na Versão Oficial e está bloqueada para novos checkpoints. Crie um novo rascunho de versão.',
           };
         }
       } catch {}
@@ -400,7 +369,7 @@ export class GitService {
 
   async sync(branch?: string, repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
@@ -413,13 +382,13 @@ export class GitService {
     if (!targetBranch) {
       const status = await getGitStatus(repoDir);
       targetBranch =
-        (status.branch && status.branch !== "HEAD" ? status.branch : "") ||
+        (status.branch && status.branch !== 'HEAD' ? status.branch : '') ||
         repoObj?.default_branch ||
-        "main";
+        'main';
     }
 
     const activeToken = getActiveBearerToken(cfg.token);
-    const result = await syncGit(repoDir, "origin", targetBranch, activeToken || undefined);
+    const result = await syncGit(repoDir, 'origin', targetBranch, activeToken || undefined);
     workspaceService.invalidateTreeCache(repoName);
 
     try {
@@ -432,13 +401,9 @@ export class GitService {
     return result;
   }
 
-  async getBlame(
-    filePath: string,
-    repoNameParam?: string,
-    ownerParam?: string,
-  ) {
+  async getBlame(filePath: string, repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       return { lines: [] };
@@ -454,7 +419,7 @@ export class GitService {
     owner?: string;
   }) {
     const cfg = loadConfig();
-    const repoName = payload.repo || cfg.active_repo?.name || "local";
+    const repoName = payload.repo || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, payload.owner);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
@@ -464,7 +429,7 @@ export class GitService {
       repoDir,
       payload.sourceBranch,
       payload.targetBranch,
-      payload.message,
+      payload.message
     );
     if (res.success) {
       workspaceService.invalidateTreeCache(repoName);
@@ -475,25 +440,26 @@ export class GitService {
   async getVersionGraph(
     repoNameParam?: string,
     ownerParam?: string,
-    options?: { fetchRemote?: boolean },
+    options?: { fetchRemote?: boolean }
   ) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
 
     const isTargetActive = !repoNameParam || cfg.active_repo?.name === repoNameParam;
     const repoObj =
       cfg.repos?.find((r) => r?.name === repoName) ||
       (isTargetActive ? cfg.active_repo : undefined);
-    const configuredDefault = repoObj?.default_branch || (isTargetActive ? cfg.active_repo?.default_branch : undefined);
+    const configuredDefault =
+      repoObj?.default_branch || (isTargetActive ? cfg.active_repo?.default_branch : undefined);
 
     if (!(await isGitRepo(repoDir))) {
-      const fallbackDefault = configuredDefault || "main";
+      const fallbackDefault = configuredDefault || 'main';
       return {
         repo: repoName,
         defaultBranch: fallbackDefault,
         currentBranch: fallbackDefault,
-        headHash: "",
+        headHash: '',
         isDetached: false,
         uncommittedFiles: [],
         stashes: [],
@@ -502,10 +468,10 @@ export class GitService {
         nodes: [
           {
             name: fallbackDefault,
-            displayName: "Principal",
+            displayName: 'Principal',
             isCurrent: true,
             isDefault: true,
-            type: "main" as const,
+            type: 'main' as const,
             proposal: undefined,
             lastCommit: undefined,
             ahead: 0,
@@ -517,7 +483,7 @@ export class GitService {
 
     if (options?.fetchRemote) {
       try {
-        await executeGit(["fetch", "--prune"], repoDir);
+        await executeGit(['fetch', '--prune'], repoDir);
       } catch {}
     }
 
@@ -526,38 +492,38 @@ export class GitService {
     // 1. Estado atual do HEAD (hash real + branch simbólica ou "HEAD" se desacoplado)
     const [headHashRes, symRefRes, statusRes, stashRes, refsRes, configRes, dagRes] =
       await Promise.all([
-        executeGit(["rev-parse", "HEAD"], repoDir),
-        executeGit(["symbolic-ref", "-q", "--short", "HEAD"], repoDir),
+        executeGit(['rev-parse', 'HEAD'], repoDir),
+        executeGit(['symbolic-ref', '-q', '--short', 'HEAD'], repoDir),
         getGitStatus(repoDir).catch(() => null),
-        executeGit(["stash", "list", "--format=%gd|%s|%cI"], repoDir),
+        executeGit(['stash', 'list', '--format=%gd|%s|%cI'], repoDir),
         executeGit(
           [
-            "for-each-ref",
-            "--format=%(refname)|%(objectname)|%(authordate:iso-strict)|%(authorname)|%(contents:subject)",
-            "refs/heads/",
-            "refs/remotes/origin/",
+            'for-each-ref',
+            '--format=%(refname)|%(objectname)|%(authordate:iso-strict)|%(authorname)|%(contents:subject)',
+            'refs/heads/',
+            'refs/remotes/origin/',
           ],
-          repoDir,
+          repoDir
         ),
-        executeGit(["config", "--get-regexp", "^branch\\..*\\.(parent|title)$"], repoDir),
+        executeGit(['config', '--get-regexp', '^branch\\..*\\.(parent|title)$'], repoDir),
         executeGit(
-          ["log", "--all", "--topo-order", "-n", "200", "--format=%H|%h|%P|%an|%cI|%s"],
-          repoDir,
+          ['log', '--all', '--topo-order', '-n', '200', '--format=%H|%h|%P|%an|%cI|%s'],
+          repoDir
         ),
       ]);
 
-    const headHash = headHashRes.success ? headHashRes.stdout.trim() : "";
-    const symBranch = symRefRes.success ? symRefRes.stdout.trim() : "";
+    const headHash = headHashRes.success ? headHashRes.stdout.trim() : '';
+    const symBranch = symRefRes.success ? symRefRes.stdout.trim() : '';
     const isDetached = Boolean(headHash && !symBranch);
-    const currentBranch = isDetached ? "HEAD" : symBranch || defaultBranch;
+    const currentBranch = isDetached ? 'HEAD' : symBranch || defaultBranch;
     const currentStatusFiles: GitFileStatus[] = statusRes?.files || [];
 
     // 2. Stashes
     const stashes: Array<{ id: string; message: string; date: string }> = [];
     if (stashRes.success && stashRes.stdout.trim()) {
-      for (const line of stashRes.stdout.trim().split("\n").filter(Boolean)) {
-        const [id, message, date] = line.split("|");
-        stashes.push({ id, message: message || "", date: date || "" });
+      for (const line of stashRes.stdout.trim().split('\n').filter(Boolean)) {
+        const [id, message, date] = line.split('|');
+        stashes.push({ id, message: message || '', date: date || '' });
       }
     }
 
@@ -565,7 +531,7 @@ export class GitService {
     const branchConfigParents = new Map<string, string>();
     const branchConfigTitles = new Map<string, string>();
     if (configRes.success && configRes.stdout.trim()) {
-      for (const line of configRes.stdout.trim().split("\n")) {
+      for (const line of configRes.stdout.trim().split('\n')) {
         const mParent = line.match(/^branch\.(.+)\.parent\s+(.+)$/);
         if (mParent) branchConfigParents.set(mParent[1].trim(), mParent[2].trim());
         const mTitle = line.match(/^branch\.(.+)\.title\s+(.+)$/);
@@ -593,18 +559,18 @@ export class GitService {
       }
     >();
     if (refsRes.success && refsRes.stdout.trim()) {
-      for (const line of refsRes.stdout.trim().split("\n").filter(Boolean)) {
-        const parts = line.split("|");
+      for (const line of refsRes.stdout.trim().split('\n').filter(Boolean)) {
+        const parts = line.split('|');
         if (parts.length >= 4) {
           const [fullRef, hash, date, author, ...msgParts] = parts;
-          if (fullRef === "refs/remotes/origin/HEAD") continue;
+          if (fullRef === 'refs/remotes/origin/HEAD') continue;
           let branchName = fullRef;
           let isRemoteRef = false;
-          if (branchName.startsWith("refs/heads/")) {
-            branchName = branchName.slice("refs/heads/".length);
+          if (branchName.startsWith('refs/heads/')) {
+            branchName = branchName.slice('refs/heads/'.length);
             localBranches.add(branchName);
-          } else if (branchName.startsWith("refs/remotes/origin/")) {
-            branchName = branchName.slice("refs/remotes/origin/".length);
+          } else if (branchName.startsWith('refs/remotes/origin/')) {
+            branchName = branchName.slice('refs/remotes/origin/'.length);
             remoteBranches.add(branchName);
             isRemoteRef = true;
           }
@@ -614,9 +580,9 @@ export class GitService {
           branchTips.set(branchName, {
             hash,
             shortHash: hash.slice(0, 7),
-            author: author || "Git",
-            date: date || "",
-            message: msgParts.join("|") || "Commit",
+            author: author || 'Git',
+            date: date || '',
+            message: msgParts.join('|') || 'Commit',
           });
         }
       }
@@ -624,17 +590,17 @@ export class GitService {
 
     // Ajusta a defaultBranch caso o repositório use outra convenção local
     if (branchTips.size > 0 && !branchTips.has(defaultBranch)) {
-      if (branchTips.has("main")) defaultBranch = "main";
-      else if (branchTips.has("master")) defaultBranch = "master";
+      if (branchTips.has('main')) defaultBranch = 'main';
+      else if (branchTips.has('master')) defaultBranch = 'master';
       else if (symBranch && branchTips.has(symBranch)) defaultBranch = symBranch;
       else defaultBranch = branchTips.keys().next().value || defaultBranch;
     } else if (branchTips.size === 0 && headHash) {
       branchTips.set(defaultBranch, {
         hash: headHash,
         shortHash: headHash.slice(0, 7),
-        author: "Git",
+        author: 'Git',
         date: new Date().toISOString(),
-        message: "Commit inicial",
+        message: 'Commit inicial',
       });
     }
 
@@ -651,14 +617,14 @@ export class GitService {
     const commitByHash = new Map<string, RawCommit>();
 
     if (dagRes.success && dagRes.stdout.trim()) {
-      for (const line of dagRes.stdout.trim().split("\n").filter(Boolean)) {
-        const parts = line.split("|");
-        const hash = parts[0] || "";
+      for (const line of dagRes.stdout.trim().split('\n').filter(Boolean)) {
+        const parts = line.split('|');
+        const hash = parts[0] || '';
         const shortHash = parts[1] || hash.slice(0, 7);
-        const parents = (parts[2] || "").trim().split(/\s+/).filter(Boolean);
-        const author = parts[3] || "Git";
-        const date = parts[4] || "";
-        const message = parts.slice(5).join("|") || "Commit";
+        const parents = (parts[2] || '').trim().split(/\s+/).filter(Boolean);
+        const author = parts[3] || 'Git';
+        const date = parts[4] || '';
+        const message = parts.slice(5).join('|') || 'Commit';
         const item: RawCommit = { hash, shortHash, parents, author, date, message };
         rawCommits.push(item);
         commitByHash.set(hash, item);
@@ -693,12 +659,12 @@ export class GitService {
           mergeBySecondParent.set(c.parents[i], { hash: c.hash, date: c.date });
         }
       }
-      cursor = c.parents[0] || "";
+      cursor = c.parents[0] || '';
     }
 
     // Helper para nome amigável de branch
     const resolveDisplayName = (branch: string, isDefault: boolean, pr?: RepoPRItem): string => {
-      if (isDefault) return "Principal";
+      if (isDefault) return 'Principal';
       if (branchConfigTitles.has(branch)) return branchConfigTitles.get(branch)!;
       if (pr?.title) return pr.title.trim();
       return branch;
@@ -710,16 +676,14 @@ export class GitService {
       const isDefault = branch === defaultBranch;
       const isCurrent = !isDetached && branch === currentBranch;
       const tip = branchTips.get(branch)!;
-      const branchPRs = repoPRs.filter(
-        (p) => p.branch === branch && p.status !== "DELETED",
-      );
+      const branchPRs = repoPRs.filter((p) => p.branch === branch && p.status !== 'DELETED');
       const pr =
-        branchPRs.find((p) => p.status === "OPEN") ||
-        branchPRs.find((p) => p.status === "MERGED") ||
+        branchPRs.find((p) => p.status === 'OPEN') ||
+        branchPRs.find((p) => p.status === 'MERGED') ||
         branchPRs.sort(
           (a, b) =>
             new Date(b.closed_at || b.updated_at || b.created_at || 0).getTime() -
-            new Date(a.closed_at || a.updated_at || a.created_at || 0).getTime(),
+            new Date(a.closed_at || a.updated_at || a.created_at || 0).getTime()
         )[0];
 
       const displayName = resolveDisplayName(branch, isDefault, pr);
@@ -727,7 +691,7 @@ export class GitService {
 
       // Verifica se esta branch foi mesclada diretamente na Principal (PR mesclado ou merge commit cujo 2º pai é a ponta da branch)
       // Não usamos reachableFromMain genérico aqui porque mesclar uma branch filha torna a ponta da branch pai alcançável pela main sem que a branch pai tenha sido mesclada diretamente.
-      const hasMergedPR = repoPRs.some((p) => p.branch === branch && p.status === "MERGED");
+      const hasMergedPR = repoPRs.some((p) => p.branch === branch && p.status === 'MERGED');
       const directMerge = mergeBySecondParent.get(tip.hash);
       const wasMergedIntoMain = !isDefault && (hasMergedPR || Boolean(directMerge));
 
@@ -735,7 +699,7 @@ export class GitService {
       const parentTip = cfgParent ? branchTips.get(cfgParent) : undefined;
       const isCfgParentMerged =
         Boolean(cfgParent && cfgParent !== defaultBranch) &&
-        (repoPRs.some((p) => p.branch === cfgParent && p.status === "MERGED") ||
+        (repoPRs.some((p) => p.branch === cfgParent && p.status === 'MERGED') ||
           (parentTip ? mergeBySecondParent.has(parentTip.hash) : false));
 
       const parentBranch = isDefault
@@ -753,12 +717,12 @@ export class GitService {
       // para não duplicar visualmente checkpoints do pai no rascunho filho
       const parentAncestors = new Set<string>();
       if (parentBranch && parentBranch !== defaultBranch) {
-        let pCur = branchTips.get(parentBranch)?.hash || "";
+        let pCur = branchTips.get(parentBranch)?.hash || '';
         const pSeen = new Set<string>();
         while (pCur && !pSeen.has(pCur) && !mainAncestors.has(pCur)) {
           pSeen.add(pCur);
           parentAncestors.add(pCur);
-          pCur = commitByHash.get(pCur)?.parents[0] || "";
+          pCur = commitByHash.get(pCur)?.parents[0] || '';
         }
       }
 
@@ -770,8 +734,8 @@ export class GitService {
         date: string;
         message: string;
       }> = [];
-      let baseHash = isDefault ? "" : mainTipHash;
-      let baseDate = "";
+      let baseHash = isDefault ? '' : mainTipHash;
+      let baseDate = '';
 
       if (!isDefault && tip.hash) {
         let cur = tip.hash;
@@ -780,7 +744,7 @@ export class GitService {
           seen.add(cur);
           if (mainAncestors.has(cur) || parentAncestors.has(cur)) {
             baseHash = cur;
-            baseDate = commitByHash.get(cur)?.date || "";
+            baseDate = commitByHash.get(cur)?.date || '';
             break;
           }
           const c = commitByHash.get(cur);
@@ -793,9 +757,7 @@ export class GitService {
             if (shadowedMainMerge) {
               baseHash = shadowedMainMerge.hash;
               baseDate =
-                shadowedMainMerge.date ||
-                commitByHash.get(shadowedMainMerge.hash)?.date ||
-                "";
+                shadowedMainMerge.date || commitByHash.get(shadowedMainMerge.hash)?.date || '';
               break;
             }
           }
@@ -805,8 +767,7 @@ export class GitService {
           if (cur !== tip.hash && mergeBySecondParent.has(cur)) {
             const priorMerge = mergeBySecondParent.get(cur)!;
             baseHash = priorMerge.hash;
-            baseDate =
-              priorMerge.date || commitByHash.get(priorMerge.hash)?.date || "";
+            baseDate = priorMerge.date || commitByHash.get(priorMerge.hash)?.date || '';
             break;
           }
 
@@ -817,7 +778,7 @@ export class GitService {
             date: c.date,
             message: c.message,
           });
-          cur = c.parents[0] || "";
+          cur = c.parents[0] || '';
         }
 
         // Se a proposta possui base_sha explícito pertencente à linhagem da Principal,
@@ -832,26 +793,25 @@ export class GitService {
         (s) =>
           s.message.includes(`(${branch} ->`) ||
           s.message.includes(`On ${branch}:`) ||
-          s.message.includes(`contexos:auto:${branch}`),
+          s.message.includes(`contexos:auto:${branch}`)
       );
 
       const hasLocal = localBranches.has(branch);
       const hasRemote = remoteBranches.has(branch);
-      const isRejectedPR =
-        pr?.status === "CLOSED" || pr?.status === "REJECTED";
+      const isRejectedPR = pr?.status === 'CLOSED' || pr?.status === 'REJECTED';
       const publicationStatus = isDefault
-        ? "official"
+        ? 'official'
         : wasMergedIntoMain
-          ? "published"
-          : pr?.status === "OPEN"
-            ? "open"
+          ? 'published'
+          : pr?.status === 'OPEN'
+            ? 'open'
             : isRejectedPR
-              ? "rejected"
+              ? 'rejected'
               : hasRemote && !hasLocal
-                ? "remote_only"
+                ? 'remote_only'
                 : hasRemote
-                  ? "synced"
-                  : "local";
+                  ? 'synced'
+                  : 'local';
 
       return {
         name: branch,
@@ -859,22 +819,22 @@ export class GitService {
         parentDisplayName: isDefault
           ? undefined
           : parentBranch === defaultBranch
-            ? "Versão Oficial"
-            : branchConfigTitles.get(parentBranch || "") || parentBranch,
+            ? 'Versão Oficial'
+            : branchConfigTitles.get(parentBranch || '') || parentBranch,
         isCurrent,
         isDefault,
         hasLocal,
         hasRemote,
         publicationStatus,
-        type: (isDefault ? "main" : pr ? "proposal" : "draft") as "main" | "proposal" | "draft",
+        type: (isDefault ? 'main' : pr ? 'proposal' : 'draft') as 'main' | 'proposal' | 'draft',
         parentBranch,
         proposal: pr
           ? {
               id: pr.id,
               title: pr.title,
-              description: pr.description || "",
+              description: pr.description || '',
               status: pr.status,
-              rejection_reason: pr.rejection_reason || "",
+              rejection_reason: pr.rejection_reason || '',
               author: pr.author,
               created_at: pr.created_at,
               approvals_count: Array.isArray(pr.approvals) ? pr.approvals.length : 0,
@@ -885,8 +845,8 @@ export class GitService {
         ahead: isDefault ? 0 : branchCommits.length,
         behind: 0,
         isMerged: wasMergedIntoMain,
-        mergedDate: directMerge?.date || pr?.merged_at || "",
-        mergeCommitHash: directMerge?.hash || pr?.merge_commit_sha || "",
+        mergedDate: directMerge?.date || pr?.merged_at || '',
+        mergeCommitHash: directMerge?.hash || pr?.merge_commit_sha || '',
         baseHash,
         baseDate,
         hasStash: branchStashes.length > 0,
@@ -919,7 +879,7 @@ export class GitService {
       const list = branchesByCommit.get(targetHash) || [];
       list.push({
         name: n.name,
-        displayName: n.isDefault ? "Principal" : n.displayName || n.name,
+        displayName: n.isDefault ? 'Principal' : n.displayName || n.name,
         isDefault: n.isDefault,
         isCurrent: n.isCurrent,
         isMerged: Boolean(n.isMerged),
@@ -958,11 +918,11 @@ export class GitService {
     branch?: string;
     commitHash?: string;
     repo?: string;
-    action?: "check" | "switch" | "stash" | "discard";
+    action?: 'check' | 'switch' | 'stash' | 'discard';
     owner?: string;
   }) {
     const cfg = loadConfig();
-    const repoName = payload.repo || cfg.active_repo?.name || "local";
+    const repoName = payload.repo || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, payload.owner);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
@@ -970,80 +930,71 @@ export class GitService {
 
     const rawTarget = payload.commitHash || payload.branch;
     if (!rawTarget) {
-      throw new Error(
-        "Nome da versão (branch) ou hash do commit é obrigatório.",
-      );
+      throw new Error('Nome da versão (branch) ou hash do commit é obrigatório.');
     }
 
     // Se payload.branch foi especificado, é SEMPRE uma branch (mesmo que o nome contenha apenas hexadecimais como 'bbbbbbb')
     // Se apenas payload.commitHash foi informado, é um commit
     const isCommit = !payload.branch && Boolean(payload.commitHash);
     const targetRef = isCommit
-      ? assertCommitish(rawTarget, "Commit")
-      : assertBranchName(rawTarget, "Branch");
+      ? assertCommitish(rawTarget, 'Commit')
+      : assertBranchName(rawTarget, 'Branch');
 
     const status = await getGitStatus(repoDir);
     const userFiles = status.files || [];
     const isClean = userFiles.length === 0;
-    const action = payload.action || "check";
+    const action = payload.action || 'check';
 
     const switchTarget = async () => {
       // Destrava arquivos transitórios de controle interno (.workspace_changes.json)
       // que possam colidir durante o checkout se já tiverem sido commitados em alguma branch
-      const wsChangesPath = path.join(
-        repoDir,
-        ".workspace_changes.json",
-      );
+      const wsChangesPath = path.join(repoDir, '.workspace_changes.json');
       let wsChangesBackup: string | null = null;
       if (fs.existsSync(wsChangesPath)) {
         try {
-          wsChangesBackup = fs.readFileSync(wsChangesPath, "utf-8");
+          wsChangesBackup = fs.readFileSync(wsChangesPath, 'utf-8');
           fs.unlinkSync(wsChangesPath);
         } catch {}
       }
 
       try {
         if (isCommit) {
-          const coRes = await executeGit(["checkout", targetRef], repoDir);
+          const coRes = await executeGit(['checkout', targetRef], repoDir);
           if (!coRes.success) {
-            throw new Error(
-              coRes.stderr || `Falha ao alternar para o marco ${targetRef}.`,
-            );
+            throw new Error(coRes.stderr || `Falha ao alternar para o marco ${targetRef}.`);
           }
         } else {
           const res = await createAndCheckoutBranch(repoDir, targetRef);
           if (!res.success) {
-            throw new Error(
-              res.message || `Falha ao alternar para a versão ${targetRef}.`,
-            );
+            throw new Error(res.message || `Falha ao alternar para a versão ${targetRef}.`);
           }
         }
       } finally {
         if (wsChangesBackup && !fs.existsSync(wsChangesPath)) {
           try {
-            fs.writeFileSync(wsChangesPath, wsChangesBackup, "utf-8");
+            fs.writeFileSync(wsChangesPath, wsChangesBackup, 'utf-8');
           } catch {}
         }
       }
     };
 
-    if (action === "check") {
+    if (action === 'check') {
       return {
         canSwitch: isClean,
         hasUncommitted: !isClean,
         changedCount: userFiles.length,
         files: userFiles,
-        currentBranch: status.branch || "main",
+        currentBranch: status.branch || 'main',
         targetBranch: isCommit ? undefined : targetRef,
         targetCommit: isCommit ? targetRef : undefined,
       };
     }
 
-    if (action === "stash") {
+    if (action === 'stash') {
       if (!isClean) {
-        const fromBranch = status.branch || "desconhecida";
+        const fromBranch = status.branch || 'desconhecida';
         const stashMsg = `Auto-stash Contexos (${fromBranch} -> ${targetRef})`;
-        await executeGit(["stash", "push", "-u", "-m", stashMsg], repoDir);
+        await executeGit(['stash', 'push', '-u', '-m', stashMsg], repoDir);
       }
       await switchTarget();
       workspaceService.invalidateTreeCache(repoName);
@@ -1058,66 +1009,63 @@ export class GitService {
       };
     }
 
-    if (action === "discard") {
+    if (action === 'discard') {
       // Salvar na lixeira permanente antes de descartar
       try {
-        const diffRes = await executeGit(["diff", "--binary", "HEAD"], repoDir, undefined, {
+        const diffRes = await executeGit(['diff', '--binary', 'HEAD'], repoDir, undefined, {
           trimStdout: false,
         });
-        let patch = diffRes.stdout || "";
+        let patch = diffRes.stdout || '';
         for (const uf of userFiles.filter(
-          (f) => f.status === "A" || f.status === "U" || f.status === "??",
+          (f) => f.status === 'A' || f.status === 'U' || f.status === '??'
         )) {
           const filePath = path.join(repoDir, uf.path);
           if (fs.existsSync(filePath)) {
-            const content = fs.readFileSync(filePath, "utf-8");
+            const content = fs.readFileSync(filePath, 'utf-8');
             patch +=
-              `\n--- /dev/null\n+++ b/${uf.path}\n@@ -0,0 +1,${content.split("\n").length} @@\n` +
+              `\n--- /dev/null\n+++ b/${uf.path}\n@@ -0,0 +1,${content.split('\n').length} @@\n` +
               content
-                .split("\n")
+                .split('\n')
                 .map((l) => `+${l}`)
-                .join("\n");
+                .join('\n');
           }
         }
         if (patch.trim()) {
           await draftsTrashService.moveToTrash(
             {
-              fromBranch: status.branch || "Principal",
-              source: "safe_switch",
+              fromBranch: status.branch || 'Principal',
+              source: 'safe_switch',
               message: `Alterações descartadas ao alternar para ${targetRef}`,
               files: userFiles.map((f) => ({ path: f.path, status: f.status })),
               patch,
             },
             repoName,
-            payload.owner,
+            payload.owner
           );
         }
       } catch (err) {
-        console.warn(
-          "[GitService] Falha ao arquivar rascunho descartado na lixeira:",
-          err,
-        );
+        console.warn('[GitService] Falha ao arquivar rascunho descartado na lixeira:', err);
       }
 
-      await executeGit(["reset", "--hard", "HEAD"], repoDir);
+      await executeGit(['reset', '--hard', 'HEAD'], repoDir);
       await executeGit(
         [
-          "clean",
-          "-fd",
-          "-e",
-          ".drafts-trash/",
-          "-e",
-          ".worktrees/",
-          "-e",
-          ".prs.json",
-          "-e",
-          ".workspace_changes.json",
-          "-e",
-          ".rag/",
-          "-e",
-          ".sessions/",
+          'clean',
+          '-fd',
+          '-e',
+          '.drafts-trash/',
+          '-e',
+          '.worktrees/',
+          '-e',
+          '.prs.json',
+          '-e',
+          '.workspace_changes.json',
+          '-e',
+          '.rag/',
+          '-e',
+          '.sessions/',
         ],
-        repoDir,
+        repoDir
       );
       try {
         clearWorkspaceChanges(repoName);
@@ -1158,13 +1106,9 @@ export class GitService {
     };
   }
 
-  async popStash(
-    repoNameParam?: string,
-    stashId?: string,
-    ownerParam?: string,
-  ) {
+  async popStash(repoNameParam?: string, stashId?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
@@ -1173,33 +1117,30 @@ export class GitService {
     const preStatus = await getGitStatus(repoDir);
     const wasCleanBeforePop = preStatus.isClean;
 
-    const args = ["stash", "pop"];
+    const args = ['stash', 'pop'];
     if (stashId) {
       args.push(stashId);
     }
     const res = await executeGit(args, repoDir);
     if (!res.success) {
-      const unmergedRes = await executeGit(
-        ["diff", "--name-only", "--diff-filter=U"],
-        repoDir,
-      );
+      const unmergedRes = await executeGit(['diff', '--name-only', '--diff-filter=U'], repoDir);
       const conflictFiles =
         unmergedRes.success && unmergedRes.stdout.trim()
           ? unmergedRes.stdout
               .trim()
-              .split("\n")
+              .split('\n')
               .map((s) => s.trim())
               .filter(Boolean)
           : [];
       if (conflictFiles.length > 0 && wasCleanBeforePop) {
         // Desfaz o estado meio-mesclado para não travar o repo; o stash continua intacto no git stash list
-        await executeGit(["reset", "--hard", "HEAD"], repoDir).catch(() => {});
+        await executeGit(['reset', '--hard', 'HEAD'], repoDir).catch(() => {});
         workspaceService.invalidateTreeCache(repoName);
         return {
           success: false,
           hasConflicts: true,
           conflictFiles,
-          message: `Conflito ao restaurar rascunhos em: ${conflictFiles.join(", ")}. O stash foi preservado com segurança.`,
+          message: `Conflito ao restaurar rascunhos em: ${conflictFiles.join(', ')}. O stash foi preservado com segurança.`,
         };
       }
     }
@@ -1207,40 +1148,33 @@ export class GitService {
     return {
       success: res.success,
       message: res.success
-        ? "Rascunhos restaurados com sucesso."
-        : res.stderr || "Erro ao restaurar rascunhos.",
+        ? 'Rascunhos restaurados com sucesso.'
+        : res.stderr || 'Erro ao restaurar rascunhos.',
     };
   }
 
-  async getStashDetails(
-    repoNameParam?: string,
-    stashId = "stash@{0}",
-    ownerParam?: string,
-  ) {
+  async getStashDetails(repoNameParam?: string, stashId = 'stash@{0}', ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
 
-    const listRes = await executeGit(
-      ["stash", "list", "--format=%gd|%s|%cI"],
-      repoDir,
-    );
-    let message = "";
-    let date = "";
-    let fromBranch = "Principal";
-    let targetBranch = "";
+    const listRes = await executeGit(['stash', 'list', '--format=%gd|%s|%cI'], repoDir);
+    let message = '';
+    let date = '';
+    let fromBranch = 'Principal';
+    let targetBranch = '';
 
     if (listRes.success && listRes.stdout) {
       const line =
-        listRes.stdout.split("\n").find((l) => l.startsWith(stashId)) ||
-        listRes.stdout.split("\n")[0];
+        listRes.stdout.split('\n').find((l) => l.startsWith(stashId)) ||
+        listRes.stdout.split('\n')[0];
       if (line) {
-        const [, msg, dt] = line.split("|");
-        message = msg || "";
-        date = dt || "";
+        const [, msg, dt] = line.split('|');
+        message = msg || '';
+        date = dt || '';
 
         const match = message.match(/\((.+?) -> (.+?)\)/);
         if (match) {
@@ -1254,19 +1188,15 @@ export class GitService {
     }
 
     // Obter numstat
-    const numstatRes = await executeGit(
-      ["stash", "show", "--numstat", stashId],
-      repoDir,
-    );
-    const files: Array<{ path: string; additions: number; deletions: number }> =
-      [];
+    const numstatRes = await executeGit(['stash', 'show', '--numstat', stashId], repoDir);
+    const files: Array<{ path: string; additions: number; deletions: number }> = [];
     if (numstatRes.success && numstatRes.stdout) {
       numstatRes.stdout
         .trim()
-        .split("\n")
+        .split('\n')
         .filter(Boolean)
         .forEach((l) => {
-          const [add, del, filePath] = l.split("\t");
+          const [add, del, filePath] = l.split('\t');
           files.push({
             additions: parseInt(add, 10) || 0,
             deletions: parseInt(del, 10) || 0,
@@ -1286,13 +1216,9 @@ export class GitService {
     };
   }
 
-  async dropStash(
-    repoNameParam?: string,
-    stashId?: string,
-    ownerParam?: string,
-  ) {
+  async dropStash(repoNameParam?: string, stashId?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
@@ -1300,17 +1226,11 @@ export class GitService {
 
     // Arquivar na lixeira antes de descartar
     try {
-      const targetStash = stashId || "stash@{0}";
-      const patchRes = await executeGit(
-        ["stash", "show", "-p", targetStash],
-        repoDir,
-      );
-      const patch = patchRes.success ? patchRes.stdout || "" : "";
+      const targetStash = stashId || 'stash@{0}';
+      const patchRes = await executeGit(['stash', 'show', '-p', targetStash], repoDir);
+      const patch = patchRes.success ? patchRes.stdout || '' : '';
 
-      const numstatRes = await executeGit(
-        ["stash", "show", "--numstat", targetStash],
-        repoDir,
-      );
+      const numstatRes = await executeGit(['stash', 'show', '--numstat', targetStash], repoDir);
       const files: Array<{
         path: string;
         additions?: number;
@@ -1319,10 +1239,10 @@ export class GitService {
       if (numstatRes.success && numstatRes.stdout) {
         numstatRes.stdout
           .trim()
-          .split("\n")
+          .split('\n')
           .filter(Boolean)
           .forEach((l) => {
-            const [add, del, p] = l.split("\t");
+            const [add, del, p] = l.split('\t');
             files.push({
               additions: parseInt(add, 10) || 0,
               deletions: parseInt(del, 10) || 0,
@@ -1331,17 +1251,14 @@ export class GitService {
           });
       }
 
-      let fromBranch = "Principal";
-      const listRes = await executeGit(
-        ["stash", "list", "--format=%gd|%s|%cI"],
-        repoDir,
-      );
+      let fromBranch = 'Principal';
+      const listRes = await executeGit(['stash', 'list', '--format=%gd|%s|%cI'], repoDir);
       if (listRes.success && listRes.stdout) {
         const line =
-          listRes.stdout.split("\n").find((l) => l.startsWith(targetStash)) ||
-          listRes.stdout.split("\n")[0];
+          listRes.stdout.split('\n').find((l) => l.startsWith(targetStash)) ||
+          listRes.stdout.split('\n')[0];
         if (line) {
-          const [, msg] = line.split("|");
+          const [, msg] = line.split('|');
           const m1 = msg?.match(/\((.+?) ->/);
           if (m1 && m1[1]) fromBranch = m1[1];
           else {
@@ -1355,23 +1272,20 @@ export class GitService {
         await draftsTrashService.moveToTrash(
           {
             fromBranch,
-            source: "stash",
+            source: 'stash',
             message: `Rascunho guardado (${targetStash}) descartado`,
             files,
             patch,
           },
           repoName,
-          ownerParam,
+          ownerParam
         );
       }
     } catch (err) {
-      console.warn(
-        "[GitService] Falha ao mover stash descartado para lixeira:",
-        err,
-      );
+      console.warn('[GitService] Falha ao mover stash descartado para lixeira:', err);
     }
 
-    const args = ["stash", "drop"];
+    const args = ['stash', 'drop'];
     if (stashId) {
       args.push(stashId);
     }
@@ -1380,72 +1294,64 @@ export class GitService {
     return {
       success: res.success,
       message: res.success
-        ? "Rascunho movido para a lixeira com sucesso."
-        : res.stderr || "Erro ao descartar rascunho.",
+        ? 'Rascunho movido para a lixeira com sucesso.'
+        : res.stderr || 'Erro ao descartar rascunho.',
     };
   }
 
   async clearStashes(repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
 
-    const res = await executeGit(["stash", "clear"], repoDir);
+    const res = await executeGit(['stash', 'clear'], repoDir);
     workspaceService.invalidateTreeCache(repoName);
     return {
       success: res.success,
       message: res.success
-        ? "Todos os rascunhos guardados no stash foram limpos."
-        : res.stderr || "Erro ao limpar stashes.",
+        ? 'Todos os rascunhos guardados no stash foram limpos.'
+        : res.stderr || 'Erro ao limpar stashes.',
     };
   }
 
-  async deleteBranch(
-    branchNameParam: string,
-    repoNameParam?: string,
-    ownerParam?: string,
-  ) {
+  async deleteBranch(branchNameParam: string, repoNameParam?: string, ownerParam?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = this.getRepoDir(repoName, ownerParam);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
 
-    const safeBranch = assertBranchName(branchNameParam.trim(), "Rascunho");
+    const safeBranch = assertBranchName(branchNameParam.trim(), 'Rascunho');
     const defaultBranch = await this.resolveDefaultBranch(repoName, repoDir, cfg);
     if (safeBranch === defaultBranch) {
-      throw new Error("A Versão Oficial não pode ser excluída.");
+      throw new Error('A Versão Oficial não pode ser excluída.');
     }
 
     const repoPRs: RepoPRItem[] = prsService.loadRepoPRs(repoName) || [];
-    const hasMergedPR = repoPRs.some(
-      (p) => p.branch === safeBranch && p.status === "MERGED",
-    );
+    const hasMergedPR = repoPRs.some((p) => p.branch === safeBranch && p.status === 'MERGED');
     if (hasMergedPR) {
-      throw new Error("Versões já publicadas na Oficial não podem ser excluídas.");
+      throw new Error('Versões já publicadas na Oficial não podem ser excluídas.');
     }
 
     const [status, symRefRes] = await Promise.all([
       getGitStatus(repoDir),
-      executeGit(["symbolic-ref", "-q", "--short", "HEAD"], repoDir),
+      executeGit(['symbolic-ref', '-q', '--short', 'HEAD'], repoDir),
     ]);
-    const activeSymBranch = symRefRes.success ? symRefRes.stdout.trim() : "";
+    const activeSymBranch = symRefRes.success ? symRefRes.stdout.trim() : '';
     if (activeSymBranch === safeBranch || (!activeSymBranch && status.branch === safeBranch)) {
       if (!status.isClean && status.files.length > 0) {
-        throw new Error(
-          "Salve ou descarte suas alterações locais antes de excluir este rascunho.",
-        );
+        throw new Error('Salve ou descarte suas alterações locais antes de excluir este rascunho.');
       }
 
-      const wsChangesPath = path.join(repoDir, ".workspace_changes.json");
+      const wsChangesPath = path.join(repoDir, '.workspace_changes.json');
       let wsChangesBackup: string | null = null;
       if (fs.existsSync(wsChangesPath)) {
         try {
-          wsChangesBackup = fs.readFileSync(wsChangesPath, "utf-8");
+          wsChangesBackup = fs.readFileSync(wsChangesPath, 'utf-8');
           fs.unlinkSync(wsChangesPath);
         } catch {}
       }
@@ -1453,14 +1359,12 @@ export class GitService {
       try {
         const switchRes = await createAndCheckoutBranch(repoDir, defaultBranch);
         if (!switchRes.success) {
-          throw new Error(
-            switchRes.message || "Não foi possível retornar à Versão Oficial.",
-          );
+          throw new Error(switchRes.message || 'Não foi possível retornar à Versão Oficial.');
         }
       } finally {
         if (wsChangesBackup && !fs.existsSync(wsChangesPath)) {
           try {
-            fs.writeFileSync(wsChangesPath, wsChangesBackup, "utf-8");
+            fs.writeFileSync(wsChangesPath, wsChangesBackup, 'utf-8');
           } catch {}
         }
       }
@@ -1468,53 +1372,49 @@ export class GitService {
 
     // Encerra eventual publicação aberta vinculada a este rascunho (local + GitHub)
     const openPRs = repoPRs.filter(
-      (p) => p.branch === safeBranch && p.status === "OPEN" && p.id !== undefined,
+      (p) => p.branch === safeBranch && p.status === 'OPEN' && p.id !== undefined
     );
     for (const openPR of openPRs) {
-      await prsService.rejectPR(
-        openPR.id!,
-        "Rascunho excluído pelo usuário.",
-        repoName,
-      );
+      await prsService.rejectPR(openPR.id!, 'Rascunho excluído pelo usuário.', repoName);
     }
 
     const localCheck = await executeGit(
-      ["show-ref", "--verify", "--quiet", `refs/heads/${safeBranch}`],
-      repoDir,
+      ['show-ref', '--verify', '--quiet', `refs/heads/${safeBranch}`],
+      repoDir
     );
     if (localCheck.success) {
-      const delLocal = await executeGit(["branch", "-D", safeBranch], repoDir);
+      const delLocal = await executeGit(['branch', '-D', safeBranch], repoDir);
       if (!delLocal.success) {
-        throw new Error(delLocal.stderr || "Erro ao excluir o rascunho local.");
+        throw new Error(delLocal.stderr || 'Erro ao excluir o rascunho local.');
       }
     }
 
     // Remove a branch remota se existir no origin
     const remoteCheck = await executeGit(
-      ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${safeBranch}`],
-      repoDir,
+      ['show-ref', '--verify', '--quiet', `refs/remotes/origin/${safeBranch}`],
+      repoDir
     );
     if (remoteCheck.success) {
       const activeToken = getActiveBearerToken(cfg.token);
       const delRemote = await executeGit(
-        ["push", "origin", "--delete", safeBranch],
+        ['push', 'origin', '--delete', safeBranch],
         repoDir,
-        activeToken || undefined,
+        activeToken || undefined
       );
       if (!delRemote.success) {
-        const stderrLower = (delRemote.stderr || "").toLowerCase();
-        if (!stderrLower.includes("remote ref does not exist")) {
+        const stderrLower = (delRemote.stderr || '').toLowerCase();
+        if (!stderrLower.includes('remote ref does not exist')) {
           throw new Error(
             delRemote.stderr ||
-              `Não foi possível excluir a branch remota "${safeBranch}" no GitHub.`,
+              `Não foi possível excluir a branch remota "${safeBranch}" no GitHub.`
           );
         }
       }
-      await executeGit(["fetch", "--prune"], repoDir).catch(() => {});
+      await executeGit(['fetch', '--prune'], repoDir).catch(() => {});
     }
 
     workspaceService.invalidateTreeCache(repoName);
-    eventsService.emitGitChanged(repoName, "branch-deleted", {
+    eventsService.emitGitChanged(repoName, 'branch-deleted', {
       branch: safeBranch,
     });
 
@@ -1525,9 +1425,9 @@ export class GitService {
   }
 
   async getGitVersion() {
-    const res = await executeGit(["--version"], process.cwd());
+    const res = await executeGit(['--version'], process.cwd());
     return {
-      version: res.stdout || "Git não encontrado",
+      version: res.stdout || 'Git não encontrado',
       installed: res.success,
     };
   }

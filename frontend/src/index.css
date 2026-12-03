@@ -10,7 +10,9 @@
 @import './styles/notion-editor.css';
 
 /* React Root Full Height Setup */
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   width: 100%;
   margin: 0;

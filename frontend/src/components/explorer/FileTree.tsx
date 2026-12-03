@@ -1,31 +1,25 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-  useCallback,
-} from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Building2, FolderPlus, Upload, AlertCircle } from "lucide-react";
-import type { TreeNode, TemplateItem, Repo } from "../../types";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Building2, FolderPlus, Upload, AlertCircle } from 'lucide-react';
+import type { TreeNode, TemplateItem, Repo } from '../../types';
 import type {
   FileTreeProps,
   InlineCreatingState,
   InlineRenamingState,
   DeleteItemTarget,
   FileTreeToast,
-} from "./types";
-import { useWorkspace } from "../../context/WorkspaceContext";
-import { useSecurity } from "../../context/SecurityContext";
-import { useAuth } from "../../context/AuthContext";
-import { API } from "../../services/api";
-import { useFileTreeState } from "./hooks/useFileTreeState";
-import { useFileTreeDnD } from "./hooks/useFileTreeDnD";
-import { FileTreeToolbar } from "./FileTreeToolbar";
-import { RepoTreeItem } from "./RepoTreeItem";
-import { FileTreeModals } from "./FileTreeModals";
-import { CreateDraftBranchModal } from "../modals/CreateDraftBranchModal";
-import { filesToScannedList } from "./utils/fileTreeUtils";
+} from './types';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import { useSecurity } from '../../context/SecurityContext';
+import { useAuth } from '../../context/AuthContext';
+import { API } from '../../services/api';
+import { useFileTreeState } from './hooks/useFileTreeState';
+import { useFileTreeDnD } from './hooks/useFileTreeDnD';
+import { FileTreeToolbar } from './FileTreeToolbar';
+import { RepoTreeItem } from './RepoTreeItem';
+import { FileTreeModals } from './FileTreeModals';
+import { CreateDraftBranchModal } from '../modals/CreateDraftBranchModal';
+import { filesToScannedList } from './utils/fileTreeUtils';
 
 export const FileTree: React.FC<FileTreeProps> = ({
   onOpenFile,
@@ -65,7 +59,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
   const navigate = useNavigate();
   const { org, subview } = useParams<{ org?: string; subview?: string }>();
 
-  const repoName = activeRepo?.name || "default";
+  const repoName = activeRepo?.name || 'default';
   const isTreeLoading = Boolean(isLoadingWorkspace || isLoadingTree);
 
   // Modais State
@@ -79,21 +73,21 @@ export const FileTree: React.FC<FileTreeProps> = ({
   const [draftBranchError, setDraftBranchError] = useState<string | null>(null);
   const [isCreatingDraftBranch, setIsCreatingDraftBranch] = useState(false);
   const [pendingTreeAction, setPendingTreeAction] = useState<
-    | { type: "create"; parentPath: string; isFolder: boolean }
-    | { type: "delete"; path: string; name: string; isFolder: boolean; repoName?: string }
-    | { type: "rename"; path: string; name: string; isFolder: boolean }
+    | { type: 'create'; parentPath: string; isFolder: boolean }
+    | { type: 'delete'; path: string; name: string; isFolder: boolean; repoName?: string }
+    | { type: 'rename'; path: string; name: string; isFolder: boolean }
     | null
   >(null);
 
-  const defaultBranch = versionGraph?.defaultBranch || activeRepo?.default_branch || "main";
+  const defaultBranch = versionGraph?.defaultBranch || activeRepo?.default_branch || 'main';
   const currentBranch = gitStatus?.branch || versionGraph?.currentBranch || defaultBranch;
   const isDetached = Boolean(versionGraph?.isDetached);
   const isOfficial = !isDetached && currentBranch === defaultBranch;
   const activeVersionNode = versionGraph?.nodes?.find((n) => n.name === currentBranch);
   const isPublishedBranch = Boolean(
     !isOfficial &&
-      !isDetached &&
-      (activeVersionNode?.isMerged || activeVersionNode?.publicationStatus === "published"),
+    !isDetached &&
+    (activeVersionNode?.isMerged || activeVersionNode?.publicationStatus === 'published')
   );
   const needsDraftBranch = Boolean(activeRepo && (isOfficial || isDetached || isPublishedBranch));
 
@@ -103,7 +97,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
   // Inline Creation State
   const [inlineCreating, setInlineCreating] = useState<InlineCreatingState | null>(null);
-  const [inlineValue, setInlineValue] = useState("");
+  const [inlineValue, setInlineValue] = useState('');
   const isSubmittingInlineRef = useRef(false);
 
   // Template Picker State
@@ -112,7 +106,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
   // Inline Renaming State
   const [inlineRenaming, setInlineRenaming] = useState<InlineRenamingState | null>(null);
-  const [inlineRenameValue, setInlineRenameValue] = useState("");
+  const [inlineRenameValue, setInlineRenameValue] = useState('');
   const inlineRenameInputRef = useRef<HTMLInputElement>(null);
   const isSubmittingRenameRef = useRef(false);
 
@@ -120,7 +114,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
   const [toast, setToast] = useState<FileTreeToast | null>(null);
   const toastTimerRef = useRef<any>(null);
 
-  const showToast = useCallback((message: string, type: "info" | "warning" = "info") => {
+  const showToast = useCallback((message: string, type: 'info' | 'warning' = 'info') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ message, type });
     toastTimerRef.current = setTimeout(() => {
@@ -198,16 +192,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
   const canCreateRootRepo = useMemo(() => {
     if (!activeOrg) return true;
-    if (activeOrg.role === "admin" || activeOrg.is_owner) return true;
-    if (
-      user?.login &&
-      activeOrg.login.toLowerCase() === user.login.toLowerCase()
-    )
-      return true;
+    if (activeOrg.role === 'admin' || activeOrg.is_owner) return true;
+    if (user?.login && activeOrg.login.toLowerCase() === user.login.toLowerCase()) return true;
     // Membros de organização também têm permissão para criar repositórios (o GitHub permite caso a org habilite)
-    if (activeOrg.role === "member") return true;
+    if (activeOrg.role === 'member') return true;
     // Se está em qualquer organização ativa válida onde o usuário tem acesso
-    if (activeOrg.login && activeOrg.login !== "local") return true;
+    if (activeOrg.login && activeOrg.login !== 'local') return true;
     return false;
   }, [activeOrg, user]);
 
@@ -215,14 +205,13 @@ export const FileTree: React.FC<FileTreeProps> = ({
   const toggleRepoCollapse = useCallback(
     async (r: Repo, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
-      const isCurrentlyActive =
-        r.name.toLowerCase() === activeRepo?.name.toLowerCase();
+      const isCurrentlyActive = r.name.toLowerCase() === activeRepo?.name.toLowerCase();
       const isCurrentlyCollapsed = collapsedRepos[r.name] ?? !isCurrentlyActive;
       const willBeExpanded = isCurrentlyCollapsed;
       setCollapsedRepos((prev) => ({ ...prev, [r.name]: !willBeExpanded }));
 
       const matchedKey = Object.keys(treesByRepo).find(
-        (k) => k.toLowerCase() === r.name.toLowerCase(),
+        (k) => k.toLowerCase() === r.name.toLowerCase()
       );
       const existingNodes = matchedKey ? treesByRepo[matchedKey] : undefined;
 
@@ -239,14 +228,13 @@ export const FileTree: React.FC<FileTreeProps> = ({
         }
       }
     },
-    [activeRepo?.name, collapsedRepos, treesByRepo, loadTree],
+    [activeRepo?.name, collapsedRepos, treesByRepo, loadTree]
   );
 
   const handleSelectRepo = useCallback(
     async (r: Repo, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
-      const isCurrentlyActive =
-        r.name.toLowerCase() === activeRepo?.name.toLowerCase();
+      const isCurrentlyActive = r.name.toLowerCase() === activeRepo?.name.toLowerCase();
 
       if (isCurrentlyActive) {
         await toggleRepoCollapse(r, e);
@@ -255,15 +243,15 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
       setCollapsedRepos((prev) => ({ ...prev, [r.name]: false }));
       setLoadingRepos((prev) => ({ ...prev, [r.name]: true }));
-      const owner = r.owner || (r.full_name ? r.full_name.split("/")[0] : "");
+      const owner = r.owner || (r.full_name ? r.full_name.split('/')[0] : '');
       const isOrg =
         owner &&
-        owner !== "local" &&
+        owner !== 'local' &&
         !r.is_local &&
-        owner.toLowerCase() !== (user?.login || "").toLowerCase();
+        owner.toLowerCase() !== (user?.login || '').toLowerCase();
       const repoPath = isOrg
-        ? `/org/${encodeURIComponent(owner)}/repo/${encodeURIComponent(r.name)}/${subview || "editor"}`
-        : `/repo/${encodeURIComponent(r.name)}/${subview || "editor"}`;
+        ? `/org/${encodeURIComponent(owner)}/repo/${encodeURIComponent(r.name)}/${subview || 'editor'}`
+        : `/repo/${encodeURIComponent(r.name)}/${subview || 'editor'}`;
       navigate(repoPath);
       try {
         await selectRepo(r);
@@ -271,7 +259,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
         setLoadingRepos((prev) => ({ ...prev, [r.name]: false }));
       }
     },
-    [activeRepo?.name, user?.login, subview, navigate, selectRepo, toggleRepoCollapse],
+    [activeRepo?.name, user?.login, subview, navigate, selectRepo, toggleRepoCollapse]
   );
 
   const handleCloneRepo = useCallback(
@@ -282,17 +270,17 @@ export const FileTree: React.FC<FileTreeProps> = ({
       try {
         const res = await cloneLocalRepo(r);
         if (!res.success) {
-          showToast(res.error || "Falha ao baixar repositório", "warning");
+          showToast(res.error || 'Falha ao baixar repositório', 'warning');
         } else {
-          showToast(`Repositório ${r.name} baixado com sucesso!`, "info");
+          showToast(`Repositório ${r.name} baixado com sucesso!`, 'info');
         }
       } catch (err) {
-        showToast((err as Error)?.message || "Erro ao clonar repositório", "warning");
+        showToast((err as Error)?.message || 'Erro ao clonar repositório', 'warning');
       } finally {
         setLoadingRepos((prev) => ({ ...prev, [r.name]: false }));
       }
     },
-    [cloneLocalRepo, showToast],
+    [cloneLocalRepo, showToast]
   );
 
   const handleSyncRepo = useCallback(
@@ -311,7 +299,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
         setLoadingRepos((prev) => ({ ...prev, [r.name]: false }));
       }
     },
-    [activeRepo?.name, pullLocalRepo, refreshGitStatus, loadTree],
+    [activeRepo?.name, pullLocalRepo, refreshGitStatus, loadTree]
   );
 
   // Abertura no SO
@@ -322,26 +310,23 @@ export const FileTree: React.FC<FileTreeProps> = ({
         const repo = targetRepoName || activeRepo?.name;
         const res = await API.openInOS(path, repo);
         if (res.ok) {
-          showToast("Aberto no gerenciador de arquivos do PC.", "info");
+          showToast('Aberto no gerenciador de arquivos do PC.', 'info');
         } else {
-          showToast(
-            res.data?.error || "Erro ao abrir no sistema operacional.",
-            "warning",
-          );
+          showToast(res.data?.error || 'Erro ao abrir no sistema operacional.', 'warning');
         }
       } catch {
-        showToast("Erro ao conectar com o servidor.", "warning");
+        showToast('Erro ao conectar com o servidor.', 'warning');
       }
     },
-    [activeRepo?.name, showToast],
+    [activeRepo?.name, showToast]
   );
 
   // Criação Inline de Arquivos / Pastas (Estilo VS Code)
   const startInlineCreate = useCallback(
-    (parentPath: string = "", isFolder: boolean = false, e?: React.MouseEvent) => {
+    (parentPath: string = '', isFolder: boolean = false, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
       if (needsDraftBranch) {
-        setPendingTreeAction({ type: "create", parentPath, isFolder });
+        setPendingTreeAction({ type: 'create', parentPath, isFolder });
         setDraftBranchPromptOpen(true);
         return;
       }
@@ -356,14 +341,14 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
       setSelectedTemplate(null);
       setInlineCreating({ parentPath, isFolder });
-      setInlineValue("");
+      setInlineValue('');
     },
-    [needsDraftBranch, setExpandedFolders],
+    [needsDraftBranch, setExpandedFolders]
   );
 
   const handleCancelInlineCreate = useCallback(() => {
     setInlineCreating(null);
-    setInlineValue("");
+    setInlineValue('');
     setSelectedTemplate(null);
   }, []);
 
@@ -379,37 +364,36 @@ export const FileTree: React.FC<FileTreeProps> = ({
     const { parentPath, isFolder } = inlineCreating;
     let fileName = rawName;
     if (!isFolder) {
-      const parts = fileName.split("/");
+      const parts = fileName.split('/');
       const last = parts[parts.length - 1];
-      if (!last.includes(".")) {
+      if (!last.includes('.')) {
         fileName = `${fileName}.md`;
-      } else if (last.endsWith(".")) {
+      } else if (last.endsWith('.')) {
         fileName = `${fileName.slice(0, -1)}.md`;
       }
     }
 
     const isMarkdown =
       !isFolder &&
-      (fileName.toLowerCase().endsWith(".md") ||
-        fileName.toLowerCase().endsWith(".markdown"));
+      (fileName.toLowerCase().endsWith('.md') || fileName.toLowerCase().endsWith('.markdown'));
 
     const targetPath = parentPath ? `${parentPath}/${fileName}` : fileName;
-    const baseDocName = fileName.split("/").pop() || fileName;
-    const docTitle = baseDocName.replace(/\.[^/.]+$/, "");
-    const templateId = selectedTemplate?.id || "";
+    const baseDocName = fileName.split('/').pop() || fileName;
+    const docTitle = baseDocName.replace(/\.[^/.]+$/, '');
+    const templateId = selectedTemplate?.id || '';
 
     try {
       const res = await API.createProjectFile({
         path: targetPath,
         is_folder: isFolder,
-        content: "",
+        content: '',
         templateId: templateId || undefined,
         repo: activeRepo?.name,
         meta: !isFolder
           ? {
               title: docTitle,
-              status: "",
-              categories: "",
+              status: '',
+              categories: '',
               tags: [],
               approvers: [],
               links: [],
@@ -421,43 +405,42 @@ export const FileTree: React.FC<FileTreeProps> = ({
       if (res.ok) {
         const createdPath = res.data?.path || targetPath;
         setInlineCreating(null);
-        setInlineValue("");
+        setInlineValue('');
         setSelectedTemplate(null);
         isSubmittingInlineRef.current = false;
 
         if (isFolder) {
-          showToast(`Pasta "${rawName}" criada com sucesso.`, "info");
+          showToast(`Pasta "${rawName}" criada com sucesso.`, 'info');
           setSelectedFolder(targetPath);
         } else {
           onOpenFile(createdPath);
           if (isMarkdown) {
-            const systemPrompt =
-              res.data?.systemPrompt || selectedTemplate?.systemPrompt || "";
+            const systemPrompt = res.data?.systemPrompt || selectedTemplate?.systemPrompt || '';
             if (systemPrompt) {
               window.dispatchEvent(
-                new CustomEvent("template:applied", {
+                new CustomEvent('template:applied', {
                   detail: { templateId, systemPrompt, filePath: createdPath },
-                }),
+                })
               );
             }
             showToast(
               templateId
                 ? `Documento criado com template "${selectedTemplate?.title || templateId}".`
-                : "Documento criado e aberto no editor.",
-              "info",
+                : 'Documento criado e aberto no editor.',
+              'info'
             );
           } else {
-            showToast(`Arquivo "${rawName}" criado e aberto.`, "info");
+            showToast(`Arquivo "${rawName}" criado e aberto.`, 'info');
           }
         }
 
         loadTree(activeRepo?.name).catch(() => {});
         Promise.all([refreshPendingChanges(), refreshGitStatus()]).catch(() => {});
       } else {
-        alert(res.data?.error || "Erro ao criar item na árvore.");
+        alert(res.data?.error || 'Erro ao criar item na árvore.');
       }
     } catch {
-      alert("Erro ao conectar com o servidor para criar item.");
+      alert('Erro ao conectar com o servidor para criar item.');
     } finally {
       isSubmittingInlineRef.current = false;
     }
@@ -476,15 +459,10 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
   // Renomeação Inline de Itens
   const startInlineRename = useCallback(
-    (
-      itemPath: string,
-      currentName: string,
-      isFolder: boolean,
-      e?: React.MouseEvent,
-    ) => {
+    (itemPath: string, currentName: string, isFolder: boolean, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
       if (needsDraftBranch) {
-        setPendingTreeAction({ type: "rename", path: itemPath, name: currentName, isFolder });
+        setPendingTreeAction({ type: 'rename', path: itemPath, name: currentName, isFolder });
         setDraftBranchPromptOpen(true);
         return;
       }
@@ -492,12 +470,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
       setInlineRenaming({ path: itemPath, originalName: currentName, isFolder });
       setInlineRenameValue(currentName);
     },
-    [needsDraftBranch],
+    [needsDraftBranch]
   );
 
   const handleCancelInlineRename = useCallback(() => {
     setInlineRenaming(null);
-    setInlineRenameValue("");
+    setInlineRenameValue('');
     isSubmittingRenameRef.current = false;
   }, []);
 
@@ -513,10 +491,10 @@ export const FileTree: React.FC<FileTreeProps> = ({
     }
 
     isSubmittingRenameRef.current = true;
-    const cleanOld = old_path.replace(/^\/+/, "").replace(/\/+$/, "");
-    const parts = cleanOld.split("/");
+    const cleanOld = old_path.replace(/^\/+/, '').replace(/\/+$/, '');
+    const parts = cleanOld.split('/');
     parts.pop();
-    const parentDir = parts.join("/");
+    const parentDir = parts.join('/');
     const new_path = parentDir ? `${parentDir}/${new_name}` : new_name;
 
     try {
@@ -530,24 +508,20 @@ export const FileTree: React.FC<FileTreeProps> = ({
         await loadTree();
         await Promise.all([refreshPendingChanges(), refreshGitStatus()]);
         if (activeFile === cleanOld) {
-          const isMd =
-            new_path.endsWith(".md") || new_path.endsWith(".markdown");
+          const isMd = new_path.endsWith('.md') || new_path.endsWith('.markdown');
           if (isMd) {
             onOpenFile(new_path);
           } else {
-            onOpenFile("");
+            onOpenFile('');
           }
         }
-        showToast("Item renomeado com sucesso.", "info");
+        showToast('Item renomeado com sucesso.', 'info');
       } else {
-        showToast(
-          `Erro ao renomear: ${res.data?.error || "Falha na operação"}`,
-          "warning",
-        );
+        showToast(`Erro ao renomear: ${res.data?.error || 'Falha na operação'}`, 'warning');
         handleCancelInlineRename();
       }
     } catch {
-      showToast("Erro ao conectar com o servidor para renomear.", "warning");
+      showToast('Erro ao conectar com o servidor para renomear.', 'warning');
       handleCancelInlineRename();
     } finally {
       isSubmittingRenameRef.current = false;
@@ -567,22 +541,16 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
   // Exclusão de Itens
   const promptDeleteItem = useCallback(
-    (
-      path: string,
-      name: string,
-      isFolder: boolean,
-      repoName?: string,
-      e?: React.MouseEvent,
-    ) => {
+    (path: string, name: string, isFolder: boolean, repoName?: string, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
       if (needsDraftBranch) {
-        setPendingTreeAction({ type: "delete", path, name, isFolder, repoName });
+        setPendingTreeAction({ type: 'delete', path, name, isFolder, repoName });
         setDraftBranchPromptOpen(true);
         return;
       }
       setDeleteItemTarget({ path, name, isFolder, repoName });
     },
-    [needsDraftBranch],
+    [needsDraftBranch]
   );
 
   const handleConfirmDeleteItem = useCallback(async () => {
@@ -596,26 +564,17 @@ export const FileTree: React.FC<FileTreeProps> = ({
         setDeleteItemTarget(null);
         await loadTree(repoToUse);
         if (repoToUse === activeRepo?.name) {
-          await Promise.allSettled([
-            refreshPendingChanges(),
-            refreshGitStatus(),
-          ]);
+          await Promise.allSettled([refreshPendingChanges(), refreshGitStatus()]);
           if (activeFile === path || activeFile.startsWith(`${path}/`)) {
-            onOpenFile("");
+            onOpenFile('');
           }
         }
-        showToast(
-          `${isFolder ? "Pasta" : "Arquivo"} excluído com sucesso.`,
-          "info",
-        );
+        showToast(`${isFolder ? 'Pasta' : 'Arquivo'} excluído com sucesso.`, 'info');
       } else {
-        showToast(
-          res.data?.error || "Erro ao excluir item do repositório.",
-          "warning",
-        );
+        showToast(res.data?.error || 'Erro ao excluir item do repositório.', 'warning');
       }
     } catch {
-      showToast("Erro ao conectar com o servidor para excluir.", "warning");
+      showToast('Erro ao conectar com o servidor para excluir.', 'warning');
     } finally {
       setIsDeletingItem(false);
     }
@@ -634,24 +593,24 @@ export const FileTree: React.FC<FileTreeProps> = ({
   const handleDuplicateFile = useCallback(
     async (filePath: string, repoNameForNode?: string, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
-      const targetRepo = repoNameForNode || activeRepo?.name || "default";
+      const targetRepo = repoNameForNode || activeRepo?.name || 'default';
       try {
         const res = await duplicateFile(filePath, targetRepo);
         if (res.success && res.newPath) {
-          const fileName = res.newPath.split("/").pop() || res.newPath;
-          showToast(`"${fileName}" duplicado com sucesso!`, "info");
+          const fileName = res.newPath.split('/').pop() || res.newPath;
+          showToast(`"${fileName}" duplicado com sucesso!`, 'info');
         } else {
-          showToast(res.error || "Falha ao duplicar arquivo.", "warning");
+          showToast(res.error || 'Falha ao duplicar arquivo.', 'warning');
         }
       } catch (err: unknown) {
-        console.error("[FileTree] Erro ao duplicar arquivo:", err);
+        console.error('[FileTree] Erro ao duplicar arquivo:', err);
         showToast(
-          err instanceof Error ? err.message : "Erro inesperado ao duplicar arquivo.",
-          "warning",
+          err instanceof Error ? err.message : 'Erro inesperado ao duplicar arquivo.',
+          'warning'
         );
       }
     },
-    [activeRepo?.name, duplicateFile, showToast],
+    [activeRepo?.name, duplicateFile, showToast]
   );
 
   // Clique no Arquivo
@@ -662,9 +621,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
         activeRepo &&
         repoForNode.toLowerCase() !== activeRepo.name.toLowerCase()
       ) {
-        const targetRepoObj = repos.find(
-          (r) => r.name.toLowerCase() === repoForNode.toLowerCase(),
-        );
+        const targetRepoObj = repos.find((r) => r.name.toLowerCase() === repoForNode.toLowerCase());
         if (!targetRepoObj) {
           onOpenFile(path);
           return;
@@ -672,12 +629,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
         const targetOwner =
           targetRepoObj.owner ||
-          (targetRepoObj.full_name ? targetRepoObj.full_name.split("/")[0] : "");
+          (targetRepoObj.full_name ? targetRepoObj.full_name.split('/')[0] : '');
         const isOrg =
           targetOwner &&
-          targetOwner !== "local" &&
+          targetOwner !== 'local' &&
           !targetRepoObj.is_local &&
-          targetOwner.toLowerCase() !== (user?.login || "").toLowerCase();
+          targetOwner.toLowerCase() !== (user?.login || '').toLowerCase();
         const targetUrl = isOrg
           ? `/org/${encodeURIComponent(targetOwner)}/repo/${encodeURIComponent(repoForNode)}/editor?file=${encodeURIComponent(path)}`
           : `/repo/${encodeURIComponent(repoForNode)}/editor?file=${encodeURIComponent(path)}`;
@@ -687,7 +644,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
         onOpenFile(path);
       }
     },
-    [activeRepo, repos, user?.login, navigate, selectRepo, onOpenFile],
+    [activeRepo, repos, user?.login, navigate, selectRepo, onOpenFile]
   );
 
   // Focus inline rename input
@@ -695,7 +652,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
     if (inlineRenaming && inlineRenameInputRef.current) {
       inlineRenameInputRef.current.focus();
       const name = inlineRenaming.originalName;
-      const dotIndex = name.lastIndexOf(".");
+      const dotIndex = name.lastIndexOf('.');
       if (!inlineRenaming.isFolder && dotIndex > 0) {
         inlineRenameInputRef.current.setSelectionRange(0, dotIndex);
       } else {
@@ -711,7 +668,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
       for (let i = 0; i < gitStatus.files.length; i++) {
         const f = gitStatus.files[i];
         if (f?.path) {
-          const clean = f.path.replace(/^\/+/, "");
+          const clean = f.path.replace(/^\/+/, '');
           map.set(clean, f);
           map.set(`/${clean}`, f);
         }
@@ -726,7 +683,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
       for (let i = 0; i < pendingChanges.length; i++) {
         const c = pendingChanges[i];
         if (c?.path) {
-          const clean = c.path.replace(/^\/+/, "");
+          const clean = c.path.replace(/^\/+/, '');
           map.set(clean, c);
           map.set(`/${clean}`, c);
         }
@@ -749,24 +706,19 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
   const currentOrgLogin = useMemo(() => {
     if (org && org.trim()) return org.toLowerCase().trim();
-    if (activeOrg?.login && activeOrg.login !== "local")
+    if (activeOrg?.login && activeOrg.login !== 'local')
       return activeOrg.login.toLowerCase().trim();
     if (activeRepo && !activeRepo.is_local) {
       const owner = (
-        activeRepo.owner ||
-        (activeRepo.full_name ? activeRepo.full_name.split("/")[0] : "")
+        activeRepo.owner || (activeRepo.full_name ? activeRepo.full_name.split('/')[0] : '')
       )
         .toLowerCase()
         .trim();
-      if (
-        owner &&
-        owner !== "local" &&
-        owner !== (user?.login || "").toLowerCase()
-      ) {
+      if (owner && owner !== 'local' && owner !== (user?.login || '').toLowerCase()) {
         return owner;
       }
     }
-    return "";
+    return '';
   }, [org, activeOrg?.login, activeRepo, user?.login]);
 
   const orgRepos = useMemo(() => {
@@ -776,23 +728,15 @@ export const FileTree: React.FC<FileTreeProps> = ({
     }
 
     if (currentOrgLogin) {
-      const isPersonalScope = Boolean(
-        user?.login && currentOrgLogin === user.login.toLowerCase()
-      );
+      const isPersonalScope = Boolean(user?.login && currentOrgLogin === user.login.toLowerCase());
 
       const filtered = repos.filter((r) => {
-        const owner = (
-          r.owner || (r.full_name ? r.full_name.split("/")[0] : "")
-        )
+        const owner = (r.owner || (r.full_name ? r.full_name.split('/')[0] : ''))
           .toLowerCase()
           .trim();
         if (isPersonalScope) {
           return (
-            owner === currentOrgLogin ||
-            owner === "local" ||
-            !owner ||
-            r.is_local ||
-            r.is_owner
+            owner === currentOrgLogin || owner === 'local' || !owner || r.is_local || r.is_owner
           );
         }
         return owner === currentOrgLogin;
@@ -800,20 +744,15 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
       if (activeRepo) {
         const activeOwner = (
-          activeRepo.owner ||
-          (activeRepo.full_name ? activeRepo.full_name.split("/")[0] : "")
+          activeRepo.owner || (activeRepo.full_name ? activeRepo.full_name.split('/')[0] : '')
         )
           .toLowerCase()
           .trim();
-        if (
-          !filtered.some(
-            (r) => r.name.toLowerCase() === activeRepo.name.toLowerCase(),
-          )
-        ) {
+        if (!filtered.some((r) => r.name.toLowerCase() === activeRepo.name.toLowerCase())) {
           if (
             activeOwner === currentOrgLogin ||
             !activeOwner ||
-            activeOwner === "local" ||
+            activeOwner === 'local' ||
             filtered.length === 0
           ) {
             filtered.push(activeRepo);
@@ -821,49 +760,39 @@ export const FileTree: React.FC<FileTreeProps> = ({
         }
       }
 
-      const orgList =
-        filtered.length > 0 ? filtered : activeRepo ? [activeRepo] : [];
+      const orgList = filtered.length > 0 ? filtered : activeRepo ? [activeRepo] : [];
       return [...orgList].sort((a, b) =>
         a.name.localeCompare(b.name, undefined, {
-          sensitivity: "base",
+          sensitivity: 'base',
           numeric: true,
-        }),
+        })
       );
     }
 
     const localOrPersonalRepos = repos.filter((r) => {
-      const owner = (r.owner || (r.full_name ? r.full_name.split("/")[0] : ""))
+      const owner = (r.owner || (r.full_name ? r.full_name.split('/')[0] : ''))
         .toLowerCase()
         .trim();
       return (
-        r.is_local ||
-        owner === "local" ||
-        owner === (user?.login || "").toLowerCase() ||
-        !owner
+        r.is_local || owner === 'local' || owner === (user?.login || '').toLowerCase() || !owner
       );
     });
 
     if (
       activeRepo &&
-      !localOrPersonalRepos.some(
-        (r) => r.name.toLowerCase() === activeRepo.name.toLowerCase(),
-      )
+      !localOrPersonalRepos.some((r) => r.name.toLowerCase() === activeRepo.name.toLowerCase())
     ) {
       localOrPersonalRepos.push(activeRepo);
     }
 
     const baseList =
-      localOrPersonalRepos.length > 0
-        ? localOrPersonalRepos
-        : activeRepo
-          ? [activeRepo]
-          : repos;
+      localOrPersonalRepos.length > 0 ? localOrPersonalRepos : activeRepo ? [activeRepo] : repos;
 
     return [...baseList].sort((a, b) =>
       a.name.localeCompare(b.name, undefined, {
-        sensitivity: "base",
+        sensitivity: 'base',
         numeric: true,
-      }),
+      })
     );
   }, [repos, activeRepo, currentOrgLogin, user?.login]);
 
@@ -871,7 +800,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
   const getDisplayNodesForRepo = useCallback(
     (rName: string) => {
       const matchedKey = Object.keys(treesByRepo).find(
-        (k) => k.toLowerCase() === rName.toLowerCase(),
+        (k) => k.toLowerCase() === rName.toLowerCase()
       );
       const nodes =
         (matchedKey ? treesByRepo[matchedKey] : undefined) ||
@@ -883,12 +812,9 @@ export const FileTree: React.FC<FileTreeProps> = ({
       const matchNode = (node: TreeNode): TreeNode | null => {
         const nameMatch = Boolean(
           (node.name && node.name.toLowerCase().includes(q)) ||
-          (node.title && node.title.toLowerCase().includes(q)),
+          (node.title && node.title.toLowerCase().includes(q))
         );
-        const isDir =
-          node.type === "dir" ||
-          node.type === "directory" ||
-          node.is_directory;
+        const isDir = node.type === 'dir' || node.type === 'directory' || node.is_directory;
 
         if (!isDir) {
           return nameMatch ? node : null;
@@ -909,7 +835,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
       return nodes.map(matchNode).filter((n): n is TreeNode => n !== null);
     },
-    [treesByRepo, tree, activeRepo, searchTerm],
+    [treesByRepo, tree, activeRepo, searchTerm]
   );
 
   const displayNodes = useMemo(() => {
@@ -932,10 +858,14 @@ export const FileTree: React.FC<FileTreeProps> = ({
       if (isRepoCollapsed) continue;
 
       const hasTreeEntry = Object.keys(treesByRepo).some(
-        (k) => k.toLowerCase() === r.name.toLowerCase(),
+        (k) => k.toLowerCase() === r.name.toLowerCase()
       );
       const attemptKey = `${currentOrgLogin}:${r.name.toLowerCase()}`;
-      if (!hasTreeEntry && !loadingRepos[r.name] && !attemptedAutoLoadsRef.current.has(attemptKey)) {
+      if (
+        !hasTreeEntry &&
+        !loadingRepos[r.name] &&
+        !attemptedAutoLoadsRef.current.has(attemptKey)
+      ) {
         attemptedAutoLoadsRef.current.add(attemptKey);
         setLoadingRepos((prev) => ({ ...prev, [r.name]: true }));
         loadTree(r.name)
@@ -964,22 +894,17 @@ export const FileTree: React.FC<FileTreeProps> = ({
   }, [isTreeLoading, displayNodes.length, restoreScrollPosition]);
 
   const handleRefreshAll = useCallback(async () => {
-    showToast("Atualizando arquivos...", "info");
+    showToast('Atualizando arquivos...', 'info');
     attemptedAutoLoadsRef.current.clear();
-    await Promise.all([
-      refreshGitStatus(),
-      refreshPendingChanges(),
-      loadTree(activeRepo?.name),
-    ]);
+    await Promise.all([refreshGitStatus(), refreshPendingChanges(), loadTree(activeRepo?.name)]);
     const openRepos = orgRepos.filter(
       (r) =>
-        collapsedRepos[r.name] === false &&
-        r.name.toLowerCase() !== activeRepo?.name.toLowerCase(),
+        collapsedRepos[r.name] === false && r.name.toLowerCase() !== activeRepo?.name.toLowerCase()
     );
     if (openRepos.length > 0) {
       await Promise.allSettled(openRepos.map((r) => loadTree(r.name)));
     }
-    showToast("Árvore de arquivos atualizada com sucesso.", "info");
+    showToast('Árvore de arquivos atualizada com sucesso.', 'info');
   }, [
     showToast,
     refreshGitStatus,
@@ -1040,7 +965,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
     onOpenInOS: handleOpenInOS,
     onOpenImport: (targetFolder: string, repoTarget?: string) => {
       setTargetUploadFolder(targetFolder);
-      setTargetUploadRepo(repoTarget || activeRepo?.name || "");
+      setTargetUploadRepo(repoTarget || activeRepo?.name || '');
       fileInputRef.current?.click();
     },
     onDragStart: handleDragStart,
@@ -1056,10 +981,10 @@ export const FileTree: React.FC<FileTreeProps> = ({
   return (
     <>
       <aside
-        className={`workbench-tree-pane ${isExternalDragActive ? "is-drag-active" : ""}`}
+        className={`workbench-tree-pane ${isExternalDragActive ? 'is-drag-active' : ''}`}
         id="workbench-tree-pane"
         style={{ width: width ? `${width}px` : undefined }}
-        onClick={() => setSelectedFolder("")}
+        onClick={() => setSelectedFolder('')}
         onDragEnter={handlePaneDragEnter}
         onDragLeave={handlePaneDragLeave}
       >
@@ -1075,19 +1000,19 @@ export const FileTree: React.FC<FileTreeProps> = ({
               setCreateRepoModalOpen(true);
             } else {
               showToast(
-                "Apenas administradores ou proprietários da organização podem criar repositórios raiz.",
-                "warning",
+                'Apenas administradores ou proprietários da organização podem criar repositórios raiz.',
+                'warning'
               );
             }
           }}
           onNewFile={() => startInlineCreate(selectedFolder, false)}
           onNewFolder={() => startInlineCreate(selectedFolder, true)}
           onImportFile={() => {
-            setTargetUploadFolder(selectedFolder || "");
-            setTargetUploadRepo(activeRepo?.name || "");
+            setTargetUploadFolder(selectedFolder || '');
+            setTargetUploadRepo(activeRepo?.name || '');
             fileInputRef.current?.click();
           }}
-          onOpenInOS={(e) => handleOpenInOS(selectedFolder || "", e, activeRepo?.name)}
+          onOpenInOS={(e) => handleOpenInOS(selectedFolder || '', e, activeRepo?.name)}
           onExpandAll={() => handleExpandAllFolders(tree, treesByRepo, setCollapsedRepos)}
           onCollapseAll={handleCollapseAllFolders}
           onRefreshAll={handleRefreshAll}
@@ -1105,20 +1030,15 @@ export const FileTree: React.FC<FileTreeProps> = ({
         >
           <div
             id="tree-nodes-container"
-            className={`agent-tree-root ${isDragOverRoot ? "drag-over-root" : ""}`}
+            className={`agent-tree-root ${isDragOverRoot ? 'drag-over-root' : ''}`}
           >
-            {isTreeLoading &&
-            displayNodes.length === 0 &&
-            orgRepos.length === 0 ? (
+            {isTreeLoading && displayNodes.length === 0 && orgRepos.length === 0 ? (
               <div
                 className="tree-skeleton-container"
                 aria-label="Carregando estrutura de arquivos"
               >
                 <div className="tree-loading-pill">
-                  <span
-                    className="material-symbols-outlined spinning"
-                    style={{ fontSize: "14px" }}
-                  >
+                  <span className="material-symbols-outlined spinning" style={{ fontSize: '14px' }}>
                     progress_activity
                   </span>
                   <span>Carregando repositórios...</span>
@@ -1126,19 +1046,19 @@ export const FileTree: React.FC<FileTreeProps> = ({
                 <div className="tree-skeleton-list">
                   <div className="tree-skeleton-row indent-0">
                     <div className="skeleton-icon" />
-                    <div className="skeleton-line" style={{ width: "65%" }} />
+                    <div className="skeleton-line" style={{ width: '65%' }} />
                   </div>
                   <div className="tree-skeleton-row indent-1">
                     <div className="skeleton-icon" />
-                    <div className="skeleton-line" style={{ width: "45%" }} />
+                    <div className="skeleton-line" style={{ width: '45%' }} />
                   </div>
                   <div className="tree-skeleton-row indent-1">
                     <div className="skeleton-icon" />
-                    <div className="skeleton-line" style={{ width: "70%" }} />
+                    <div className="skeleton-line" style={{ width: '70%' }} />
                   </div>
                   <div className="tree-skeleton-row indent-0">
                     <div className="skeleton-icon" />
-                    <div className="skeleton-line" style={{ width: "55%" }} />
+                    <div className="skeleton-line" style={{ width: '55%' }} />
                   </div>
                 </div>
               </div>
@@ -1146,25 +1066,25 @@ export const FileTree: React.FC<FileTreeProps> = ({
               <div
                 className="tree-empty-state"
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textAlign: "center",
-                  padding: "28px 14px",
-                  gap: "8px",
-                  width: "100%",
-                  boxSizing: "border-box",
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  padding: '28px 14px',
+                  gap: '8px',
+                  width: '100%',
+                  boxSizing: 'border-box',
                 }}
               >
-                <div style={{ marginBottom: "4px" }}>
+                <div style={{ marginBottom: '4px' }}>
                   <Building2 size={24} color="#94a3b8" />
                 </div>
                 <strong
                   style={{
-                    fontSize: "13px",
+                    fontSize: '13px',
                     fontWeight: 600,
-                    color: "var(--text-normal)",
+                    color: 'var(--text-normal)',
                     margin: 0,
                   }}
                 >
@@ -1172,26 +1092,26 @@ export const FileTree: React.FC<FileTreeProps> = ({
                 </strong>
                 <p
                   style={{
-                    fontSize: "12px",
-                    color: "var(--text-muted)",
+                    fontSize: '12px',
+                    color: 'var(--text-muted)',
                     margin: 0,
                     lineHeight: 1.4,
                   }}
                 >
                   {canCreateRootRepo
-                    ? "Crie o primeiro repositório da organização para começar a documentar."
-                    : "Você não possui repositórios visíveis nesta organização."}
+                    ? 'Crie o primeiro repositório da organização para começar a documentar.'
+                    : 'Você não possui repositórios visíveis nesta organização.'}
                 </p>
                 {canCreateRootRepo && (
                   <button
                     className="btn btn-primary btn-sm"
                     style={{
-                      marginTop: "6px",
-                      fontSize: "11px",
-                      padding: "6px 12px",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
+                      marginTop: '6px',
+                      fontSize: '11px',
+                      padding: '6px 12px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
                     }}
                     onClick={() => setCreateRepoModalOpen(true)}
                   >
@@ -1203,20 +1123,15 @@ export const FileTree: React.FC<FileTreeProps> = ({
             ) : (
               <div className="tree-repos-container">
                 {orgRepos.map((r) => {
-                  const isActive =
-                    r.name.toLowerCase() === activeRepo?.name.toLowerCase();
+                  const isActive = r.name.toLowerCase() === activeRepo?.name.toLowerCase();
                   const isRepoCollapsed = collapsedRepos[r.name] ?? !isActive;
-                  const repoDisplayNodes = !isRepoCollapsed
-                    ? getDisplayNodesForRepo(r.name)
-                    : [];
+                  const repoDisplayNodes = !isRepoCollapsed ? getDisplayNodesForRepo(r.name) : [];
                   const isRepoLoading = Boolean(
                     loadingRepos[r.name] ||
-                    (isActive &&
-                      isTreeLoading &&
-                      repoDisplayNodes.length === 0),
+                    (isActive && isTreeLoading && repoDisplayNodes.length === 0)
                   );
                   const canAdminRepo = Boolean(
-                    r.permissions?.admin || r.is_owner || canCreateRootRepo,
+                    r.permissions?.admin || r.is_owner || canCreateRootRepo
                   );
 
                   return (
@@ -1238,7 +1153,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
                       onOpenInOS={handleOpenInOS}
                       onOpenImport={(targetFolder, repoTarget) => {
                         setTargetUploadFolder(targetFolder);
-                        setTargetUploadRepo(repoTarget || "");
+                        setTargetUploadRepo(repoTarget || '');
                         fileInputRef.current?.click();
                       }}
                       onStartInlineCreate={startInlineCreate}
@@ -1259,10 +1174,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
           {/* Drag Overlay Feedback */}
           {isExternalDragActive && (
-            <div
-              className="tree-drag-overlay"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="tree-drag-overlay" onClick={(e) => e.stopPropagation()}>
               <div className="tree-drag-overlay-card">
                 <div className="tree-drag-overlay-icon">
                   <Upload size={12} color="#60a5fa" />
@@ -1274,7 +1186,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
                       ? `/${dragOverTarget}`
                       : selectedFolder
                         ? `/${selectedFolder}`
-                        : "raiz"}
+                        : 'raiz'}
                   </code>
                 </div>
               </div>
@@ -1287,12 +1199,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
               <div className="tree-import-loading-card">
                 <span
                   className="material-symbols-outlined spinning"
-                  style={{ fontSize: "18px", color: "#2563eb" }}
+                  style={{ fontSize: '18px', color: '#2563eb' }}
                 >
                   progress_activity
                 </span>
                 <span className="tree-import-loading-msg">
-                  {importProgressMessage || "Importando arquivos..."}
+                  {importProgressMessage || 'Importando arquivos...'}
                 </span>
               </div>
             </div>
@@ -1304,34 +1216,26 @@ export const FileTree: React.FC<FileTreeProps> = ({
           ref={fileInputRef}
           type="file"
           multiple
-          style={{ display: "none" }}
+          style={{ display: 'none' }}
           onChange={async (e) => {
             if (e.target.files && e.target.files.length > 0) {
               const scanned = filesToScannedList(e.target.files);
-              await handleImportFiles(
-                scanned,
-                targetUploadFolder,
-                targetUploadRepo,
-              );
-              e.target.value = "";
+              await handleImportFiles(scanned, targetUploadFolder, targetUploadRepo);
+              e.target.value = '';
             }
           }}
         />
         <input
           ref={folderInputRef}
           type="file"
-          {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+          {...({ webkitdirectory: '', directory: '' } as Record<string, string>)}
           multiple
-          style={{ display: "none" }}
+          style={{ display: 'none' }}
           onChange={async (e) => {
             if (e.target.files && e.target.files.length > 0) {
               const scanned = filesToScannedList(e.target.files);
-              await handleImportFiles(
-                scanned,
-                targetUploadFolder,
-                targetUploadRepo,
-              );
-              e.target.value = "";
+              await handleImportFiles(scanned, targetUploadFolder, targetUploadRepo);
+              e.target.value = '';
             }
           }}
         />
@@ -1340,12 +1244,8 @@ export const FileTree: React.FC<FileTreeProps> = ({
         {toast && (
           <div className="tree-toast-container">
             <div className={`tree-toast ${toast.type}`}>
-              {toast.type === "warning" && (
-                <AlertCircle
-                  size={14}
-                  color="#fbbf24"
-                  style={{ flexShrink: 0 }}
-                />
+              {toast.type === 'warning' && (
+                <AlertCircle size={14} color="#fbbf24" style={{ flexShrink: 0 }} />
               )}
               <span>{toast.message}</span>
             </div>
@@ -1365,7 +1265,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
           navigate(`/repo/${encodeURIComponent(newRepo.name)}/editor`);
           await selectRepo(newRepo);
           setCreateRepoModalOpen(false);
-          showToast(`Repositório ${newRepo.name} criado com sucesso!`, "info");
+          showToast(`Repositório ${newRepo.name} criado com sucesso!`, 'info');
         }}
         deleteRepoTarget={deleteRepoTarget}
         onCloseDeleteRepo={() => setDeleteRepoTarget(null)}
@@ -1373,22 +1273,20 @@ export const FileTree: React.FC<FileTreeProps> = ({
           const target = deleteRepoTarget;
           setDeleteRepoTarget(null);
           const wasActive = Boolean(
-            target &&
-            activeRepo &&
-            target.name.toLowerCase() === activeRepo.name.toLowerCase()
+            target && activeRepo && target.name.toLowerCase() === activeRepo.name.toLowerCase()
           );
 
           if (wasActive) {
             resetActiveRepo();
-            navigate("/", { replace: true });
+            navigate('/', { replace: true });
           }
 
           await loadRepos();
           showToast(
             wasActive
-              ? "Repositório desvinculado e removido da máquina."
-              : "Repositório removido da máquina.",
-            "info"
+              ? 'Repositório desvinculado e removido da máquina.'
+              : 'Repositório removido da máquina.',
+            'info'
           );
         }}
         deleteItemTarget={deleteItemTarget}
@@ -1415,11 +1313,11 @@ export const FileTree: React.FC<FileTreeProps> = ({
             isDefault: n.isDefault,
           }))}
         suggestedName={
-          pendingTreeAction?.type === "delete"
-            ? `remover-${pendingTreeAction.name.replace(/\.[^/.]+$/, "")}`
-            : pendingTreeAction?.type === "rename"
-              ? `renomear-${pendingTreeAction.name.replace(/\.[^/.]+$/, "")}`
-              : "novo-documento"
+          pendingTreeAction?.type === 'delete'
+            ? `remover-${pendingTreeAction.name.replace(/\.[^/.]+$/, '')}`
+            : pendingTreeAction?.type === 'rename'
+              ? `renomear-${pendingTreeAction.name.replace(/\.[^/.]+$/, '')}`
+              : 'novo-documento'
         }
         error={draftBranchError}
         isProcessing={isCreatingDraftBranch}
@@ -1431,36 +1329,32 @@ export const FileTree: React.FC<FileTreeProps> = ({
             const res = await createOrSwitchBranch(
               params.branchName,
               params.baseBranch,
-              params.displayTitle,
+              params.displayTitle
             );
             if (res?.success) {
-              await Promise.allSettled([
-                refreshGitStatus?.(),
-                refreshVersionGraph?.(),
-                loadTree(),
-              ]);
+              await Promise.allSettled([refreshGitStatus?.(), refreshVersionGraph?.(), loadTree()]);
               const action = pendingTreeAction;
               setDraftBranchPromptOpen(false);
               setDraftBranchError(null);
               setPendingTreeAction(null);
-              showToast(`Rascunho "${params.displayTitle}" criado.`, "info");
+              showToast(`Rascunho "${params.displayTitle}" criado.`, 'info');
 
-              if (action?.type === "create") {
+              if (action?.type === 'create') {
                 isSubmittingInlineRef.current = false;
                 if (action.parentPath) {
                   setExpandedFolders((prev) => ({ ...prev, [action.parentPath]: true }));
                 }
                 setSelectedTemplate(null);
                 setInlineCreating({ parentPath: action.parentPath, isFolder: action.isFolder });
-                setInlineValue("");
-              } else if (action?.type === "delete") {
+                setInlineValue('');
+              } else if (action?.type === 'delete') {
                 setDeleteItemTarget({
                   path: action.path,
                   name: action.name,
                   isFolder: action.isFolder,
                   repoName: action.repoName,
                 });
-              } else if (action?.type === "rename") {
+              } else if (action?.type === 'rename') {
                 setInlineCreating(null);
                 setInlineRenaming({
                   path: action.path,
@@ -1470,10 +1364,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
                 setInlineRenameValue(action.name);
               }
             } else {
-              setDraftBranchError(res?.message || "Não foi possível criar o rascunho.");
+              setDraftBranchError(res?.message || 'Não foi possível criar o rascunho.');
             }
           } catch (err: unknown) {
-            setDraftBranchError(err instanceof Error ? err.message : "Erro ao criar rascunho de versão.");
+            setDraftBranchError(
+              err instanceof Error ? err.message : 'Erro ao criar rascunho de versão.'
+            );
           } finally {
             setIsCreatingDraftBranch(false);
           }

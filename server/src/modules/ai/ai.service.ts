@@ -3,7 +3,11 @@ import path from 'node:path';
 import { GoogleGenerativeAI, type Content, type Part } from '@google/generative-ai';
 import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
-import { PROJECTS_DIR, DEFAULT_GLOBAL_SYSTEM_PROMPT, resolveRepoDir } from '../../config/constants.js';
+import {
+  PROJECTS_DIR,
+  DEFAULT_GLOBAL_SYSTEM_PROMPT,
+  resolveRepoDir,
+} from '../../config/constants.js';
 import { loadConfig } from '../../config/storage.js';
 import type { ChatMediaAttachment } from './providers/provider.types.js';
 import { toolRegistry } from './tools/ToolRegistry.js';
@@ -144,7 +148,13 @@ export class AIService {
   }
 
   async callLLM(
-    aiSettings: { provider?: string; model?: string; api_key?: string; custom_endpoint?: string; allowed_tools?: string[] },
+    aiSettings: {
+      provider?: string;
+      model?: string;
+      api_key?: string;
+      custom_endpoint?: string;
+      allowed_tools?: string[];
+    },
     prompt: string,
     docContext: string = '',
     filePath: string = 'index.md',
@@ -156,11 +166,18 @@ export class AIService {
     const startTime = Date.now();
     const provider = (aiSettings.provider || 'gemini').toLowerCase();
     const model = aiSettings.model || 'gemini-2.5-flash';
-    const apiKey = aiSettings.api_key || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY || '';
+    const apiKey =
+      aiSettings.api_key ||
+      process.env.GEMINI_API_KEY ||
+      process.env.OPENAI_API_KEY ||
+      process.env.ANTHROPIC_API_KEY ||
+      '';
 
     const cfg = loadConfig();
     const activeUser = cfg.user?.login || 'local';
-    const isOwner = activeUser.toLowerCase() === (cfg.active_repo?.full_name?.split('/')[0] || cfg.user?.login || '').toLowerCase();
+    const isOwner =
+      activeUser.toLowerCase() ===
+      (cfg.active_repo?.full_name?.split('/')[0] || cfg.user?.login || '').toLowerCase();
     const governanceContext = `\n\n[Contexos Governance Guard]\nUsuário Ativo: @${activeUser} | Papel: ${isOwner ? 'Owner / Root (Acesso Total)' : 'Colaborador'}\nRespeite estritamente os níveis de segurança, diretrizes de governança e restrições departamentais.`;
     const systemPrompt = (customSystemPrompt || DEFAULT_GLOBAL_SYSTEM_PROMPT) + governanceContext;
     const contextPrompt = docContext
@@ -185,7 +202,7 @@ export class AIService {
     });
     if (!policy.allowed) {
       return {
-        reply: `🛡️ ${policy.reason || "Operação bloqueada pela Política de Privacidade LGPD do projeto."}`,
+        reply: `🛡️ ${policy.reason || 'Operação bloqueada pela Política de Privacidade LGPD do projeto.'}`,
         provider,
         model,
         duration_ms: Date.now() - startTime,
@@ -220,9 +237,10 @@ export class AIService {
       }
 
       const genAI = new GoogleGenerativeAI(apiKey);
-      const geminiTools = activeTools.length > 0
-        ? [{ functionDeclarations: toolRegistry.toGeminiFunctionDeclarations(activeTools) }]
-        : undefined;
+      const geminiTools =
+        activeTools.length > 0
+          ? [{ functionDeclarations: toolRegistry.toGeminiFunctionDeclarations(activeTools) }]
+          : undefined;
 
       const contents: Content[] = history
         .filter((h) => (h.content || h.text) && h.role !== 'system')
@@ -271,7 +289,8 @@ export class AIService {
 
             // Extrai uso de tokens real da API se disponível
             if (response.usageMetadata) {
-              promptTokensReported = response.usageMetadata.promptTokenCount || promptTokensReported;
+              promptTokensReported =
+                response.usageMetadata.promptTokenCount || promptTokensReported;
               completionTokensReported += response.usageMetadata.candidatesTokenCount || 0;
             }
 
@@ -289,7 +308,11 @@ export class AIService {
 
             const functionResponseParts: Part[] = [];
             for (const call of functionCalls) {
-              const toolResult = await toolRegistry.executeTool(call.name, call.args || {}, executionContext);
+              const toolResult = await toolRegistry.executeTool(
+                call.name,
+                call.args || {},
+                executionContext
+              );
               executedToolRecords.push({
                 tool: call.name,
                 args: call.args as Record<string, unknown>,
@@ -312,10 +335,17 @@ export class AIService {
           }
 
           const durationMs = Date.now() - startTime;
-          const finalPromptTokens = promptTokensReported || estimateTokens(systemPrompt + JSON.stringify(stepContents));
-          const finalCompletionTokens = completionTokensReported || estimateTokens(finalResponseText + JSON.stringify(executedToolRecords));
+          const finalPromptTokens =
+            promptTokensReported || estimateTokens(systemPrompt + JSON.stringify(stepContents));
+          const finalCompletionTokens =
+            completionTokensReported ||
+            estimateTokens(finalResponseText + JSON.stringify(executedToolRecords));
           const totalTokens = finalPromptTokens + finalCompletionTokens;
-          const costInfo = calculateTokenCost(selectedModelName, finalPromptTokens, finalCompletionTokens);
+          const costInfo = calculateTokenCost(
+            selectedModelName,
+            finalPromptTokens,
+            finalCompletionTokens
+          );
 
           return {
             reply: finalResponseText || 'Tarefa processada pelo agente.',
@@ -337,7 +367,11 @@ export class AIService {
         } catch (err: unknown) {
           lastError = err;
           const errMsg = err instanceof Error ? err.message : String(err);
-          const isOverloaded = errMsg.includes('503') || errMsg.includes('high demand') || errMsg.includes('429') || errMsg.includes('ResourceExhausted');
+          const isOverloaded =
+            errMsg.includes('503') ||
+            errMsg.includes('high demand') ||
+            errMsg.includes('429') ||
+            errMsg.includes('ResourceExhausted');
 
           if (isOverloaded && attempt < maxAttempts) {
             await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -347,8 +381,7 @@ export class AIService {
         }
       }
 
-      const lastErrMsg =
-        lastError instanceof Error ? lastError.message : String(lastError);
+      const lastErrMsg = lastError instanceof Error ? lastError.message : String(lastError);
       const durationMs = Date.now() - startTime;
       return {
         reply: `Erro ao comunicar com Google Gemini (${selectedModelName}): ${lastErrMsg}`,
@@ -382,7 +415,8 @@ export class AIService {
 
       try {
         const client = new OpenAI({ apiKey });
-        const openAITools = activeTools.length > 0 ? toolRegistry.toOpenAITools(activeTools) : undefined;
+        const openAITools =
+          activeTools.length > 0 ? toolRegistry.toOpenAITools(activeTools) : undefined;
         const openAIUserContent: OpenAI.Chat.ChatCompletionContentPart[] | string =
           attachments.length > 0
             ? [
@@ -396,7 +430,10 @@ export class AIService {
                   }
                   if (att.mimeType.startsWith('text/') || att.mimeType === 'application/json') {
                     const decoded = Buffer.from(att.dataBase64, 'base64').toString('utf-8');
-                    return { type: 'text' as const, text: `\n[Arquivo anexado: ${att.name}]\n${decoded}` };
+                    return {
+                      type: 'text' as const,
+                      text: `\n[Arquivo anexado: ${att.name}]\n${decoded}`,
+                    };
                   }
                   return {
                     type: 'text' as const,
@@ -452,7 +489,11 @@ export class AIService {
                 parsedArgs = JSON.parse(tc.function.arguments || '{}');
               } catch {}
 
-              const toolResult = await toolRegistry.executeTool(tc.function.name, parsedArgs, executionContext);
+              const toolResult = await toolRegistry.executeTool(
+                tc.function.name,
+                parsedArgs,
+                executionContext
+              );
               executedToolRecords.push({
                 tool: tc.function.name,
                 args: parsedArgs,
@@ -470,8 +511,10 @@ export class AIService {
         }
 
         const durationMs = Date.now() - startTime;
-        const promptTokens = totalPromptTokens || estimateTokens(systemPrompt + JSON.stringify(messages));
-        const completionTokens = totalCompletionTokens || estimateTokens(finalReply + JSON.stringify(executedToolRecords));
+        const promptTokens =
+          totalPromptTokens || estimateTokens(systemPrompt + JSON.stringify(messages));
+        const completionTokens =
+          totalCompletionTokens || estimateTokens(finalReply + JSON.stringify(executedToolRecords));
         const costInfo = calculateTokenCost(model || 'gpt-4o', promptTokens, completionTokens);
 
         return {
@@ -518,17 +561,21 @@ export class AIService {
 
       try {
         const client = new Anthropic({ apiKey });
-        const anthropicTools = activeTools.length > 0 ? toolRegistry.toAnthropicTools(activeTools) : undefined;
+        const anthropicTools =
+          activeTools.length > 0 ? toolRegistry.toAnthropicTools(activeTools) : undefined;
         const anthropicUserContent: Anthropic.MessageParam['content'] =
           attachments.length > 0
             ? [
                 ...attachments.map((att) => {
-                  if (['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(att.mimeType)) {
+                  if (
+                    ['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(att.mimeType)
+                  ) {
                     return {
                       type: 'image' as const,
                       source: {
                         type: 'base64' as const,
-                        media_type: att.mimeType as 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp',
+                        media_type: att.mimeType as
+                          'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp',
                         data: att.dataBase64,
                       },
                     };
@@ -545,7 +592,10 @@ export class AIService {
                   }
                   if (att.mimeType.startsWith('text/') || att.mimeType === 'application/json') {
                     const decoded = Buffer.from(att.dataBase64, 'base64').toString('utf-8');
-                    return { type: 'text' as const, text: `[Arquivo anexado: ${att.name}]\n${decoded}` };
+                    return {
+                      type: 'text' as const,
+                      text: `[Arquivo anexado: ${att.name}]\n${decoded}`,
+                    };
                   }
                   return {
                     type: 'text' as const,
@@ -588,7 +638,7 @@ export class AIService {
 
           if (response.stop_reason !== 'tool_use') {
             const textBlock = response.content.find(
-              (c): c is Anthropic.TextBlock => c.type === 'text',
+              (c): c is Anthropic.TextBlock => c.type === 'text'
             );
             finalReply = textBlock?.text || '';
             break;
@@ -605,7 +655,7 @@ export class AIService {
               const toolResult = await toolRegistry.executeTool(
                 block.name,
                 (block.input as Record<string, unknown>) || {},
-                executionContext,
+                executionContext
               );
               executedToolRecords.push({
                 tool: block.name,
@@ -629,9 +679,15 @@ export class AIService {
         }
 
         const durationMs = Date.now() - startTime;
-        const promptTokens = totalInputTokens || estimateTokens(systemPrompt + JSON.stringify(messages));
-        const completionTokens = totalOutputTokens || estimateTokens(finalReply + JSON.stringify(executedToolRecords));
-        const costInfo = calculateTokenCost(model || 'claude-3-5-sonnet', promptTokens, completionTokens);
+        const promptTokens =
+          totalInputTokens || estimateTokens(systemPrompt + JSON.stringify(messages));
+        const completionTokens =
+          totalOutputTokens || estimateTokens(finalReply + JSON.stringify(executedToolRecords));
+        const costInfo = calculateTokenCost(
+          model || 'claude-3-5-sonnet',
+          promptTokens,
+          completionTokens
+        );
 
         return {
           reply: finalReply || 'Processamento concluído.',
@@ -685,7 +741,10 @@ export class AIService {
                   }
                   if (att.mimeType.startsWith('text/') || att.mimeType === 'application/json') {
                     const decoded = Buffer.from(att.dataBase64, 'base64').toString('utf-8');
-                    return { type: 'text' as const, text: `\n[Arquivo anexado: ${att.name}]\n${decoded}` };
+                    return {
+                      type: 'text' as const,
+                      text: `\n[Arquivo anexado: ${att.name}]\n${decoded}`,
+                    };
                   }
                   return {
                     type: 'text' as const,
@@ -713,7 +772,8 @@ export class AIService {
 
         const durationMs = Date.now() - startTime;
         const finalReply = response.choices[0]?.message?.content || '';
-        const promptTokens = response.usage?.prompt_tokens || estimateTokens(systemPrompt + JSON.stringify(messages));
+        const promptTokens =
+          response.usage?.prompt_tokens || estimateTokens(systemPrompt + JSON.stringify(messages));
         const completionTokens = response.usage?.completion_tokens || estimateTokens(finalReply);
 
         return {
@@ -759,7 +819,15 @@ export class AIService {
     metadata?: { model?: string; author?: string },
     telemetryTurn?: RawTurnTelemetryRecord
   ) {
-    sessionStoreService.appendEvent(repoName, filePath, sessionId, role, text, metadata, telemetryTurn);
+    sessionStoreService.appendEvent(
+      repoName,
+      filePath,
+      sessionId,
+      role,
+      text,
+      metadata,
+      telemetryTurn
+    );
   }
 
   getChatHistory(repoName: string, sessionId?: string, _filePath?: string) {
@@ -810,9 +878,9 @@ export class AIService {
       const aiSettings = cfg.ai_settings || {};
       const hasApiKey = Boolean(
         aiSettings.api_key ||
-          process.env.GEMINI_API_KEY ||
-          process.env.OPENAI_API_KEY ||
-          process.env.ANTHROPIC_API_KEY
+        process.env.GEMINI_API_KEY ||
+        process.env.OPENAI_API_KEY ||
+        process.env.ANTHROPIC_API_KEY
       );
 
       if (hasApiKey) {
@@ -887,7 +955,8 @@ ${transcript.slice(0, 14000)}
     }
 
     const firstUserText = events.find((e) => e.role === 'user')?.text || '';
-    const topicSource = options?.title?.trim() || firstUserText.slice(0, 50) || filePath || sessionId;
+    const topicSource =
+      options?.title?.trim() || firstUserText.slice(0, 50) || filePath || sessionId;
     const topicSlug = topicSource
       .toLowerCase()
       .normalize('NFD')

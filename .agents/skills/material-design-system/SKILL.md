@@ -76,16 +76,17 @@ This skill provides a standardized design system, token architecture, and UX gui
   /* Elevation Shadows */
   --md-sys-elevation-0: none;
   --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --md-sys-elevation-2: 0 3px 6px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --md-sys-elevation-2: 0 3px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
   --md-sys-elevation-3: 0 10px 20px rgba(0, 0, 0, 0.12), 0 3px 6px rgba(0, 0, 0, 0.08);
 
   /* Motion */
-  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --md-sys-motion-duration-short: 150ms;
   --md-sys-motion-duration-medium: 300ms;
 }
 
-[data-theme="dark"], .dark-theme {
+[data-theme='dark'],
+.dark-theme {
   --md-sys-color-primary: #8ab4f8;
   --md-sys-color-on-primary: #041e49;
   --md-sys-color-primary-container: #174ea6;
@@ -110,16 +111,19 @@ This skill provides a standardized design system, token architecture, and UX gui
 ## 3. Standard Component Archetypes
 
 ### 1. Buttons
+
 - **Filled Button**: Primary call-to-action (`background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: var(--md-shape-corner-full)`).
 - **Tonal Button**: Secondary actions (`background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container)`).
 - **Outlined Button**: Alternative or dismissive actions (`border: 1px solid var(--md-sys-color-outline-variant)`).
 - **Text Button**: Compact, low-emphasis actions (e.g., inside dialog footers or table rows).
 
 ### 2. Cards & Containers
+
 - **Elevated Card**: Use `var(--md-sys-color-surface-container-low)` with `var(--md-sys-elevation-1)` and `border-radius: var(--md-shape-corner-lg)`.
 - **Outlined Card**: Use `var(--md-sys-color-surface)` with `1px solid var(--md-sys-color-outline-variant)`.
 
 ### 3. Navigation
+
 - **Navigation Bar / Rail / Drawer**: Adaptive navigation responding to screen width.
 - **Active State Indicator**: Pill-shaped background container behind active icon/label with `var(--md-sys-color-primary-container)`.
 - **Drawer vs Rail**: Full icon + label side-by-side when expanded (Desktop); centered icon only when collapsed (Rail).
@@ -128,23 +132,23 @@ This skill provides a standardized design system, token architecture, and UX gui
 
 The Material 3 typography system defines 15 type styles across 5 roles to create clear visual hierarchy:
 
-| Role & Level | Font Size | Line Height | Weight | Letter Spacing | Common Use Cases |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display Large** | 57px | 64px | Regular (400) | -0.25px | Hero landing titles, key numbers |
-| **Display Medium** | 45px | 52px | Regular (400) | 0px | Short high-impact headers |
-| **Display Small** | 36px | 44px | Regular (400) | 0px | Prominent page titles |
-| **Headline Large** | 32px | 40px | Regular (400) | 0px | Primary page headers (`<h1>`) |
-| **Headline Medium** | 28px | 36px | Regular (400) | 0px | Section headers (`<h2>`) |
-| **Headline Small** | 24px | 32px | Regular (400) | 0px | Subsection headers (`<h3>`) |
-| **Title Large** | 22px | 28px | Regular (400) | 0px | Dialog & modal titles, top app bar |
-| **Title Medium** | 16px | 24px | Medium (500) | +0.15px | Card titles, list section headers |
-| **Title Small** | 14px | 20px | Medium (500) | +0.1px | Sub-item headers, group titles |
-| **Body Large** | 16px | 24px | Regular (400) | +0.5px | Document body text, articles |
-| **Body Medium** | 14px | 20px | Regular (400) | +0.25px | Standard UI text, descriptions |
-| **Body Small** | 12px | 16px | Regular (400) | +0.4px | Captions, secondary helper text |
-| **Label Large** | 14px | 20px | Medium (500) | +0.1px | Buttons, prominent tab labels |
-| **Label Medium** | 12px | 16px | Medium (500) | +0.5px | Form labels, navigation badges, chips |
-| **Label Small** | 11px | 16px | Medium (500) | +0.5px | Metadata tags, timestamp annotations |
+| Role & Level        | Font Size | Line Height | Weight        | Letter Spacing | Common Use Cases                      |
+| :------------------ | :-------- | :---------- | :------------ | :------------- | :------------------------------------ |
+| **Display Large**   | 57px      | 64px        | Regular (400) | -0.25px        | Hero landing titles, key numbers      |
+| **Display Medium**  | 45px      | 52px        | Regular (400) | 0px            | Short high-impact headers             |
+| **Display Small**   | 36px      | 44px        | Regular (400) | 0px            | Prominent page titles                 |
+| **Headline Large**  | 32px      | 40px        | Regular (400) | 0px            | Primary page headers (`<h1>`)         |
+| **Headline Medium** | 28px      | 36px        | Regular (400) | 0px            | Section headers (`<h2>`)              |
+| **Headline Small**  | 24px      | 32px        | Regular (400) | 0px            | Subsection headers (`<h3>`)           |
+| **Title Large**     | 22px      | 28px        | Regular (400) | 0px            | Dialog & modal titles, top app bar    |
+| **Title Medium**    | 16px      | 24px        | Medium (500)  | +0.15px        | Card titles, list section headers     |
+| **Title Small**     | 14px      | 20px        | Medium (500)  | +0.1px         | Sub-item headers, group titles        |
+| **Body Large**      | 16px      | 24px        | Regular (400) | +0.5px         | Document body text, articles          |
+| **Body Medium**     | 14px      | 20px        | Regular (400) | +0.25px        | Standard UI text, descriptions        |
+| **Body Small**      | 12px      | 16px        | Regular (400) | +0.4px         | Captions, secondary helper text       |
+| **Label Large**     | 14px      | 20px        | Medium (500)  | +0.1px         | Buttons, prominent tab labels         |
+| **Label Medium**    | 12px      | 16px        | Medium (500)  | +0.5px         | Form labels, navigation badges, chips |
+| **Label Small**     | 11px      | 16px        | Medium (500)  | +0.5px         | Metadata tags, timestamp annotations  |
 
 ---
 
@@ -152,15 +156,16 @@ The Material 3 typography system defines 15 type styles across 5 roles to create
 
 Material 3 replaces arbitrary screen breakpoints with standardized **Window Size Classes** for adaptive layouts:
 
-| Window Size Class | Breakpoint Range | Grid Columns | Margin / Gutter | Navigation Pattern | Layout & Pane Strategy |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Compact** | `< 600px` | 4 cols | 16px / 16px | Bottom Navigation Bar / Modal Drawer | **Single-Pane**: Content stacked vertically, full-width cards, modals occupy full width or bottom sheet |
-| **Medium** | `600px` – `839px` | 8 cols | 24px / 24px | Navigation Rail (collapsed, 80px) | **1 or 2 Panes**: Side-by-side elements when simple; responsive cards in 2 columns |
-| **Expanded** | `840px` – `1199px` | 12 cols | 24px / 24px | Permanent Navigation Drawer (240–280px) | **Two-Pane (List-Detail)**: Sidebar list + Detail canvas side-by-side |
-| **Large** | `1200px` – `1599px` | 12 cols | 24px / 24px | Navigation Drawer + Supporting Pane | **Three-Pane**: Navigation + Master editor + Right-side Inspector / AI drawer |
-| **Extra-Large** | `$\ge$ 1600px` | 12 cols | 24px (bounded max 1440px) | Bounded centered container | **Bounded Multi-Pane**: Max width bounded to 1440px/1600px centered to prevent excessive eye travel |
+| Window Size Class | Breakpoint Range    | Grid Columns | Margin / Gutter           | Navigation Pattern                      | Layout & Pane Strategy                                                                                  |
+| :---------------- | :------------------ | :----------- | :------------------------ | :-------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| **Compact**       | `< 600px`           | 4 cols       | 16px / 16px               | Bottom Navigation Bar / Modal Drawer    | **Single-Pane**: Content stacked vertically, full-width cards, modals occupy full width or bottom sheet |
+| **Medium**        | `600px` – `839px`   | 8 cols       | 24px / 24px               | Navigation Rail (collapsed, 80px)       | **1 or 2 Panes**: Side-by-side elements when simple; responsive cards in 2 columns                      |
+| **Expanded**      | `840px` – `1199px`  | 12 cols      | 24px / 24px               | Permanent Navigation Drawer (240–280px) | **Two-Pane (List-Detail)**: Sidebar list + Detail canvas side-by-side                                   |
+| **Large**         | `1200px` – `1599px` | 12 cols      | 24px / 24px               | Navigation Drawer + Supporting Pane     | **Three-Pane**: Navigation + Master editor + Right-side Inspector / AI drawer                           |
+| **Extra-Large**   | `$\ge$ 1600px`      | 12 cols      | 24px (bounded max 1440px) | Bounded centered container              | **Bounded Multi-Pane**: Max width bounded to 1440px/1600px centered to prevent excessive eye travel     |
 
 #### Responsive Rules:
+
 1. **Touch Targets vs Pointer**: On compact screens (touch), clickable targets MUST be $\ge 48\text{px} \times 48\text{px}$. On desktop/pointer screens, targets may be $36\text{px}$–$40\text{px}$.
 2. **Fluid Typography vs Scaled Classes**: Body and titles scale smoothly across breakpoints using predefined tokens, never arbitrary fractional pixels.
 3. **Pane Folding**: Multi-pane interfaces must fold gracefully into single-pane or stacked layouts as screen width drops below `840px`.
@@ -168,6 +173,7 @@ Material 3 replaces arbitrary screen breakpoints with standardized **Window Size
 ---
 
 ### 6. Iconography & Optical Sizes (Google Material Symbols)
+
 - **Optical Sizes (opsz)**:
   - `icon-xs` (16px, opsz 20): Badges, pills, metadata tags.
   - `icon-sm` (20px, opsz 20): Compact buttons, inputs, context menus.

@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon, Download, ZoomIn, ZoomOut, RotateCcw, Laptop, FolderGit2 } from 'lucide-react';
+import {
+  Image as ImageIcon,
+  Download,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Laptop,
+  FolderGit2,
+} from 'lucide-react';
 import { useWorkspace } from '../../../context/WorkspaceContext';
 import { API } from '../../../services/api';
 
@@ -87,24 +95,50 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({ filePath }) => {
           <button
             onClick={() => setScale((s) => Math.max(0.2, s - 0.2))}
             title="Diminuir Zoom"
-            style={{ background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#64748b',
+              cursor: 'pointer',
+              padding: '4px',
+            }}
           >
             <ZoomOut size={16} />
           </button>
-          <span style={{ fontSize: '11px', color: '#64748b', width: '40px', textAlign: 'center', fontWeight: 600 }}>
+          <span
+            style={{
+              fontSize: '11px',
+              color: '#64748b',
+              width: '40px',
+              textAlign: 'center',
+              fontWeight: 600,
+            }}
+          >
             {Math.round(scale * 100)}%
           </span>
           <button
             onClick={() => setScale((s) => Math.min(5, s + 0.2))}
             title="Aumentar Zoom"
-            style={{ background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#64748b',
+              cursor: 'pointer',
+              padding: '4px',
+            }}
           >
             <ZoomIn size={16} />
           </button>
           <button
             onClick={() => setScale(1)}
             title="Resetar Zoom"
-            style={{ background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#64748b',
+              cursor: 'pointer',
+              padding: '4px',
+            }}
           >
             <RotateCcw size={16} />
           </button>

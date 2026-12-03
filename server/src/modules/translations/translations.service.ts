@@ -74,7 +74,10 @@ export class TranslationsService {
     };
   }
 
-  listTranslations(repoName: string, filePath: string): {
+  listTranslations(
+    repoName: string,
+    filePath: string
+  ): {
     defaultLanguage: string;
     supportedLanguages: SupportedLanguage[];
     translations: DocumentTranslationItem[];
@@ -126,7 +129,11 @@ export class TranslationsService {
     };
   }
 
-  getTranslation(repoName: string, lang: string, filePath: string): {
+  getTranslation(
+    repoName: string,
+    lang: string,
+    filePath: string
+  ): {
     path: string;
     lang: string;
     content: string;
@@ -228,7 +235,10 @@ export class TranslationsService {
 
     if (fs.existsSync(fullPath)) {
       fs.unlinkSync(fullPath);
-      this.cleanEmptyParentDirs(path.dirname(fullPath), path.join(repoDir, '.translations', cleanLang));
+      this.cleanEmptyParentDirs(
+        path.dirname(fullPath),
+        path.join(repoDir, '.translations', cleanLang)
+      );
     }
 
     return { success: true };
@@ -260,18 +270,29 @@ export class TranslationsService {
           fs.renameSync(langOldFullPath, langNewFullPath);
 
           // Limpa pastas vazias remanescentes na origem
-          this.cleanEmptyParentDirs(path.dirname(langOldFullPath), path.join(translationsBaseDir, langCode));
+          this.cleanEmptyParentDirs(
+            path.dirname(langOldFullPath),
+            path.join(translationsBaseDir, langCode)
+          );
         }
       }
     } catch (err) {
-      console.warn(`[TranslationsService] Erro ao renomear caminhos de tradução de '${cleanOld}' para '${cleanNew}':`, err);
+      console.warn(
+        `[TranslationsService] Erro ao renomear caminhos de tradução de '${cleanOld}' para '${cleanNew}':`,
+        err
+      );
     }
   }
 
   /**
    * Migra arquivos de tradução correspondentes entre repositórios distintos
    */
-  migrateTranslations(sourceRepo: string, targetRepo: string, oldPath: string, newPath: string): void {
+  migrateTranslations(
+    sourceRepo: string,
+    targetRepo: string,
+    oldPath: string,
+    newPath: string
+  ): void {
     const sourceRepoDir = this.getRepoDir(sourceRepo);
     const targetRepoDir = this.getRepoDir(targetRepo);
     const sourceTransBase = path.join(sourceRepoDir, '.translations');
@@ -295,11 +316,17 @@ export class TranslationsService {
           fs.mkdirSync(path.dirname(langNewFullPath), { recursive: true });
           fs.cpSync(langOldFullPath, langNewFullPath, { recursive: true, force: true });
           fs.rmSync(langOldFullPath, { recursive: true, force: true });
-          this.cleanEmptyParentDirs(path.dirname(langOldFullPath), path.join(sourceTransBase, langCode));
+          this.cleanEmptyParentDirs(
+            path.dirname(langOldFullPath),
+            path.join(sourceTransBase, langCode)
+          );
         }
       }
     } catch (err) {
-      console.warn(`[TranslationsService] Erro ao migrar traduções de '${sourceRepo}:${cleanOld}' para '${targetRepo}:${cleanNew}':`, err);
+      console.warn(
+        `[TranslationsService] Erro ao migrar traduções de '${sourceRepo}:${cleanOld}' para '${targetRepo}:${cleanNew}':`,
+        err
+      );
     }
   }
 
@@ -327,11 +354,17 @@ export class TranslationsService {
           } else {
             fs.unlinkSync(langTargetFullPath);
           }
-          this.cleanEmptyParentDirs(path.dirname(langTargetFullPath), path.join(translationsBaseDir, langCode));
+          this.cleanEmptyParentDirs(
+            path.dirname(langTargetFullPath),
+            path.join(translationsBaseDir, langCode)
+          );
         }
       }
     } catch (err) {
-      console.warn(`[TranslationsService] Erro ao deletar caminhos de tradução para '${cleanPath}':`, err);
+      console.warn(
+        `[TranslationsService] Erro ao deletar caminhos de tradução para '${cleanPath}':`,
+        err
+      );
     }
   }
 
@@ -399,7 +432,9 @@ export class TranslationsService {
     });
 
     // Salvar arquivo traduzido (com frontmatter traduzido e corpo traduzido)
-    const translationRelPath = path.join('.translations', targetLang, cleanPath).replace(/\\/g, '/');
+    const translationRelPath = path
+      .join('.translations', targetLang, cleanPath)
+      .replace(/\\/g, '/');
     const translationFullPath = path.join(repoDir, translationRelPath);
     const dir = path.dirname(translationFullPath);
     if (!fs.existsSync(dir)) {

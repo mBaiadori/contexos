@@ -19,7 +19,8 @@ export class TranslationProviderManager {
     const provider = this.providers.get(id);
     if (!provider) {
       // Fallback para o primeiro provedor registrado
-      const defaultProvider = this.providers.get('lightweight-local') || Array.from(this.providers.values())[0];
+      const defaultProvider =
+        this.providers.get('lightweight-local') || Array.from(this.providers.values())[0];
       if (!defaultProvider) {
         throw new Error('Nenhum provedor de tradução disponível.');
       }

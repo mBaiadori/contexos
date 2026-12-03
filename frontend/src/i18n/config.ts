@@ -10,14 +10,14 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
     code: 'pt-BR',
     label: 'Português (Brasil)',
     nativeLabel: 'Português',
-    flag: '🇧🇷'
+    flag: '🇧🇷',
   },
   {
     code: 'en',
     label: 'English (US)',
     nativeLabel: 'English',
-    flag: '🇺🇸'
-  }
+    flag: '🇺🇸',
+  },
 ];
 
 export const DEFAULT_LANGUAGE = 'pt-BR';

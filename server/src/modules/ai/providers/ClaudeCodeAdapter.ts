@@ -2,7 +2,18 @@ import { spawn, ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
-import { IAgentProvider, ProviderCapabilities, ProviderId, ProviderMessage, ProviderMode, ProviderModelOption, ProviderSessionConfig, ProviderStatus, ProviderStreamEvent, ChatMediaAttachment } from './provider.types.js';
+import {
+  IAgentProvider,
+  ProviderCapabilities,
+  ProviderId,
+  ProviderMessage,
+  ProviderMode,
+  ProviderModelOption,
+  ProviderSessionConfig,
+  ProviderStatus,
+  ProviderStreamEvent,
+  ChatMediaAttachment,
+} from './provider.types.js';
 import type { ToolCallExecutionRecord } from '../tools/tool.types.js';
 import { materializeAttachmentsForCli } from './media-attachments.js';
 import { buildCliPrompt } from './AntigravityAdapter.js';
@@ -47,8 +58,8 @@ export function parseClaudeStreamLine(line: string): ClaudeStreamParsedLine | nu
     }
 
     if (parsed.type === 'assistant' && Array.isArray(parsed.message?.content)) {
-      const text = parsed.message!.content
-        .filter((c) => c.type === 'text' && typeof c.text === 'string')
+      const text = parsed
+        .message!.content.filter((c) => c.type === 'text' && typeof c.text === 'string')
         .map((c) => c.text)
         .join('');
       return {
@@ -129,7 +140,9 @@ export class ClaudeCodeAdapter implements IAgentProvider {
       mode: this.mode,
       isAvailable,
       isAuthenticated: isAvailable,
-      statusMessage: isAvailable ? `Claude CLI localizado em ${cliPath}` : 'Claude CLI não localizado em ~/.local/bin/claude',
+      statusMessage: isAvailable
+        ? `Claude CLI localizado em ${cliPath}`
+        : 'Claude CLI não localizado em ~/.local/bin/claude',
       capabilities: this.capabilities,
       models: CLAUDE_CLI_MODELS,
     };
@@ -185,12 +198,16 @@ export class ClaudeCodeAdapter implements IAgentProvider {
     session.outputBuffer = '';
     session.isWaitingApproval = false;
 
-    const targetCwd = session.config.projectPath || resolveRepoDir(session.config.repoName || 'local');
+    const targetCwd =
+      session.config.projectPath || resolveRepoDir(session.config.repoName || 'local');
     if (!fs.existsSync(targetCwd)) {
       fs.mkdirSync(targetCwd, { recursive: true });
     }
 
-    const { promptBlock: mediaPromptBlock } = materializeAttachmentsForCli(sessionId, options?.attachments);
+    const { promptBlock: mediaPromptBlock } = materializeAttachmentsForCli(
+      sessionId,
+      options?.attachments
+    );
 
     const initialResumeId = options?.cliSessionId || session.cliSessionId || undefined;
 
@@ -202,7 +219,10 @@ export class ClaudeCodeAdapter implements IAgentProvider {
       timestamp: Date.now(),
     });
 
-    const runAttempt = (resumeId?: string, allowFallback = true): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }> => {
+    const runAttempt = (
+      resumeId?: string,
+      allowFallback = true
+    ): Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }> => {
       const formattedPrompt = buildCliPrompt({
         message,
         isResuming: Boolean(resumeId),
@@ -214,171 +234,173 @@ export class ClaudeCodeAdapter implements IAgentProvider {
 
       const targetClaudeSessionId = resumeId || crypto.randomUUID();
 
-      return new Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }>((resolve, reject) => {
-        let finalReply = '';
-        let emittedAnyToken = false;
-        let sawJsonEvent = false;
-        let resultIsError = false;
-        let lineBuffer = '';
-        let capturedId = resumeId;
+      return new Promise<{ reply: string; toolCalls?: ToolCallExecutionRecord[] }>(
+        (resolve, reject) => {
+          let finalReply = '';
+          let emittedAnyToken = false;
+          let sawJsonEvent = false;
+          let resultIsError = false;
+          let lineBuffer = '';
+          let capturedId = resumeId;
 
-        const handleLine = (rawLine: string) => {
-          const parsed = parseClaudeStreamLine(rawLine);
-          if (parsed) {
-            sawJsonEvent = true;
-            if (parsed.sessionId && parsed.sessionId !== capturedId) {
-              capturedId = parsed.sessionId;
-              session!.cliSessionId = parsed.sessionId;
-              options?.onCliSessionId?.(parsed.sessionId);
+          const handleLine = (rawLine: string) => {
+            const parsed = parseClaudeStreamLine(rawLine);
+            if (parsed) {
+              sawJsonEvent = true;
+              if (parsed.sessionId && parsed.sessionId !== capturedId) {
+                capturedId = parsed.sessionId;
+                session!.cliSessionId = parsed.sessionId;
+                options?.onCliSessionId?.(parsed.sessionId);
+              }
+              if (parsed.text) {
+                emittedAnyToken = true;
+                finalReply += parsed.text;
+                onEvent({
+                  type: 'token',
+                  provider: this.id,
+                  sessionId,
+                  text: parsed.text,
+                  timestamp: Date.now(),
+                });
+              }
+              if (parsed.isError) {
+                resultIsError = true;
+              }
+              if (parsed.resultText && !emittedAnyToken) {
+                emittedAnyToken = true;
+                finalReply = parsed.resultText;
+                onEvent({
+                  type: 'token',
+                  provider: this.id,
+                  sessionId,
+                  text: parsed.resultText,
+                  timestamp: Date.now(),
+                });
+              }
+              return;
             }
-            if (parsed.text) {
-              emittedAnyToken = true;
-              finalReply += parsed.text;
+
+            const trimmed = rawLine.trim();
+            if (!trimmed || sawJsonEvent) return;
+            emittedAnyToken = true;
+            finalReply += `${rawLine}\n`;
+            onEvent({
+              type: 'token',
+              provider: this.id,
+              sessionId,
+              text: `${rawLine}\n`,
+              timestamp: Date.now(),
+            });
+          };
+
+          try {
+            const cfg = loadConfig();
+            const claudeModel = cfg.settings?.claude_model;
+            const spawnArgs: string[] = ['--output-format', 'stream-json', '--verbose'];
+            if (claudeModel) {
+              spawnArgs.push('--model', claudeModel);
+            }
+            if (resumeId) {
+              spawnArgs.push('--resume', resumeId);
+            } else {
+              spawnArgs.push('--session-id', targetClaudeSessionId);
+            }
+            // Usa -p (print/non-interactive prompt) para execução segura
+            spawnArgs.push('-p', formattedPrompt);
+
+            const child = spawn(cliPath, spawnArgs, {
+              cwd: targetCwd,
+              env: {
+                ...process.env,
+                PAGER: 'cat',
+                FORCE_COLOR: '0',
+              },
+            });
+
+            session!.process = child;
+
+            child.stdout?.on('data', (chunk: Buffer) => {
+              const text = chunk.toString('utf-8');
+              session!.outputBuffer += text;
+              lineBuffer += text;
+
+              const lines = lineBuffer.split(/\r?\n/);
+              lineBuffer = lines.pop() ?? '';
+              for (const line of lines) {
+                handleLine(line);
+              }
+            });
+
+            child.stderr?.on('data', (chunk: Buffer) => {
+              const errText = chunk.toString('utf-8');
+              if (!resumeId || emittedAnyToken) {
+                onEvent({
+                  type: 'token',
+                  provider: this.id,
+                  sessionId,
+                  text: `\n[Claude Log]: ${errText}`,
+                  timestamp: Date.now(),
+                });
+              }
+            });
+
+            child.on('error', (err) => {
               onEvent({
-                type: 'token',
+                type: 'error',
                 provider: this.id,
                 sessionId,
-                text: parsed.text,
+                data: `Falha ao iniciar processo Claude Code: ${err.message}`,
                 timestamp: Date.now(),
               });
-            }
-            if (parsed.isError) {
-              resultIsError = true;
-            }
-            if (parsed.resultText && !emittedAnyToken) {
-              emittedAnyToken = true;
-              finalReply = parsed.resultText;
+              reject(err);
+            });
+
+            child.on('close', (code) => {
+              if (lineBuffer.trim()) {
+                handleLine(lineBuffer);
+                lineBuffer = '';
+              }
+
+              session!.process = undefined;
+              session!.isWaitingApproval = false;
+
+              if (resumeId && allowFallback && !emittedAnyToken && (code !== 0 || resultIsError)) {
+                session!.cliSessionId = undefined;
+                options?.onCliSessionInvalid?.();
+                void runAttempt(undefined, false).then(resolve, reject);
+                return;
+              }
+
+              if (!capturedId && code === 0) {
+                capturedId = targetClaudeSessionId;
+                session!.cliSessionId = targetClaudeSessionId;
+                options?.onCliSessionId?.(targetClaudeSessionId);
+              }
+
               onEvent({
-                type: 'token',
+                type: 'done',
                 provider: this.id,
                 sessionId,
-                text: parsed.resultText,
+                data: { exitCode: code, fullOutput: session!.outputBuffer, sessionId: capturedId },
                 timestamp: Date.now(),
               });
-            }
-            return;
-          }
 
-          const trimmed = rawLine.trim();
-          if (!trimmed || sawJsonEvent) return;
-          emittedAnyToken = true;
-          finalReply += `${rawLine}\n`;
-          onEvent({
-            type: 'token',
-            provider: this.id,
-            sessionId,
-            text: `${rawLine}\n`,
-            timestamp: Date.now(),
-          });
-        };
-
-        try {
-          const cfg = loadConfig();
-          const claudeModel = cfg.settings?.claude_model;
-          const spawnArgs: string[] = ['--output-format', 'stream-json', '--verbose'];
-          if (claudeModel) {
-            spawnArgs.push('--model', claudeModel);
-          }
-          if (resumeId) {
-            spawnArgs.push('--resume', resumeId);
-          } else {
-            spawnArgs.push('--session-id', targetClaudeSessionId);
-          }
-          // Usa -p (print/non-interactive prompt) para execução segura
-          spawnArgs.push('-p', formattedPrompt);
-
-          const child = spawn(cliPath, spawnArgs, {
-            cwd: targetCwd,
-            env: {
-              ...process.env,
-              PAGER: 'cat',
-              FORCE_COLOR: '0',
-            },
-          });
-
-          session!.process = child;
-
-          child.stdout?.on('data', (chunk: Buffer) => {
-            const text = chunk.toString('utf-8');
-            session!.outputBuffer += text;
-            lineBuffer += text;
-
-            const lines = lineBuffer.split(/\r?\n/);
-            lineBuffer = lines.pop() ?? '';
-            for (const line of lines) {
-              handleLine(line);
-            }
-          });
-
-          child.stderr?.on('data', (chunk: Buffer) => {
-            const errText = chunk.toString('utf-8');
-            if (!resumeId || emittedAnyToken) {
-              onEvent({
-                type: 'token',
-                provider: this.id,
-                sessionId,
-                text: `\n[Claude Log]: ${errText}`,
-                timestamp: Date.now(),
+              resolve({
+                reply: finalReply.trim() || `Processo finalizado com código ${code}`,
               });
-            }
-          });
-
-          child.on('error', (err) => {
+            });
+          } catch (err: unknown) {
             onEvent({
               type: 'error',
               provider: this.id,
               sessionId,
-              data: `Falha ao iniciar processo Claude Code: ${err.message}`,
+              data: err instanceof Error ? err.message : String(err),
               timestamp: Date.now(),
             });
             reject(err);
-          });
-
-          child.on('close', (code) => {
-            if (lineBuffer.trim()) {
-              handleLine(lineBuffer);
-              lineBuffer = '';
-            }
-
-            session!.process = undefined;
-            session!.isWaitingApproval = false;
-
-            if (resumeId && allowFallback && !emittedAnyToken && (code !== 0 || resultIsError)) {
-              session!.cliSessionId = undefined;
-              options?.onCliSessionInvalid?.();
-              void runAttempt(undefined, false).then(resolve, reject);
-              return;
-            }
-
-            if (!capturedId && code === 0) {
-              capturedId = targetClaudeSessionId;
-              session!.cliSessionId = targetClaudeSessionId;
-              options?.onCliSessionId?.(targetClaudeSessionId);
-            }
-
-            onEvent({
-              type: 'done',
-              provider: this.id,
-              sessionId,
-              data: { exitCode: code, fullOutput: session!.outputBuffer, sessionId: capturedId },
-              timestamp: Date.now(),
-            });
-
-            resolve({
-              reply: finalReply.trim() || `Processo finalizado com código ${code}`,
-            });
-          });
-        } catch (err: unknown) {
-          onEvent({
-            type: 'error',
-            provider: this.id,
-            sessionId,
-            data: err instanceof Error ? err.message : String(err),
-            timestamp: Date.now(),
-          });
-          reject(err);
+          }
         }
-      });
+      );
     };
 
     return runAttempt(initialResumeId, true);
@@ -389,7 +411,7 @@ export class ClaudeCodeAdapter implements IAgentProvider {
     if (!session || !session.process || !session.process.stdin) {
       throw new Error(`Nenhum processo ativo para a sessão ${sessionId}`);
     }
-    const payload = customInput ? `${customInput}\n` : (approved ? 'y\n' : 'n\n');
+    const payload = customInput ? `${customInput}\n` : approved ? 'y\n' : 'n\n';
     session.process.stdin.write(payload);
     session.isWaitingApproval = false;
   }

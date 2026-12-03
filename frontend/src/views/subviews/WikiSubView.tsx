@@ -1,1 +1,1 @@
-export { WikiSubView, default } from "./wiki";
+export { WikiSubView, default } from './wiki';

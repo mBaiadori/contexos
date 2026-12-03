@@ -290,7 +290,8 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
     // Search filter matching
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchesSelf = node.name.toLowerCase().includes(q) || node.path.toLowerCase().includes(q);
+      const matchesSelf =
+        node.name.toLowerCase().includes(q) || node.path.toLowerCase().includes(q);
       const matchesChild = isDir && filesUnder.some((f) => f.toLowerCase().includes(q));
       if (!matchesSelf && !matchesChild) return null;
     }
@@ -308,13 +309,13 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
             background: isChecked
               ? 'var(--color-primary-container, #eff6ff)'
               : isIndeterminate
-              ? 'rgba(59, 130, 246, 0.06)'
-              : 'transparent',
+                ? 'rgba(59, 130, 246, 0.06)'
+                : 'transparent',
             border: isChecked
               ? '1px solid var(--color-primary, #3b82f6)'
               : isIndeterminate
-              ? '1px dashed #93c5fd'
-              : '1px solid transparent',
+                ? '1px dashed #93c5fd'
+                : '1px solid transparent',
             marginBottom: '2px',
             cursor: 'pointer',
             transition: 'background 0.12s ease',
@@ -327,7 +328,15 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
             }
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', flex: 1 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              overflow: 'hidden',
+              flex: 1,
+            }}
+          >
             {/* Folder expansion toggle */}
             {isDir ? (
               <button
@@ -391,14 +400,15 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
                 color: isChecked
                   ? 'var(--color-primary, #1d4ed8)'
                   : isIndeterminate
-                  ? '#1e40af'
-                  : 'var(--color-on-surface, #1e293b)',
+                    ? '#1e40af'
+                    : 'var(--color-on-surface, #1e293b)',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
               }}
             >
-              {node.name}{isDir ? '/' : ''}
+              {node.name}
+              {isDir ? '/' : ''}
             </span>
           </div>
 
@@ -413,13 +423,13 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
                 background: isChecked
                   ? 'var(--color-primary, #2563eb)'
                   : isIndeterminate
-                  ? '#dbeafe'
-                  : 'var(--color-surface-container-high, #e2e8f0)',
+                    ? '#dbeafe'
+                    : 'var(--color-surface-container-high, #e2e8f0)',
                 color: isChecked
                   ? '#ffffff'
                   : isIndeterminate
-                  ? '#1e40af'
-                  : 'var(--color-on-surface-variant, #475569)',
+                    ? '#1e40af'
+                    : 'var(--color-on-surface-variant, #475569)',
                 flexShrink: 0,
               }}
               title={`${filesUnder.filter((f) => selectedFilePaths.has(f)).length} de ${filesUnder.length} arquivos selecionados`}
@@ -431,9 +441,7 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
 
         {/* Children if expanded */}
         {isDir && (isExpanded || Boolean(searchQuery.trim())) && node.children && (
-          <div>
-            {node.children.map((child) => renderTreeNode(child, depth + 1))}
-          </div>
+          <div>{node.children.map((child) => renderTreeNode(child, depth + 1))}</div>
         )}
       </div>
     );
@@ -490,7 +498,13 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
               account_tree
             </span>
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-on-surface, #0f172a)' }}>
+              <div
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  color: 'var(--color-on-surface, #0f172a)',
+                }}
+              >
                 Seletor de Contexto do Workspace
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>
@@ -541,7 +555,10 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
               border: '1px solid var(--color-outline-variant, #cbd5e1)',
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--text-muted, #94a3b8)' }}>
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: '16px', color: 'var(--text-muted, #94a3b8)' }}
+            >
               search
             </span>
             <input
@@ -563,7 +580,13 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#94a3b8', padding: 0 }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  color: '#94a3b8',
+                  padding: 0,
+                }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>
                   cancel
@@ -585,7 +608,9 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
                   padding: '3px 8px',
                   borderRadius: '6px',
                   background: selectedFilePaths.has(activeFile) ? '#eff6ff' : '#ffffff',
-                  border: selectedFilePaths.has(activeFile) ? '1px solid #3b82f6' : '1px solid #cbd5e1',
+                  border: selectedFilePaths.has(activeFile)
+                    ? '1px solid #3b82f6'
+                    : '1px solid #cbd5e1',
                   color: selectedFilePaths.has(activeFile) ? '#1d4ed8' : '#475569',
                   fontSize: '11px',
                   fontWeight: 600,
@@ -689,7 +714,9 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
           {tree.length > 0 ? (
             tree.map((node) => renderTreeNode(node, 0))
           ) : (
-            <div style={{ textAlign: 'center', color: '#94a3b8', padding: '32px', fontSize: '12px' }}>
+            <div
+              style={{ textAlign: 'center', color: '#94a3b8', padding: '32px', fontSize: '12px' }}
+            >
               Nenhum arquivo encontrado no repositório.
             </div>
           )}
@@ -719,7 +746,9 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
           ) : (
             collapsedReferences.map((p) => {
               const node = findNodeByPath(tree, p);
-              const isDir = Boolean(node && (node.type === 'dir' || node.type === 'directory' || node.is_directory));
+              const isDir = Boolean(
+                node && (node.type === 'dir' || node.type === 'directory' || node.is_directory)
+              );
               const filesUnder = node && isDir ? getFilesUnderNode(node) : [];
               const label = p.split('/').pop() || p;
 
@@ -732,20 +761,31 @@ export const ContextSelectorModal: React.FC<ContextSelectorModalProps> = ({ isOp
                     gap: '4px',
                     padding: '2px 6px',
                     borderRadius: '10px',
-                    background: isDir ? 'var(--color-tertiary-container, #f3e8ff)' : 'var(--color-primary-container, #dbeafe)',
-                    border: isDir ? '1px solid var(--color-tertiary, #c084fc)' : '1px solid var(--color-primary, #93c5fd)',
+                    background: isDir
+                      ? 'var(--color-tertiary-container, #f3e8ff)'
+                      : 'var(--color-primary-container, #dbeafe)',
+                    border: isDir
+                      ? '1px solid var(--color-tertiary, #c084fc)'
+                      : '1px solid var(--color-primary, #93c5fd)',
                     fontSize: '10.5px',
                     color: isDir ? '#6b21a8' : '#1e40af',
                     fontWeight: 600,
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
                   }}
-                  title={isDir ? `Diretório completo: ${p} (${filesUnder.length} arquivos)` : `Arquivo: ${p}`}
+                  title={
+                    isDir
+                      ? `Diretório completo: ${p} (${filesUnder.length} arquivos)`
+                      : `Arquivo: ${p}`
+                  }
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
                     {isDir ? 'folder' : 'description'}
                   </span>
-                  <span>{label}{isDir ? '/' : ''}</span>
+                  <span>
+                    {label}
+                    {isDir ? '/' : ''}
+                  </span>
                   {isDir && (
                     <span style={{ fontSize: '9.5px', opacity: 0.85 }}>({filesUnder.length})</span>
                   )}

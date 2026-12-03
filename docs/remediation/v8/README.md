@@ -1,7 +1,8 @@
 # Plano de Remediação v8 — Context OS
 
 **Origem:** Relatório de Revisão Geral, Auditoria de Segurança e Análise de Arquitetura de 2026-10-25 sobre a branch `main` (`5e44e19`).  
-**Achados Principais:** 
+**Achados Principais:**
+
 - **SEC-01** (Execução arbitrária de comandos em ferramentas shell customizadas via interpretadores);
 - **SEC-02** (Vazamento potencial de token Bearer do GitHub em `callGitHubAPI` para URLs arbitrárias);
 - **SEC-03** (Rate limiting por IP local único e ausência de `trustProxy` em reverse proxy);
@@ -29,36 +30,37 @@
 
 ## Matriz de Fases v8
 
-| Fase | Arquivo | Foco Principal | Prioridade | Esforço | Depende de | Status |
-|---|---|---|:---:|:---:|:---:|:---:|
-| **00** | [phase-00-execution-hardening-and-url-protection.md](phase-00-execution-hardening-and-url-protection.md) | **SEC-01 / SEC-02 / SEC-05:** Allowlist de binários para shell tools, blindagem de destino no `callGitHubAPI` e proteção de `.github/` e `.agents/` no sandbox | **P0** | Médio | — | ✅ **Concluído** (`25f4a31`) |
-| **01** | [phase-01-frontend-bugs-and-state-optimization.md](phase-01-frontend-bugs-and-state-optimization.md) | **BUG-01 / BUG-03 / D1:** Correção de TDZ em `SkillsHubModal.tsx`, otimização de seletores Zustand no `WorkspaceContext` e limpeza de `@types/papaparse` | **P0** | Pequeno | — | ✅ **Concluído** (`f3d81fd`) |
-| **02** | [phase-02-repo-resolution-atomic-writes-and-rate-limit.md](phase-02-repo-resolution-atomic-writes-and-rate-limit.md) | **BUG-02 / SEC-04 / SEC-03:** Resolução de repositórios com owner em `native-tools`, escrita atômica em governança/PRs e resiliência em `rate-limit.ts` | **P1** | Médio | 00 | ✅ **Concluído** (`93e288f`) |
-| **03** | [phase-03-rag-chat-integration-and-audit-coherence.md](phase-03-rag-chat-integration-and-audit-coherence.md) | **INC-02 / INC-01 / INC-03:** Conexão do RAG local ao chat de IA, unificação da auditoria SHA-256 e aplicação dinâmica de cores no explorador | **P1** | Médio | 02 | ✅ **Concluído** (`dc39e70`) |
+| Fase   | Arquivo                                                                                                              | Foco Principal                                                                                                                                                 | Prioridade | Esforço | Depende de |            Status            |
+| ------ | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------: | :-----: | :--------: | :--------------------------: |
+| **00** | [phase-00-execution-hardening-and-url-protection.md](phase-00-execution-hardening-and-url-protection.md)             | **SEC-01 / SEC-02 / SEC-05:** Allowlist de binários para shell tools, blindagem de destino no `callGitHubAPI` e proteção de `.github/` e `.agents/` no sandbox |   **P0**   |  Médio  |     —      | ✅ **Concluído** (`25f4a31`) |
+| **01** | [phase-01-frontend-bugs-and-state-optimization.md](phase-01-frontend-bugs-and-state-optimization.md)                 | **BUG-01 / BUG-03 / D1:** Correção de TDZ em `SkillsHubModal.tsx`, otimização de seletores Zustand no `WorkspaceContext` e limpeza de `@types/papaparse`       |   **P0**   | Pequeno |     —      | ✅ **Concluído** (`f3d81fd`) |
+| **02** | [phase-02-repo-resolution-atomic-writes-and-rate-limit.md](phase-02-repo-resolution-atomic-writes-and-rate-limit.md) | **BUG-02 / SEC-04 / SEC-03:** Resolução de repositórios com owner em `native-tools`, escrita atômica em governança/PRs e resiliência em `rate-limit.ts`        |   **P1**   |  Médio  |     00     | ✅ **Concluído** (`93e288f`) |
+| **03** | [phase-03-rag-chat-integration-and-audit-coherence.md](phase-03-rag-chat-integration-and-audit-coherence.md)         | **INC-02 / INC-01 / INC-03:** Conexão do RAG local ao chat de IA, unificação da auditoria SHA-256 e aplicação dinâmica de cores no explorador                  |   **P1**   |  Médio  |     02     | ✅ **Concluído** (`dc39e70`) |
 
 ---
 
 ## Rastreabilidade de Achados
 
-| Código | Descrição Resumida | Severidade | Fase de Remediação |
-|---|---|:---:|:---:|
-| **SEC-01** | `executeShellHandler` permite execução de comandos arbitrários via interpretadores (`bash -c`, `python -c`) após aprovação única do template | **Alta** | **Fase 00** |
-| **SEC-02** | `callGitHubAPI` aceita URLs arbitrárias e transmite token Bearer para qualquer host remoto | **Alta** | **Fase 00** |
-| **SEC-05** | Sandbox de scripts não bloqueia gravação em `.github/workflows/` (injeção de CI) ou `.agents/rules/` | **Média** | **Fase 00** |
-| **BUG-01** | `SkillsHubModal.tsx` acessa `loadData()` no `useEffect` antes de sua declaração (Temporal Dead Zone) | **Alta** | **Fase 01** |
-| **BUG-03** | `WorkspaceContext.tsx` assina múltiplos stores Zustand sem seletores, disparando tempestade de re-renders | **Média** | **Fase 01** |
-| **BUG-02** | `native-tools.ts` remove barras de `repoName`, falhando a resolução de arquivos de repositórios sob organizações | **Média** | **Fase 02** |
-| **SEC-04** | Gravações diretas com `fs.writeFileSync` em `.project.config.json` e `prs.json` suscetíveis a corrupção em crashes | **Média** | **Fase 02** |
-| **SEC-03** | Chave de rate limit fixa em IP local e Fastify sem `trustProxy`, causando colisões e DoS acidental | **Média** | **Fase 02** |
-| **INC-02** | `ragService.buildContextPrompt` implementado mas desconectado das rotas de chat, gerando payloads gigantes no frontend | **Média** | **Fase 03** |
-| **INC-01** | `THREAT_MODEL.md` alega auditoria criptográfica de aprovações, push e reversões, mas apenas `ai.service.ts` registra na cadeia SHA-256 | **Alta** | **Fase 03** |
-| **INC-03** | `FileTreeNode.tsx` hardcodeia regras estáticas de tags (`kpi`, `ideacao`) em vez de ler `.project.config.json` | **Baixa** | **Fase 03** |
+| Código     | Descrição Resumida                                                                                                                           | Severidade | Fase de Remediação |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- | :--------: | :----------------: |
+| **SEC-01** | `executeShellHandler` permite execução de comandos arbitrários via interpretadores (`bash -c`, `python -c`) após aprovação única do template |  **Alta**  |    **Fase 00**     |
+| **SEC-02** | `callGitHubAPI` aceita URLs arbitrárias e transmite token Bearer para qualquer host remoto                                                   |  **Alta**  |    **Fase 00**     |
+| **SEC-05** | Sandbox de scripts não bloqueia gravação em `.github/workflows/` (injeção de CI) ou `.agents/rules/`                                         | **Média**  |    **Fase 00**     |
+| **BUG-01** | `SkillsHubModal.tsx` acessa `loadData()` no `useEffect` antes de sua declaração (Temporal Dead Zone)                                         |  **Alta**  |    **Fase 01**     |
+| **BUG-03** | `WorkspaceContext.tsx` assina múltiplos stores Zustand sem seletores, disparando tempestade de re-renders                                    | **Média**  |    **Fase 01**     |
+| **BUG-02** | `native-tools.ts` remove barras de `repoName`, falhando a resolução de arquivos de repositórios sob organizações                             | **Média**  |    **Fase 02**     |
+| **SEC-04** | Gravações diretas com `fs.writeFileSync` em `.project.config.json` e `prs.json` suscetíveis a corrupção em crashes                           | **Média**  |    **Fase 02**     |
+| **SEC-03** | Chave de rate limit fixa em IP local e Fastify sem `trustProxy`, causando colisões e DoS acidental                                           | **Média**  |    **Fase 02**     |
+| **INC-02** | `ragService.buildContextPrompt` implementado mas desconectado das rotas de chat, gerando payloads gigantes no frontend                       | **Média**  |    **Fase 03**     |
+| **INC-01** | `THREAT_MODEL.md` alega auditoria criptográfica de aprovações, push e reversões, mas apenas `ai.service.ts` registra na cadeia SHA-256       |  **Alta**  |    **Fase 03**     |
+| **INC-03** | `FileTreeNode.tsx` hardcodeia regras estáticas de tags (`kpi`, `ideacao`) em vez de ler `.project.config.json`                               | **Baixa**  |    **Fase 03**     |
 
 ---
 
 ## Critérios de Aceite Globais
 
 Para considerar o Plano de Remediação v8 concluído:
+
 1. **TypeScript:** `npx tsc --noEmit` no servidor, frontend (`tsconfig.app.json` e `tsconfig.strict.json`) e desktop com **0 erros**.
 2. **Suíte de Testes:** Todas as suítes de testes unitários do servidor e do frontend passando com 100% de sucesso.
 3. **Guardas Estáticos:** `node scripts/guards.mjs` respeitando integralmente as baselines de segurança e qualidade.

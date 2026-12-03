@@ -1,6 +1,6 @@
-import React from "react";
-import { RefreshCw } from "lucide-react";
-import { AlertBanner, Badge, Button } from "../../../../components/ui";
+import React from 'react';
+import { RefreshCw } from 'lucide-react';
+import { AlertBanner, Badge, Button } from '../../../../components/ui';
 
 interface SkillsHeaderProps {
   onRefresh: () => void;
@@ -17,23 +17,23 @@ export const SkillsHeader: React.FC<SkillsHeaderProps> = ({
     <>
       <div
         style={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          marginBottom: "20px",
-          flexWrap: "wrap",
-          gap: "16px",
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          marginBottom: '20px',
+          flexWrap: 'wrap',
+          gap: '16px',
         }}
       >
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <h1
               style={{
                 margin: 0,
-                fontSize: "22px",
+                fontSize: '22px',
                 fontWeight: 700,
-                color: "var(--color-on-surface)",
-                letterSpacing: "-0.02em",
+                color: 'var(--color-on-surface)',
+                letterSpacing: '-0.02em',
               }}
             >
               Harness & Skills do Agente
@@ -44,17 +44,17 @@ export const SkillsHeader: React.FC<SkillsHeaderProps> = ({
           </div>
           <p
             style={{
-              margin: "6px 0 0 0",
-              fontSize: "13.5px",
-              color: "var(--color-on-surface-variant)",
+              margin: '6px 0 0 0',
+              fontSize: '13.5px',
+              color: 'var(--color-on-surface-variant)',
             }}
           >
-            Habilidades operacionais, guardrails de governança e ferramentas
-            injetadas no contexto do Copilot e agentes autônomos.
+            Habilidades operacionais, guardrails de governança e ferramentas injetadas no contexto
+            do Copilot e agentes autônomos.
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Button
             id="btn-refresh-skills"
             variant="secondary"
@@ -69,9 +69,9 @@ export const SkillsHeader: React.FC<SkillsHeaderProps> = ({
 
       {/* Feedback Banner */}
       {actionFeedback && (
-        <div style={{ marginBottom: "16px" }}>
+        <div style={{ marginBottom: '16px' }}>
           <AlertBanner
-            variant={actionFeedback.ok ? "success" : "error"}
+            variant={actionFeedback.ok ? 'success' : 'error'}
             title={actionFeedback.msg}
             onClose={onCloseFeedback}
           />

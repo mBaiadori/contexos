@@ -3,19 +3,19 @@ import { useWorkspace } from '../../context/WorkspaceContext';
 import { parseTextFragmentUrl } from '../../utils/text-fragment';
 import type { TreeNode } from '../../types';
 import { Modal, Tabs, FormField, Input, Textarea, Button, Badge } from '../ui';
-import { 
-  Link as LinkIcon, 
-  Edit3, 
-  Folder, 
-  FolderOpen, 
-  FileText, 
-  ChevronRight, 
-  CheckCircle2, 
-  Globe, 
-  FileCode, 
-  Check, 
+import {
+  Link as LinkIcon,
+  Edit3,
+  Folder,
+  FolderOpen,
+  FileText,
+  ChevronRight,
+  CheckCircle2,
+  Globe,
+  FileCode,
+  Check,
   Search,
-  ExternalLink 
+  ExternalLink,
 } from 'lucide-react';
 
 interface InsertLinkModalProps {
@@ -51,28 +51,40 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
   const [customUrl, setCustomUrl] = useState('');
 
   // Helpers to truncate and format default link labels
-  const getTruncatedDefaultLabel = useCallback((url: string, tab: 'doc' | 'snippet' | 'url'): string => {
-    if (tab === 'doc') {
-      const fileName = url.split('/').pop()?.replace(/\.(md|markdown)$/i, '') || url;
-      return fileName || 'Documento';
-    }
-    if (tab === 'snippet') {
-      const parsed = parseTextFragmentUrl(url);
-      if (parsed?.exact) {
-        const exact = parsed.exact.trim();
-        return exact.length > 32 ? `${exact.slice(0, 30)}...` : exact;
+  const getTruncatedDefaultLabel = useCallback(
+    (url: string, tab: 'doc' | 'snippet' | 'url'): string => {
+      if (tab === 'doc') {
+        const fileName =
+          url
+            .split('/')
+            .pop()
+            ?.replace(/\.(md|markdown)$/i, '') || url;
+        return fileName || 'Documento';
       }
-      const pathPart = url.split('#')[0].split('/').pop()?.replace(/\.(md|markdown)$/i, '') || '';
-      return pathPart ? `${pathPart} (trecho)` : 'Trecho';
-    }
-    // Web url
-    try {
-      const clean = url.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
-      return clean.length > 32 ? `${clean.slice(0, 30)}...` : clean || url;
-    } catch {
-      return url;
-    }
-  }, []);
+      if (tab === 'snippet') {
+        const parsed = parseTextFragmentUrl(url);
+        if (parsed?.exact) {
+          const exact = parsed.exact.trim();
+          return exact.length > 32 ? `${exact.slice(0, 30)}...` : exact;
+        }
+        const pathPart =
+          url
+            .split('#')[0]
+            .split('/')
+            .pop()
+            ?.replace(/\.(md|markdown)$/i, '') || '';
+        return pathPart ? `${pathPart} (trecho)` : 'Trecho';
+      }
+      // Web url
+      try {
+        const clean = url.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+        return clean.length > 32 ? `${clean.slice(0, 30)}...` : clean || url;
+      } catch {
+        return url;
+      }
+    },
+    []
+  );
 
   // Initialize and pre-fill state upon opening
   useEffect(() => {
@@ -121,9 +133,9 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
   // Toggle folder in tree
   const toggleFolder = (folderPath: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setCollapsedFolders(prev => ({
+    setCollapsedFolders((prev) => ({
       ...prev,
-      [folderPath]: !prev[folderPath]
+      [folderPath]: !prev[folderPath],
     }));
   };
 
@@ -140,10 +152,13 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
         if (matchingChildren.length > 0 || node.name.toLowerCase().includes(lower)) {
           result.push({
             ...node,
-            children: matchingChildren
+            children: matchingChildren,
           });
         }
-      } else if (node.name.toLowerCase().includes(lower) || node.path.toLowerCase().includes(lower)) {
+      } else if (
+        node.name.toLowerCase().includes(lower) ||
+        node.path.toLowerCase().includes(lower)
+      ) {
         result.push(node);
       }
     }
@@ -180,7 +195,9 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
                 userSelect: 'none',
                 transition: 'background 0.15s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-surface-container-high)')}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = 'var(--color-surface-container-high)')
+              }
               onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
             >
               <ChevronRight
@@ -229,13 +246,18 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
             borderRadius: 'var(--radius-md, 8px)',
             background: isSelected ? 'var(--color-primary-container)' : 'transparent',
             border: isSelected ? '1px solid var(--color-primary)' : '1px solid transparent',
-            color: isSelected ? 'var(--color-on-primary-container)' : isMd ? 'var(--color-on-surface)' : 'var(--color-outline)',
+            color: isSelected
+              ? 'var(--color-on-primary-container)'
+              : isMd
+                ? 'var(--color-on-surface)'
+                : 'var(--color-outline)',
             opacity: isMd ? 1 : 0.6,
             transition: 'all 0.12s ease',
             margin: '1px 0',
           }}
           onMouseEnter={(e) => {
-            if (!isSelected && isMd) e.currentTarget.style.background = 'var(--color-surface-container-high)';
+            if (!isSelected && isMd)
+              e.currentTarget.style.background = 'var(--color-surface-container-high)';
           }}
           onMouseLeave={(e) => {
             if (!isSelected) e.currentTarget.style.background = 'transparent';
@@ -244,7 +266,10 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
             <FileText
               size={14}
-              style={{ color: isSelected ? 'var(--color-primary)' : 'var(--color-outline)', flexShrink: 0 }}
+              style={{
+                color: isSelected ? 'var(--color-primary)' : 'var(--color-outline)',
+                flexShrink: 0,
+              }}
             />
             <span
               style={{
@@ -257,7 +282,9 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
               {node.name.replace(/\.(md|markdown)$/i, '')}
             </span>
             {isCurrentFile && (
-              <Badge variant="neutral" size="sm">atual</Badge>
+              <Badge variant="neutral" size="sm">
+                atual
+              </Badge>
             )}
           </div>
 
@@ -290,7 +317,11 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
     } else {
       if (!customUrl.trim()) return;
       let finalUrl = customUrl.trim();
-      if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://') && !finalUrl.startsWith('mailto:')) {
+      if (
+        !finalUrl.startsWith('http://') &&
+        !finalUrl.startsWith('https://') &&
+        !finalUrl.startsWith('mailto:')
+      ) {
         finalUrl = `https://${finalUrl}`;
       }
       const finalLabel = linkText.trim() || getTruncatedDefaultLabel(finalUrl, 'url');
@@ -335,7 +366,10 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
         </>
       }
     >
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      >
         <FormField
           label="Texto de Exibição"
           helperText="Se vazio, usará o nome do documento ou URL de forma resumida."
@@ -350,7 +384,7 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
         <Tabs
           tabs={tabItems}
           activeTab={activeTab}
-          onChange={(tab) => setActiveTab(tab as "doc" | "snippet" | "url")}
+          onChange={(tab) => setActiveTab(tab as 'doc' | 'snippet' | 'url')}
           variant="pills"
         />
 
@@ -377,7 +411,14 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
                 }}
               >
                 {displayTree.length === 0 ? (
-                  <div style={{ padding: '24px', textAlign: 'center', color: 'var(--color-outline)', fontSize: '13px' }}>
+                  <div
+                    style={{
+                      padding: '24px',
+                      textAlign: 'center',
+                      color: 'var(--color-outline)',
+                      fontSize: '13px',
+                    }}
+                  >
                     Nenhum documento encontrado no workspace.
                   </div>
                 ) : (
@@ -443,7 +484,14 @@ export const InsertLinkModal: React.FC<InsertLinkModalProps> = ({
                   <div>
                     Arquivo: <strong>{snippetParsedInfo.filePath || 'Documento atual'}</strong>
                   </div>
-                  <div style={{ color: 'var(--color-primary)', background: 'var(--color-primary-container)', padding: '4px 8px', borderRadius: '4px' }}>
+                  <div
+                    style={{
+                      color: 'var(--color-primary)',
+                      background: 'var(--color-primary-container)',
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                    }}
+                  >
                     Trecho: <strong>"{snippetParsedInfo.fragment.exact}"</strong>
                   </div>
                 </div>

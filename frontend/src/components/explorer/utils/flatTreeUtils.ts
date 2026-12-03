@@ -1,11 +1,7 @@
-import type { TreeNode } from "../../../types";
-import type { InlineCreatingState } from "../types";
+import type { TreeNode } from '../../../types';
+import type { InlineCreatingState } from '../types';
 
-export type FlatItemType =
-  | "file"
-  | "directory"
-  | "empty-folder"
-  | "inline-create";
+export type FlatItemType = 'file' | 'directory' | 'empty-folder' | 'inline-create';
 
 export interface FlatTreeItem {
   id: string;
@@ -26,33 +22,32 @@ export function flattenTree(
   expandedFolders: Record<string, boolean>,
   inlineCreating: InlineCreatingState | null,
   depth = 0,
-  result: FlatTreeItem[] = [],
+  result: FlatTreeItem[] = []
 ): FlatTreeItem[] {
   // Criação inline na raiz do repositório
-  if (depth === 0 && inlineCreating && inlineCreating.parentPath === "") {
+  if (depth === 0 && inlineCreating && inlineCreating.parentPath === '') {
     result.push({
-      id: "__inline_create_root__",
-      type: "inline-create",
+      id: '__inline_create_root__',
+      type: 'inline-create',
       node: {
-        name: "",
-        path: "",
-        type: inlineCreating.isFolder ? "directory" : "file",
+        name: '',
+        path: '',
+        type: inlineCreating.isFolder ? 'directory' : 'file',
       },
       depth: 0,
-      parentPath: "",
+      parentPath: '',
     });
   }
 
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
-    const isDir = node.type === "directory";
+    const isDir = node.type === 'directory';
     const isExpanded = isDir && Boolean(expandedFolders[node.path]);
-    const hasChildren =
-      isDir && Boolean(node.children && node.children.length > 0);
+    const hasChildren = isDir && Boolean(node.children && node.children.length > 0);
 
     result.push({
       id: node.path,
-      type: isDir ? "directory" : "file",
+      type: isDir ? 'directory' : 'file',
       node,
       depth,
       isExpanded,
@@ -64,11 +59,11 @@ export function flattenTree(
       if (inlineCreating && inlineCreating.parentPath === node.path) {
         result.push({
           id: `__inline_create_${node.path}__`,
-          type: "inline-create",
+          type: 'inline-create',
           node: {
-            name: "",
+            name: '',
             path: `${node.path}/__new__`,
-            type: inlineCreating.isFolder ? "directory" : "file",
+            type: inlineCreating.isFolder ? 'directory' : 'file',
           },
           depth: depth + 1,
           parentPath: node.path,
@@ -76,21 +71,15 @@ export function flattenTree(
       }
 
       if (node.children && node.children.length > 0) {
-        flattenTree(
-          node.children,
-          expandedFolders,
-          inlineCreating,
-          depth + 1,
-          result,
-        );
+        flattenTree(node.children, expandedFolders, inlineCreating, depth + 1, result);
       } else if (!inlineCreating || inlineCreating.parentPath !== node.path) {
         result.push({
           id: `__empty_${node.path}__`,
-          type: "empty-folder",
+          type: 'empty-folder',
           node: {
-            name: "(pasta vazia)",
+            name: '(pasta vazia)',
             path: `${node.path}/__empty__`,
-            type: "file",
+            type: 'file',
           },
           depth: depth + 1,
         });

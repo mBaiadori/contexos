@@ -1,13 +1,13 @@
-import React from "react";
-import { Users, Trash2, Plus } from "lucide-react";
-import { Button } from "../../ui";
+import React from 'react';
+import { Users, Trash2, Plus } from 'lucide-react';
+import { Button } from '../../ui';
 import {
   PERMISSION_OPTIONS,
   type PermissionOption,
   type SelectedGovernanceTeam,
   type SelectedGovernanceMember,
-} from "../governance-types";
-import type { OrganizationTeamInfo } from "../../../types";
+} from '../governance-types';
+import type { OrganizationTeamInfo } from '../../../types';
 
 export interface GovernanceRepoAccessTabProps {
   currentRepoTeams: SelectedGovernanceTeam[];
@@ -43,15 +43,15 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
   isMutating,
 }) => {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       {/* Seção de Times com Acesso ao Repositório */}
       <div>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: "8px",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '8px',
           }}
         >
           <span className="access-gov-section-title" style={{ margin: 0 }}>
@@ -80,9 +80,7 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                   <div className="access-gov-row-right">
                     <select
                       value={team.permission}
-                      onChange={(e) =>
-                        handleUpdateTeamPerm(team.slug, e.target.value)
-                      }
+                      onChange={(e) => handleUpdateTeamPerm(team.slug, e.target.value)}
                       disabled={isMutating}
                       style={{
                         color: permCfg.color,
@@ -96,8 +94,8 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                           key={opt.id}
                           value={opt.id}
                           style={{
-                            background: "#ffffff",
-                            color: "#0f172a",
+                            background: '#ffffff',
+                            color: '#0f172a',
                           }}
                         >
                           {opt.label}
@@ -121,28 +119,22 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
           </div>
         ) : (
           <div className="access-gov-empty">
-            Nenhum time associado a este repositório. Atribua times da
-            organização abaixo.
+            Nenhum time associado a este repositório. Atribua times da organização abaixo.
           </div>
         )}
 
         {/* Sugestões de Times para Adicionar */}
         {availableTeamsForRepo.length > 0 && (
-          <div
-            className="access-gov-search-section"
-            style={{ marginTop: "10px" }}
-          >
-            <span className="access-gov-section-title">
-              Adicionar Time da Org ao Repositório
-            </span>
+          <div className="access-gov-search-section" style={{ marginTop: '10px' }}>
+            <span className="access-gov-section-title">Adicionar Time da Org ao Repositório</span>
             <div className="access-gov-suggest-list">
               {availableTeamsForRepo.map((team) => (
                 <div key={team.slug} className="access-gov-suggest-item">
                   <div
                     style={{
                       minWidth: 0,
-                      overflow: "hidden",
-                      paddingRight: "8px",
+                      overflow: 'hidden',
+                      paddingRight: '8px',
                     }}
                   >
                     <div className="access-gov-name">{team.name}</div>
@@ -166,10 +158,9 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
       </div>
 
       {/* Seção de Colaboradores Individuais / Outside Collaborators */}
-      <div style={{ marginTop: "8px" }}>
+      <div style={{ marginTop: '8px' }}>
         <span className="access-gov-section-title">
-          👤 Colaboradores Individuais & Externos (
-          {currentRepoCollaborators.length})
+          👤 Colaboradores Individuais & Externos ({currentRepoCollaborators.length})
         </span>
 
         {currentRepoCollaborators.length > 0 ? (
@@ -180,11 +171,7 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                 <div key={c.username} className="access-gov-row">
                   <div className="access-gov-row-left">
                     {c.avatar_url ? (
-                      <img
-                        src={c.avatar_url}
-                        alt={c.username}
-                        className="access-gov-avatar"
-                      />
+                      <img src={c.avatar_url} alt={c.username} className="access-gov-avatar" />
                     ) : (
                       <div className="access-gov-avatar-fallback">
                         {c.username.slice(0, 2).toUpperCase()}
@@ -193,22 +180,20 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                     <div className="access-gov-info">
                       <div
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
                         }}
                       >
-                        <span className="access-gov-name">
-                          @{c.username}
-                        </span>
+                        <span className="access-gov-name">@{c.username}</span>
                         {c.is_owner && (
                           <span
                             style={{
-                              fontSize: "10px",
-                              background: "rgba(236,72,153,0.15)",
-                              color: "#ec4899",
-                              padding: "1px 5px",
-                              borderRadius: "4px",
+                              fontSize: '10px',
+                              background: 'rgba(236,72,153,0.15)',
+                              color: '#ec4899',
+                              padding: '1px 5px',
+                              borderRadius: '4px',
                               fontWeight: 600,
                             }}
                           >
@@ -227,12 +212,7 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                       <>
                         <select
                           value={c.permission}
-                          onChange={(e) =>
-                            handleUpdateCollaboratorPerm(
-                              c.username,
-                              e.target.value,
-                            )
-                          }
+                          onChange={(e) => handleUpdateCollaboratorPerm(c.username, e.target.value)}
                           disabled={isMutating}
                           style={{
                             color: permCfg.color,
@@ -246,8 +226,8 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                               key={opt.id}
                               value={opt.id}
                               style={{
-                                background: "#ffffff",
-                                color: "#0f172a",
+                                background: '#ffffff',
+                                color: '#0f172a',
                               }}
                             >
                               {opt.label}
@@ -257,9 +237,7 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
 
                         <button
                           type="button"
-                          onClick={() =>
-                            handleRemoveCollaborator(c.username)
-                          }
+                          onClick={() => handleRemoveCollaborator(c.username)}
                           disabled={isMutating}
                           className="access-gov-btn-delete"
                           title="Remover acesso do colaborador"
@@ -270,8 +248,8 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
                     ) : (
                       <span
                         style={{
-                          fontSize: "11px",
-                          color: "#64748b",
+                          fontSize: '11px',
+                          color: '#64748b',
                           fontWeight: 500,
                         }}
                       >
@@ -290,14 +268,9 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
         )}
 
         {/* Campo de Convite Direto para o Repositório */}
-        <div
-          className="access-gov-search-section"
-          style={{ marginTop: "10px" }}
-        >
-          <span className="access-gov-section-title">
-            Convidar Colaborador Externo
-          </span>
-          <div style={{ display: "flex", gap: "8px" }}>
+        <div className="access-gov-search-section" style={{ marginTop: '10px' }}>
+          <span className="access-gov-section-title">Convidar Colaborador Externo</span>
+          <div style={{ display: 'flex', gap: '8px' }}>
             <input
               type="text"
               placeholder="Nome de usuário do GitHub (@username)..."
@@ -311,8 +284,8 @@ export const GovernanceRepoAccessTab: React.FC<GovernanceRepoAccessTabProps> = (
               size="sm"
               onClick={() => {
                 if (searchQuery.trim()) {
-                  handleAddCollaborator(searchQuery.trim(), "push");
-                  setSearchQuery("");
+                  handleAddCollaborator(searchQuery.trim(), 'push');
+                  setSearchQuery('');
                 }
               }}
               disabled={isMutating || !searchQuery.trim()}

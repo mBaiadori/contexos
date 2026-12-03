@@ -21,8 +21,8 @@ export class NotificationService {
     reviewers: NotificationRecipient[];
   } {
     const projectConfig = governanceService.readProjectConfig(repoName);
-    const notifications: NotificationProjectConfig =
-      projectConfig?.governance_rules?.notifications || { enabled: false };
+    const notifications: NotificationProjectConfig = projectConfig?.governance_rules
+      ?.notifications || { enabled: false };
     const reviewers: NotificationRecipient[] = projectConfig?.reviewers || [];
     return { config: notifications, reviewers };
   }
@@ -150,7 +150,8 @@ export class NotificationService {
           skippedCooldown: true,
         });
       } else {
-        const webhookSecret = vaultService.getSecret(VAULT_KEYS.NOTIFICATION_WEBHOOK_SECRET) || undefined;
+        const webhookSecret =
+          vaultService.getSecret(VAULT_KEYS.NOTIFICATION_WEBHOOK_SECRET) || undefined;
         const res = await webhookProvider.send(webhookConfig.url, payload, webhookSecret);
 
         if (res.success) {
@@ -216,7 +217,8 @@ export class NotificationService {
       event: 'quorum_requested',
       repo: effectiveRepo,
       title: '🧪 Notificação de Teste do Contexos',
-      message: 'Esta é uma mensagem de verificação para validar a configuração de alertas de governança do seu projeto.',
+      message:
+        'Esta é uma mensagem de verificação para validar a configuração de alertas de governança do seu projeto.',
       actionUrl: 'https://github.com',
       severity: 'info',
       statusColor: '#2563EB',

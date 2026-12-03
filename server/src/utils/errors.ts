@@ -22,7 +22,10 @@ export class AppError extends Error {
 export function redactPaths(text: string): string {
   if (!text) return '';
   return text
-    .replace(/(?:\/Users\/[a-zA-Z0-9._-]+|\/home\/[a-zA-Z0-9._-]+|[a-zA-Z]:\\[a-zA-Z0-9._-]+)/g, '[REDACTED_PATH]')
+    .replace(
+      /(?:\/Users\/[a-zA-Z0-9._-]+|\/home\/[a-zA-Z0-9._-]+|[a-zA-Z]:\\[a-zA-Z0-9._-]+)/g,
+      '[REDACTED_PATH]'
+    )
     .replace(/\/(?:private\/)?var\/folders\/[^\s:'"]+/g, '[REDACTED_TMP_PATH]')
     .replace(/node_modules\/[^\s:'"]+/g, '[REDACTED_NODE_MODULES]');
 }

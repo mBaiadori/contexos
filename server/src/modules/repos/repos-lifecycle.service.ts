@@ -1,7 +1,7 @@
-import fs from "node:fs";
-import path from "node:path";
-import { resolveRepoDir } from "../../config/constants.js";
-import { loadConfig, saveConfig } from "../../config/storage.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { resolveRepoDir } from '../../config/constants.js';
+import { loadConfig, saveConfig } from '../../config/storage.js';
 import {
   callGitProviderAPI,
   applyBranchProtection,
@@ -9,15 +9,15 @@ import {
   cloneGitRepo,
   executeGit,
   isGitRepo,
-} from "../../utils/git.js";
-import { parseRepoRef, resolveRepoDirPath } from "../../utils/repo-ref.js";
-import { assertBranchName } from "../../utils/git-validate.js";
-import { workspaceService } from "../workspace/workspace.service.js";
-import { eventsService } from "../events/events.service.js";
-import { governanceService } from "../governance/governance.service.js";
-import { reposDiagnosisService } from "./repos-diagnosis.service.js";
-import { clearReposCache } from "./repos-query.service.js";
-import type { RepoInitializePayload } from "./repos-types.js";
+} from '../../utils/git.js';
+import { parseRepoRef, resolveRepoDirPath } from '../../utils/repo-ref.js';
+import { assertBranchName } from '../../utils/git-validate.js';
+import { workspaceService } from '../workspace/workspace.service.js';
+import { eventsService } from '../events/events.service.js';
+import { governanceService } from '../governance/governance.service.js';
+import { reposDiagnosisService } from './repos-diagnosis.service.js';
+import { clearReposCache } from './repos-query.service.js';
+import type { RepoInitializePayload } from './repos-types.js';
 
 export interface EnsureMainBranchOptions {
   repoDir: string;
@@ -34,9 +34,7 @@ export interface EnsureMainBranchOptions {
  * Garante que o repositório tenha a branch `main` criada (com ao menos um commit)
  * localmente e, quando aplicável, sincronizada com `origin/main`.
  */
-export async function ensureMainBranchInitialized(
-  opts: EnsureMainBranchOptions,
-): Promise<void> {
+export async function ensureMainBranchInitialized(opts: EnsureMainBranchOptions): Promise<void> {
   const {
     repoDir,
     repoName,
@@ -53,85 +51,66 @@ export async function ensureMainBranchInitialized(
   }
 
   if (!(await isGitRepo(repoDir))) {
-    const initRes = await executeGit(["init", "-b", "main"], repoDir);
+    const initRes = await executeGit(['init', '-b', 'main'], repoDir);
     if (!initRes.success) {
-      await executeGit(["init"], repoDir);
-      await executeGit(["symbolic-ref", "HEAD", "refs/heads/main"], repoDir);
+      await executeGit(['init'], repoDir);
+      await executeGit(['symbolic-ref', 'HEAD', 'refs/heads/main'], repoDir);
     }
   }
 
-  const nameCheck = await executeGit(["config", "--get", "user.name"], repoDir);
+  const nameCheck = await executeGit(['config', '--get', 'user.name'], repoDir);
   if (!nameCheck.success || !nameCheck.stdout) {
-    const userName = user?.name || user?.login || "Contexos";
-    await executeGit(["config", "user.name", userName], repoDir).catch(() => {});
+    const userName = user?.name || user?.login || 'Contexos';
+    await executeGit(['config', 'user.name', userName], repoDir).catch(() => {});
   }
-  const emailCheck = await executeGit(["config", "--get", "user.email"], repoDir);
+  const emailCheck = await executeGit(['config', '--get', 'user.email'], repoDir);
   if (!emailCheck.success || !emailCheck.stdout) {
     const userEmail =
       user?.email ||
-      (user?.login ? `${user.login}@users.noreply.github.com` : "dev@contexos.local");
-    await executeGit(["config", "user.email", userEmail], repoDir).catch(() => {});
+      (user?.login ? `${user.login}@users.noreply.github.com` : 'dev@contexos.local');
+    await executeGit(['config', 'user.email', userEmail], repoDir).catch(() => {});
   }
 
-  const headCheck = await executeGit(["rev-parse", "--verify", "HEAD"], repoDir);
+  const headCheck = await executeGit(['rev-parse', '--verify', 'HEAD'], repoDir);
 
   if (!headCheck.success) {
-    await executeGit(["symbolic-ref", "HEAD", "refs/heads/main"], repoDir);
-    const readmePath = path.join(repoDir, "README.md");
+    await executeGit(['symbolic-ref', 'HEAD', 'refs/heads/main'], repoDir);
+    const readmePath = path.join(repoDir, 'README.md');
     if (!fs.existsSync(readmePath)) {
       fs.writeFileSync(
         readmePath,
-        `# ${repoName}\n\n${description || "Projeto criado no Contexos."}\n`,
-        "utf-8",
+        `# ${repoName}\n\n${description || 'Projeto criado no Contexos.'}\n`,
+        'utf-8'
       );
     }
-    await executeGit(["add", "-A"], repoDir);
-    const commitRes = await executeGit(
-      ["commit", "-m", "Versão oficial inicial"],
-      repoDir,
-    );
+    await executeGit(['add', '-A'], repoDir);
+    const commitRes = await executeGit(['commit', '-m', 'Versão oficial inicial'], repoDir);
     if (!commitRes.success) {
-      await executeGit(
-        ["commit", "--allow-empty", "-m", "Versão oficial inicial"],
-        repoDir,
-      );
+      await executeGit(['commit', '--allow-empty', '-m', 'Versão oficial inicial'], repoDir);
     }
   } else {
-    const mainCheck = await executeGit(
-      ["rev-parse", "--verify", "refs/heads/main"],
-      repoDir,
-    );
+    const mainCheck = await executeGit(['rev-parse', '--verify', 'refs/heads/main'], repoDir);
     if (!mainCheck.success) {
-      await executeGit(["branch", "-M", "main"], repoDir);
+      await executeGit(['branch', '-M', 'main'], repoDir);
     } else {
-      const currentBranch = await executeGit(
-        ["rev-parse", "--abbrev-ref", "HEAD"],
-        repoDir,
-      );
-      if (currentBranch.stdout !== "main") {
-        await executeGit(["checkout", "main"], repoDir);
+      const currentBranch = await executeGit(['rev-parse', '--abbrev-ref', 'HEAD'], repoDir);
+      if (currentBranch.stdout !== 'main') {
+        await executeGit(['checkout', 'main'], repoDir);
       }
     }
   }
 
   if (pushToOrigin && token) {
     const remoteMainCheck = await executeGit(
-      ["rev-parse", "--verify", "refs/remotes/origin/main"],
-      repoDir,
+      ['rev-parse', '--verify', 'refs/remotes/origin/main'],
+      repoDir
     );
     if (!remoteMainCheck.success) {
-      await executeGit(["push", "-u", "origin", "main"], repoDir, token);
-      if (
-        remoteDefaultBranch &&
-        remoteDefaultBranch !== "main" &&
-        repoFullName?.includes("/")
-      ) {
-        await callGitProviderAPI(
-          `/repos/${repoFullName}`,
-          token,
-          "PATCH",
-          { default_branch: "main" },
-        ).catch(() => {});
+      await executeGit(['push', '-u', 'origin', 'main'], repoDir, token);
+      if (remoteDefaultBranch && remoteDefaultBranch !== 'main' && repoFullName?.includes('/')) {
+        await callGitProviderAPI(`/repos/${repoFullName}`, token, 'PATCH', {
+          default_branch: 'main',
+        }).catch(() => {});
       }
     }
   }
@@ -156,38 +135,40 @@ export interface SelectRepoInput {
 export class ReposLifecycleService {
   async selectRepo(repo: SelectRepoInput) {
     if (!repo || !repo.name) {
-      throw new Error("Repositório inválido.");
+      throw new Error('Repositório inválido.');
     }
 
     const cfg = loadConfig();
 
     // 1. Determina owner efetivo da organização ou usuário
     let effectiveOwner =
-      repo.owner ||
-      (repo.full_name?.includes("/") ? repo.full_name.split("/")[0] : undefined);
-    if (!effectiveOwner || effectiveOwner === "all" || effectiveOwner === "personal") {
-      effectiveOwner = cfg.user?.login || "local";
+      repo.owner || (repo.full_name?.includes('/') ? repo.full_name.split('/')[0] : undefined);
+    if (!effectiveOwner || effectiveOwner === 'all' || effectiveOwner === 'personal') {
+      effectiveOwner = cfg.user?.login || 'local';
     }
 
     // 2. Determina o full_name canônico (ex: enursy/teste ou mBaiadori/meu-repo)
     let fullName = repo.full_name;
     if (!fullName && repo.html_url) {
-      fullName = repo.html_url
-        .replace(/^https?:\/\/[^\/]+\//, "")
-        .replace(/\.git$/, "");
+      fullName = repo.html_url.replace(/^https?:\/\/[^\/]+\//, '').replace(/\.git$/, '');
     }
     if (!fullName) {
-      fullName = effectiveOwner && effectiveOwner !== "local" ? `${effectiveOwner}/${repo.name}` : repo.name;
+      fullName =
+        effectiveOwner && effectiveOwner !== 'local' ? `${effectiveOwner}/${repo.name}` : repo.name;
     }
 
     // 3. Determina a URL remota de clone/pull de forma determinística
-    let htmlUrl = repo.html_url || "";
-    if (!htmlUrl && (fullName.includes("/") || (effectiveOwner && effectiveOwner !== "local")) && cfg.token) {
-      const canonicalFull = fullName.includes("/") ? fullName : `${effectiveOwner}/${repo.name}`;
+    let htmlUrl = repo.html_url || '';
+    if (
+      !htmlUrl &&
+      (fullName.includes('/') || (effectiveOwner && effectiveOwner !== 'local')) &&
+      cfg.token
+    ) {
+      const canonicalFull = fullName.includes('/') ? fullName : `${effectiveOwner}/${repo.name}`;
       htmlUrl = `https://github.com/${canonicalFull}.git`;
     }
 
-    const isLocal = repo.is_local !== undefined ? Boolean(repo.is_local) : (!htmlUrl && !cfg.token);
+    const isLocal = repo.is_local !== undefined ? Boolean(repo.is_local) : !htmlUrl && !cfg.token;
 
     const repoDir = resolveRepoDir(repo.name, effectiveOwner);
     let isClonedLocally = fs.existsSync(repoDir) && (await isGitRepo(repoDir));
@@ -196,28 +177,43 @@ export class ReposLifecycleService {
     const hasPullPermission =
       !repo.permissions ||
       repo.permissions.pull === undefined ||
-      Boolean(repo.permissions.pull || repo.permissions.admin || (repo as { is_owner?: boolean }).is_owner);
+      Boolean(
+        repo.permissions.pull || repo.permissions.admin || (repo as { is_owner?: boolean }).is_owner
+      );
 
-    if (!isClonedLocally && hasPullPermission && !isLocal && (htmlUrl || fullName.includes("/") || cfg.token)) {
+    if (
+      !isClonedLocally &&
+      hasPullPermission &&
+      !isLocal &&
+      (htmlUrl || fullName.includes('/') || cfg.token)
+    ) {
       // Se o repositório possuir convite pendente, auto-aceita no GitHub antes de clonar
-      if (repo.is_pending_invitation && repo.invitation_id && cfg.token && cfg.token !== "local_mode") {
+      if (
+        repo.is_pending_invitation &&
+        repo.invitation_id &&
+        cfg.token &&
+        cfg.token !== 'local_mode'
+      ) {
         try {
           await callGitProviderAPI(
             `/user/repository_invitations/${encodeURIComponent(String(repo.invitation_id))}`,
             cfg.token,
-            "PATCH"
+            'PATCH'
           );
         } catch (autoAcceptErr) {
-          console.warn(`[selectRepo] Falha ao auto-aceitar convite para ${fullName}:`, autoAcceptErr);
+          console.warn(
+            `[selectRepo] Falha ao auto-aceitar convite para ${fullName}:`,
+            autoAcceptErr
+          );
         }
       }
 
       const cloneTargetUrl = htmlUrl || `https://github.com/${fullName}.git`;
       try {
-        eventsService.broadcast("repo_progress", {
+        eventsService.broadcast('repo_progress', {
           repo: repo.name,
           owner: effectiveOwner,
-          stage: "Sincronizando repositório...",
+          stage: 'Sincronizando repositório...',
           percent: 30,
         });
 
@@ -227,46 +223,47 @@ export class ReposLifecycleService {
           cfg.token,
           cfg.user,
           (p) => {
-            eventsService.broadcast("repo_progress", {
+            eventsService.broadcast('repo_progress', {
               repo: repo.name,
               owner: effectiveOwner,
               ...p,
             });
-          },
+          }
         );
 
         if (cloneResult.success) {
           isClonedLocally = true;
           clearReposCache();
-          eventsService.broadcast("repo_progress", {
+          eventsService.broadcast('repo_progress', {
             repo: repo.name,
             owner: effectiveOwner,
-            stage: "Concluído",
+            stage: 'Concluído',
             percent: 100,
           });
         } else if (!(await isGitRepo(repoDir))) {
-          eventsService.broadcast("repo_progress", {
+          eventsService.broadcast('repo_progress', {
             repo: repo.name,
             owner: effectiveOwner,
-            stage: "Falha ao baixar projeto",
+            stage: 'Falha ao baixar projeto',
             percent: 0,
           });
           throw new Error(
-            cloneResult.message || `Não foi possível baixar o projeto '${fullName}' para a sua máquina.`,
+            cloneResult.message ||
+              `Não foi possível baixar o projeto '${fullName}' para a sua máquina.`
           );
         }
       } catch (cloneErr: unknown) {
         console.warn(`[selectRepo] Não foi possível clonar ${fullName}:`, cloneErr);
-        eventsService.broadcast("repo_progress", {
+        eventsService.broadcast('repo_progress', {
           repo: repo.name,
           owner: effectiveOwner,
-          stage: "Falha na sincronização",
+          stage: 'Falha na sincronização',
           percent: 0,
         });
         if (!(await isGitRepo(repoDir))) {
           throw new Error(
             (cloneErr instanceof Error ? cloneErr.message : undefined) ||
-              `Não foi possível baixar o projeto '${fullName}' para a sua máquina.`,
+              `Não foi possível baixar o projeto '${fullName}' para a sua máquina.`
           );
         }
       }
@@ -276,9 +273,9 @@ export class ReposLifecycleService {
       name: repo.name,
       full_name: fullName,
       html_url: htmlUrl,
-      description: repo.description || "",
+      description: repo.description || '',
       is_private: Boolean(repo.is_private),
-      default_branch: repo.default_branch || "main",
+      default_branch: repo.default_branch || 'main',
       is_local: isLocal,
       is_cloned_locally: isClonedLocally,
       owner: effectiveOwner,
@@ -292,7 +289,7 @@ export class ReposLifecycleService {
         success: true,
         is_ready: false,
         active_repo: cfg.active_repo,
-        message: "Repositório não clonado localmente.",
+        message: 'Repositório não clonado localmente.',
       };
     }
 
@@ -309,34 +306,31 @@ export class ReposLifecycleService {
 
   async cloneLocalRepo(payload: { name: string; owner?: string }) {
     const cfg = loadConfig();
-    const ref = parseRepoRef(payload.name, payload.owner || cfg.active_repo?.owner || cfg.user?.login);
+    const ref = parseRepoRef(
+      payload.name,
+      payload.owner || cfg.active_repo?.owner || cfg.user?.login
+    );
     if (!ref) {
-      throw new Error("Identificador de repositório inválido para clone.");
+      throw new Error('Identificador de repositório inválido para clone.');
     }
     const repoDir = resolveRepoDirPath(ref);
     const remoteUrl = `https://github.com/${ref.owner}/${ref.repo}.git`;
-    const res = await cloneGitRepo(
-      repoDir,
-      remoteUrl,
-      cfg.token,
-      cfg.user,
-      (p) => {
-        eventsService.broadcast("repo_progress", {
-          repo: ref.repo,
-          owner: ref.owner,
-          ...p,
-        });
-      },
-    );
+    const res = await cloneGitRepo(repoDir, remoteUrl, cfg.token, cfg.user, (p) => {
+      eventsService.broadcast('repo_progress', {
+        repo: ref.repo,
+        owner: ref.owner,
+        ...p,
+      });
+    });
     if (!res.success) {
       throw new Error(res.message);
     }
     workspaceService.invalidateTreeCache(ref.repo);
     clearReposCache();
-    eventsService.broadcast("repo_progress", {
+    eventsService.broadcast('repo_progress', {
       repo: ref.repo,
       owner: ref.owner,
-      stage: "Concluído",
+      stage: 'Concluído',
       percent: 100,
     });
 
@@ -367,21 +361,21 @@ export class ReposLifecycleService {
     initialTeams?: Array<{ slug: string; permission?: string }>;
     initialCollaborators?: Array<{ username: string; permission?: string }>;
   }) {
-    const repoName = payload.name.trim().toLowerCase().replace(/\s+/g, "-");
+    const repoName = payload.name.trim().toLowerCase().replace(/\s+/g, '-');
     if (!repoName) {
-      throw new Error("Nome do repositório é obrigatório");
+      throw new Error('Nome do repositório é obrigatório');
     }
 
     const cfg = loadConfig();
     const owner = payload.owner?.trim() || cfg.user?.login;
-    const userLogin = (cfg.user?.login || "").toLowerCase();
+    const userLogin = (cfg.user?.login || '').toLowerCase();
     const isPersonal =
       !owner ||
       owner.toLowerCase() === userLogin ||
-      owner.toLowerCase() === "personal" ||
-      owner.toLowerCase() === "all" ||
-      owner.toLowerCase() === "local";
-    const targetOwner = isPersonal ? (cfg.user?.login || owner || "local") : owner;
+      owner.toLowerCase() === 'personal' ||
+      owner.toLowerCase() === 'all' ||
+      owner.toLowerCase() === 'local';
+    const targetOwner = isPersonal ? cfg.user?.login || owner || 'local' : owner;
     const repoDir = resolveRepoDir(repoName, targetOwner);
 
     if (!cfg.authenticated || !cfg.token) {
@@ -395,9 +389,9 @@ export class ReposLifecycleService {
       cfg.active_repo = {
         name: repoName,
         full_name: `${targetOwner}/${repoName}`,
-        description: payload.description || "Repositório Local",
+        description: payload.description || 'Repositório Local',
         is_private: false,
-        default_branch: "main",
+        default_branch: 'main',
         is_local: true,
         is_cloned_locally: true,
         is_owner: true,
@@ -408,12 +402,10 @@ export class ReposLifecycleService {
       if (payload.auto_initialize) {
         return await this.initializeRepo({
           name: repoName,
-          preset: "recommended",
+          preset: 'recommended',
           project_config: {
             name: repoName,
-            description:
-              payload.description ||
-              "Repositório de especificações e governança",
+            description: payload.description || 'Repositório de especificações e governança',
           },
         });
       }
@@ -428,27 +420,22 @@ export class ReposLifecycleService {
       };
     }
 
-    const endpoint = isPersonal ? "/user/repos" : `/orgs/${targetOwner}/repos`;
+    const endpoint = isPersonal ? '/user/repos' : `/orgs/${targetOwner}/repos`;
 
-    const { statusCode, data: respData } = await callGitProviderAPI(
-      endpoint,
-      cfg.token,
-      "POST",
-      {
-        name: repoName,
-        description: payload.description || "Projeto Contexos",
-        private: payload.is_private ?? true,
-        visibility: (payload.is_private ?? true) ? "private" : "public",
-        auto_init: true, // Cria a branch main automaticamente no GitHub
-      },
-    );
+    const { statusCode, data: respData } = await callGitProviderAPI(endpoint, cfg.token, 'POST', {
+      name: repoName,
+      description: payload.description || 'Projeto Contexos',
+      private: payload.is_private ?? true,
+      visibility: (payload.is_private ?? true) ? 'private' : 'public',
+      auto_init: true, // Cria a branch main automaticamente no GitHub
+    });
 
     if (statusCode !== 200 && statusCode !== 201) {
-      let errDetail = respData?.message || "Falha na requisição";
+      let errDetail = respData?.message || 'Falha na requisição';
       if (Array.isArray(respData?.errors) && respData.errors.length > 0) {
         const extra = respData.errors
           .map((e: { message?: string; code?: string }) => e.message || e.code || JSON.stringify(e))
-          .join(", ");
+          .join(', ');
         errDetail += ` (${extra})`;
       }
       throw new Error(`Erro ao criar repositório no GitHub: ${errDetail}`);
@@ -462,7 +449,11 @@ export class ReposLifecycleService {
     // Registra a organização na lista de orgs se não existir
     if (ownerLogin && ownerLogin.toLowerCase() !== userLogin) {
       if (!cfg.orgs) cfg.orgs = [];
-      if (!cfg.orgs.some((o: { login?: string }) => o.login?.toLowerCase() === ownerLogin.toLowerCase())) {
+      if (
+        !cfg.orgs.some(
+          (o: { login?: string }) => o.login?.toLowerCase() === ownerLogin.toLowerCase()
+        )
+      ) {
         cfg.orgs.push({
           login: ownerLogin,
           name: respData.owner?.name || ownerLogin,
@@ -473,11 +464,12 @@ export class ReposLifecycleService {
     }
 
     // Clona o repositório e garante que a branch main exista localmente e no remoto
-    const cloneUrl = respData.clone_url || (remoteUrl.endsWith(".git") ? remoteUrl : `${remoteUrl}.git`);
+    const cloneUrl =
+      respData.clone_url || (remoteUrl.endsWith('.git') ? remoteUrl : `${remoteUrl}.git`);
     if (!(await isGitRepo(repoDir))) {
       const cloneRes = await cloneGitRepo(repoDir, cloneUrl, cfg.token, cfg.user);
       if (!cloneRes.success && !(await isGitRepo(repoDir))) {
-        throw new Error(cloneRes.message || "Falha ao clonar repositório recém-criado.");
+        throw new Error(cloneRes.message || 'Falha ao clonar repositório recém-criado.');
       }
     } else {
       await ensureGitRepo(repoDir, cfg.user, remoteUrl, cfg.token, repoName);
@@ -494,17 +486,16 @@ export class ReposLifecycleService {
       remoteDefaultBranch,
     });
 
-    const defaultBranch = "main";
+    const defaultBranch = 'main';
 
     cfg.active_repo = {
       name: repoName,
       full_name: repoFullName,
       html_url: remoteUrl,
-      description: payload.description || "",
+      description: payload.description || '',
       is_private: payload.is_private ?? true,
       default_branch: defaultBranch,
-      is_owner:
-        ownerLogin.toLowerCase() === userLogin,
+      is_owner: ownerLogin.toLowerCase() === userLogin,
       permissions: { admin: true, push: true, pull: true },
     };
     saveConfig(cfg);
@@ -519,10 +510,13 @@ export class ReposLifecycleService {
               teamSlug: t.slug,
               owner: targetOwner,
               repo: repoName,
-              permission: t.permission || "push",
+              permission: t.permission || 'push',
             });
           } catch (tErr) {
-            console.warn(`[ReposService] Falha ao associar time inicial ${t.slug} ao repo ${repoName}:`, tErr);
+            console.warn(
+              `[ReposService] Falha ao associar time inicial ${t.slug} ao repo ${repoName}:`,
+              tErr
+            );
           }
         }
       }
@@ -535,11 +529,16 @@ export class ReposLifecycleService {
           try {
             await governanceService.inviteCollaborator({
               username: c.username,
-              permission: (c.permission as "pull" | "triage" | "push" | "maintain" | "admin" | undefined) || "push",
+              permission:
+                (c.permission as 'pull' | 'triage' | 'push' | 'maintain' | 'admin' | undefined) ||
+                'push',
               repo: repoName,
             });
           } catch (cErr) {
-            console.warn(`[ReposService] Falha ao convidar colaborador inicial ${c.username} para o repo ${repoName}:`, cErr);
+            console.warn(
+              `[ReposService] Falha ao convidar colaborador inicial ${c.username} para o repo ${repoName}:`,
+              cErr
+            );
           }
         }
       }
@@ -548,11 +547,10 @@ export class ReposLifecycleService {
     if (payload.auto_initialize) {
       return await this.initializeRepo({
         name: repoName,
-        preset: "recommended",
+        preset: 'recommended',
         project_config: {
           name: repoName,
-          description:
-            payload.description || "Repositório de especificações e governança",
+          description: payload.description || 'Repositório de especificações e governança',
         },
         security: {
           enable_branch_protection: payload.enable_protection ?? false,
@@ -574,15 +572,9 @@ export class ReposLifecycleService {
   }
 
   async initializeRepo(payload: RepoInitializePayload) {
-    const {
-      name,
-      preset = "recommended",
-      project_config,
-      security,
-      folders,
-    } = payload;
+    const { name, preset = 'recommended', project_config, security, folders } = payload;
     if (!name) {
-      throw new Error("Nome do repositório é obrigatório para inicialização");
+      throw new Error('Nome do repositório é obrigatório para inicialização');
     }
 
     const cfg = loadConfig();
@@ -594,81 +586,79 @@ export class ReposLifecycleService {
 
     // 1. .hidden_files.json
     const defaultHiddenFiles = [
-      ".git",
-      ".gitignore",
-      ".DS_Store",
-      "node_modules",
-      ".project.config.json",
-      ".docs.metadata.json",
-      ".dictionary.json",
-      ".templates.json",
-      ".templates.metadata.json",
-      ".skills",
-      ".agents",
-      ".tools",
-      ".mcp.json",
-      ".hidden_files.json",
+      '.git',
+      '.gitignore',
+      '.DS_Store',
+      'node_modules',
+      '.project.config.json',
+      '.docs.metadata.json',
+      '.dictionary.json',
+      '.templates.json',
+      '.templates.metadata.json',
+      '.skills',
+      '.agents',
+      '.tools',
+      '.mcp.json',
+      '.hidden_files.json',
     ];
     fs.writeFileSync(
-      path.join(repoDir, ".hidden_files.json"),
+      path.join(repoDir, '.hidden_files.json'),
       JSON.stringify(defaultHiddenFiles, null, 2),
-      "utf-8",
+      'utf-8'
     );
 
     // 2. .project.config.json (com taxonomias e cores dinâmicas)
     const defaultCategories = [
       {
-        id: "visao-geral",
-        label: "Visão Geral",
-        color: "#1a73e8",
-        description: "Arquitetura e visão geral",
+        id: 'visao-geral',
+        label: 'Visão Geral',
+        color: '#1a73e8',
+        description: 'Arquitetura e visão geral',
       },
       {
-        id: "especificacoes",
-        label: "Especificações",
-        color: "#10b981",
-        description: "Regras de negócio e PRDs",
+        id: 'especificacoes',
+        label: 'Especificações',
+        color: '#10b981',
+        description: 'Regras de negócio e PRDs',
       },
       {
-        id: "engenharia",
-        label: "Engenharia",
-        color: "#8b5cf6",
-        description: "Guias técnicos e padrões de código",
+        id: 'engenharia',
+        label: 'Engenharia',
+        color: '#8b5cf6',
+        description: 'Guias técnicos e padrões de código',
       },
     ];
 
     const defaultTags = [
-      { id: "core", label: "Core", color: "#1a73e8" },
-      { id: "api", label: "API", color: "#06b6d4" },
-      { id: "security", label: "Segurança", color: "#ef4444" },
-      { id: "frontend", label: "Frontend", color: "#f59e0b" },
-      { id: "database", label: "Banco de Dados", color: "#10b981" },
+      { id: 'core', label: 'Core', color: '#1a73e8' },
+      { id: 'api', label: 'API', color: '#06b6d4' },
+      { id: 'security', label: 'Segurança', color: '#ef4444' },
+      { id: 'frontend', label: 'Frontend', color: '#f59e0b' },
+      { id: 'database', label: 'Banco de Dados', color: '#10b981' },
     ];
 
     const defaultStatuses = [
-      { id: "draft", label: "Rascunho", color: "#94a3b8" },
-      { id: "in_review", label: "Em Revisão", color: "#f59e0b" },
-      { id: "approved", label: "Aprovado", color: "#10b981" },
-      { id: "deprecated", label: "Depreciado", color: "#ef4444" },
+      { id: 'draft', label: 'Rascunho', color: '#94a3b8' },
+      { id: 'in_review', label: 'Em Revisão', color: '#f59e0b' },
+      { id: 'approved', label: 'Aprovado', color: '#10b981' },
+      { id: 'deprecated', label: 'Depreciado', color: '#ef4444' },
     ];
 
     const defaultBadges = [
-      { id: "ssot", label: "SSOT", color: "#1a73e8" },
-      { id: "rfc", label: "RFC", color: "#8b5cf6" },
-      { id: "sdd", label: "SDD", color: "#10b981" },
-      { id: "prd", label: "PRD", color: "#06b6d4" },
+      { id: 'ssot', label: 'SSOT', color: '#1a73e8' },
+      { id: 'rfc', label: 'RFC', color: '#8b5cf6' },
+      { id: 'sdd', label: 'SDD', color: '#10b981' },
+      { id: 'prd', label: 'PRD', color: '#06b6d4' },
     ];
 
     const targetProjectConfig = {
       project: {
         name: project_config?.name || name,
-        description:
-          project_config?.description ||
-          "Repositório de documentação e especificações.",
-        version: "1.0.0",
-        architecture_pattern: "Documentação Viva & Git SSOT",
-        repository_url: cfg.active_repo?.html_url || "",
-        lead: cfg.user?.login ? `@${cfg.user.login}` : "@equipe",
+        description: project_config?.description || 'Repositório de documentação e especificações.',
+        version: '1.0.0',
+        architecture_pattern: 'Documentação Viva & Git SSOT',
+        repository_url: cfg.active_repo?.html_url || '',
+        lead: cfg.user?.login ? `@${cfg.user.login}` : '@equipe',
       },
       categories: project_config?.categories || defaultCategories,
       tags: project_config?.tags || defaultTags,
@@ -679,52 +669,47 @@ export class ReposLifecycleService {
       },
       reviewers: cfg.user?.login ? [`@${cfg.user.login}`] : [],
       ai_assistant_prompt:
-        "Você é o assistente inteligente de documentação e engenharia do Contexos.",
+        'Você é o assistente inteligente de documentação e engenharia do Contexos.',
     };
 
     fs.writeFileSync(
-      path.join(repoDir, ".project.config.json"),
+      path.join(repoDir, '.project.config.json'),
       JSON.stringify(targetProjectConfig, null, 2),
-      "utf-8",
+      'utf-8'
     );
 
     // 3. Índice de metadados é mantido no cache externo da aplicação (fora do repo Git)
 
     // 4. .dictionary.json & .templates.json
-    const dictPath = path.join(repoDir, ".dictionary.json");
+    const dictPath = path.join(repoDir, '.dictionary.json');
     if (!fs.existsSync(dictPath)) {
       fs.writeFileSync(
         dictPath,
-        JSON.stringify({ version: "1.0.0", terms: [], domains: [] }, null, 2),
-        "utf-8",
+        JSON.stringify({ version: '1.0.0', terms: [], domains: [] }, null, 2),
+        'utf-8'
       );
     }
 
-    const templatesPath = path.join(repoDir, ".templates.json");
+    const templatesPath = path.join(repoDir, '.templates.json');
     if (!fs.existsSync(templatesPath)) {
-      fs.writeFileSync(templatesPath, JSON.stringify([], null, 2), "utf-8");
+      fs.writeFileSync(templatesPath, JSON.stringify([], null, 2), 'utf-8');
     }
 
     // 5. CODEOWNERS
     const shouldCreateCodeowners = security?.create_codeowners ?? true;
     if (shouldCreateCodeowners) {
-      const githubDir = path.join(repoDir, ".github");
+      const githubDir = path.join(repoDir, '.github');
       if (!fs.existsSync(githubDir)) {
         fs.mkdirSync(githubDir, { recursive: true });
       }
-      const ownerLogin =
-        cfg.active_repo?.full_name?.split("/")[0] || cfg.user?.login || "admin";
+      const ownerLogin = cfg.active_repo?.full_name?.split('/')[0] || cfg.user?.login || 'admin';
       const codeownersContent = `# Contexos - Governança & Root of Trust
 # Arquivos críticos de controle de acesso exigem aprovação do proprietário
 .project.config.json @${ownerLogin}
 .gitignore @${ownerLogin}
 .github/ @${ownerLogin}
 `;
-      fs.writeFileSync(
-        path.join(githubDir, "CODEOWNERS"),
-        codeownersContent,
-        "utf-8",
-      );
+      fs.writeFileSync(path.join(githubDir, 'CODEOWNERS'), codeownersContent, 'utf-8');
     }
 
     // 6. Pastas de Trabalho Opcionais (apenas se especificadas)
@@ -733,57 +718,53 @@ export class ReposLifecycleService {
       const folderPath = path.join(repoDir, folder);
       if (!fs.existsSync(folderPath)) {
         fs.mkdirSync(folderPath, { recursive: true });
-        const keepPath = path.join(folderPath, ".gitkeep");
+        const keepPath = path.join(folderPath, '.gitkeep');
         if (!fs.existsSync(keepPath)) {
-          fs.writeFileSync(keepPath, "", "utf-8");
+          fs.writeFileSync(keepPath, '', 'utf-8');
         }
       }
     }
 
     // 7. Git Add, Commit e Push inicial (cria e publica a branch padrão no GitHub)
     const isGit = await isGitRepo(repoDir);
-    const defaultBranch = assertBranchName(cfg.active_repo?.default_branch || "main");
+    const defaultBranch = assertBranchName(cfg.active_repo?.default_branch || 'main');
     if (isGit) {
       try {
-        await executeGit(["branch", "-M", defaultBranch], repoDir).catch(() => {});
-        await executeGit(["add", "-A"], repoDir);
+        await executeGit(['branch', '-M', defaultBranch], repoDir).catch(() => {});
+        await executeGit(['add', '-A'], repoDir);
         await executeGit(
-          ["commit", "-m", "chore(context-os): inicializar governanca do framework"],
-          repoDir,
+          ['commit', '-m', 'chore(context-os): inicializar governanca do framework'],
+          repoDir
         );
 
         if (cfg.token && cfg.active_repo?.html_url) {
-          await executeGit(["push", "-u", "origin", defaultBranch], repoDir);
+          await executeGit(['push', '-u', 'origin', defaultBranch], repoDir);
         }
       } catch (gitErr: unknown) {
         const errMsg = gitErr instanceof Error ? gitErr.message : String(gitErr);
-        console.warn(
-          `[ReposService] Aviso no commit inicial em ${name}:`,
-          errMsg,
-        );
+        console.warn(`[ReposService] Aviso no commit inicial em ${name}:`, errMsg);
       }
     }
 
     // 9. Branch Protection no GitHub (apenas após a branch já existir remotamente)
-    let protectionMessage = "Não aplicável";
-    const shouldEnableProtection =
-      security?.enable_branch_protection ?? preset === "recommended";
+    let protectionMessage = 'Não aplicável';
+    const shouldEnableProtection = security?.enable_branch_protection ?? preset === 'recommended';
     if (
       shouldEnableProtection &&
       cfg.authenticated &&
       cfg.token &&
-      cfg.active_repo?.full_name?.includes("/")
+      cfg.active_repo?.full_name?.includes('/')
     ) {
       const pRes = await applyBranchProtection(
         cfg.active_repo.full_name,
         defaultBranch,
         cfg.token,
-        security?.required_approvals || 1,
+        security?.required_approvals || 1
       );
       protectionMessage =
         pRes.statusCode === 200 || pRes.statusCode === 201
-          ? "Ativada com sucesso"
-          : `Pendente (${(pRes.data as { message?: string } | undefined)?.message || "Aviso"})`;
+          ? 'Ativada com sucesso'
+          : `Pendente (${(pRes.data as { message?: string } | undefined)?.message || 'Aviso'})`;
     }
 
     // 10. Atualiza active_repo e invalida árvore
@@ -793,7 +774,7 @@ export class ReposLifecycleService {
         full_name: cfg.active_repo?.full_name || name,
         description: targetProjectConfig.project.description,
         is_private: cfg.active_repo?.is_private ?? false,
-        default_branch: cfg.active_repo?.default_branch || "main",
+        default_branch: cfg.active_repo?.default_branch || 'main',
         is_local: !cfg.token,
         permissions: { admin: true, push: true, pull: true },
       };
@@ -820,7 +801,7 @@ export class ReposLifecycleService {
   }) {
     const { name, owner, delete_remote, delete_local = true } = payload;
     if (!name) {
-      throw new Error("Nome do repositório é obrigatório para exclusão");
+      throw new Error('Nome do repositório é obrigatório para exclusão');
     }
 
     const cfg = loadConfig();
@@ -831,28 +812,22 @@ export class ReposLifecycleService {
       delete_remote &&
       cfg.authenticated &&
       cfg.token &&
-      name !== "default" &&
-      name !== "_default" &&
-      name !== "local"
+      name !== 'default' &&
+      name !== '_default' &&
+      name !== 'local'
     ) {
       const repoOwner = owner || cfg.user?.login;
       if (!repoOwner) {
-        throw new Error(
-          "Proprietário do repositório não encontrado para exclusão remota",
-        );
+        throw new Error('Proprietário do repositório não encontrado para exclusão remota');
       }
       const endpoint = `/repos/${repoOwner}/${name}`;
-      const { statusCode, data } = await callGitProviderAPI(
-        endpoint,
-        cfg.token,
-        "DELETE",
-      );
+      const { statusCode, data } = await callGitProviderAPI(endpoint, cfg.token, 'DELETE');
       if (statusCode === 204 || statusCode === 200) {
         remoteDeleted = true;
       } else {
         throw new Error(
           (data as { message?: string } | undefined)?.message ||
-            `Falha ao excluir no provedor remoto (Status ${statusCode})`,
+            `Falha ao excluir no provedor remoto (Status ${statusCode})`
         );
       }
     }
@@ -864,10 +839,7 @@ export class ReposLifecycleService {
         try {
           fs.rmSync(localDir, { recursive: true, force: true });
         } catch (err: unknown) {
-          console.error(
-            `[ReposService] Erro ao remover pasta local ${localDir}:`,
-            err,
-          );
+          console.error(`[ReposService] Erro ao remover pasta local ${localDir}:`, err);
         }
       }
       workspaceService.invalidateTreeCache(name);
@@ -896,35 +868,29 @@ export class ReposLifecycleService {
   }) {
     const { current_name, new_name, description, is_private, owner } = payload;
     if (!current_name) {
-      throw new Error("Nome atual do repositório é obrigatório.");
+      throw new Error('Nome atual do repositório é obrigatório.');
     }
 
     const cfg = loadConfig();
-    const repoOwner =
-      owner || cfg.active_repo?.owner || cfg.user?.login || "local";
-    const isLocal =
-      !cfg.authenticated || !cfg.token || cfg.active_repo?.is_local;
-    const targetName = (new_name || current_name)
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, "-");
+    const repoOwner = owner || cfg.active_repo?.owner || cfg.user?.login || 'local';
+    const isLocal = !cfg.authenticated || !cfg.token || cfg.active_repo?.is_local;
+    const targetName = (new_name || current_name).trim().toLowerCase().replace(/\s+/g, '-');
 
     if (!targetName) {
-      throw new Error("O novo nome do repositório não pode ser vazio.");
+      throw new Error('O novo nome do repositório não pode ser vazio.');
     }
 
     let remoteUpdated = false;
-    let updatedRemoteUrl = cfg.active_repo?.html_url || "";
-    let updatedFullName =
-      cfg.active_repo?.full_name || `${repoOwner}/${targetName}`;
+    let updatedRemoteUrl = cfg.active_repo?.html_url || '';
+    let updatedFullName = cfg.active_repo?.full_name || `${repoOwner}/${targetName}`;
 
     // 1. Atualizar no Provedor Remoto se aplicável
     if (
       !isLocal &&
       cfg.token &&
-      current_name !== "default" &&
-      current_name !== "_default" &&
-      current_name !== "local"
+      current_name !== 'default' &&
+      current_name !== '_default' &&
+      current_name !== 'local'
     ) {
       const endpoint = `/repos/${repoOwner}/${current_name}`;
       const updatePayload: Record<string, unknown> = {};
@@ -941,8 +907,8 @@ export class ReposLifecycleService {
       const { statusCode, data } = await callGitProviderAPI(
         endpoint,
         cfg.token,
-        "PATCH",
-        updatePayload,
+        'PATCH',
+        updatePayload
       );
       if (statusCode === 200) {
         remoteUpdated = true;
@@ -952,7 +918,7 @@ export class ReposLifecycleService {
       } else {
         throw new Error(
           (data as { message?: string } | undefined)?.message ||
-            `Falha ao atualizar repositório no provedor remoto (Status ${statusCode})`,
+            `Falha ao atualizar repositório no provedor remoto (Status ${statusCode})`
         );
       }
     }
@@ -969,32 +935,23 @@ export class ReposLifecycleService {
       } catch (err: unknown) {
         console.error(
           `[ReposService] Erro ao renomear pasta local de ${oldDir} para ${newDir}:`,
-          err,
+          err
         );
       }
     }
 
     // 3. Atualizar .project.config.json se existir
-    const activeDir = fs.existsSync(newDir)
-      ? newDir
-      : fs.existsSync(oldDir)
-        ? oldDir
-        : null;
+    const activeDir = fs.existsSync(newDir) ? newDir : fs.existsSync(oldDir) ? oldDir : null;
     if (activeDir) {
-      const pConfigPath = path.join(activeDir, ".project.config.json");
+      const pConfigPath = path.join(activeDir, '.project.config.json');
       if (fs.existsSync(pConfigPath)) {
         try {
-          const pConfig = JSON.parse(fs.readFileSync(pConfigPath, "utf-8"));
-          if (pConfig && typeof pConfig === "object") {
+          const pConfig = JSON.parse(fs.readFileSync(pConfigPath, 'utf-8'));
+          if (pConfig && typeof pConfig === 'object') {
             if (!pConfig.project) pConfig.project = {};
             if (targetName) pConfig.project.name = targetName;
-            if (description !== undefined)
-              pConfig.project.description = description;
-            fs.writeFileSync(
-              pConfigPath,
-              JSON.stringify(pConfig, null, 2),
-              "utf-8",
-            );
+            if (description !== undefined) pConfig.project.description = description;
+            fs.writeFileSync(pConfigPath, JSON.stringify(pConfig, null, 2), 'utf-8');
           }
         } catch {}
       }
@@ -1007,10 +964,8 @@ export class ReposLifecycleService {
         name: targetName,
         full_name: updatedFullName,
         html_url: updatedRemoteUrl,
-        description:
-          description !== undefined ? description : cfg.active_repo.description,
-        is_private:
-          is_private !== undefined ? is_private : cfg.active_repo.is_private,
+        description: description !== undefined ? description : cfg.active_repo.description,
+        is_private: is_private !== undefined ? is_private : cfg.active_repo.is_private,
       };
       saveConfig(cfg);
     }
@@ -1038,15 +993,15 @@ export class ReposLifecycleService {
   }) {
     const { source_name, new_name, owner, description, is_private } = payload;
     if (!source_name) {
-      throw new Error("Nome do repositório de origem é obrigatório.");
+      throw new Error('Nome do repositório de origem é obrigatório.');
     }
-    const targetName = new_name?.trim().toLowerCase().replace(/\s+/g, "-");
+    const targetName = new_name?.trim().toLowerCase().replace(/\s+/g, '-');
     if (!targetName) {
-      throw new Error("Novo nome do repositório clonado é obrigatório.");
+      throw new Error('Novo nome do repositório clonado é obrigatório.');
     }
 
     const cfg = loadConfig();
-    const targetOwner = owner || cfg.active_repo?.owner || cfg.user?.login || "local";
+    const targetOwner = owner || cfg.active_repo?.owner || cfg.user?.login || 'local';
     const sourceDir = resolveRepoDir(source_name, owner || cfg.active_repo?.owner);
 
     // 1. Criar o novo repositório (local ou remoto)
@@ -1068,12 +1023,11 @@ export class ReposLifecycleService {
       const copyRecursive = (src: string, dest: string) => {
         const entries = fs.readdirSync(src, { withFileTypes: true });
         for (const entry of entries) {
-          if (entry.name === ".git") continue; // nunca copia a pasta .git
+          if (entry.name === '.git') continue; // nunca copia a pasta .git
           const srcPath = path.join(src, entry.name);
           const destPath = path.join(dest, entry.name);
           if (entry.isDirectory()) {
-            if (!fs.existsSync(destPath))
-              fs.mkdirSync(destPath, { recursive: true });
+            if (!fs.existsSync(destPath)) fs.mkdirSync(destPath, { recursive: true });
             copyRecursive(srcPath, destPath);
           } else {
             fs.copyFileSync(srcPath, destPath);
@@ -1084,19 +1038,15 @@ export class ReposLifecycleService {
     }
 
     // 3. Atualizar o nome no .project.config.json do clone
-    const pConfigPath = path.join(targetDir, ".project.config.json");
+    const pConfigPath = path.join(targetDir, '.project.config.json');
     if (fs.existsSync(pConfigPath)) {
       try {
-        const pConfig = JSON.parse(fs.readFileSync(pConfigPath, "utf-8"));
-        if (pConfig && typeof pConfig === "object") {
+        const pConfig = JSON.parse(fs.readFileSync(pConfigPath, 'utf-8'));
+        if (pConfig && typeof pConfig === 'object') {
           if (!pConfig.project) pConfig.project = {};
           pConfig.project.name = targetName;
           if (description) pConfig.project.description = description;
-          fs.writeFileSync(
-            pConfigPath,
-            JSON.stringify(pConfig, null, 2),
-            "utf-8",
-          );
+          fs.writeFileSync(pConfigPath, JSON.stringify(pConfig, null, 2), 'utf-8');
         }
       } catch {}
     }
@@ -1105,14 +1055,14 @@ export class ReposLifecycleService {
     const clonedRepo =
       (createResult as { repo?: unknown; active_repo?: unknown }).repo ||
       (createResult as { repo?: unknown; active_repo?: unknown }).active_repo;
-    if (fs.existsSync(path.join(targetDir, ".git"))) {
-      await executeGit(["add", "-A"], targetDir);
+    if (fs.existsSync(path.join(targetDir, '.git'))) {
+      await executeGit(['add', '-A'], targetDir);
       await executeGit(
-        ["commit", "-m", `feat: initial cloned structure from ${source_name}`],
-        targetDir,
+        ['commit', '-m', `feat: initial cloned structure from ${source_name}`],
+        targetDir
       ).catch(() => {});
       if (cfg.authenticated && cfg.token && !(clonedRepo as { is_local?: boolean })?.is_local) {
-        await executeGit(["push", "-u", "origin", "main"], targetDir).catch(() => {});
+        await executeGit(['push', '-u', 'origin', 'main'], targetDir).catch(() => {});
       }
     }
 

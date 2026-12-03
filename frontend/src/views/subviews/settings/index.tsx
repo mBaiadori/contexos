@@ -1,12 +1,12 @@
-import React from "react";
-import { PageContainer, PageBody, AlertBanner } from "../../../components/ui";
-import { SettingsHeader } from "./components/SettingsHeader";
-import { TaxonomySection } from "./components/TaxonomySection";
-import { LanguagesSection } from "./components/LanguagesSection";
-import { UserSessionSection } from "./components/UserSessionSection";
-import { DeleteTaxonomyModal } from "./components/DeleteTaxonomyModal";
-import { LanguageModals } from "./components/LanguageModals";
-import { useSettingsData } from "./hooks/useSettingsData";
+import React from 'react';
+import { PageContainer, PageBody, AlertBanner } from '../../../components/ui';
+import { SettingsHeader } from './components/SettingsHeader';
+import { TaxonomySection } from './components/TaxonomySection';
+import { LanguagesSection } from './components/LanguagesSection';
+import { UserSessionSection } from './components/UserSessionSection';
+import { DeleteTaxonomyModal } from './components/DeleteTaxonomyModal';
+import { LanguageModals } from './components/LanguageModals';
+import { useSettingsData } from './hooks/useSettingsData';
 
 export const SettingsSubView: React.FC = () => {
   const data = useSettingsData();
@@ -18,17 +18,17 @@ export const SettingsSubView: React.FC = () => {
       <PageBody>
         <div
           style={{
-            maxWidth: "960px",
-            width: "100%",
-            margin: "0 auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: "24px",
+            maxWidth: '960px',
+            width: '100%',
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '24px',
           }}
         >
           {data.saveStatus && (
             <AlertBanner
-              type={data.saveStatus.includes("Erro") ? "error" : "success"}
+              type={data.saveStatus.includes('Erro') ? 'error' : 'success'}
               title={data.saveStatus}
               onClose={() => data.setSaveStatus(null)}
             />
@@ -122,10 +122,7 @@ export const SettingsSubView: React.FC = () => {
           />
 
           {/* 2. SEÇÃO: SESSÃO & GITHUB */}
-          <UserSessionSection
-            user={data.user}
-            onLogout={data.logout}
-          />
+          <UserSessionSection user={data.user} onLogout={data.logout} />
         </div>
       </PageBody>
 

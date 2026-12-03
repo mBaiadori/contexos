@@ -1,11 +1,11 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-import { readFileSync } from 'fs'
-import path from 'path'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { readFileSync } from 'fs';
+import path from 'path';
 
-const pkg = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf-8'))
-const frontendPort = Number(process.env.VITE_PORT) || 5173
-const backendPort = Number(process.env.VITE_BACKEND_PORT) || Number(process.env.PORT) || 4100
+const pkg = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf-8'));
+const frontendPort = Number(process.env.VITE_PORT) || 5173;
+const backendPort = Number(process.env.VITE_BACKEND_PORT) || Number(process.env.PORT) || 4100;
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -24,16 +24,19 @@ export default defineConfig({
           proxy.on('error', (_err, _req, res) => {
             if (res && 'writeHead' in res && !(res as any).headersSent) {
               (res as any).writeHead(503, { 'Content-Type': 'application/json' });
-              res.end(JSON.stringify({ error: 'Servidor backend reiniciando ou indisponível temporariamente.' }));
+              res.end(
+                JSON.stringify({
+                  error: 'Servidor backend reiniciando ou indisponível temporariamente.',
+                })
+              );
             }
           });
         },
-      }
-    }
+      },
+    },
   },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-  }
-})
-
+  },
+});

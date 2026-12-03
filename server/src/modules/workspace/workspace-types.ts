@@ -1,7 +1,7 @@
 export interface TreeNode {
   name: string;
   path: string;
-  type: "file" | "directory";
+  type: 'file' | 'directory';
   children?: TreeNode[];
   title?: string;
   categories?: string;

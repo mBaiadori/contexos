@@ -2,14 +2,16 @@ import type { WorkspaceChange } from '../../types';
 import type { ApiResponse } from './client';
 
 export const workspaceApi = {
-  async getWorkspaceChanges(repo?: string): Promise<{ 
-    changes: WorkspaceChange[]; 
+  async getWorkspaceChanges(repo?: string): Promise<{
+    changes: WorkspaceChange[];
     system_changes?: WorkspaceChange[];
-    total_additions: number; 
-    total_deletions: number; 
+    total_additions: number;
+    total_deletions: number;
     guardrail: string;
   }> {
-    const res = await fetch(`/api/workspace/changes${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`);
+    const res = await fetch(
+      `/api/workspace/changes${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`
+    );
     return res.json();
   },
 
@@ -22,7 +24,7 @@ export const workspaceApi = {
     const res = await fetch('/api/workspace/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -36,11 +38,18 @@ export const workspaceApi = {
     return workspaceApi.saveWorkspaceFile(payload);
   },
 
-  async generatePRSummaryAI(repo?: string): Promise<ApiResponse<{ success?: boolean; title?: string; description?: string; is_ai_generated?: boolean }>> {
+  async generatePRSummaryAI(repo?: string): Promise<
+    ApiResponse<{
+      success?: boolean;
+      title?: string;
+      description?: string;
+      is_ai_generated?: boolean;
+    }>
+  > {
     const res = await fetch('/api/workspace/generate-pr-summary', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(repo ? { repo } : {})
+      body: JSON.stringify(repo ? { repo } : {}),
     });
     return { ok: res.ok, data: await res.json() };
   },
@@ -57,16 +66,19 @@ export const workspaceApi = {
     const res = await fetch('/api/workspace/create-pr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     return { ok: res.ok, data: await res.json() };
   },
 
-  async discardWorkspaceChanges(path: string | null = null, repo?: string): Promise<ApiResponse<any>> {
+  async discardWorkspaceChanges(
+    path: string | null = null,
+    repo?: string
+  ): Promise<ApiResponse<any>> {
     const res = await fetch('/api/workspace/discard', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(path ? { path, repo } : { repo })
+      body: JSON.stringify(path ? { path, repo } : { repo }),
     });
     return { ok: res.ok, data: await res.json() };
   },

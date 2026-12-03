@@ -30,7 +30,7 @@ class DraftStoreService {
     filePath: string,
     draftData: { body: string; metadata?: Record<string, unknown>; rawContent?: string },
     debounceMs = 500,
-    branch?: string,
+    branch?: string
   ) {
     const key = this._makeKey(DRAFT_PREFIX, repo, filePath, branch);
 
@@ -48,7 +48,7 @@ class DraftStoreService {
           metadata: draftData.metadata || undefined,
           rawContent: draftData.rawContent || '',
           timestamp: Date.now(),
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
         };
         localStorage.setItem(key, JSON.stringify(payload));
         this.debounceTimers.delete(key);

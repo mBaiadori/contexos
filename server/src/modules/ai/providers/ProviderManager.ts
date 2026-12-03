@@ -22,7 +22,11 @@ export class ProviderManager {
     const provider = this.providers.get(targetId);
     if (!provider) {
       // Fallback para o primeiro disponível ou direct-api
-      return this.providers.get('antigravity') || this.providers.get('direct-api') || this.providers.values().next().value!;
+      return (
+        this.providers.get('antigravity') ||
+        this.providers.get('direct-api') ||
+        this.providers.values().next().value!
+      );
     }
     return provider;
   }

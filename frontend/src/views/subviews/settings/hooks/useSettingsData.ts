@@ -1,15 +1,11 @@
-import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../../../context/AuthContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { API } from "../../../../services/api";
-import { RAINBOW_28_HUES } from "../../../../components/common/ColorDotPicker";
-import type {
-  TaxonomyItem,
-  DocumentMetadataItem,
-  SupportedLanguage,
-} from "../../../../types";
-import { formatStatusName, type DeleteDialogState } from "../types";
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../../context/AuthContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { API } from '../../../../services/api';
+import { RAINBOW_28_HUES } from '../../../../components/common/ColorDotPicker';
+import type { TaxonomyItem, DocumentMetadataItem, SupportedLanguage } from '../../../../types';
+import { formatStatusName, type DeleteDialogState } from '../types';
 
 const ALL_28_COLORS = RAINBOW_28_HUES.flatMap((h) => h.colors);
 
@@ -21,38 +17,38 @@ export function useSettingsData() {
   // Categories State
   const [categories, setCategories] = useState<TaxonomyItem[]>([]);
   const [isAddingCategory, setIsAddingCategory] = useState<boolean>(false);
-  const [newCatName, setNewCatName] = useState<string>("");
-  const [newCatColor, setNewCatColor] = useState<string>("#3b82f6");
+  const [newCatName, setNewCatName] = useState<string>('');
+  const [newCatColor, setNewCatColor] = useState<string>('#3b82f6');
   const [editingCatIndex, setEditingCatIndex] = useState<number | null>(null);
-  const [editCatName, setEditCatName] = useState<string>("");
-  const [editCatColor, setEditCatColor] = useState<string>("#3b82f6");
+  const [editCatName, setEditCatName] = useState<string>('');
+  const [editCatColor, setEditCatColor] = useState<string>('#3b82f6');
 
   // Badges (Tipos de Documento) State
   const [badges, setBadges] = useState<TaxonomyItem[]>([]);
   const [isAddingBadge, setIsAddingBadge] = useState<boolean>(false);
-  const [newBadgeName, setNewBadgeName] = useState<string>("");
-  const [newBadgeColor, setNewBadgeColor] = useState<string>("#3b82f6");
+  const [newBadgeName, setNewBadgeName] = useState<string>('');
+  const [newBadgeColor, setNewBadgeColor] = useState<string>('#3b82f6');
   const [editingBadgeIndex, setEditingBadgeIndex] = useState<number | null>(null);
-  const [editBadgeName, setEditBadgeName] = useState<string>("");
-  const [editBadgeColor, setEditBadgeColor] = useState<string>("#3b82f6");
+  const [editBadgeName, setEditBadgeName] = useState<string>('');
+  const [editBadgeColor, setEditBadgeColor] = useState<string>('#3b82f6');
 
   // Tags State
   const [tags, setTags] = useState<TaxonomyItem[]>([]);
   const [isAddingTag, setIsAddingTag] = useState<boolean>(false);
-  const [newTagName, setNewTagName] = useState<string>("");
-  const [newTagColor, setNewTagColor] = useState<string>("#6366f1");
+  const [newTagName, setNewTagName] = useState<string>('');
+  const [newTagColor, setNewTagColor] = useState<string>('#6366f1');
   const [editingTagIndex, setEditingTagIndex] = useState<number | null>(null);
-  const [editTagName, setEditTagName] = useState<string>("");
-  const [editTagColor, setEditTagColor] = useState<string>("#6366f1");
+  const [editTagName, setEditTagName] = useState<string>('');
+  const [editTagColor, setEditTagColor] = useState<string>('#6366f1');
 
   // Statuses State
   const [statuses, setStatuses] = useState<TaxonomyItem[]>([]);
   const [isAddingStatus, setIsAddingStatus] = useState<boolean>(false);
-  const [newStatusName, setNewStatusName] = useState<string>("");
-  const [newStatusColor, setNewStatusColor] = useState<string>("#22c55e");
+  const [newStatusName, setNewStatusName] = useState<string>('');
+  const [newStatusColor, setNewStatusColor] = useState<string>('#22c55e');
   const [editingStatusIndex, setEditingStatusIndex] = useState<number | null>(null);
-  const [editStatusName, setEditStatusName] = useState<string>("");
-  const [editStatusColor, setEditStatusColor] = useState<string>("#22c55e");
+  const [editStatusName, setEditStatusName] = useState<string>('');
+  const [editStatusColor, setEditStatusColor] = useState<string>('#22c55e');
 
   // Documentos no workspace para verificar referências
   const [docMetadataList, setDocMetadataList] = useState<DocumentMetadataItem[]>([]);
@@ -60,9 +56,9 @@ export function useSettingsData() {
   // Estado de confirmação de exclusão com alerta de referências
   const [deleteDialog, setDeleteDialog] = useState<DeleteDialogState>({
     isOpen: false,
-    type: "status",
-    nameOrKey: "",
-    label: "",
+    type: 'status',
+    nameOrKey: '',
+    label: '',
     referencingDocs: [],
     onConfirm: async () => {},
   });
@@ -71,20 +67,20 @@ export function useSettingsData() {
   const [minApprovals, setMinApprovals] = useState<number>(1);
 
   // Language & SSOT Translation Governance State
-  const [defaultLanguage, setDefaultLanguage] = useState<string>("pt-BR");
+  const [defaultLanguage, setDefaultLanguage] = useState<string>('pt-BR');
   const [supportedLanguages, setSupportedLanguages] = useState<SupportedLanguage[]>([
-    { code: "pt-BR", label: "Português (Brasil)", flag: "🇧🇷" },
-    { code: "en", label: "English", flag: "🇺🇸" },
-    { code: "es", label: "Español", flag: "🇪🇸" },
+    { code: 'pt-BR', label: 'Português (Brasil)', flag: '🇧🇷' },
+    { code: 'en', label: 'English', flag: '🇺🇸' },
+    { code: 'es', label: 'Español', flag: '🇪🇸' },
   ]);
-  const [translationEngine, setTranslationEngine] = useState<string>("lightweight-local");
+  const [translationEngine, setTranslationEngine] = useState<string>('lightweight-local');
   const [languageChangeDialog, setLanguageChangeDialog] = useState<{
     isOpen: boolean;
     targetLang: string;
-  }>({ isOpen: false, targetLang: "" });
+  }>({ isOpen: false, targetLang: '' });
 
   const [isAddLanguageModalOpen, setIsAddLanguageModalOpen] = useState(false);
-  const [languageSearchFilter, setLanguageSearchFilter] = useState("");
+  const [languageSearchFilter, setLanguageSearchFilter] = useState('');
 
   // Status feedback
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
@@ -95,105 +91,101 @@ export function useSettingsData() {
       const pCfg = await loadProjectConfig();
       if (pCfg) {
         if (Array.isArray(pCfg.categories)) {
-          const parsedCats: TaxonomyItem[] = (pCfg.categories as Array<string | Partial<TaxonomyItem>>).map(
-            (c, idx: number) => {
-              if (typeof c === "string") {
-                return {
-                  name: c,
-                  color: ALL_28_COLORS[idx % ALL_28_COLORS.length],
-                };
-              }
+          const parsedCats: TaxonomyItem[] = (
+            pCfg.categories as Array<string | Partial<TaxonomyItem>>
+          ).map((c, idx: number) => {
+            if (typeof c === 'string') {
               return {
-                name: String(c.name || ""),
-                color: String(c.color || ALL_28_COLORS[idx % ALL_28_COLORS.length]),
+                name: c,
+                color: ALL_28_COLORS[idx % ALL_28_COLORS.length],
               };
-            },
-          );
+            }
+            return {
+              name: String(c.name || ''),
+              color: String(c.color || ALL_28_COLORS[idx % ALL_28_COLORS.length]),
+            };
+          });
           setCategories(parsedCats);
         }
 
         if (Array.isArray(pCfg.badges)) {
           const defaultBadgeColors: Record<string, string> = {
-            RFC: "#3b82f6",
-            ADR: "#8b5cf6",
-            PRD: "#10b981",
-            DOC: "#64748b",
-            API: "#f59e0b",
-            SPEC: "#06b6d4",
-            GUIDE: "#ec4899",
-            TEST: "#14b8a6",
+            RFC: '#3b82f6',
+            ADR: '#8b5cf6',
+            PRD: '#10b981',
+            DOC: '#64748b',
+            API: '#f59e0b',
+            SPEC: '#06b6d4',
+            GUIDE: '#ec4899',
+            TEST: '#14b8a6',
           };
-          const parsedBadges: TaxonomyItem[] = (pCfg.badges as Array<string | Partial<TaxonomyItem>>).map(
-            (b, idx: number) => {
-              if (typeof b === "string") {
-                const name = b.trim().toUpperCase();
-                return {
-                  name,
-                  color:
-                    defaultBadgeColors[name] ||
-                    ALL_28_COLORS[(idx * 2) % ALL_28_COLORS.length],
-                };
-              }
-              const name = String(b.name || "").trim().toUpperCase();
-              const color = String(
-                b.color ||
-                  defaultBadgeColors[name] ||
-                  ALL_28_COLORS[(idx * 2) % ALL_28_COLORS.length],
-              );
-              return { name, color };
-            },
-          );
+          const parsedBadges: TaxonomyItem[] = (
+            pCfg.badges as Array<string | Partial<TaxonomyItem>>
+          ).map((b, idx: number) => {
+            if (typeof b === 'string') {
+              const name = b.trim().toUpperCase();
+              return {
+                name,
+                color: defaultBadgeColors[name] || ALL_28_COLORS[(idx * 2) % ALL_28_COLORS.length],
+              };
+            }
+            const name = String(b.name || '')
+              .trim()
+              .toUpperCase();
+            const color = String(
+              b.color || defaultBadgeColors[name] || ALL_28_COLORS[(idx * 2) % ALL_28_COLORS.length]
+            );
+            return { name, color };
+          });
           setBadges(parsedBadges);
         }
 
         if (Array.isArray(pCfg.tags)) {
-          const parsedTags: TaxonomyItem[] = (pCfg.tags as Array<string | Partial<TaxonomyItem>>).map(
-            (t, idx: number) => {
-              if (typeof t === "string") {
-                return {
-                  name: t,
-                  color: ALL_28_COLORS[(idx + 4) % ALL_28_COLORS.length],
-                };
-              }
+          const parsedTags: TaxonomyItem[] = (
+            pCfg.tags as Array<string | Partial<TaxonomyItem>>
+          ).map((t, idx: number) => {
+            if (typeof t === 'string') {
               return {
-                name: String(t.name || ""),
-                color: String(t.color || ALL_28_COLORS[(idx + 4) % ALL_28_COLORS.length]),
+                name: t,
+                color: ALL_28_COLORS[(idx + 4) % ALL_28_COLORS.length],
               };
-            },
-          );
+            }
+            return {
+              name: String(t.name || ''),
+              color: String(t.color || ALL_28_COLORS[(idx + 4) % ALL_28_COLORS.length]),
+            };
+          });
           setTags(parsedTags);
         }
 
         if (Array.isArray(pCfg.statuses)) {
           const defaultColors: Record<string, string> = {
-            draft: "#fdba74",
-            review: "#67e8f9",
-            "in-review": "#67e8f9",
-            proposed: "#fde047",
-            approved: "#86efac",
-            superseded: "#d8b4fe",
-            deprecated: "#fca5a5",
+            draft: '#fdba74',
+            review: '#67e8f9',
+            'in-review': '#67e8f9',
+            proposed: '#fde047',
+            approved: '#86efac',
+            superseded: '#d8b4fe',
+            deprecated: '#fca5a5',
           };
-          const parsedStatuses: TaxonomyItem[] = (pCfg.statuses as Array<string | Partial<TaxonomyItem>>).map(
-            (s, idx: number) => {
-              if (typeof s === "string") {
-                const name = formatStatusName(s);
-                return {
-                  name,
-                  color: ALL_28_COLORS[(idx * 3) % ALL_28_COLORS.length],
-                };
-              }
-              const name = formatStatusName(
-                String(s.name || s.key || s.label || `status-${idx + 1}`),
-              );
-              const color = String(
-                s.color ||
-                  defaultColors[name] ||
-                  ALL_28_COLORS[(idx * 3) % ALL_28_COLORS.length],
-              );
-              return { name, color };
-            },
-          );
+          const parsedStatuses: TaxonomyItem[] = (
+            pCfg.statuses as Array<string | Partial<TaxonomyItem>>
+          ).map((s, idx: number) => {
+            if (typeof s === 'string') {
+              const name = formatStatusName(s);
+              return {
+                name,
+                color: ALL_28_COLORS[(idx * 3) % ALL_28_COLORS.length],
+              };
+            }
+            const name = formatStatusName(
+              String(s.name || s.key || s.label || `status-${idx + 1}`)
+            );
+            const color = String(
+              s.color || defaultColors[name] || ALL_28_COLORS[(idx * 3) % ALL_28_COLORS.length]
+            );
+            return { name, color };
+          });
           setStatuses(parsedStatuses);
         }
 
@@ -219,7 +211,7 @@ export function useSettingsData() {
         setDocMetadataList(metaRes.data);
       }
     } catch (err) {
-      console.error("[SettingsSubView] Erro ao carregar configurações:", err);
+      console.error('[SettingsSubView] Erro ao carregar configurações:', err);
     }
   }, [loadProjectConfig, activeRepo?.name]);
 
@@ -231,7 +223,7 @@ export function useSettingsData() {
   const propagateCategoryRename = async (oldName: string, newName: string) => {
     if (oldName === newName) return;
     const affectedDocs = docMetadataList.filter(
-      (d) => d.categories === oldName || d.category === oldName,
+      (d) => d.categories === oldName || d.category === oldName
     );
     for (const doc of affectedDocs) {
       try {
@@ -251,7 +243,7 @@ export function useSettingsData() {
     const affectedDocs = docMetadataList.filter(
       (d) =>
         (d.badge && d.badge.toUpperCase() === oldName.toUpperCase()) ||
-        (d.type && d.type.toUpperCase() === oldName.toUpperCase()),
+        (d.type && d.type.toUpperCase() === oldName.toUpperCase())
     );
     for (const doc of affectedDocs) {
       try {
@@ -269,7 +261,7 @@ export function useSettingsData() {
   const propagateTagRename = async (oldName: string, newName: string) => {
     if (oldName === newName) return;
     const affectedDocs = docMetadataList.filter(
-      (d) => Array.isArray(d.tags) && d.tags.includes(oldName),
+      (d) => Array.isArray(d.tags) && d.tags.includes(oldName)
     );
     for (const doc of affectedDocs) {
       const updatedTags = doc.tags.map((t) => (t === oldName ? newName : t));
@@ -312,7 +304,7 @@ export function useSettingsData() {
         supportedLanguages?: SupportedLanguage[];
         translationEngine?: string;
       },
-      successMessage: string,
+      successMessage: string
     ) => {
       try {
         const res = await saveProjectConfig({
@@ -328,14 +320,14 @@ export function useSettingsData() {
           translation_engine: overrides.translationEngine ?? translationEngine,
         });
         if (!res.success) {
-          setSaveStatus(res.error || "Erro ao salvar configurações do projeto.");
+          setSaveStatus(res.error || 'Erro ao salvar configurações do projeto.');
           return;
         }
         setSaveStatus(successMessage);
         setTimeout(() => setSaveStatus(null), 2500);
       } catch (err) {
-        console.error("[SettingsSubView] Erro ao salvar configurações:", err);
-        setSaveStatus("Erro ao salvar configurações do projeto.");
+        console.error('[SettingsSubView] Erro ao salvar configurações:', err);
+        setSaveStatus('Erro ao salvar configurações do projeto.');
       }
     },
     [
@@ -348,7 +340,7 @@ export function useSettingsData() {
       defaultLanguage,
       supportedLanguages,
       translationEngine,
-    ],
+    ]
   );
 
   const persistTaxonomy = useCallback(
@@ -358,9 +350,9 @@ export function useSettingsData() {
       tags?: TaxonomyItem[];
       statuses?: TaxonomyItem[];
     }) => {
-      await persistProjectConfig(overrides, "Taxonomia atualizada e salva!");
+      await persistProjectConfig(overrides, 'Taxonomia atualizada e salva!');
     },
-    [persistProjectConfig],
+    [persistProjectConfig]
   );
 
   // Handlers Categories
@@ -369,7 +361,7 @@ export function useSettingsData() {
     if (!trimmed || categories.some((c) => c.name.toLowerCase() === trimmed)) return;
     const next = [...categories, { name: trimmed, color: newCatColor }];
     setCategories(next);
-    setNewCatName("");
+    setNewCatName('');
     setIsAddingCategory(false);
     void persistTaxonomy({ categories: next });
   };
@@ -378,13 +370,13 @@ export function useSettingsData() {
     const target = categories[index];
     if (!target) return;
     const referencing = docMetadataList.filter(
-      (d) => d.categories === target.name || d.category === target.name,
+      (d) => d.categories === target.name || d.category === target.name
     );
 
     if (referencing.length > 0) {
       setDeleteDialog({
         isOpen: true,
-        type: "category",
+        type: 'category',
         nameOrKey: target.name,
         label: target.name.toUpperCase(),
         referencingDocs: referencing,
@@ -393,7 +385,7 @@ export function useSettingsData() {
             try {
               await API.updateDocumentMetadataItem({
                 path: doc.path,
-                meta: { categories: "" },
+                meta: { categories: '' },
                 repo: activeRepo?.name,
               });
             } catch {}
@@ -441,7 +433,7 @@ export function useSettingsData() {
     if (!trimmed || badges.some((b) => b.name.toUpperCase() === trimmed)) return;
     const next = [...badges, { name: trimmed, color: newBadgeColor }];
     setBadges(next);
-    setNewBadgeName("");
+    setNewBadgeName('');
     setIsAddingBadge(false);
     void persistTaxonomy({ badges: next });
   };
@@ -452,13 +444,13 @@ export function useSettingsData() {
     const referencing = docMetadataList.filter(
       (d) =>
         (d.badge && d.badge.toUpperCase() === target.name.toUpperCase()) ||
-        (d.type && d.type.toUpperCase() === target.name.toUpperCase()),
+        (d.type && d.type.toUpperCase() === target.name.toUpperCase())
     );
 
     if (referencing.length > 0) {
       setDeleteDialog({
         isOpen: true,
-        type: "badge",
+        type: 'badge',
         nameOrKey: target.name,
         label: target.name.toUpperCase(),
         referencingDocs: referencing,
@@ -467,7 +459,7 @@ export function useSettingsData() {
             try {
               await API.updateDocumentMetadataItem({
                 path: doc.path,
-                meta: { badge: "" },
+                meta: { badge: '' },
                 repo: activeRepo?.name,
               });
             } catch {}
@@ -489,7 +481,7 @@ export function useSettingsData() {
   const handleStartEditBadge = (index: number) => {
     setEditingBadgeIndex(index);
     setEditBadgeName(badges[index].name);
-    setEditBadgeColor(badges[index].color || "#3b82f6");
+    setEditBadgeColor(badges[index].color || '#3b82f6');
   };
 
   const handleSaveEditBadge = async () => {
@@ -515,7 +507,7 @@ export function useSettingsData() {
     if (!trimmed || tags.some((t) => t.name.toLowerCase() === trimmed)) return;
     const next = [...tags, { name: trimmed, color: newTagColor }];
     setTags(next);
-    setNewTagName("");
+    setNewTagName('');
     setIsAddingTag(false);
     void persistTaxonomy({ tags: next });
   };
@@ -524,13 +516,13 @@ export function useSettingsData() {
     const target = tags[index];
     if (!target) return;
     const referencing = docMetadataList.filter(
-      (d) => Array.isArray(d.tags) && d.tags.includes(target.name),
+      (d) => Array.isArray(d.tags) && d.tags.includes(target.name)
     );
 
     if (referencing.length > 0) {
       setDeleteDialog({
         isOpen: true,
-        type: "tag",
+        type: 'tag',
         nameOrKey: target.name,
         label: `#${target.name}`,
         referencingDocs: referencing,
@@ -588,7 +580,7 @@ export function useSettingsData() {
     if (!formatted || statuses.some((s) => s.name === formatted)) return;
     const next = [...statuses, { name: formatted, color: newStatusColor }];
     setStatuses(next);
-    setNewStatusName("");
+    setNewStatusName('');
     setIsAddingStatus(false);
     void persistTaxonomy({ statuses: next });
   };
@@ -601,7 +593,7 @@ export function useSettingsData() {
     if (referencing.length > 0) {
       setDeleteDialog({
         isOpen: true,
-        type: "status",
+        type: 'status',
         nameOrKey: target.name,
         label: target.name.toUpperCase(),
         referencingDocs: referencing,
@@ -610,7 +602,7 @@ export function useSettingsData() {
             try {
               await API.updateDocumentMetadataItem({
                 path: doc.path,
-                meta: { status: "" },
+                meta: { status: '' },
                 repo: activeRepo?.name,
               });
             } catch {}
@@ -632,7 +624,7 @@ export function useSettingsData() {
   const handleStartEditStatus = (index: number) => {
     setEditingStatusIndex(index);
     setEditStatusName(statuses[index].name);
-    setEditStatusColor(statuses[index].color || "#22c55e");
+    setEditStatusColor(statuses[index].color || '#22c55e');
   };
 
   const handleSaveEditStatus = async () => {
@@ -658,12 +650,9 @@ export function useSettingsData() {
       supportedLanguages?: SupportedLanguage[];
       translationEngine?: string;
     }) => {
-      await persistProjectConfig(
-        overrides ?? {},
-        "Configurações de Idiomas & Governança salvas!",
-      );
+      await persistProjectConfig(overrides ?? {}, 'Configurações de Idiomas & Governança salvas!');
     },
-    [persistProjectConfig],
+    [persistProjectConfig]
   );
 
   return {

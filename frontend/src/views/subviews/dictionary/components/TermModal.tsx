@@ -1,7 +1,7 @@
-import React from "react";
-import { Check, Sparkles } from "lucide-react";
-import { Button, FormField, Input, Modal, Spinner, Textarea } from "../../../../components/ui";
-import { DDD_CATEGORIES } from "../types";
+import React from 'react';
+import { Check, Sparkles } from 'lucide-react';
+import { Button, FormField, Input, Modal, Spinner, Textarea } from '../../../../components/ui';
+import { DDD_CATEGORIES } from '../types';
 
 interface TermModalProps {
   isOpen: boolean;
@@ -54,18 +54,13 @@ export const TermModal: React.FC<TermModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={editingIndex !== null ? "Editar Termo" : "Novo Termo do Dicionário"}
+      title={editingIndex !== null ? 'Editar Termo' : 'Novo Termo do Dicionário'}
       subtitle="Defina o significado inequívoco e associe o identificador oficial para código e IA"
       icon={<Sparkles size={18} />}
       size="md"
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onClose}
-            disabled={isSaving}
-          >
+          <Button variant="secondary" size="sm" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
           <Button
@@ -75,7 +70,7 @@ export const TermModal: React.FC<TermModalProps> = ({
             disabled={!inputTerm.trim() || isSaving}
             icon={isSaving ? <Spinner size="sm" /> : <Check size={14} />}
           >
-            {isSaving ? "Salvando..." : "Salvar Termo"}
+            {isSaving ? 'Salvando...' : 'Salvar Termo'}
           </Button>
         </>
       }
@@ -85,17 +80,17 @@ export const TermModal: React.FC<TermModalProps> = ({
           e.preventDefault();
           onSaveTerm();
         }}
-        style={{ display: "flex", flexDirection: "column", gap: "14px" }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
       >
         {formError && (
           <div
             style={{
-              color: "#ef4444",
-              fontSize: "12.5px",
-              padding: "8px 12px",
-              background: "rgba(239, 68, 68, 0.1)",
-              borderRadius: "6px",
-              border: "1px solid rgba(239, 68, 68, 0.25)",
+              color: '#ef4444',
+              fontSize: '12.5px',
+              padding: '8px 12px',
+              background: 'rgba(239, 68, 68, 0.1)',
+              borderRadius: '6px',
+              border: '1px solid rgba(239, 68, 68, 0.25)',
             }}
           >
             {formError}
@@ -117,10 +112,10 @@ export const TermModal: React.FC<TermModalProps> = ({
                 setInputCodename(
                   val
                     .toUpperCase()
-                    .normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "")
-                    .replace(/[\s-]+/g, "_")
-                    .replace(/[^A-Z0-9_]/g, "")
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[\s-]+/g, '_')
+                    .replace(/[^A-Z0-9_]/g, '')
                 );
               }
             }}
@@ -147,35 +142,35 @@ export const TermModal: React.FC<TermModalProps> = ({
           required
           helperText="Selecione o domínio/categoria correspondente configurado no projeto."
         >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
             {categories.map((cat) => {
-              const isSelected = inputDomain.toLowerCase() === (cat.name || "").toLowerCase();
-              const color = cat.color || "#3b82f6";
+              const isSelected = inputDomain.toLowerCase() === (cat.name || '').toLowerCase();
+              const color = cat.color || '#3b82f6';
               return (
                 <button
                   key={cat.name}
                   type="button"
                   onClick={() => setInputDomain(cat.name)}
                   style={{
-                    display: "inline-flex",
-                    alignItems: "center",
+                    display: 'inline-flex',
+                    alignItems: 'center',
                     gap: 5,
-                    padding: "4px 10px",
+                    padding: '4px 10px',
                     borderRadius: 16,
-                    border: `1.5px solid ${isSelected ? color : "var(--color-outline-variant, #e2e8f0)"}`,
-                    backgroundColor: isSelected ? `${color}18` : "#ffffff",
-                    color: isSelected ? color : "var(--color-on-surface, #334155)",
+                    border: `1.5px solid ${isSelected ? color : 'var(--color-outline-variant, #e2e8f0)'}`,
+                    backgroundColor: isSelected ? `${color}18` : '#ffffff',
+                    color: isSelected ? color : 'var(--color-on-surface, #334155)',
                     fontSize: 11.5,
                     fontWeight: isSelected ? 600 : 500,
-                    cursor: "pointer",
-                    transition: "all 0.15s ease",
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
                   }}
                 >
                   <span
                     style={{
                       width: 6,
                       height: 6,
-                      borderRadius: "50%",
+                      borderRadius: '50%',
                       backgroundColor: color,
                     }}
                   />
@@ -191,7 +186,7 @@ export const TermModal: React.FC<TermModalProps> = ({
           label="Classificação Arquitetural (DDD)"
           helperText="Padrão conceitual no domínio da aplicação."
         >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 2 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 2 }}>
             {DDD_CATEGORIES.map((cat) => {
               const isSelected = inputCategory.toLowerCase() === cat.id.toLowerCase();
               return (
@@ -200,18 +195,20 @@ export const TermModal: React.FC<TermModalProps> = ({
                   type="button"
                   onClick={() => setInputCategory(cat.id)}
                   style={{
-                    display: "inline-flex",
-                    alignItems: "center",
+                    display: 'inline-flex',
+                    alignItems: 'center',
                     gap: 5,
-                    padding: "3px 8px",
+                    padding: '3px 8px',
                     borderRadius: 5,
-                    border: `1px solid ${isSelected ? cat.color : "var(--color-outline-variant, #e2e8f0)"}`,
-                    backgroundColor: isSelected ? `${cat.color}18` : "var(--color-surface, #ffffff)",
-                    color: isSelected ? cat.color : "var(--color-on-surface-variant, #475569)",
+                    border: `1px solid ${isSelected ? cat.color : 'var(--color-outline-variant, #e2e8f0)'}`,
+                    backgroundColor: isSelected
+                      ? `${cat.color}18`
+                      : 'var(--color-surface, #ffffff)',
+                    color: isSelected ? cat.color : 'var(--color-on-surface-variant, #475569)',
                     fontSize: 11,
                     fontWeight: isSelected ? 600 : 500,
-                    cursor: "pointer",
-                    transition: "all 0.15s ease",
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
                   }}
                   title={cat.desc}
                 >
@@ -259,7 +256,9 @@ export const TermModal: React.FC<TermModalProps> = ({
             rows={3}
             placeholder="Descreva o significado exato no contexto da arquitetura e negócio..."
             value={inputDefinition}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setInputDefinition(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+              setInputDefinition(e.target.value)
+            }
           />
         </FormField>
       </form>

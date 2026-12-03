@@ -1,5 +1,5 @@
-import { useCallback, useRef } from "react";
-import type React from "react";
+import { useCallback, useRef } from 'react';
+import type React from 'react';
 
 /**
  * Returns backdrop mouse handlers that only trigger `onClose` when BOTH
@@ -15,19 +15,18 @@ export function useBackdropClose(onClose: () => void, enabled = true) {
     (e: React.MouseEvent<HTMLElement>) => {
       startedOnBackdropRef.current = enabled && e.target === e.currentTarget;
     },
-    [enabled],
+    [enabled]
   );
 
   const onClick = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
-      const shouldClose =
-        enabled && startedOnBackdropRef.current && e.target === e.currentTarget;
+      const shouldClose = enabled && startedOnBackdropRef.current && e.target === e.currentTarget;
       startedOnBackdropRef.current = false;
       if (shouldClose) {
         onClose();
       }
     },
-    [enabled, onClose],
+    [enabled, onClose]
   );
 
   return { onMouseDown, onClick };

@@ -5,6 +5,7 @@ Achados: **B1–B4** (bugs), **R1–R2** (testes/CI), **S1–S6** (segurança), 
 Cada fase é um arquivo independente, executável e verificável sozinho.
 
 ## Como executar uma fase
+
 1. Confira os **pré-requisitos** da fase.
 2. Escreva primeiro os testes marcados **RED** e confirme que falham (provam o problema).
 3. Implemente os passos na ordem; cada passo termina com um comando de verificação.
@@ -18,20 +19,21 @@ Cada fase é um arquivo independente, executável e verificável sozinho.
 
 ## Fases
 
-| Fase | Arquivo | Resolve | Prioridade | Esforço | Depende de | Status |
-|---|---|---|---|---|---|---|
-| 0 | [phase-00-git-recursion-and-test-safety.md](phase-00-git-recursion-and-test-safety.md) | B1, R1, R2 | P0 | P | — | 🟢 concluída na branch `fix/v4-phase-00-git-recursion-and-test-safety` |
-| 1 | [phase-01-custom-tools-sandbox.md](phase-01-custom-tools-sandbox.md) | S3, S4, B4 | P1 | M | 0 | 🟡 parcial no working tree |
-| 2 | [phase-02-session-and-cors.md](phase-02-session-and-cors.md) | S1 (resíduos), C2, C12 | P1 | M | 0 | ⬜ |
-| 3 | [phase-03-editor-bugs-and-xss.md](phase-03-editor-bugs-and-xss.md) | B2, B3, `style` no DOMPurify | P1-P2 | P-M | 0 | ⬜ |
-| 4 | [phase-04-server-hardening.md](phase-04-server-hardening.md) | S6 (servidor), persistência | P2-P3 | M | 2 | ⬜ |
-| 5 | [phase-05-quality-ci.md](phase-05-quality-ci.md) | Testes, CI, lint, `strict` | P2 | G | 0 | ⬜ |
-| 6 | [phase-06-coherence-architecture.md](phase-06-coherence-architecture.md) | C6–C13, monólitos, `git-core` | P3 | M-G | 0 | ⬜ |
-| 7 | [phase-07-product-privacy.md](phase-07-product-privacy.md) | Riscos 2–8, LGPD, ideias | P3 | G | 1, 2 | ⬜ |
+| Fase | Arquivo                                                                                | Resolve                       | Prioridade | Esforço | Depende de | Status                                                                 |
+| ---- | -------------------------------------------------------------------------------------- | ----------------------------- | ---------- | ------- | ---------- | ---------------------------------------------------------------------- |
+| 0    | [phase-00-git-recursion-and-test-safety.md](phase-00-git-recursion-and-test-safety.md) | B1, R1, R2                    | P0         | P       | —          | 🟢 concluída na branch `fix/v4-phase-00-git-recursion-and-test-safety` |
+| 1    | [phase-01-custom-tools-sandbox.md](phase-01-custom-tools-sandbox.md)                   | S3, S4, B4                    | P1         | M       | 0          | 🟡 parcial no working tree                                             |
+| 2    | [phase-02-session-and-cors.md](phase-02-session-and-cors.md)                           | S1 (resíduos), C2, C12        | P1         | M       | 0          | ⬜                                                                     |
+| 3    | [phase-03-editor-bugs-and-xss.md](phase-03-editor-bugs-and-xss.md)                     | B2, B3, `style` no DOMPurify  | P1-P2      | P-M     | 0          | ⬜                                                                     |
+| 4    | [phase-04-server-hardening.md](phase-04-server-hardening.md)                           | S6 (servidor), persistência   | P2-P3      | M       | 2          | ⬜                                                                     |
+| 5    | [phase-05-quality-ci.md](phase-05-quality-ci.md)                                       | Testes, CI, lint, `strict`    | P2         | G       | 0          | ⬜                                                                     |
+| 6    | [phase-06-coherence-architecture.md](phase-06-coherence-architecture.md)               | C6–C13, monólitos, `git-core` | P3         | M-G     | 0          | ⬜                                                                     |
+| 7    | [phase-07-product-privacy.md](phase-07-product-privacy.md)                             | Riscos 2–8, LGPD, ideias      | P3         | G       | 1, 2       | ⬜                                                                     |
 
 Ordem recomendada: 0 → 1 → 2 → 4 → 7. As fases 3, 5 e 6 podem andar em paralelo depois da 0.
 
 ## Convenções de verificação
+
 - Servidor: `cd server && npx tsc --noEmit && npm test`.
 - Frontend: `cd frontend && npx tsc -p tsconfig.app.json --noEmit`.
 - Guards: `node scripts/guards.mjs`.
@@ -41,6 +43,7 @@ Ordem recomendada: 0 → 1 → 2 → 4 → 7. As fases 3, 5 e 6 podem andar em p
 - Validação visual de UI é feita por você no navegador.
 
 ## Linha de base (commit `ed4bf9f`)
+
 - `npm test` do servidor **não termina** (B1): `git.test.ts` e `default-branch.test.ts` ficam presos.
 - Frontend: 2 arquivos de teste.
 - `npm audit --omit=dev`: 0 vulnerabilidades nos dois. `tsc` limpo nos dois.
@@ -49,17 +52,18 @@ Ordem recomendada: 0 → 1 → 2 → 4 → 7. As fases 3, 5 e 6 podem andar em p
 - Working tree com edições não commitadas em `git.ts`, `script-runner.ts`, `custom-tools.service.ts` e `custom-tools.security.test.ts`.
 
 ## Rastreabilidade
-| Achado | Fase |
-|---|---|
-| B1 recursão `getGitBranches` ⇄ `getDefaultBranch` | 0 |
-| B2 `&` duplamente escapado, `)` em URL, itálico | 3 |
-| B3 `isDoc` por substring | 3 |
-| B4 `isPathInside` sem `realpath` no runner | 1 |
-| R1 testes gravam no `config.json` real | 0 |
-| R2 sem timeout em testes e CI | 0 |
-| S1 cookie persistente, token sem expiração, CORS | 2 |
-| S3 sandbox `vm` com objetos do host | 1 |
-| S4 aprovação de ferramentas fraca | 1 |
+
+| Achado                                                        | Fase    |
+| ------------------------------------------------------------- | ------- |
+| B1 recursão `getGitBranches` ⇄ `getDefaultBranch`             | 0       |
+| B2 `&` duplamente escapado, `)` em URL, itálico               | 3       |
+| B3 `isDoc` por substring                                      | 3       |
+| B4 `isPathInside` sem `realpath` no runner                    | 1       |
+| R1 testes gravam no `config.json` real                        | 0       |
+| R2 sem timeout em testes e CI                                 | 0       |
+| S1 cookie persistente, token sem expiração, CORS              | 2       |
+| S3 sandbox `vm` com objetos do host                           | 1       |
+| S4 aprovação de ferramentas fraca                             | 1       |
 | S6 helmet, rate limit, `err.message`, `style`, `parseCookies` | 2, 3, 4 |
-| C2, C12 | 2 |
-| C6–C11, C13 | 6 |
+| C2, C12                                                       | 2       |
+| C6–C11, C13                                                   | 6       |

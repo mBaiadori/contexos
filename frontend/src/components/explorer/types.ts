@@ -37,5 +37,5 @@ export interface DeleteItemTarget {
 
 export interface FileTreeToast {
   message: string;
-  type: "info" | "warning";
+  type: 'info' | 'warning';
 }

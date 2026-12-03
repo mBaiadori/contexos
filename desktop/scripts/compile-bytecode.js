@@ -9,7 +9,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function compileProjectBytecode() {
-  console.log('🔒 [Bytecode & Bundle Compiler] Empacotando backend em bundle de produção protegido...');
+  console.log(
+    '🔒 [Bytecode & Bundle Compiler] Empacotando backend em bundle de produção protegido...'
+  );
 
   const serverSrcDir = path.resolve(__dirname, '../../server/src');
   const serverDistDir = path.resolve(__dirname, '../../server/dist');
@@ -40,12 +42,7 @@ async function compileProjectBytecode() {
       define: {
         'import.meta.url': 'import_meta_url',
       },
-      external: [
-        'fsevents',
-        'pino-pretty',
-        '@napi-rs/keyring',
-        '@napi-rs/keyring-*',
-      ],
+      external: ['fsevents', 'pino-pretty', '@napi-rs/keyring', '@napi-rs/keyring-*'],
     });
 
     // 1.5. Copiar sql-wasm.wasm para junto do bundle de produção (necessário para sql.js)

@@ -38,7 +38,9 @@ export async function notificationRoutes(fastify: FastifyInstance) {
       };
 
       if (!body.notifications || typeof body.notifications !== 'object') {
-        return reply.status(400).send({ success: false, error: 'Configuração de notificações inválida.' });
+        return reply
+          .status(400)
+          .send({ success: false, error: 'Configuração de notificações inválida.' });
       }
 
       const repoName = body.repo || 'local';
@@ -82,7 +84,9 @@ export async function notificationRoutes(fastify: FastifyInstance) {
       };
 
       if (!body.keyType || typeof body.value !== 'string') {
-        return reply.status(400).send({ success: false, error: 'Parâmetros keyType e value são obrigatórios.' });
+        return reply
+          .status(400)
+          .send({ success: false, error: 'Parâmetros keyType e value são obrigatórios.' });
       }
 
       let vaultKey: string;
@@ -109,12 +113,15 @@ export async function notificationRoutes(fastify: FastifyInstance) {
     try {
       const query = request.query as { keyType: 'email_key' | 'webhook_secret' | 'smtp_config' };
       if (!query.keyType) {
-        return reply.status(400).send({ success: false, error: 'Parâmetro keyType é obrigatório.' });
+        return reply
+          .status(400)
+          .send({ success: false, error: 'Parâmetro keyType é obrigatório.' });
       }
 
       let vaultKey: string;
       if (query.keyType === 'email_key') vaultKey = VAULT_KEYS.NOTIFICATION_EMAIL_KEY;
-      else if (query.keyType === 'webhook_secret') vaultKey = VAULT_KEYS.NOTIFICATION_WEBHOOK_SECRET;
+      else if (query.keyType === 'webhook_secret')
+        vaultKey = VAULT_KEYS.NOTIFICATION_WEBHOOK_SECRET;
       else if (query.keyType === 'smtp_config') vaultKey = VAULT_KEYS.NOTIFICATION_SMTP_CONFIG;
       else {
         return reply.status(400).send({ success: false, error: 'Tipo de chave inválido.' });

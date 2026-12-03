@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { FileText, Download, ExternalLink, Copy, Check, RefreshCw, Laptop, FolderGit2 } from 'lucide-react';
+import {
+  FileText,
+  Download,
+  ExternalLink,
+  Copy,
+  Check,
+  RefreshCw,
+  Laptop,
+  FolderGit2,
+} from 'lucide-react';
 import { useWorkspace } from '../../../context/WorkspaceContext';
 import { API } from '../../../services/api';
 
@@ -52,7 +61,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ filePath }) => {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
       const pageText = content.items
-        .map((item) => ("str" in item ? item.str : ""))
+        .map((item) => ('str' in item ? item.str : ''))
         .join(' ')
         .replace(/\s+/g, ' ');
 
@@ -78,7 +87,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ filePath }) => {
       setTimeout(() => setCopied(false), 2500);
     } catch (err: unknown) {
       console.error('[PdfViewer] Erro ao extrair texto:', err);
-      alert('Não foi possível extrair o texto do PDF: ' + (err instanceof Error ? err.message : 'Erro desconhecido'));
+      alert(
+        'Não foi possível extrair o texto do PDF: ' +
+          (err instanceof Error ? err.message : 'Erro desconhecido')
+      );
     } finally {
       setIsExtracting(false);
     }
@@ -251,7 +263,15 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ filePath }) => {
       </div>
 
       {/* PDF Iframe Canvas with clean light container */}
-      <div style={{ flex: 1, position: 'relative', width: '100%', height: '100%', background: '#525659' }}>
+      <div
+        style={{
+          flex: 1,
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          background: '#525659',
+        }}
+      >
         <iframe
           src={fileUrl}
           title={filePath}

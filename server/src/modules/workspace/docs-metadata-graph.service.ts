@@ -1,28 +1,20 @@
-import { generateDocId, type DocumentMetadataItem } from "./docs-metadata-parser.js";
+import { generateDocId, type DocumentMetadataItem } from './docs-metadata-parser.js';
 
 export class DocsMetadataGraphService {
-  getDocumentNeighborhood(
-    metaList: DocumentMetadataItem[],
-    filePath: string,
-    depth = 1,
-  ) {
-    const cleanPath = (filePath || "").replace(/^\/+/, "");
+  getDocumentNeighborhood(metaList: DocumentMetadataItem[], filePath: string, depth = 1) {
+    const cleanPath = (filePath || '').replace(/^\/+/, '');
     const targetDoc = metaList.find(
-      (d) => d.path === cleanPath || d.id === generateDocId(cleanPath),
+      (d) => d.path === cleanPath || d.id === generateDocId(cleanPath)
     );
 
-    if (!targetDoc)
-      return { target: null, outgoing: [], incoming: [], second_degree: [] };
+    if (!targetDoc) return { target: null, outgoing: [], incoming: [], second_degree: [] };
 
     // 1º Grau: Outgoing (Links que este documento aponta)
     const outgoingDocs = (targetDoc.links || [])
       .map((targetLink) => {
-        const cleanTarget = targetLink.split("#")[0].replace(/^\.?\//, "");
+        const cleanTarget = targetLink.split('#')[0].replace(/^\.?\//, '');
         return metaList.find(
-          (d) =>
-            d.path === cleanTarget ||
-            d.id === cleanTarget ||
-            d.path.endsWith(cleanTarget),
+          (d) => d.path === cleanTarget || d.id === cleanTarget || d.path.endsWith(cleanTarget)
         );
       })
       .filter((d): d is DocumentMetadataItem => Boolean(d));
@@ -36,8 +28,8 @@ export class DocsMetadataGraphService {
           (l) =>
             l.includes(cleanPath) ||
             l.includes(targetDoc.id) ||
-            (targetDoc.name && l.includes(targetDoc.name)),
-        ),
+            (targetDoc.name && l.includes(targetDoc.name))
+        )
     );
 
     // 2º Grau (se solicitado)
@@ -50,10 +42,8 @@ export class DocsMetadataGraphService {
       ]);
       for (const firstDoc of [...outgoingDocs, ...incomingDocs]) {
         for (const link of firstDoc.links || []) {
-          const cleanL = link.split("#")[0].replace(/^\.?\//, "");
-          const match = metaList.find(
-            (d) => d.path === cleanL || d.id === cleanL,
-          );
+          const cleanL = link.split('#')[0].replace(/^\.?\//, '');
+          const match = metaList.find((d) => d.path === cleanL || d.id === cleanL);
           if (
             match &&
             !firstDegreePaths.has(match.path) &&
@@ -95,10 +85,10 @@ export class DocsMetadataGraphService {
    */
   buildDocumentContextBundle(
     metaList: DocumentMetadataItem[],
-    filePath: string,
+    filePath: string
   ): {
     filePath: string;
-    neighborhood: ReturnType<DocsMetadataGraphService["getDocumentNeighborhood"]>;
+    neighborhood: ReturnType<DocsMetadataGraphService['getDocumentNeighborhood']>;
     relevantApprovedSpecs: Array<{
       id: string;
       path: string;
@@ -107,34 +97,32 @@ export class DocsMetadataGraphService {
     }>;
     contextPromptSnippet: string;
   } {
-    const cleanPath = (filePath || "").replace(/^\/+/, "");
+    const cleanPath = (filePath || '').replace(/^\/+/, '');
     const neighborhood = this.getDocumentNeighborhood(metaList, cleanPath, 2);
 
     // Specs aprovadas relevantes
     const approvedSpecs = metaList
-      .filter(
-        (d) => d.status?.toLowerCase() === "approved" && d.path !== cleanPath,
-      )
+      .filter((d) => d.status?.toLowerCase() === 'approved' && d.path !== cleanPath)
       .slice(0, 5)
       .map((d) => ({
         id: d.id,
         path: d.path,
-        title: d.title || d.name || "",
-        categories: d.categories || "",
+        title: d.title || d.name || '',
+        categories: d.categories || '',
       }));
 
     let snippet = `\n### Contexto do Grafo de Documentação Viva (${cleanPath}):\n`;
     if (neighborhood.target) {
-      snippet += `- **Status do Doc:** ${neighborhood.target.status || "-"} | **Categoria:** ${neighborhood.target.categories || "geral"}\n`;
+      snippet += `- **Status do Doc:** ${neighborhood.target.status || '-'} | **Categoria:** ${neighborhood.target.categories || 'geral'}\n`;
     }
     if (neighborhood.outgoing.length > 0) {
-      snippet += `- **Dependências (Links de Saída):** ${neighborhood.outgoing.map((d) => `[${d.title}](${d.path}) [${d.status}]`).join(", ")}\n`;
+      snippet += `- **Dependências (Links de Saída):** ${neighborhood.outgoing.map((d) => `[${d.title}](${d.path}) [${d.status}]`).join(', ')}\n`;
     }
     if (neighborhood.incoming.length > 0) {
-      snippet += `- **Documentos que dependem deste:** ${neighborhood.incoming.map((d) => `[${d.title}](${d.path}) [${d.status}]`).join(", ")}\n`;
+      snippet += `- **Documentos que dependem deste:** ${neighborhood.incoming.map((d) => `[${d.title}](${d.path}) [${d.status}]`).join(', ')}\n`;
     }
     if (approvedSpecs.length > 0) {
-      snippet += `- **Specs Canônicas Aprovadas:** ${approvedSpecs.map((s) => `[${s.title}](${s.path})`).join(", ")}\n`;
+      snippet += `- **Specs Canônicas Aprovadas:** ${approvedSpecs.map((s) => `[${s.title}](${s.path})`).join(', ')}\n`;
     }
 
     return {

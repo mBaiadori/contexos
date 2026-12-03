@@ -5,6 +5,7 @@
 **Prioridade:** P0.  
 **Esforço:** Médio.  
 **Arquivos Principais:**
+
 - `server/src/modules/skills/skills.routes.ts`
 - `server/src/modules/skills/custom-tools.service.ts`
 - `server/src/modules/skills/custom-tools.approval.test.ts` (Novo)
@@ -20,7 +21,8 @@ No endpoint `POST /api/aicenter/custom-tools/:id/approve` em `server/src/modules
 // Código vulnerável atual:
 if (!confirmHeader || confirmHeader !== currentHash) {
   return reply.status(409).send({
-    error: 'Aprovação de ferramenta exige confirmação explícita via cabeçalho X-ContextOS-Confirm com o hash atual do manifesto.',
+    error:
+      'Aprovação de ferramenta exige confirmação explícita via cabeçalho X-ContextOS-Confirm com o hash atual do manifesto.',
     required_hash: currentHash, // VAZAMENTO CRÍTICO!
     provided_hash: confirmHeader || null,
     tool_id: tool.id,
@@ -29,6 +31,7 @@ if (!confirmHeader || confirmHeader !== currentHash) {
 ```
 
 ### O que torna isso uma vulnerabilidade:
+
 1. **Bypass Trivial em 2 Passos:** Qualquer script que tenha acesso à rede local ou código malicioso injetado via XSS pode enviar uma primeira requisição com `X-ContextOS-Confirm: dummy`, capturar o `required_hash` da resposta HTTP 409 e imediatamente reenviar a requisição com o cabeçalho correto, aprovando ferramentas arbitrárias com execução de código.
 2. **Ausência de Desafio Unívoco / Nonce:** Não há validação de que a aprovação partiu de uma interação visual do usuário no frontend.
 3. **Falsa Atribuição de Identidade:** O registro de auditoria assume `ui:${cfg.user.login}` sem verificar se houve clique explícito ou confirmação deliberada.
@@ -38,13 +41,16 @@ if (!confirmHeader || confirmHeader !== currentHash) {
 ## 2. Passos de Execução
 
 ### 2.1 RED — Testes de Falha e Validação de Segurança
+
 Criar `server/src/modules/skills/custom-tools.approval.test.ts`:
+
 - **Teste 1:** Chamar `POST /api/aicenter/custom-tools/:id/approve` sem cabeçalho ou com hash incorreto deve retornar HTTP 409, mas **NÃO DEVE** conter os campos `required_hash` ou `provided_hash` no corpo JSON da resposta.
 - **Teste 2:** Tentativa de aprovação direta sem um ticket de desafio gerado pela UI deve falhar com HTTP 403 Forbidden (`Desafio de confirmação ausente ou expirado`).
 - **Teste 3:** Desafio emitido deve expirar em 60 segundos e permitir apenas um único consumo (proteção contra replay attack).
 - **Teste 4:** Aprovação legítima com ticket válido e hash correto deve persistir a aprovação com sucesso e registrar a trilha no log de auditoria.
 
 **Comando RED:**
+
 ```bash
 cd server && npx tsx --test src/modules/skills/custom-tools.approval.test.ts
 ```
@@ -52,6 +58,7 @@ cd server && npx tsx --test src/modules/skills/custom-tools.approval.test.ts
 ---
 
 ### 2.2 Implementação do Gerenciador de Desafios em `custom-tools.service.ts`
+
 Adicionar um mecanismo seguro de desafio temporário em memória:
 
 ```typescript
@@ -73,10 +80,14 @@ export function createApprovalChallenge(toolId: string, expectedHash: string): s
   return challengeId;
 }
 
-export function consumeApprovalChallenge(challengeId: string, toolId: string, providedHash: string): boolean {
+export function consumeApprovalChallenge(
+  challengeId: string,
+  toolId: string,
+  providedHash: string
+): boolean {
   const challenge = activeChallenges.get(challengeId);
   if (!challenge) return false;
-  
+
   // Limpeza imediata (single use)
   activeChallenges.delete(challengeId);
 
@@ -115,7 +126,9 @@ export function consumeApprovalChallenge(challengeId: string, toolId: string, pr
 ---
 
 ### 2.4 Atualização no Frontend (`CustomToolModal.tsx`)
+
 Ajustar o modal de ferramentas customizadas para seguir o novo fluxo em duas etapas:
+
 1. Ao clicar em "Aprovar Ferramenta", o frontend solicita um ticket chamando `POST /api/aicenter/custom-tools/:id/request-approval`.
 2. O frontend calcula o hash localmente ou utiliza o manifesto em tela com confirmação explícita do usuário em modal.
 3. Dispara a aprovação final enviando os headers `X-ContextOS-Confirm` e `X-ContextOS-Challenge`.

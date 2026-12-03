@@ -31,7 +31,7 @@ export class SlashMenuEngine {
       title: 'Parágrafo (Texto Normal)',
       desc: 'Comece a digitar texto comum sem formatação especial',
       icon: '<span class="material-symbols-outlined icon-sm">notes</span>',
-      keywords: ['p', 'paragrafo', 'texto', 'normal', 'paragraph', 'body']
+      keywords: ['p', 'paragrafo', 'texto', 'normal', 'paragraph', 'body'],
     },
 
     // 1. Títulos & Cabeçalhos
@@ -41,7 +41,7 @@ export class SlashMenuEngine {
       title: 'Título 1 (H1)',
       desc: 'Título principal da página ou seção',
       icon: '<span class="material-symbols-outlined icon-sm">format_h1</span>',
-      keywords: ['h1', 'titulo', 'header', 'heading', 'grande']
+      keywords: ['h1', 'titulo', 'header', 'heading', 'grande'],
     },
     {
       id: 'h2',
@@ -49,7 +49,7 @@ export class SlashMenuEngine {
       title: 'Título 2 (H2)',
       desc: 'Subtítulo médio de seção',
       icon: '<span class="material-symbols-outlined icon-sm">format_h2</span>',
-      keywords: ['h2', 'subtitulo', 'header', 'heading', 'medio']
+      keywords: ['h2', 'subtitulo', 'header', 'heading', 'medio'],
     },
     {
       id: 'h3',
@@ -57,7 +57,7 @@ export class SlashMenuEngine {
       title: 'Título 3 (H3)',
       desc: 'Subseção e tópicos menores',
       icon: '<span class="material-symbols-outlined icon-sm">format_h3</span>',
-      keywords: ['h3', 'topico', 'header', 'pequeno']
+      keywords: ['h3', 'topico', 'header', 'pequeno'],
     },
 
     // 2. Links & Hiperlinks
@@ -67,7 +67,19 @@ export class SlashMenuEngine {
       title: 'Inserir Link',
       desc: 'Adicionar hiperlink web, documento do workspace ou trecho',
       icon: '<span class="material-symbols-outlined icon-sm">link</span>',
-      keywords: ['link', 'url', 'href', 'hiperlink', 'documento', 'doc', 'trecho', 'deeplink', 'web', 'site', 'referencia']
+      keywords: [
+        'link',
+        'url',
+        'href',
+        'hiperlink',
+        'documento',
+        'doc',
+        'trecho',
+        'deeplink',
+        'web',
+        'site',
+        'referencia',
+      ],
     },
 
     // 3. Tabelas & Estrutura
@@ -77,7 +89,7 @@ export class SlashMenuEngine {
       title: 'Tabela Interativa',
       desc: 'Células editáveis com adicionar/remover linhas e colunas',
       icon: '<span class="material-symbols-outlined icon-sm">table_chart</span>',
-      keywords: ['table', 'tabela', 'grid', 'coluna', 'linha', 'dados', 'matriz']
+      keywords: ['table', 'tabela', 'grid', 'coluna', 'linha', 'dados', 'matriz'],
     },
     {
       id: 'toggle',
@@ -85,7 +97,7 @@ export class SlashMenuEngine {
       title: 'Dropdown / Toggle List',
       desc: 'Seção expansível e recolhível (<details>)',
       icon: '<span class="material-symbols-outlined icon-sm">expand_circle_down</span>',
-      keywords: ['toggle', 'dropdown', 'details', 'accordion', 'esconder', 'expansivel']
+      keywords: ['toggle', 'dropdown', 'details', 'accordion', 'esconder', 'expansivel'],
     },
     {
       id: 'divider',
@@ -93,7 +105,7 @@ export class SlashMenuEngine {
       title: 'Divisor Horizontal',
       desc: 'Linha sutil separadora entre blocos',
       icon: '<span class="material-symbols-outlined icon-sm">horizontal_rule</span>',
-      keywords: ['divider', 'divisor', 'linha', 'separador', 'hr', '---']
+      keywords: ['divider', 'divisor', 'linha', 'separador', 'hr', '---'],
     },
 
     // 3. Callouts & Destaques
@@ -103,7 +115,7 @@ export class SlashMenuEngine {
       title: 'Nota / Informativo',
       desc: 'Caixa azul com ícone de lâmpada e contexto de negócio',
       icon: '<span class="material-symbols-outlined icon-sm" style="color: var(--primary, #2563eb)">info</span>',
-      keywords: ['callout', 'note', 'info', 'nota', 'informativo', 'azul']
+      keywords: ['callout', 'note', 'info', 'nota', 'informativo', 'azul'],
     },
     {
       id: 'callout-tip',
@@ -111,7 +123,7 @@ export class SlashMenuEngine {
       title: 'Dica / Sucesso',
       desc: 'Caixa verde para boas práticas ou validações',
       icon: '<span class="material-symbols-outlined icon-sm" style="color: #10b981">check_circle</span>',
-      keywords: ['callout', 'tip', 'success', 'dica', 'sucesso', 'verde']
+      keywords: ['callout', 'tip', 'success', 'dica', 'sucesso', 'verde'],
     },
     {
       id: 'callout-warning',
@@ -119,7 +131,7 @@ export class SlashMenuEngine {
       title: 'Alerta / Atenção',
       desc: 'Caixa amarela para requisitos e riscos',
       icon: '<span class="material-symbols-outlined icon-sm" style="color: #f59e0b">warning</span>',
-      keywords: ['callout', 'warning', 'alerta', 'atencao', 'amarelo', 'cuidado']
+      keywords: ['callout', 'warning', 'alerta', 'atencao', 'amarelo', 'cuidado'],
     },
     {
       id: 'callout-danger',
@@ -127,7 +139,7 @@ export class SlashMenuEngine {
       title: 'Perigo / Crítico',
       desc: 'Caixa vermelha para restrições e segurança',
       icon: '<span class="material-symbols-outlined icon-sm" style="color: #ef4444">error</span>',
-      keywords: ['callout', 'danger', 'caution', 'perigo', 'critico', 'vermelho']
+      keywords: ['callout', 'danger', 'caution', 'perigo', 'critico', 'vermelho'],
     },
 
     // 4. Listas & Tarefas
@@ -137,7 +149,7 @@ export class SlashMenuEngine {
       title: 'Lista de Tarefas (Checklist)',
       desc: 'Itens com checkbox interativo sincronizado (- [ ])',
       icon: '<span class="material-symbols-outlined icon-sm">check_box</span>',
-      keywords: ['todo', 'task', 'checklist', 'tarefa', 'check', 'caixa']
+      keywords: ['todo', 'task', 'checklist', 'tarefa', 'check', 'caixa'],
     },
     {
       id: 'bullet-list',
@@ -145,7 +157,7 @@ export class SlashMenuEngine {
       title: 'Lista com Marcadores',
       desc: 'Lista com pontos simples',
       icon: '<span class="material-symbols-outlined icon-sm">format_list_bulleted</span>',
-      keywords: ['bullet', 'lista', 'pontos', 'ul']
+      keywords: ['bullet', 'lista', 'pontos', 'ul'],
     },
     {
       id: 'number-list',
@@ -153,7 +165,7 @@ export class SlashMenuEngine {
       title: 'Lista Numerada',
       desc: 'Lista sequencial 1, 2, 3...',
       icon: '<span class="material-symbols-outlined icon-sm">format_list_numbered</span>',
-      keywords: ['number', 'numero', 'ordenada', 'ol', 'sequencia']
+      keywords: ['number', 'numero', 'ordenada', 'ol', 'sequencia'],
     },
 
     // 5. Avançado & Código
@@ -163,7 +175,7 @@ export class SlashMenuEngine {
       title: 'Diagrama Mermaid',
       desc: 'Fluxogramas, sequências e arquitetura renderizados ao vivo',
       icon: '<span class="material-symbols-outlined icon-sm">schema</span>',
-      keywords: ['mermaid', 'diagrama', 'fluxo', 'grafo', 'sequence', 'flowchart']
+      keywords: ['mermaid', 'diagrama', 'fluxo', 'grafo', 'sequence', 'flowchart'],
     },
     {
       id: 'code',
@@ -171,7 +183,7 @@ export class SlashMenuEngine {
       title: 'Bloco de Código',
       desc: 'Caixa com destaque de sintaxe e botão de cópia',
       icon: '<span class="material-symbols-outlined icon-sm">code</span>',
-      keywords: ['code', 'codigo', 'bloco', 'pre', 'snippet', 'python', 'javascript']
+      keywords: ['code', 'codigo', 'bloco', 'pre', 'snippet', 'python', 'javascript'],
     },
     {
       id: 'quote',
@@ -179,8 +191,8 @@ export class SlashMenuEngine {
       title: 'Citação em Bloco',
       desc: 'Texto em destaque com barra lateral',
       icon: '<span class="material-symbols-outlined icon-sm">format_quote</span>',
-      keywords: ['quote', 'citacao', 'blockquote']
-    }
+      keywords: ['quote', 'citacao', 'blockquote'],
+    },
   ];
 
   constructor({
@@ -242,11 +254,15 @@ export class SlashMenuEngine {
       }
     });
 
-    window.addEventListener('scroll', () => {
-      if (this.isOpen) {
-        this.positionMenu();
-      }
-    }, true);
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (this.isOpen) {
+          this.positionMenu();
+        }
+      },
+      true
+    );
   }
 
   positionMenu() {
@@ -275,7 +291,7 @@ export class SlashMenuEngine {
     // 1. Cálculo Horizontal (Clamp para viewport e wrapper do editor)
     let left = rect.left;
     const minLeft = wrapperRect ? Math.max(margin, wrapperRect.left + 8) : margin;
-    const maxLeft = wrapperRect 
+    const maxLeft = wrapperRect
       ? Math.min(viewportWidth - menuWidth - margin, wrapperRect.right - menuWidth - 8)
       : viewportWidth - menuWidth - margin;
 
@@ -293,7 +309,10 @@ export class SlashMenuEngine {
     if (spaceBelow >= 220 || spaceBelow >= spaceAbove) {
       const availableHeight = Math.min(maxAllowedHeight, Math.max(140, Math.floor(spaceBelow - 8)));
       this.element.style.maxHeight = `${availableHeight}px`;
-      const topPos = Math.min(viewportHeight - availableHeight - margin, Math.max(margin, rect.bottom + 6));
+      const topPos = Math.min(
+        viewportHeight - availableHeight - margin,
+        Math.max(margin, rect.bottom + 6)
+      );
       this.element.style.top = `${Math.round(topPos)}px`;
       this.element.style.bottom = 'auto';
     } else {
@@ -365,7 +384,13 @@ export class SlashMenuEngine {
           title: dt.term,
           desc: dt.definition || 'Termo do dicionário do workspace',
           icon: '<span class="material-symbols-outlined icon-sm" style="color: var(--primary, #2563eb)">menu_book</span>',
-          keywords: [dt.term.toLowerCase(), ...(dt.synonyms || []).map(s => s.toLowerCase()), 'termo', 'glossario', 'dicionario']
+          keywords: [
+            dt.term.toLowerCase(),
+            ...(dt.synonyms || []).map((s) => s.toLowerCase()),
+            'termo',
+            'glossario',
+            'dicionario',
+          ],
         });
       });
     }
@@ -390,7 +415,7 @@ export class SlashMenuEngine {
         <div style="padding: 16px; text-align: center; color: var(--text-dim, #94a3b8); font-size: 13px;">
           Nenhuma ferramenta encontrada para "<strong>${escapeHtml(this.query)}</strong>"
         </div>
-      `,
+      `
       );
       this.selectedIndex = 0;
       this.positionMenu();
@@ -423,7 +448,7 @@ export class SlashMenuEngine {
 
     setSafeHtml(this.listContainer, html);
 
-    this.listContainer.querySelectorAll('.slash-menu-item').forEach(item => {
+    this.listContainer.querySelectorAll('.slash-menu-item').forEach((item) => {
       item.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -471,7 +496,8 @@ export class SlashMenuEngine {
 
   navigateUp() {
     if (this.filteredItems.length > 0) {
-      this.selectedIndex = (this.selectedIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
+      this.selectedIndex =
+        (this.selectedIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
       this.updateActiveItem();
       this.scrollActiveItemIntoView();
     }

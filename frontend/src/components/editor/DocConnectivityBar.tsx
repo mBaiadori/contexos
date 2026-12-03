@@ -1,16 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useSecurity } from "../../context/SecurityContext";
-import { useWorkspace } from "../../context/WorkspaceContext";
-import { API } from "../../services/api";
-import type { StatusItem, TaxonomyItem } from "../../types";
-import { useTemplateStore } from "../../stores/templateStore";
-import { InsertLinkModal } from "../modals/InsertLinkModal";
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSecurity } from '../../context/SecurityContext';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import { API } from '../../services/api';
+import type { StatusItem, TaxonomyItem } from '../../types';
+import { useTemplateStore } from '../../stores/templateStore';
+import { InsertLinkModal } from '../modals/InsertLinkModal';
 import {
   DocConnectivityActions,
   type EditorWidthMode,
-} from "./connectivity/DocConnectivityActions";
-import { DocLinksMenu } from "./connectivity/DocLinksMenu";
-import { DocMetadataPickers } from "./connectivity/DocMetadataPickers";
+} from './connectivity/DocConnectivityActions';
+import { DocLinksMenu } from './connectivity/DocLinksMenu';
+import { DocMetadataPickers } from './connectivity/DocMetadataPickers';
 
 interface DocConnectivityBarProps {
   filePath: string;
@@ -27,8 +27,8 @@ interface DocConnectivityBarProps {
   onSave?: (metaOverride?: Record<string, any>) => void;
   saveStatus?: string;
   isDirty?: boolean;
-  onAddLink?: (url: string, text: string, type: "dependency" | "consumer") => Promise<void>;
-  onRemoveLink?: (targetPath: string, type: "dependency" | "consumer") => Promise<void>;
+  onAddLink?: (url: string, text: string, type: 'dependency' | 'consumer') => Promise<void>;
+  onRemoveLink?: (targetPath: string, type: 'dependency' | 'consumer') => Promise<void>;
 }
 
 export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
@@ -49,56 +49,48 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
   onAddLink,
   onRemoveLink,
 }) => {
-  const { fileMetadata, updateFileMetadata, projectMetaOptions, projectConfig } =
-    useWorkspace();
+  const { fileMetadata, updateFileMetadata, projectMetaOptions, projectConfig } = useWorkspace();
   const { templates, fetchTemplates } = useTemplateStore();
   const [contextData, setContextData] = useState<any>(null);
-  type ActivePickerType =
-    | "status"
-    | "category"
-    | "template"
-    | "tag"
-    | "consumers"
-    | "deps"
-    | null;
+  type ActivePickerType = 'status' | 'category' | 'template' | 'tag' | 'consumers' | 'deps' | null;
   const [activePicker, setActivePicker] = useState<ActivePickerType>(null);
 
-  const showStatusPicker = activePicker === "status";
+  const showStatusPicker = activePicker === 'status';
   const setShowStatusPicker = (v: boolean) =>
-    setActivePicker((curr) => (v ? "status" : curr === "status" ? null : curr));
+    setActivePicker((curr) => (v ? 'status' : curr === 'status' ? null : curr));
 
-  const showCategoryPicker = activePicker === "category";
+  const showCategoryPicker = activePicker === 'category';
   const setShowCategoryPicker = (v: boolean) =>
-    setActivePicker((curr) => (v ? "category" : curr === "category" ? null : curr));
+    setActivePicker((curr) => (v ? 'category' : curr === 'category' ? null : curr));
 
-  const showTemplatePicker = activePicker === "template";
+  const showTemplatePicker = activePicker === 'template';
   const setShowTemplatePicker = (v: boolean) =>
-    setActivePicker((curr) => (v ? "template" : curr === "template" ? null : curr));
+    setActivePicker((curr) => (v ? 'template' : curr === 'template' ? null : curr));
 
-  const showTagPicker = activePicker === "tag";
+  const showTagPicker = activePicker === 'tag';
   const setShowTagPicker = (v: boolean) =>
-    setActivePicker((curr) => (v ? "tag" : curr === "tag" ? null : curr));
+    setActivePicker((curr) => (v ? 'tag' : curr === 'tag' ? null : curr));
 
-  const showConsumers = activePicker === "consumers";
+  const showConsumers = activePicker === 'consumers';
   const setShowConsumers = (v: boolean) =>
-    setActivePicker((curr) => (v ? "consumers" : curr === "consumers" ? null : curr));
+    setActivePicker((curr) => (v ? 'consumers' : curr === 'consumers' ? null : curr));
 
-  const showDeps = activePicker === "deps";
+  const showDeps = activePicker === 'deps';
   const setShowDeps = (v: boolean) =>
-    setActivePicker((curr) => (v ? "deps" : curr === "deps" ? null : curr));
+    setActivePicker((curr) => (v ? 'deps' : curr === 'deps' ? null : curr));
 
-  const [templateSearchInput, setTemplateSearchInput] = useState("");
-  const [newTagInput, setNewTagInput] = useState("");
-  const [customCategoryInput, setCustomCategoryInput] = useState("");
+  const [templateSearchInput, setTemplateSearchInput] = useState('');
+  const [newTagInput, setNewTagInput] = useState('');
+  const [customCategoryInput, setCustomCategoryInput] = useState('');
   const [isAddLinkModalOpen, setIsAddLinkModalOpen] = useState(false);
-  const [addLinkType, setAddLinkType] = useState<"dependency" | "consumer">("dependency");
+  const [addLinkType, setAddLinkType] = useState<'dependency' | 'consumer'>('dependency');
   const barRef = useRef<HTMLDivElement>(null);
 
   const closeOtherPickers = () => {
     setActivePicker(null);
   };
 
-  const openAddLinkModal = (type: "dependency" | "consumer") => {
+  const openAddLinkModal = (type: 'dependency' | 'consumer') => {
     setAddLinkType(type);
     setIsAddLinkModalOpen(true);
     setActivePicker(null);
@@ -116,7 +108,7 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       const data = await API.getDocumentContext(filePath);
       setContextData(data);
     } catch (err) {
-      console.warn("[DocConnectivityBar] Erro ao carregar contexto:", err);
+      console.warn('[DocConnectivityBar] Erro ao carregar contexto:', err);
     }
   }, [filePath]);
 
@@ -143,7 +135,7 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
         !savedPath ||
         !filePath ||
         savedPath === filePath ||
-        savedPath === filePath.split("#")[0] ||
+        savedPath === filePath.split('#')[0] ||
         filePath.startsWith(savedPath)
       ) {
         if (timer) clearTimeout(timer);
@@ -152,13 +144,10 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
         }, 1200);
       }
     };
-    window.addEventListener("workspace:document-saved", handleDocumentSaved);
+    window.addEventListener('workspace:document-saved', handleDocumentSaved);
     return () => {
       if (timer) clearTimeout(timer);
-      window.removeEventListener(
-        "workspace:document-saved",
-        handleDocumentSaved,
-      );
+      window.removeEventListener('workspace:document-saved', handleDocumentSaved);
     };
   }, [filePath, loadContext]);
 
@@ -169,15 +158,15 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         closeOtherPickers();
       }
     };
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
@@ -185,20 +174,18 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
   const dependencies = contextData?.dependencies || [];
 
   // Metadados ativos combinando o contextData com o fileMetadata reativo
-  const rawStatus = fileMetadata?.status ?? contextData?.status ?? "";
-  const currentStatus = rawStatus && rawStatus !== "-" ? rawStatus : "";
+  const rawStatus = fileMetadata?.status ?? contextData?.status ?? '';
+  const currentStatus = rawStatus && rawStatus !== '-' ? rawStatus : '';
 
   const rawCat =
     fileMetadata?.categories ||
     fileMetadata?.category ||
     contextData?.categories ||
     contextData?.category ||
-    "";
-  const currentCategories = rawCat && rawCat !== "-" ? rawCat : "";
+    '';
+  const currentCategories = rawCat && rawCat !== '-' ? rawCat : '';
 
-  const currentTags: string[] = Array.isArray(fileMetadata?.tags)
-    ? fileMetadata.tags
-    : [];
+  const currentTags: string[] = Array.isArray(fileMetadata?.tags) ? fileMetadata.tags : [];
 
   // Opções do projeto
   const statusOptions = useMemo<StatusItem[]>(() => {
@@ -206,16 +193,16 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       string | { name?: string; key?: string; label?: string; color?: string }
     >;
     return raw.map((s) => {
-      if (typeof s === "string") {
-        const name = s.toLowerCase().replace(/\s+/g, "-");
-        return { name, key: name, label: name.toUpperCase().replace(/-/g, " "), color: "#3b82f6" };
+      if (typeof s === 'string') {
+        const name = s.toLowerCase().replace(/\s+/g, '-');
+        return { name, key: name, label: name.toUpperCase().replace(/-/g, ' '), color: '#3b82f6' };
       }
-      const name = String(s.name || s.key || s.label || "")
+      const name = String(s.name || s.key || s.label || '')
         .toLowerCase()
-        .replace(/\s+/g, "-");
-      const label = String(s.label || name.toUpperCase().replace(/-/g, " "));
+        .replace(/\s+/g, '-');
+      const label = String(s.label || name.toUpperCase().replace(/-/g, ' '));
       const key = String(s.key || name);
-      const color = String(s.color || "#3b82f6");
+      const color = String(s.color || '#3b82f6');
       return { name, key, label, color };
     });
   }, [projectMetaOptions?.statuses, projectConfig?.statuses]);
@@ -225,9 +212,9 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       string | { name?: string; color?: string }
     >;
     return raw.map((c) =>
-      typeof c === "string"
-        ? { name: c, color: "#3b82f6" }
-        : { name: c.name || "", color: c.color || "#3b82f6" },
+      typeof c === 'string'
+        ? { name: c, color: '#3b82f6' }
+        : { name: c.name || '', color: c.color || '#3b82f6' }
     );
   }, [projectMetaOptions?.categories, projectConfig?.categories]);
 
@@ -236,9 +223,9 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       string | { name?: string; color?: string }
     >;
     return raw.map((t) =>
-      typeof t === "string"
-        ? { name: t, color: "#6366f1" }
-        : { name: t.name || "", color: t.color || "#6366f1" },
+      typeof t === 'string'
+        ? { name: t, color: '#6366f1' }
+        : { name: t.name || '', color: t.color || '#6366f1' }
     );
   }, [projectMetaOptions?.tags, projectConfig?.tags]);
 
@@ -268,41 +255,35 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
 
   const { departments } = useSecurity();
 
-  const currentDeptId = fileMetadata?.department || "";
+  const currentDeptId = fileMetadata?.department || '';
   const activeDept = departments.find(
-    (d) =>
-      d.id === currentDeptId ||
-      d.folder.toLowerCase() === currentDeptId.toLowerCase(),
+    (d) => d.id === currentDeptId || d.folder.toLowerCase() === currentDeptId.toLowerCase()
   );
 
   const activeStatusObj = currentStatus
     ? statusOptions.find(
         (s) =>
           (s.name && s.name.toLowerCase() === currentStatus.toLowerCase()) ||
-          (s.key && s.key.toLowerCase() === currentStatus.toLowerCase()),
+          (s.key && s.key.toLowerCase() === currentStatus.toLowerCase())
       ) || {
         name: currentStatus,
         key: currentStatus,
-        label: currentStatus.toUpperCase().replace(/-/g, " "),
-        color: "#64748b",
+        label: currentStatus.toUpperCase().replace(/-/g, ' '),
+        color: '#64748b',
       }
     : null;
 
   const activeCatObj = currentCategories
     ? categoryOptions.find(
         (c) =>
+          c.name.toLowerCase() === String(currentCategories || '').toLowerCase() ||
           c.name.toLowerCase() ===
-            String(currentCategories || "").toLowerCase() ||
-          c.name.toLowerCase() ===
-            (Array.isArray(currentCategories)
-              ? currentCategories[0]
-              : ""
-            ).toLowerCase(),
+            (Array.isArray(currentCategories) ? currentCategories[0] : '').toLowerCase()
       )
     : null;
-  const catColor = activeCatObj?.color || "#3b82f6";
+  const catColor = activeCatObj?.color || '#3b82f6';
 
-  const currentTemplateId = fileMetadata?.templateId || "";
+  const currentTemplateId = fileMetadata?.templateId || '';
   const activeTemplate = useMemo(() => {
     if (!currentTemplateId) return null;
     return (
@@ -310,7 +291,7 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
         (t) =>
           t.id === currentTemplateId ||
           t.templateName === currentTemplateId ||
-          t.title === currentTemplateId,
+          t.title === currentTemplateId
       ) || null
     );
   }, [templates, currentTemplateId]);
@@ -323,14 +304,14 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
         t.title?.toLowerCase().includes(q) ||
         t.id?.toLowerCase().includes(q) ||
         t.category?.toLowerCase().includes(q) ||
-        t.description?.toLowerCase().includes(q),
+        t.description?.toLowerCase().includes(q)
     );
   }, [templates, templateSearchInput]);
 
   const handleTemplateChange = async (newTemplateId: string) => {
     await updateFileMetadata({ templateId: newTemplateId });
     setShowTemplatePicker(false);
-    setTemplateSearchInput("");
+    setTemplateSearchInput('');
     onSave?.({ templateId: newTemplateId });
   };
 
@@ -339,25 +320,25 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       ref={barRef}
       className="doc-connectivity-bar"
       style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "5px 16px",
-        background: "var(--color-surface-container-lowest, #ffffff)",
-        borderBottom: "1px solid var(--color-outline-variant, #e2e8f0)",
-        fontSize: "12px",
-        position: "relative",
-        minHeight: "38px",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '5px 16px',
+        background: 'var(--color-surface-container-lowest, #ffffff)',
+        borderBottom: '1px solid var(--color-outline-variant, #e2e8f0)',
+        fontSize: '12px',
+        position: 'relative',
+        minHeight: '38px',
         zIndex: 30,
       }}
     >
       {/* Left: Status + Categoria + Tags + Departamento + Conectividade */}
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          flexWrap: "nowrap",
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexWrap: 'nowrap',
         }}
       >
         <DocMetadataPickers
@@ -428,9 +409,9 @@ export const DocConnectivityBar: React.FC<DocConnectivityBarProps> = ({
       <InsertLinkModal
         isOpen={isAddLinkModalOpen}
         title={
-          addLinkType === "consumer"
-            ? "Adicionar Documento Dependente"
-            : "Adicionar Documento Referenciado (Link)"
+          addLinkType === 'consumer'
+            ? 'Adicionar Documento Dependente'
+            : 'Adicionar Documento Referenciado (Link)'
         }
         onClose={() => setIsAddLinkModalOpen(false)}
         onConfirm={handleConfirmAddLink}

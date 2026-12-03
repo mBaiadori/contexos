@@ -53,13 +53,16 @@ export function validateJsonSchema(schemaName: string, data: unknown): Validatio
     const validate = getValidator(schemaName);
     const valid = validate(data);
     if (!valid) {
-      const errors = (validate.errors || []).map(
-        (err) => `${err.instancePath || '/'} ${err.message}`.trim()
+      const errors = (validate.errors || []).map((err) =>
+        `${err.instancePath || '/'} ${err.message}`.trim()
       );
       return { valid: false, errors };
     }
     return { valid: true };
   } catch (err: unknown) {
-    return { valid: false, errors: [err instanceof Error ? err.message : 'Erro de validação desconhecido'] };
+    return {
+      valid: false,
+      errors: [err instanceof Error ? err.message : 'Erro de validação desconhecido'],
+    };
   }
 }

@@ -44,10 +44,7 @@ export const OrgGovernanceModal: React.FC<OrgGovernanceModalProps> = ({
       }
     >
       <div style={{ maxHeight: '70vh', overflowY: 'auto' }} className="custom-scrollbar">
-        <AccessGovernanceManager
-          orgLogin={orgLogin}
-          mode="org"
-        />
+        <AccessGovernanceManager orgLogin={orgLogin} mode="org" />
       </div>
     </Modal>
   );

@@ -101,14 +101,21 @@ export async function translationsRoutes(fastify: FastifyInstance) {
     };
 
     if (!body.path || !body.lang || body.content === undefined) {
-      return reply.status(400).send({ error: 'Campos "path", "lang" e "content" são obrigatórios.' });
+      return reply
+        .status(400)
+        .send({ error: 'Campos "path", "lang" e "content" são obrigatórios.' });
     }
 
     const cfg = loadConfig();
     const repoName = body.repo || cfg.active_repo?.name || 'local';
 
     try {
-      const result = translationsService.saveTranslation(repoName, body.lang, body.path, body.content);
+      const result = translationsService.saveTranslation(
+        repoName,
+        body.lang,
+        body.path,
+        body.content
+      );
       return reply.send(result);
     } catch (err: unknown) {
       return reply.status(500).send({
@@ -176,7 +183,10 @@ export async function translationsRoutes(fastify: FastifyInstance) {
       return reply.send(preview);
     } catch (err: unknown) {
       return reply.status(500).send({
-        error: err instanceof Error ? err.message : 'Falha ao gerar sincronização para idioma principal.',
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Falha ao gerar sincronização para idioma principal.',
       });
     }
   });
@@ -203,7 +213,10 @@ export async function translationsRoutes(fastify: FastifyInstance) {
       return reply.send(result);
     } catch (err: unknown) {
       return reply.status(500).send({
-        error: err instanceof Error ? err.message : 'Falha ao aplicar alterações no documento principal.',
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Falha ao aplicar alterações no documento principal.',
       });
     }
   });

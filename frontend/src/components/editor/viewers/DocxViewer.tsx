@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { renderAsync } from 'docx-preview';
-import { FileText, Download, RefreshCw, AlertCircle, Copy, Check, Laptop, FolderGit2 } from 'lucide-react';
+import {
+  FileText,
+  Download,
+  RefreshCw,
+  AlertCircle,
+  Copy,
+  Check,
+  Laptop,
+  FolderGit2,
+} from 'lucide-react';
 import { useWorkspace } from '../../../context/WorkspaceContext';
 import { API } from '../../../services/api';
 
@@ -249,12 +258,30 @@ export const DocxViewer: React.FC<DocxViewerProps> = ({ filePath }) => {
         }}
       >
         {isLoading && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94a3b8' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              color: '#94a3b8',
+            }}
+          >
             Processando documento Word...
           </div>
         )}
         {error && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#dc2626', gap: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              color: '#dc2626',
+              gap: '8px',
+            }}
+          >
             <AlertCircle size={32} />
             <div>{error}</div>
           </div>

@@ -1,11 +1,11 @@
-import React from "react";
-import type { SelectOption } from "../../../../components/common/SelectDropdown";
-import { NotionEditor } from "../../../../components/editor/NotionEditor";
-import { AlertBanner } from "../../../../components/ui";
-import type { SkillItem } from "../../../../types";
-import type { BadgePreset } from "../types";
-import { TemplateEditorTopBar } from "./TemplateEditorTopBar";
-import { TemplatePropertiesPanel } from "./TemplatePropertiesPanel";
+import React from 'react';
+import type { SelectOption } from '../../../../components/common/SelectDropdown';
+import { NotionEditor } from '../../../../components/editor/NotionEditor';
+import { AlertBanner } from '../../../../components/ui';
+import type { SkillItem } from '../../../../types';
+import type { BadgePreset } from '../types';
+import { TemplateEditorTopBar } from './TemplateEditorTopBar';
+import { TemplatePropertiesPanel } from './TemplatePropertiesPanel';
 
 interface TemplateEditorViewProps {
   isEditMode: boolean;
@@ -91,11 +91,11 @@ export const TemplateEditorView: React.FC<TemplateEditorViewProps> = ({
   return (
     <div
       style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        width: "100%",
-        background: "var(--color-surface)",
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        width: '100%',
+        background: 'var(--color-surface)',
       }}
     >
       <TemplateEditorTopBar
@@ -112,17 +112,13 @@ export const TemplateEditorView: React.FC<TemplateEditorViewProps> = ({
 
       {/* Feedback Banner */}
       {saveError && (
-        <AlertBanner
-          variant="error"
-          title={saveError}
-          onClose={() => setSaveError("")}
-        />
+        <AlertBanner variant="error" title={saveError} onClose={() => setSaveError('')} />
       )}
       {saveSuccessMsg && (
         <AlertBanner
           variant="success"
           title={saveSuccessMsg}
-          onClose={() => setSaveSuccessMsg("")}
+          onClose={() => setSaveSuccessMsg('')}
         />
       )}
 
@@ -161,9 +157,9 @@ export const TemplateEditorView: React.FC<TemplateEditorViewProps> = ({
       <div
         style={{
           flex: 1,
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         <NotionEditor
@@ -174,15 +170,13 @@ export const TemplateEditorView: React.FC<TemplateEditorViewProps> = ({
           filePath={
             tplTemplateName
               ? `templates/${tplTemplateName}.md`
-              : `templates/${tplId || "novo-template"}.md`
+              : `templates/${tplId || 'novo-template'}.md`
           }
           isTemplateMode={true}
           customTitle={tplTitle}
           onCustomTitleChange={onTitleChange}
           onCustomSave={onSaveTemplate}
-          customSaveStatus={
-            isSaving ? "Salvando template..." : "Template Pronto"
-          }
+          customSaveStatus={isSaving ? 'Salvando template...' : 'Template Pronto'}
         />
       </div>
     </div>

@@ -12,7 +12,7 @@ export function createTableFromMarkdown(tableLines: string[]): string {
 export function createToggleBlockHtml(
   title = 'Clique para expandir',
   content = 'Conteúdo oculto...',
-  inlineParser?: (text: string) => string,
+  inlineParser?: (text: string) => string
 ): string {
   const parsedContent = inlineParser ? inlineParser(content) : escapeHtml(content);
   return `
@@ -30,7 +30,7 @@ export function createToggleBlockHtml(
 export function createCalloutBlockHtml(
   type = 'note',
   content = 'Insira o contexto aqui...',
-  inlineParser?: (text: string) => string,
+  inlineParser?: (text: string) => string
 ): string {
   const iconMap: Record<string, string> = {
     note: 'info',
@@ -53,12 +53,10 @@ export function createTodoItemHtml(
   text = 'Nova tarefa',
   isChecked = false,
   indent = 0,
-  inlineParser?: (text: string) => string,
+  inlineParser?: (text: string) => string
 ): string {
   const indentAttr =
-    indent > 0
-      ? ` data-indent="${indent}" style="margin-left: ${indent * 24}px"`
-      : '';
+    indent > 0 ? ` data-indent="${indent}" style="margin-left: ${indent * 24}px"` : '';
   const parsedText = inlineParser ? inlineParser(text) : escapeHtml(text);
   return `
     <div class="notion-todo-item ${isChecked ? 'checked' : ''}"${indentAttr} contenteditable="false">
@@ -68,10 +66,7 @@ export function createTodoItemHtml(
   `;
 }
 
-export function createCodeBlockHtml(
-  lang = 'javascript',
-  code = '// Código aqui',
-): string {
+export function createCodeBlockHtml(lang = 'javascript', code = '// Código aqui'): string {
   return `
     <div class="notion-code-block" contenteditable="false">
       <div class="notion-code-header">
@@ -84,7 +79,7 @@ export function createCodeBlockHtml(
 }
 
 export function createMermaidBlockHtml(
-  code = 'flowchart TD\n  A[Início] --> B[Processo]\n  B --> C[Fim]',
+  code = 'flowchart TD\n  A[Início] --> B[Processo]\n  B --> C[Fim]'
 ): string {
   const id = `mermaid-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   return `
@@ -110,10 +105,7 @@ export function createMermaidBlockHtml(
   `;
 }
 
-export function findTopLevelBlock(
-  node: Node | null,
-  canvas: HTMLElement,
-): HTMLElement | null {
+export function findTopLevelBlock(node: Node | null, canvas: HTMLElement): HTMLElement | null {
   let current = node as HTMLElement | null;
   while (current && current.parentElement && current.parentElement !== canvas) {
     current = current.parentElement;
@@ -148,7 +140,7 @@ export function turnBlockInto(
     attachInteractiveListeners: () => void;
     placeCursorIn: (el: HTMLElement) => void;
     recordChange: () => void;
-  },
+  }
 ): void {
   const text = block.textContent?.trim() || '';
   let newEl: HTMLElement | null = null;

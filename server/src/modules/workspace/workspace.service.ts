@@ -4,27 +4,21 @@ import {
   extractFrontmatterMeta,
   type DocumentMetadataItem,
   docsMetadataService,
-} from "./docs-metadata.service.js";
+} from './docs-metadata.service.js';
 import {
   DEFAULT_HIDDEN_FILES,
   loadHiddenFiles,
   isPathHidden,
   isSystemPath,
-} from "../../utils/hidden-files.js";
-import type { TreeNode } from "./workspace-types.js";
+} from '../../utils/hidden-files.js';
+import type { TreeNode } from './workspace-types.js';
 import {
   WorkspaceTreeService,
   workspaceTreeService,
   getRepoDir,
-} from "./workspace-tree.service.js";
-import {
-  WorkspaceOpsService,
-  workspaceOpsService,
-} from "./workspace-ops.service.js";
-import {
-  WorkspaceChangesService,
-  workspaceChangesService,
-} from "./workspace-changes.service.js";
+} from './workspace-tree.service.js';
+import { WorkspaceOpsService, workspaceOpsService } from './workspace-ops.service.js';
+import { WorkspaceChangesService, workspaceChangesService } from './workspace-changes.service.js';
 
 export type { TreeNode, DocumentMetadataItem };
 export {
@@ -67,7 +61,7 @@ export class WorkspaceService {
     dir: string,
     baseDir: string,
     docsMetadata?: DocumentMetadataItem[] | Map<string, DocumentMetadataItem>,
-    hiddenFiles?: string[],
+    hiddenFiles?: string[]
   ): TreeNode[] {
     return workspaceTreeService.buildTree(dir, baseDir, docsMetadata, hiddenFiles);
   }
@@ -75,13 +69,9 @@ export class WorkspaceService {
   async getTree(
     targetRepoName?: string,
     ownerOrOrgOrForce?: string | boolean,
-    forceRefresh = false,
+    forceRefresh = false
   ) {
-    return workspaceTreeService.getTree(
-      targetRepoName,
-      ownerOrOrgOrForce,
-      forceRefresh,
-    );
+    return workspaceTreeService.getTree(targetRepoName, ownerOrOrgOrForce, forceRefresh);
   }
 
   getFile(filePath: string, targetRepoName?: string) {
@@ -100,34 +90,23 @@ export class WorkspaceService {
     filePath: string,
     content: string,
     meta?: Record<string, unknown>,
-    targetRepoName?: string,
+    targetRepoName?: string
   ) {
-    return workspaceOpsService.saveFile(
-      filePath,
-      content,
-      meta,
-      targetRepoName,
-    );
+    return workspaceOpsService.saveFile(filePath, content, meta, targetRepoName);
   }
 
   async createFile(
     filePath: string,
-    initialContent: string = "",
+    initialContent: string = '',
     isFolder: boolean = false,
     meta?: Record<string, unknown>,
-    targetRepoName?: string,
+    targetRepoName?: string
   ) {
-    return workspaceOpsService.createFile(
-      filePath,
-      initialContent,
-      isFolder,
-      meta,
-      targetRepoName,
-    );
+    return workspaceOpsService.createFile(filePath, initialContent, isFolder, meta, targetRepoName);
   }
 
   async importFiles(
-    targetFolder: string = "",
+    targetFolder: string = '',
     filesToImport: Array<{
       name: string;
       relativePath?: string;
@@ -135,13 +114,9 @@ export class WorkspaceService {
       base64?: string;
       meta?: Record<string, unknown>;
     }>,
-    targetRepoName?: string,
+    targetRepoName?: string
   ) {
-    return workspaceOpsService.importFiles(
-      targetFolder,
-      filesToImport,
-      targetRepoName,
-    );
+    return workspaceOpsService.importFiles(targetFolder, filesToImport, targetRepoName);
   }
 
   async renameFile(oldPath: string, newPath: string, targetRepoName?: string) {
@@ -152,14 +127,9 @@ export class WorkspaceService {
     sourcePath: string,
     targetPath: string,
     sourceRepoName?: string,
-    targetRepoName?: string,
+    targetRepoName?: string
   ) {
-    return workspaceOpsService.moveFile(
-      sourcePath,
-      targetPath,
-      sourceRepoName,
-      targetRepoName,
-    );
+    return workspaceOpsService.moveFile(sourcePath, targetPath, sourceRepoName, targetRepoName);
   }
 
   async deleteFile(filePath: string, targetRepoName?: string) {
@@ -184,7 +154,7 @@ export class WorkspaceService {
 
   revealInOS(
     relPath?: string,
-    repoName?: string,
+    repoName?: string
   ): { success: boolean; message: string; fullPath: string } {
     return workspaceTreeService.revealInOS(relPath, repoName);
   }

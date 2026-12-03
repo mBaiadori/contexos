@@ -1,20 +1,20 @@
-import { useEffect, useState } from "react";
-import { useAI } from "../../../../context/AIContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { API } from "../../../../services/api";
-import type { SkillItem } from "../../../../types";
-import type { ScopeFilter } from "../types";
+import { useEffect, useState } from 'react';
+import { useAI } from '../../../../context/AIContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { API } from '../../../../services/api';
+import type { SkillItem } from '../../../../types';
+import type { ScopeFilter } from '../types';
 
 export function useSkillsData() {
   const { activeRepo } = useWorkspace();
   const { activeSkillId, setActiveSkillId } = useAI();
 
-  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("installed");
+  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('installed');
   const [hubSkills, setHubSkills] = useState<SkillItem[]>([]);
   const [installedSkills, setInstalledSkills] = useState<SkillItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{
     ok: boolean;
@@ -37,7 +37,7 @@ export function useSkillsData() {
         setInstalledSkills(installed);
       }
     } catch (err) {
-      console.error("Erro ao carregar skills:", err);
+      console.error('Erro ao carregar skills:', err);
     } finally {
       setLoading(false);
     }
@@ -64,25 +64,29 @@ export function useSkillsData() {
       } else {
         setActionFeedback({
           ok: false,
-          msg: (res.data as { message?: string } | undefined)?.message || "Falha ao instalar skill.",
+          msg:
+            (res.data as { message?: string } | undefined)?.message || 'Falha ao instalar skill.',
         });
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro de conexão." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro de conexão.',
+      });
     }
   };
 
   const handleUninstall = async (skillId: string) => {
     const ok = window.confirm(
-      "Deseja remover esta skill do projeto? (O catálogo global continuará disponível no Hub)"
+      'Deseja remover esta skill do projeto? (O catálogo global continuará disponível no Hub)'
     );
     if (!ok) return;
 
     try {
-      setActionFeedback({ ok: true, msg: "Desinstalando skill..." });
+      setActionFeedback({ ok: true, msg: 'Desinstalando skill...' });
       const res = await API.uninstallSkill(skillId, activeRepo?.name);
       if (res.ok) {
-        setActionFeedback({ ok: true, msg: "Skill desinstalada do projeto." });
+        setActionFeedback({ ok: true, msg: 'Skill desinstalada do projeto.' });
         await loadSkills();
         if (selectedSkill?.id === skillId) {
           setSelectedSkill(null);
@@ -94,32 +98,36 @@ export function useSkillsData() {
       } else {
         setActionFeedback({
           ok: false,
-          msg: (res.data as { message?: string } | undefined)?.message || "Falha ao desinstalar skill.",
+          msg:
+            (res.data as { message?: string } | undefined)?.message ||
+            'Falha ao desinstalar skill.',
         });
       }
     } catch (err: unknown) {
-      setActionFeedback({ ok: false, msg: err instanceof Error ? err.message : "Erro de conexão." });
+      setActionFeedback({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Erro de conexão.',
+      });
     }
   };
 
   const isInstalled = (id: string) => installedSkills.some((s) => s.id === id);
 
-  const systemSkills = hubSkills.filter((s) => s.source === "system");
+  const systemSkills = hubSkills.filter((s) => s.source === 'system');
   const communitySkills = hubSkills.filter(
-    (s) => s.source === "community" || (!s.source && s.source !== "system")
+    (s) => s.source === 'community' || (!s.source && s.source !== 'system')
   );
 
   const displayedList =
-    scopeFilter === "installed"
+    scopeFilter === 'installed'
       ? installedSkills
-      : scopeFilter === "system"
+      : scopeFilter === 'system'
         ? systemSkills
         : communitySkills;
 
   const filteredSkills = displayedList.filter((s) => {
     const matchesCat =
-      selectedCategory === "all" ||
-      s.category?.toLowerCase() === selectedCategory.toLowerCase();
+      selectedCategory === 'all' || s.category?.toLowerCase() === selectedCategory.toLowerCase();
 
     const q = searchQuery.toLowerCase();
     const matchesSearch =

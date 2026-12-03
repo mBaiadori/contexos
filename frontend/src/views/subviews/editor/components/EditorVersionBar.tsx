@@ -1,15 +1,24 @@
-import React, { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { BookmarkPlus, ChevronDown, Eye, FileText, GitBranch, RefreshCw, Send, Trash2 } from "lucide-react";
-import { Button, Input, Modal, Spinner } from "../../../../components/ui";
-import { DiffViewer } from "../../../../components/common";
-import { VisualMarkdownDiff } from "../../../../components/editor/VisualMarkdownDiff";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { API } from "../../../../services/api";
-import { CreateDraftBranchModal } from "../../../../components/modals/CreateDraftBranchModal";
-import { CreatePublicationModal } from "../../../../components/modals/CreatePublicationModal";
-import { isPathHidden } from "../../../../utils/hidden-files";
-import type { WorkspaceChange } from "../../../../types";
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  BookmarkPlus,
+  ChevronDown,
+  Eye,
+  FileText,
+  GitBranch,
+  RefreshCw,
+  Send,
+  Trash2,
+} from 'lucide-react';
+import { Button, Input, Modal, Spinner } from '../../../../components/ui';
+import { DiffViewer } from '../../../../components/common';
+import { VisualMarkdownDiff } from '../../../../components/editor/VisualMarkdownDiff';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { API } from '../../../../services/api';
+import { CreateDraftBranchModal } from '../../../../components/modals/CreateDraftBranchModal';
+import { CreatePublicationModal } from '../../../../components/modals/CreatePublicationModal';
+import { isPathHidden } from '../../../../utils/hidden-files';
+import type { WorkspaceChange } from '../../../../types';
 
 export interface EditorVersionBarProps {
   isDraftPromptOpen: boolean;
@@ -38,16 +47,20 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
   } = useWorkspace();
 
   const [isCreatingCheckpoint, setIsCreatingCheckpoint] = useState(false);
-  const [checkpointMsg, setCheckpointMsg] = useState("");
+  const [checkpointMsg, setCheckpointMsg] = useState('');
   const [isSavingCheckpoint, setIsSavingCheckpoint] = useState(false);
   const [isPubModalOpen, setIsPubModalOpen] = useState(false);
   const [pendingPublishBranch, setPendingPublishBranch] = useState<string | undefined>(undefined);
-  const [draftPromptIntent, setDraftPromptIntent] = useState<"edit" | "checkpoint" | "publish">("edit");
+  const [draftPromptIntent, setDraftPromptIntent] = useState<'edit' | 'checkpoint' | 'publish'>(
+    'edit'
+  );
   const [draftError, setDraftError] = useState<string | null>(null);
   const [isBranchBusy, setIsBranchBusy] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null
+  );
   const [selectedPendingDiffPath, setSelectedPendingDiffPath] = useState<string | null>(null);
   const [pendingDiffData, setPendingDiffData] = useState<WorkspaceChange | null>(null);
   const [isLoadingPendingDiff, setIsLoadingPendingDiff] = useState(false);
@@ -95,17 +108,17 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
         setIsMenuOpen(false);
       }
     };
-    window.addEventListener("resize", updatePos);
-    window.addEventListener("scroll", updatePos, true);
-    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener('resize', updatePos);
+    window.addEventListener('scroll', updatePos, true);
+    document.addEventListener('mousedown', handleOutside);
     return () => {
-      window.removeEventListener("resize", updatePos);
-      window.removeEventListener("scroll", updatePos, true);
-      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', updatePos, true);
+      document.removeEventListener('mousedown', handleOutside);
     };
   }, [isMenuOpen]);
 
-  const defaultBranch = versionGraph?.defaultBranch || activeRepo?.default_branch || "main";
+  const defaultBranch = versionGraph?.defaultBranch || activeRepo?.default_branch || 'main';
   const currentBranch = gitStatus?.branch || versionGraph?.currentBranch || defaultBranch;
   const isDetached = Boolean(versionGraph?.isDetached);
   const isOfficial = !isDetached && currentBranch === defaultBranch;
@@ -113,35 +126,33 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
   const activeNode = versionGraph?.nodes?.find((n) => n.name === currentBranch);
   const isPublished = Boolean(
     !isOfficial &&
-      !isDetached &&
-      (activeNode?.isMerged || activeNode?.publicationStatus === "published"),
+    !isDetached &&
+    (activeNode?.isMerged || activeNode?.publicationStatus === 'published')
   );
   const isReadOnlyMode = isDetached || isPublished;
   const hasOpenProposal = Boolean(
     !isOfficial &&
-      !isReadOnlyMode &&
-      (activeNode?.publicationStatus === "open" || activeNode?.proposal?.status === "OPEN"),
+    !isReadOnlyMode &&
+    (activeNode?.publicationStatus === 'open' || activeNode?.proposal?.status === 'OPEN')
   );
   const displayVersionName = isDetached
-    ? "Histórico"
+    ? 'Histórico'
     : isOfficial
-      ? "Versão Oficial"
+      ? 'Versão Oficial'
       : activeNode?.displayName || currentBranch;
 
-  const uncommittedFiles = (gitStatus?.files || []).filter(
-    (f) => f?.path && !isPathHidden(f.path),
-  );
+  const uncommittedFiles = (gitStatus?.files || []).filter((f) => f?.path && !isPathHidden(f.path));
   const uncommittedCount = uncommittedFiles.length;
   const checkpointsCount = !isOfficial && !isDetached ? activeNode?.ahead || 0 : 0;
 
-  const openDraftPromptForIntent = (intent: "edit" | "checkpoint" | "publish") => {
+  const openDraftPromptForIntent = (intent: 'edit' | 'checkpoint' | 'publish') => {
     setDraftPromptIntent(intent);
     setDraftError(null);
     onOpenDraftPrompt();
   };
 
   const handleCloseDraftModal = () => {
-    setDraftPromptIntent("edit");
+    setDraftPromptIntent('edit');
     setDraftError(null);
     onCloseDraftPrompt();
   };
@@ -150,7 +161,7 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
     e.preventDefault();
     if (isOfficial || isReadOnlyMode) {
       setIsCreatingCheckpoint(false);
-      openDraftPromptForIntent("checkpoint");
+      openDraftPromptForIntent('checkpoint');
       return;
     }
     if (!commitGit) return;
@@ -160,14 +171,20 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
     try {
       const res = await commitGit(msg);
       if (res?.success) {
-        setCheckpointMsg("");
+        setCheckpointMsg('');
         setIsCreatingCheckpoint(false);
-        setFeedback({ type: "success", text: `Checkpoint "${msg}" salvo neste rascunho.` });
+        setFeedback({ type: 'success', text: `Checkpoint "${msg}" salvo neste rascunho.` });
       } else {
-        setFeedback({ type: "error", text: res?.message || "Não foi possível salvar o checkpoint." });
+        setFeedback({
+          type: 'error',
+          text: res?.message || 'Não foi possível salvar o checkpoint.',
+        });
       }
     } catch (err: unknown) {
-      setFeedback({ type: "error", text: err instanceof Error ? err.message : "Erro ao salvar checkpoint." });
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Erro ao salvar checkpoint.',
+      });
     } finally {
       setIsSavingCheckpoint(false);
     }
@@ -175,23 +192,19 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
 
   const handleDiscardAll = async () => {
     if (!discardChanges) return;
-    if (!window.confirm("Descartar todas as alterações ainda não salvas em checkpoint?")) return;
+    if (!window.confirm('Descartar todas as alterações ainda não salvas em checkpoint?')) return;
     await discardChanges();
     await refreshGitStatus?.();
     await refreshVersionGraph?.();
-    setFeedback({ type: "success", text: "Alterações pendentes descartadas." });
+    setFeedback({ type: 'success', text: 'Alterações pendentes descartadas.' });
   };
 
   const handleReturnToOfficial = async () => {
     if (!safeSwitch) return;
     setIsBranchBusy(true);
     try {
-      await safeSwitch({ branch: defaultBranch, action: "switch" });
-      await Promise.all([
-        refreshGitStatus?.(),
-        refreshPendingChanges?.(),
-        refreshVersionGraph?.(),
-      ]);
+      await safeSwitch({ branch: defaultBranch, action: 'switch' });
+      await Promise.all([refreshGitStatus?.(), refreshPendingChanges?.(), refreshVersionGraph?.()]);
     } finally {
       setIsBranchBusy(false);
     }
@@ -210,28 +223,28 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
       const res = await createOrSwitchBranch(
         params.branchName,
         params.baseBranch,
-        params.displayTitle,
+        params.displayTitle
       );
       if (res?.success !== false) {
         const nextIntent = draftPromptIntent;
-        setDraftPromptIntent("edit");
+        setDraftPromptIntent('edit');
         onCloseDraftPrompt();
         setFeedback({
-          type: "success",
+          type: 'success',
           text: `Rascunho "${params.displayTitle}" criado. Suas edições serão salvas nele.`,
         });
-        if (nextIntent === "checkpoint") {
+        if (nextIntent === 'checkpoint') {
           setIsCreatingCheckpoint(true);
-        } else if (nextIntent === "publish") {
+        } else if (nextIntent === 'publish') {
           setPendingPublishBranch(params.branchName);
           setIsPubModalOpen(true);
         }
       } else {
-        const errMsg = res?.message || "Não foi possível criar o rascunho de versão.";
+        const errMsg = res?.message || 'Não foi possível criar o rascunho de versão.';
         setDraftError(errMsg);
       }
     } catch (err: unknown) {
-      setDraftError(err instanceof Error ? err.message : "Erro ao criar rascunho de versão.");
+      setDraftError(err instanceof Error ? err.message : 'Erro ao criar rascunho de versão.');
     } finally {
       setIsBranchBusy(false);
     }
@@ -244,30 +257,23 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
       {isReadOnlyMode && (
         <div
           style={{
-            padding: "6px 16px",
-            background: "rgba(245, 158, 11, 0.12)",
-            borderBottom: "1px solid rgba(245, 158, 11, 0.35)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "12px",
-            fontSize: "12px",
-            color: "#b45309",
+            padding: '6px 16px',
+            background: 'rgba(245, 158, 11, 0.12)',
+            borderBottom: '1px solid rgba(245, 158, 11, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontSize: '12px',
+            color: '#b45309',
           }}
         >
-          <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
             <Eye size={14} />
-            {isPublished
-              ? "Versão já publicada (somente leitura)"
-              : "Histórico (somente leitura)"}
+            {isPublished ? 'Versão já publicada (somente leitura)' : 'Histórico (somente leitura)'}
           </span>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={onOpenDraftPrompt}
-              disabled={isBranchBusy}
-            >
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Button size="sm" variant="outline" onClick={onOpenDraftPrompt} disabled={isBranchBusy}>
               Novo rascunho
             </Button>
             <Button
@@ -284,52 +290,53 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
 
       <div
         style={{
-          padding: "5px 16px",
-          background: "var(--bg-surface, #ffffff)",
-          borderBottom: "1px solid var(--border-color, #e2e8f0)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "10px",
-          fontSize: "12px",
-          minHeight: "36px",
+          padding: '5px 16px',
+          background: 'var(--bg-surface, #ffffff)',
+          borderBottom: '1px solid var(--border-color, #e2e8f0)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          fontSize: '12px',
+          minHeight: '36px',
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
-          <div ref={dropdownRef} style={{ position: "relative" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+          <div ref={dropdownRef} style={{ position: 'relative' }}>
             <button
               type="button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "4px 10px",
-                borderRadius: "6px",
-                border: "1px solid var(--border-color, #e2e8f0)",
-                background: isMenuOpen ? "var(--bg-main, #f1f5f9)" : "var(--bg-surface, #ffffff)",
-                color: "var(--text-heading)",
-                fontSize: "12px",
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 10px',
+                borderRadius: '6px',
+                border: '1px solid var(--border-color, #e2e8f0)',
+                background: isMenuOpen ? 'var(--bg-main, #f1f5f9)' : 'var(--bg-surface, #ffffff)',
+                color: 'var(--text-heading)',
+                fontSize: '12px',
                 fontWeight: 500,
-                cursor: "pointer",
-                whiteSpace: "nowrap",
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
               }}
             >
               <span>
                 {uncommittedCount > 0 ? (
-                  <strong style={{ color: "#d97706" }}>
-                    {uncommittedCount} pendente{uncommittedCount === 1 ? "" : "s"}
+                  <strong style={{ color: '#d97706' }}>
+                    {uncommittedCount} pendente{uncommittedCount === 1 ? '' : 's'}
                   </strong>
                 ) : (
-                  <span style={{ color: "var(--text-secondary)" }}>Sem pendências</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>Sem pendências</span>
                 )}
                 {checkpointsCount > 0 && (
-                  <span style={{ color: "var(--text-secondary)" }}>
-                    {" "}• {checkpointsCount} checkpoint{checkpointsCount === 1 ? "" : "s"}
+                  <span style={{ color: 'var(--text-secondary)' }}>
+                    {' '}
+                    • {checkpointsCount} checkpoint{checkpointsCount === 1 ? '' : 's'}
                   </span>
                 )}
               </span>
-              <ChevronDown size={13} style={{ color: "var(--text-secondary)" }} />
+              <ChevronDown size={13} style={{ color: 'var(--text-secondary)' }} />
             </button>
 
             {isMenuOpen &&
@@ -337,189 +344,206 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
                 <div
                   ref={menuPortalRef}
                   style={{
-                    position: "fixed",
+                    position: 'fixed',
                     top: `${menuPos.top}px`,
                     left: `${menuPos.left}px`,
                     zIndex: 9999,
-                    width: "300px",
-                    background: "var(--bg-surface, #ffffff)",
-                    border: "1px solid var(--border-color, #e2e8f0)",
-                    borderRadius: "10px",
-                    boxShadow: "0 10px 25px rgba(15, 23, 42, 0.14)",
-                    padding: "10px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
+                    width: '300px',
+                    background: 'var(--bg-surface, #ffffff)',
+                    border: '1px solid var(--border-color, #e2e8f0)',
+                    borderRadius: '10px',
+                    boxShadow: '0 10px 25px rgba(15, 23, 42, 0.14)',
+                    padding: '10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
                   }}
                 >
-                <div style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--text-secondary)" }}>
-                  Resumo das alterações
-                </div>
-
-                {uncommittedFiles.length > 0 ? (
                   <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
-                      maxHeight: "150px",
-                      overflowY: "auto",
-                      padding: "6px",
-                      borderRadius: "6px",
-                      background: "var(--bg-main, #f8fafc)",
-                      border: "1px solid var(--border-color, #e2e8f0)",
-                    }}
+                    style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-secondary)' }}
                   >
-                    {uncommittedFiles.map((f) => (
-                      <button
-                        key={f.path}
-                        type="button"
-                        onClick={() => handleOpenPendingFileDiff(f.path)}
-                        title={`Ver alterações de ${f.path}`}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: "6px",
-                          width: "100%",
-                          padding: "4px 6px",
-                          border: "none",
-                          borderRadius: "5px",
-                          background: "transparent",
-                          fontSize: "11.5px",
-                          color: "var(--text-heading)",
-                          fontFamily: "monospace",
-                          cursor: "pointer",
-                          textAlign: "left",
-                        }}
-                      >
-                        <span style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-                          <FileText size={12} style={{ flexShrink: 0, color: "#d97706" }} />
+                    Resumo das alterações
+                  </div>
+
+                  {uncommittedFiles.length > 0 ? (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px',
+                        maxHeight: '150px',
+                        overflowY: 'auto',
+                        padding: '6px',
+                        borderRadius: '6px',
+                        background: 'var(--bg-main, #f8fafc)',
+                        border: '1px solid var(--border-color, #e2e8f0)',
+                      }}
+                    >
+                      {uncommittedFiles.map((f) => (
+                        <button
+                          key={f.path}
+                          type="button"
+                          onClick={() => handleOpenPendingFileDiff(f.path)}
+                          title={`Ver alterações de ${f.path}`}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '6px',
+                            width: '100%',
+                            padding: '4px 6px',
+                            border: 'none',
+                            borderRadius: '5px',
+                            background: 'transparent',
+                            fontSize: '11.5px',
+                            color: 'var(--text-heading)',
+                            fontFamily: 'monospace',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
                           <span
                             style={{
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              minWidth: 0,
                             }}
                           >
-                            {f.path}
+                            <FileText size={12} style={{ flexShrink: 0, color: '#d97706' }} />
+                            <span
+                              style={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {f.path}
+                            </span>
                           </span>
-                        </span>
-                        <Eye size={12} style={{ flexShrink: 0, color: "var(--text-secondary)" }} />
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div style={{ fontSize: "12px", color: "var(--text-secondary)", padding: "2px 0" }}>
-                    Nenhuma edição local pendente de checkpoint.
-                  </div>
-                )}
+                          <Eye
+                            size={12}
+                            style={{ flexShrink: 0, color: 'var(--text-secondary)' }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div
+                      style={{ fontSize: '12px', color: 'var(--text-secondary)', padding: '2px 0' }}
+                    >
+                      Nenhuma edição local pendente de checkpoint.
+                    </div>
+                  )}
 
-                {(isOfficial || uncommittedCount > 0) && (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
-                      borderTop: "1px solid var(--border-color, #e2e8f0)",
-                      paddingTop: "8px",
-                    }}
-                  >
-                    {isOfficial && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMenuOpen(false);
-                          onOpenDraftPrompt();
-                        }}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          width: "100%",
-                          padding: "6px 8px",
-                          borderRadius: "6px",
-                          border: "none",
-                          background: "transparent",
-                          color: "var(--text-heading)",
-                          fontSize: "12px",
-                          fontWeight: 500,
-                          cursor: "pointer",
-                          textAlign: "left",
-                        }}
-                      >
-                        <GitBranch size={14} />
-                        Novo Rascunho de Versão
-                      </button>
-                    )}
+                  {(isOfficial || uncommittedCount > 0) && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px',
+                        borderTop: '1px solid var(--border-color, #e2e8f0)',
+                        paddingTop: '8px',
+                      }}
+                    >
+                      {isOfficial && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            onOpenDraftPrompt();
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            width: '100%',
+                            padding: '6px 8px',
+                            borderRadius: '6px',
+                            border: 'none',
+                            background: 'transparent',
+                            color: 'var(--text-heading)',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <GitBranch size={14} />
+                          Novo Rascunho de Versão
+                        </button>
+                      )}
 
-                    {uncommittedCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMenuOpen(false);
-                          handleDiscardAll();
-                        }}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          width: "100%",
-                          padding: "6px 8px",
-                          borderRadius: "6px",
-                          border: "none",
-                          background: "transparent",
-                          color: "#dc2626",
-                          fontSize: "12px",
-                          fontWeight: 500,
-                          cursor: "pointer",
-                          textAlign: "left",
-                        }}
-                      >
-                        <Trash2 size={14} />
-                        Descartar alterações
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>,
-                document.body,
+                      {uncommittedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            handleDiscardAll();
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            width: '100%',
+                            padding: '6px 8px',
+                            borderRadius: '6px',
+                            border: 'none',
+                            background: 'transparent',
+                            color: '#dc2626',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <Trash2 size={14} />
+                          Descartar alterações
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>,
+                document.body
               )}
           </div>
 
           {hasOpenProposal && (
             <span
               style={{
-                fontSize: "11px",
+                fontSize: '11px',
                 fontWeight: 600,
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                background: "rgba(124, 58, 237, 0.12)",
-                color: "#7c3aed",
-                border: "1px solid rgba(124, 58, 237, 0.3)",
-                whiteSpace: "nowrap",
+                padding: '2px 8px',
+                borderRadius: '9999px',
+                background: 'rgba(124, 58, 237, 0.12)',
+                color: '#7c3aed',
+                border: '1px solid rgba(124, 58, 237, 0.3)',
+                whiteSpace: 'nowrap',
               }}
             >
-              Em Publicação{activeNode?.proposal?.id ? ` #${activeNode.proposal.id}` : ""}
+              Em Publicação{activeNode?.proposal?.id ? ` #${activeNode.proposal.id}` : ''}
             </span>
           )}
 
           {!hasOpenProposal &&
             !activeNode?.isMerged &&
-            (activeNode?.publicationStatus === "rejected" ||
-              activeNode?.proposal?.status === "CLOSED" ||
-              activeNode?.proposal?.status === "REJECTED") && (
+            (activeNode?.publicationStatus === 'rejected' ||
+              activeNode?.proposal?.status === 'CLOSED' ||
+              activeNode?.proposal?.status === 'REJECTED') && (
               <span
-                title={activeNode?.proposal?.rejection_reason || "Proposta rejeitada. Você pode editar e reenviar."}
+                title={
+                  activeNode?.proposal?.rejection_reason ||
+                  'Proposta rejeitada. Você pode editar e reenviar.'
+                }
                 style={{
-                  fontSize: "11px",
+                  fontSize: '11px',
                   fontWeight: 600,
-                  padding: "2px 8px",
-                  borderRadius: "9999px",
-                  background: "rgba(220, 38, 38, 0.1)",
-                  color: "#dc2626",
-                  border: "1px solid rgba(220, 38, 38, 0.28)",
-                  whiteSpace: "nowrap",
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  background: 'rgba(220, 38, 38, 0.1)',
+                  color: '#dc2626',
+                  border: '1px solid rgba(220, 38, 38, 0.28)',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 Publicação Rejeitada
@@ -529,18 +553,18 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
           {(isOfficial || isReadOnlyMode) && uncommittedCount > 0 && (
             <button
               type="button"
-              onClick={() => openDraftPromptForIntent("edit")}
+              onClick={() => openDraftPromptForIntent('edit')}
               title="Suas edições locais ainda estão fora de um rascunho. Clique para criar um Rascunho de Versão."
               style={{
-                fontSize: "11px",
+                fontSize: '11px',
                 fontWeight: 600,
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                background: "rgba(245, 158, 11, 0.14)",
-                color: "#b45309",
-                border: "1px solid rgba(245, 158, 11, 0.35)",
-                whiteSpace: "nowrap",
-                cursor: "pointer",
+                padding: '2px 8px',
+                borderRadius: '9999px',
+                background: 'rgba(245, 158, 11, 0.14)',
+                color: '#b45309',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
               }}
             >
               Fora de rascunho • Criar Rascunho
@@ -550,11 +574,11 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
           {feedback && (
             <span
               style={{
-                color: feedback.type === "success" ? "#15803d" : "#dc2626",
+                color: feedback.type === 'success' ? '#15803d' : '#dc2626',
                 fontWeight: 500,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               • {feedback.text}
@@ -562,14 +586,14 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           {uncommittedCount > 0 && !isCreatingCheckpoint && (
             <Button
               size="sm"
               variant="secondary"
               onClick={() => {
                 if (isOfficial || isReadOnlyMode) {
-                  openDraftPromptForIntent("checkpoint");
+                  openDraftPromptForIntent('checkpoint');
                   return;
                 }
                 setIsCreatingCheckpoint(true);
@@ -583,13 +607,13 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
           {isCreatingCheckpoint && (
             <form
               onSubmit={handleSaveCheckpoint}
-              style={{ display: "flex", alignItems: "center", gap: "6px" }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
               <Input
                 value={checkpointMsg}
                 onChange={(e) => setCheckpointMsg(e.target.value)}
                 placeholder="O que mudou neste checkpoint?"
-                style={{ height: "28px", width: "220px", fontSize: "12px" }}
+                style={{ height: '28px', width: '220px', fontSize: '12px' }}
                 autoFocus
               />
               <Button
@@ -626,8 +650,8 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
                   disabled={!hasUpdatesToPublish}
                   title={
                     hasUpdatesToPublish
-                      ? "Revisar e atualizar a publicação aberta"
-                      : "Nenhuma nova alteração para enviar"
+                      ? 'Revisar e atualizar a publicação aberta'
+                      : 'Nenhuma nova alteração para enviar'
                   }
                   icon={<RefreshCw size={13} />}
                 >
@@ -642,7 +666,7 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
               variant="primary"
               onClick={() => {
                 if (isReadOnlyMode) {
-                  openDraftPromptForIntent("publish");
+                  openDraftPromptForIntent('publish');
                   return;
                 }
                 refreshVersionGraph?.();
@@ -662,14 +686,14 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
         onClose={handleCloseDraftModal}
         defaultBaseBranch={defaultBranch}
         availableBranches={(versionGraph?.nodes || []).filter(
-          (n) => n.isDefault || (!n.isMerged && n.hasLocal !== false),
+          (n) => n.isDefault || (!n.isMerged && n.hasLocal !== false)
         )}
         suggestedName={suggestedDraftName}
         subtitle={
-          draftPromptIntent === "checkpoint"
-            ? "A Versão Oficial é protegida. Crie um Rascunho de Versão para salvar seu checkpoint sem alterar a Oficial diretamente."
-            : draftPromptIntent === "publish"
-              ? "Suas alterações atuais ainda não estão em um rascunho. Dê um nome ao Rascunho de Versão antes de enviar para publicação."
+          draftPromptIntent === 'checkpoint'
+            ? 'A Versão Oficial é protegida. Crie um Rascunho de Versão para salvar seu checkpoint sem alterar a Oficial diretamente.'
+            : draftPromptIntent === 'publish'
+              ? 'Suas alterações atuais ainda não estão em um rascunho. Dê um nome ao Rascunho de Versão antes de enviar para publicação.'
               : undefined
         }
         error={draftError}
@@ -693,12 +717,12 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
         existingProposal={hasOpenProposal ? activeNode?.proposal : undefined}
         onCreated={async (pr) => {
           setFeedback({
-            type: "success",
+            type: 'success',
             text:
               pr?.message ||
               (hasOpenProposal
-                ? "Publicação atualizada com suas novas alterações!"
-                : "Pedido de publicação enviado!"),
+                ? 'Publicação atualizada com suas novas alterações!'
+                : 'Pedido de publicação enviado!'),
           });
           await Promise.all([
             refreshGitStatus?.(),
@@ -716,14 +740,14 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
         }}
         size="xl"
         title={
-          <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <FileText size={17} color="#d97706" />
             <span>Diferenças pendentes</span>
           </span>
         }
         subtitle={selectedPendingDiffPath || undefined}
         footer={
-          <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
             <Button
               variant="secondary"
               size="sm"
@@ -738,19 +762,33 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
         }
       >
         {isLoadingPendingDiff ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "24px", justifyContent: "center" }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '24px',
+              justifyContent: 'center',
+            }}
+          >
             <Spinner size="sm" />
-            <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
+            <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
               Carregando diferenças do arquivo...
             </span>
           </div>
         ) : pendingDiffData &&
           (pendingDiffData.old_content !== undefined ||
             pendingDiffData.new_content !== undefined) ? (
-          <div style={{ border: "1px solid var(--border-color, #e2e8f0)", borderRadius: "8px", overflow: "hidden" }}>
+          <div
+            style={{
+              border: '1px solid var(--border-color, #e2e8f0)',
+              borderRadius: '8px',
+              overflow: 'hidden',
+            }}
+          >
             <VisualMarkdownDiff
-              oldContent={pendingDiffData.old_content || ""}
-              newContent={pendingDiffData.new_content || ""}
+              oldContent={pendingDiffData.old_content || ''}
+              newContent={pendingDiffData.new_content || ''}
               fileName={selectedPendingDiffPath || undefined}
               oldTitle="Último Checkpoint / Oficial"
               newTitle="Edição Local Atual"
@@ -761,7 +799,7 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
         ) : pendingDiffData?.diff_text ? (
           <DiffViewer diffText={pendingDiffData.diff_text} />
         ) : (
-          <div style={{ padding: "16px", fontSize: "13px", color: "var(--text-secondary)" }}>
+          <div style={{ padding: '16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
             Nenhuma alteração textual encontrada para este arquivo.
           </div>
         )}

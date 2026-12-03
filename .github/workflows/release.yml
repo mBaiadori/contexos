@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: |
             server/package-lock.json
             frontend/package-lock.json
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: |
             server/package-lock.json
             frontend/package-lock.json
@@ -138,5 +138,3 @@ jobs:
             echo "Publicando release oficial para a tag ${{ github.ref_name }}..."
             gh release edit "${{ github.ref_name }}" --draft=false --latest
           fi
-
-

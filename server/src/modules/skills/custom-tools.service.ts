@@ -52,7 +52,11 @@ export function createApprovalChallenge(toolId: string, expectedHash: string): s
   return challengeId;
 }
 
-export function consumeApprovalChallenge(challengeId: string | undefined, toolId: string, providedHash: string): boolean {
+export function consumeApprovalChallenge(
+  challengeId: string | undefined,
+  toolId: string,
+  providedHash: string
+): boolean {
   if (!challengeId) return false;
   const challenge = activeApprovalChallenges.get(challengeId);
   if (!challenge) return false;
@@ -222,9 +226,7 @@ export class CustomToolsService {
     const approvals = this.loadApprovals();
     const systemUser = os.userInfo().username || 'operator';
     const resolvedUser =
-      approvedBy && approvedBy !== 'user'
-        ? approvedBy
-        : `operator:${systemUser}`;
+      approvedBy && approvedBy !== 'user' ? approvedBy : `operator:${systemUser}`;
     approvals[key] = {
       hash: expectedHash,
       approved_at: new Date().toISOString(),
@@ -278,11 +280,8 @@ export class CustomToolsService {
   public getProjectTool(repoName: string, idOrName: string): CustomToolDefinition | null {
     const tools = this.getProjectTools(repoName);
     return (
-      tools.find(
-        (t) =>
-          t.id === idOrName ||
-          t.name.toLowerCase() === idOrName.toLowerCase()
-      ) || null
+      tools.find((t) => t.id === idOrName || t.name.toLowerCase() === idOrName.toLowerCase()) ||
+      null
     );
   }
 
@@ -298,7 +297,8 @@ export class CustomToolsService {
     const now = new Date().toISOString();
 
     const existingIndex = manifest.tools.findIndex(
-      (t: CustomToolDefinition) => t.id === toolId || t.name.toLowerCase() === toolName.toLowerCase()
+      (t: CustomToolDefinition) =>
+        t.id === toolId || t.name.toLowerCase() === toolName.toLowerCase()
     );
 
     const cleanTool: CustomToolDefinition = {
@@ -354,7 +354,9 @@ export class CustomToolsService {
     const safeRepo = getSafeRepo(repoName);
     const manifest = this.getProjectManifest(safeRepo);
 
-    manifest.tools = manifest.tools.filter((t: CustomToolDefinition) => t.id !== toolId && t.name !== toolId);
+    manifest.tools = manifest.tools.filter(
+      (t: CustomToolDefinition) => t.id !== toolId && t.name !== toolId
+    );
     this.saveManifest(safeRepo, manifest);
     this.revokeToolApproval(safeRepo, toolId);
 
@@ -458,7 +460,10 @@ export class CustomToolsService {
     const config = tool.handler_config || {};
     const rawUrl = config.url;
     if (!rawUrl) {
-      return { success: false, error: `URL HTTP não configurada para a ferramenta '${tool.name}'.` };
+      return {
+        success: false,
+        error: `URL HTTP não configurada para a ferramenta '${tool.name}'.`,
+      };
     }
 
     // SSRF Guard com IP Pinning determinístico (A4): elimina TOCTOU e DNS Rebinding
@@ -521,7 +526,10 @@ export class CustomToolsService {
 
     const executable = (config.executable || '').trim();
     if (!executable) {
-      return { success: false, error: `Executável shell não configurado para a ferramenta '${tool.name}'.` };
+      return {
+        success: false,
+        error: `Executável shell não configurado para a ferramenta '${tool.name}'.`,
+      };
     }
 
     const baseBin = path.basename(executable).toLowerCase();

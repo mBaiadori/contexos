@@ -34,7 +34,7 @@ export const BubbleMenu: React.FC<BubbleMenuProps> = ({
         display: 'flex',
         alignItems: 'center',
         gap: '2px',
-        padding: '4px 6px'
+        padding: '4px 6px',
       }}
     >
       <button
@@ -116,7 +116,12 @@ export const BubbleMenu: React.FC<BubbleMenuProps> = ({
           className="btn btn-ghost btn-xs"
           onClick={onAskAI}
           title="Perguntar ao Nexos"
-          style={{ color: 'var(--primary, #2563eb)', borderLeft: '1px solid var(--border-color)', marginLeft: '4px', paddingLeft: '6px' }}
+          style={{
+            color: 'var(--primary, #2563eb)',
+            borderLeft: '1px solid var(--border-color)',
+            marginLeft: '4px',
+            paddingLeft: '6px',
+          }}
         >
           <span className="material-symbols-outlined icon-xs">auto_awesome</span>
         </button>
@@ -124,4 +129,3 @@ export const BubbleMenu: React.FC<BubbleMenuProps> = ({
     </div>
   );
 };
-

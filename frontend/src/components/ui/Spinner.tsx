@@ -1,6 +1,6 @@
-import React from "react";
+import React from 'react';
 
-export type SpinnerSize = "sm" | "md" | "lg";
+export type SpinnerSize = 'sm' | 'md' | 'lg';
 
 export interface SpinnerProps {
   size?: SpinnerSize;
@@ -10,20 +10,15 @@ export interface SpinnerProps {
 }
 
 export const Spinner: React.FC<SpinnerProps> = ({
-  size = "md",
+  size = 'md',
   message,
-  className = "",
+  className = '',
   style,
 }) => {
   const spinnerClass = `ui-spinner--${size}`;
 
   if (!message) {
-    return (
-      <span
-        className={`ui-spinner ${spinnerClass} ${className}`.trim()}
-        style={style}
-      />
-    );
+    return <span className={`ui-spinner ${spinnerClass} ${className}`.trim()} style={style} />;
   }
 
   return (

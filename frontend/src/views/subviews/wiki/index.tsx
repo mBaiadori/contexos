@@ -1,10 +1,10 @@
-import React from "react";
-import { DictionaryPopover } from "../../../components/dictionary/DictionaryPopover";
-import { WikiEditorPane } from "./components/WikiEditorPane";
-import { WikiEmptyState } from "./components/WikiEmptyState";
-import { WikiReaderPane } from "./components/WikiReaderPane";
-import { WikiSidebar } from "./components/WikiSidebar";
-import { useWikiData } from "./hooks/useWikiData";
+import React from 'react';
+import { DictionaryPopover } from '../../../components/dictionary/DictionaryPopover';
+import { WikiEditorPane } from './components/WikiEditorPane';
+import { WikiEmptyState } from './components/WikiEmptyState';
+import { WikiReaderPane } from './components/WikiReaderPane';
+import { WikiSidebar } from './components/WikiSidebar';
+import { useWikiData } from './hooks/useWikiData';
 
 export const WikiSubView: React.FC = () => {
   const {
@@ -44,11 +44,11 @@ export const WikiSubView: React.FC = () => {
     <div
       id="subview-wiki"
       style={{
-        display: "flex",
-        height: "100%",
-        width: "100%",
-        overflow: "hidden",
-        background: "var(--color-surface)",
+        display: 'flex',
+        height: '100%',
+        width: '100%',
+        overflow: 'hidden',
+        background: 'var(--color-surface)',
       }}
     >
       <WikiSidebar
@@ -70,10 +70,10 @@ export const WikiSubView: React.FC = () => {
       <main
         style={{
           flex: 1,
-          height: "100%",
-          overflowY: "auto",
-          padding: "28px 40px",
-          background: "var(--color-surface)",
+          height: '100%',
+          overflowY: 'auto',
+          padding: '28px 40px',
+          background: 'var(--color-surface)',
         }}
       >
         {isEditing ? (
@@ -108,10 +108,7 @@ export const WikiSubView: React.FC = () => {
         )}
       </main>
 
-      <DictionaryPopover
-        data={dictPopoverData}
-        onClose={() => setDictPopoverData(null)}
-      />
+      <DictionaryPopover data={dictPopoverData} onClose={() => setDictPopoverData(null)} />
     </div>
   );
 };

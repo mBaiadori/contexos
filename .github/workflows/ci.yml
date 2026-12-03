@@ -2,7 +2,7 @@ name: CI & Security Gates
 
 on:
   push:
-    branches: [main, master, "gov/*", "feat/*", "fix/*"]
+    branches: [main, master, 'gov/*', 'feat/*', 'fix/*']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: server/package-lock.json
       - name: Install server dependencies
         run: cd server && npm ci
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
       - name: Install frontend dependencies
         run: cd frontend && npm ci
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: desktop/package-lock.json
       - name: Install desktop dependencies
         run: cd desktop && npm ci
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
+          cache: 'npm'
           cache-dependency-path: |
             server/package-lock.json
             frontend/package-lock.json
@@ -161,11 +161,11 @@ jobs:
           }
           $defaultUserDir = "$env:LOCALAPPDATA\Programs\Contexos"
           Write-Host "Executando instalador silencioso: $($installer.FullName)..."
-          
+
           # Executa o instalador NSIS em modo estritamente silencioso
           # No Windows, executando como Administrador (runneradmin), passamos /currentuser e /D para garantir destino esperado
           $proc = Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/currentuser", "/D=$defaultUserDir") -PassThru
-          
+
           # Resolução resiliente dos caminhos candidatos de instalação (per-user e per-machine)
           $candidateDirs = @(
             $defaultUserDir,
@@ -175,7 +175,7 @@ jobs:
 
           $foundDir = $null
           $timeout = 240
-          
+
           while ($timeout -gt 0) {
             foreach ($dir in $candidateDirs) {
               $appCandidate = Join-Path $dir "Contexos.exe"
@@ -204,7 +204,7 @@ jobs:
             Start-Sleep -Seconds 2
             $timeout -= 2
           }
-          
+
           if (-not $foundDir) {
             Write-Host "Instalador finalizou? $($proc.HasExited) | ExitCode: $($proc.ExitCode)"
             Write-Host "Conteúdo de ${env:LOCALAPPDATA}\Programs:"
@@ -217,14 +217,14 @@ jobs:
           $installDir = $foundDir
           $appExe = Join-Path $installDir "Contexos.exe"
           $gitExe = Join-Path $installDir "resources\git\cmd\git.exe"
-          
+
           Write-Host "Verificando instalação em: $installDir"
           Write-Host "✅ Contexos.exe instalado com sucesso: $appExe"
           Write-Host "✅ MinGit embutido encontrado com sucesso: $gitExe"
-          
+
           $gitVersion = & $gitExe --version
           Write-Host "Versão do Git: $gitVersion"
-          
+
           # Validar se o Git executa init sem dependências externas
           $testRepo = Join-Path $env:TEMP "smoke-test-repo"
           & $gitExe init $testRepo
@@ -237,5 +237,3 @@ jobs:
           path: desktop/release/*.exe
           if-no-files-found: warn
           retention-days: 7
-
-

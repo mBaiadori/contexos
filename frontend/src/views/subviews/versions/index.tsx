@@ -1,10 +1,10 @@
-import React from "react";
-import { PageContainer, PageBody, AlertBanner } from "../../../components/ui";
-import { useVersionsData } from "./hooks/useVersionsData";
-import { VersionsHeader } from "./components/VersionsHeader";
-import { DraftsTab } from "./components/DraftsTab";
-import { ProposalModal } from "./components/ProposalModal";
-import type { VersionsSubViewProps } from "./types";
+import React from 'react';
+import { PageContainer, PageBody, AlertBanner } from '../../../components/ui';
+import { useVersionsData } from './hooks/useVersionsData';
+import { VersionsHeader } from './components/VersionsHeader';
+import { DraftsTab } from './components/DraftsTab';
+import { ProposalModal } from './components/ProposalModal';
+import type { VersionsSubViewProps } from './types';
 
 export const VersionsSubView: React.FC<VersionsSubViewProps> = ({
   onOpenFile,
@@ -33,18 +33,18 @@ export const VersionsSubView: React.FC<VersionsSubViewProps> = ({
       <PageBody>
         <div
           style={{
-            maxWidth: "1200px",
-            width: "100%",
-            margin: "0 auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: "20px",
+            maxWidth: '1200px',
+            width: '100%',
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '20px',
           }}
         >
           {/* Feedback Alert */}
           {versions.feedback && (
             <AlertBanner
-              type={versions.feedback.type === "success" ? "success" : "error"}
+              type={versions.feedback.type === 'success' ? 'success' : 'error'}
               message={versions.feedback.message}
               onClose={() => versions.setFeedback(null)}
             />
@@ -52,26 +52,26 @@ export const VersionsSubView: React.FC<VersionsSubViewProps> = ({
 
           {/* MINHAS EDIÇÕES & RASCUNHOS */}
           <DraftsTab
-              allDraftFiles={versions.allDraftFiles}
-              selectedRepoFilter={versions.selectedRepoFilter}
-              handleDiscardAll={versions.handleDiscardAll}
-              toggleAllDraftFiles={versions.toggleAllDraftFiles}
-              expandedDraftFiles={versions.expandedDraftFiles}
-              toggleDraftFile={versions.toggleDraftFile}
-              getDraftDiffInfo={versions.getDraftDiffInfo}
-              loadingDraftDiffs={versions.loadingDraftDiffs}
-              handleOpenFileClick={versions.handleOpenFileClick}
-              handleDiscard={versions.handleDiscard}
-              handleCreateProposal={versions.handleCreateProposal}
-              handleGenerateSummaryAI={versions.handleGenerateSummaryAI}
-              isGeneratingAI={versions.isGeneratingAI}
-              isClean={versions.isClean}
-              prTitle={versions.prTitle}
-              setPrTitle={versions.setPrTitle}
-              prDescription={versions.prDescription}
-              setPrDescription={versions.setPrDescription}
-              isCreatingPR={versions.isCreatingPR}
-            />
+            allDraftFiles={versions.allDraftFiles}
+            selectedRepoFilter={versions.selectedRepoFilter}
+            handleDiscardAll={versions.handleDiscardAll}
+            toggleAllDraftFiles={versions.toggleAllDraftFiles}
+            expandedDraftFiles={versions.expandedDraftFiles}
+            toggleDraftFile={versions.toggleDraftFile}
+            getDraftDiffInfo={versions.getDraftDiffInfo}
+            loadingDraftDiffs={versions.loadingDraftDiffs}
+            handleOpenFileClick={versions.handleOpenFileClick}
+            handleDiscard={versions.handleDiscard}
+            handleCreateProposal={versions.handleCreateProposal}
+            handleGenerateSummaryAI={versions.handleGenerateSummaryAI}
+            isGeneratingAI={versions.isGeneratingAI}
+            isClean={versions.isClean}
+            prTitle={versions.prTitle}
+            setPrTitle={versions.setPrTitle}
+            prDescription={versions.prDescription}
+            setPrDescription={versions.setPrDescription}
+            isCreatingPR={versions.isCreatingPR}
+          />
         </div>
       </PageBody>
 
@@ -105,4 +105,4 @@ export const VersionsSubView: React.FC<VersionsSubViewProps> = ({
 };
 
 export default VersionsSubView;
-export * from "./types";
+export * from './types';

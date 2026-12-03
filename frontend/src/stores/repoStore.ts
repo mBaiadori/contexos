@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { API } from "../services/api";
+import { create } from 'zustand';
+import { API } from '../services/api';
 import type {
   EffectiveUserPermission,
   Organization,
@@ -7,15 +7,15 @@ import type {
   RepoDiagnosis,
   TreeNode,
   PendingInvitationsResult,
-} from "../types";
-import { useGitStore } from "./gitStore";
-import { useEditorStore } from "./editorStore";
-import { useGovernanceStore } from "./governanceStore";
+} from '../types';
+import { useGitStore } from './gitStore';
+import { useEditorStore } from './editorStore';
+import { useGovernanceStore } from './governanceStore';
 
 function fileExistsInTree(nodes: TreeNode[], targetPath: string): boolean {
   if (!targetPath) return false;
   for (const node of nodes) {
-    if (node.type === "file" && node.path === targetPath) return true;
+    if (node.type === 'file' && node.path === targetPath) return true;
     if (node.children && node.children.length > 0) {
       if (fileExistsInTree(node.children, targetPath)) return true;
     }
@@ -26,29 +26,30 @@ function fileExistsInTree(nodes: TreeNode[], targetPath: string): boolean {
 function resolveRepoOwnerOrOrg(
   targetRepo?: Repo | null,
   activeRepo?: Repo | null,
-  activeOrg?: Organization | null,
+  activeOrg?: Organization | null
 ): string | undefined {
   const r = targetRepo !== undefined ? targetRepo : activeRepo;
   if (r) {
-    if (typeof r.owner === "string" && r.owner && r.owner !== "local") return r.owner;
-    if (typeof r.owner === "object" && r.owner !== null && "login" in r.owner) {
+    if (typeof r.owner === 'string' && r.owner && r.owner !== 'local') return r.owner;
+    if (typeof r.owner === 'object' && r.owner !== null && 'login' in r.owner) {
       const ownerObj = r.owner as { login?: string };
-      if (ownerObj.login && ownerObj.login !== "local") return ownerObj.login;
+      if (ownerObj.login && ownerObj.login !== 'local') return ownerObj.login;
     }
-    if (r.full_name && r.full_name.includes("/")) {
-      const orgPart = r.full_name.split("/")[0];
-      if (orgPart && orgPart !== "local") return orgPart;
+    if (r.full_name && r.full_name.includes('/')) {
+      const orgPart = r.full_name.split('/')[0];
+      if (orgPart && orgPart !== 'local') return orgPart;
     }
   }
-  const match = typeof window !== "undefined" ? window.location.pathname.match(/\/org\/([^/]+)/) : null;
+  const match =
+    typeof window !== 'undefined' ? window.location.pathname.match(/\/org\/([^/]+)/) : null;
   if (match && match[1]) {
     const decoded = decodeURIComponent(match[1]);
-    if (decoded !== "local") return decoded;
+    if (decoded !== 'local') return decoded;
   }
-  if (activeOrg?.login && activeOrg.login !== "local") return activeOrg.login;
+  if (activeOrg?.login && activeOrg.login !== 'local') return activeOrg.login;
   try {
-    const saved = localStorage.getItem("spec_active_org_login");
-    if (saved && saved !== "local") return saved;
+    const saved = localStorage.getItem('spec_active_org_login');
+    if (saved && saved !== 'local') return saved;
   } catch {}
   return undefined;
 }
@@ -77,25 +78,37 @@ interface RepoState {
   setTree: (tree: TreeNode[]) => void;
   setTreesByRepo: (trees: Record<string, TreeNode[]>) => void;
   setTreeForRepo: (repoName: string, tree: TreeNode[]) => void;
-  setRepoProgress: (progress: Record<string, { stage: string; percent: number; message?: string }>) => void;
+  setRepoProgress: (
+    progress: Record<string, { stage: string; percent: number; message?: string }>
+  ) => void;
   setEffectivePermission: (perm: EffectiveUserPermission | null) => void;
   setAuthError: (err: string | null) => void;
 
   refreshInvitations: () => Promise<void>;
-  acceptInvitation: (payload: { type: 'repository' | 'org'; id?: number | string; org?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
-  declineInvitation: (payload: { type: 'repository' | 'org'; id?: number | string; org?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
+  acceptInvitation: (payload: {
+    type: 'repository' | 'org';
+    id?: number | string;
+    org?: string;
+  }) => Promise<{ success: boolean; message?: string; error?: string }>;
+  declineInvitation: (payload: {
+    type: 'repository' | 'org';
+    id?: number | string;
+    org?: string;
+  }) => Promise<{ success: boolean; message?: string; error?: string }>;
 
   loadOrgs: () => Promise<void>;
   selectOrg: (orgLogin: string) => Promise<void>;
   loadRepos: (targetOrg?: string) => Promise<void>;
   selectRepo: (
     repo: Repo,
-    initialFile?: string,
+    initialFile?: string
   ) => Promise<{ success: boolean; is_ready?: boolean; diagnosis?: RepoDiagnosis }>;
   selectRepoByName: (repoName: string, initialFile?: string) => Promise<boolean>;
   loadTree: (targetRepo?: string, isSilent?: boolean) => Promise<void>;
   cloneLocalRepo: (targetRepo?: Repo) => Promise<{ success: boolean; error?: string }>;
-  pullLocalRepo: (targetRepo?: Repo) => Promise<{ success: boolean; message?: string; error?: string }>;
+  pullLocalRepo: (
+    targetRepo?: Repo
+  ) => Promise<{ success: boolean; message?: string; error?: string }>;
   resetActiveRepo: () => void;
   clearPermissionsCache: () => void;
   refreshEffectivePermission: (targetRepo?: Repo) => Promise<void>;
@@ -103,11 +116,11 @@ interface RepoState {
     sourcePath: string,
     targetPath: string,
     sourceRepo?: string,
-    targetRepo?: string,
+    targetRepo?: string
   ) => Promise<{ success: boolean; error?: string }>;
   duplicateFile: (
     filePath: string,
-    targetRepo?: string,
+    targetRepo?: string
   ) => Promise<{ success: boolean; newPath?: string; error?: string }>;
   getRepoOwnerOrOrg: (targetRepo?: Repo | null) => string | undefined;
 }
@@ -123,12 +136,12 @@ export const clearEffectivePermissionsCache = () => {
 
 function getPermCacheKey(repoName: string, owner?: string): string {
   const o = owner || resolveRepoOwnerOrOrg();
-  return `${(o || "local").toLowerCase()}/${repoName.toLowerCase()}`;
+  return `${(o || 'local').toLowerCase()}/${repoName.toLowerCase()}`;
 }
 
 function findTreeEntry(
   map: Record<string, TreeNode[]>,
-  repoName: string,
+  repoName: string
 ): { key: string; tree: TreeNode[] } | null {
   const target = repoName.toLowerCase();
   const matchedKey = Object.keys(map).find((k) => k.toLowerCase() === target);
@@ -138,7 +151,7 @@ function findTreeEntry(
 function upsertTreeRecord(
   map: Record<string, TreeNode[]>,
   repoName: string,
-  tree: TreeNode[],
+  tree: TreeNode[]
 ): Record<string, TreeNode[]> {
   const target = repoName.toLowerCase();
   const next = { ...map };
@@ -152,7 +165,7 @@ function upsertTreeRecord(
 }
 
 function getRepoNameFromPathname(): string | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   const match = window.location.pathname.match(/\/repo\/([^/]+)/);
   if (!match || !match[1]) return null;
   try {
@@ -167,7 +180,7 @@ let initializedRepoKey: string | null = null;
 
 const initialOrg = (): Organization | null => {
   try {
-    const saved = localStorage.getItem("spec_active_org_login");
+    const saved = localStorage.getItem('spec_active_org_login');
     if (saved) return { login: saved, full_name: saved };
   } catch {}
   return null;
@@ -217,13 +230,17 @@ export const useRepoStore = create<RepoState>((set, get) => ({
         set({ pendingInvitations: res.data });
       }
     } catch (err) {
-      console.warn("[repoStore] Erro ao carregar convites:", err);
+      console.warn('[repoStore] Erro ao carregar convites:', err);
     } finally {
       set({ isLoadingInvitations: false });
     }
   },
 
-  acceptInvitation: async (payload: { type: 'repository' | 'org'; id?: number | string; org?: string }) => {
+  acceptInvitation: async (payload: {
+    type: 'repository' | 'org';
+    id?: number | string;
+    org?: string;
+  }) => {
     try {
       const res = await API.acceptInvitation(payload);
       if (res.ok && res.data?.success) {
@@ -238,7 +255,11 @@ export const useRepoStore = create<RepoState>((set, get) => ({
     }
   },
 
-  declineInvitation: async (payload: { type: 'repository' | 'org'; id?: number | string; org?: string }) => {
+  declineInvitation: async (payload: {
+    type: 'repository' | 'org';
+    id?: number | string;
+    org?: string;
+  }) => {
     try {
       const res = await API.declineInvitation(payload);
       if (res.ok && res.data?.success) {
@@ -252,7 +273,9 @@ export const useRepoStore = create<RepoState>((set, get) => ({
   },
 
   loadOrgs: async () => {
-    get().refreshInvitations().catch(() => {});
+    get()
+      .refreshInvitations()
+      .catch(() => {});
     try {
       const res = await API.getOrgs();
       if (res.ok && res.data?.orgs) {
@@ -260,17 +283,17 @@ export const useRepoStore = create<RepoState>((set, get) => ({
         const activeRepo = get().activeRepo;
         const repoOwner = activeRepo?.owner;
         const targetOrgLogin =
-          (repoOwner && res.data.orgs.some((o) => o.login.toLowerCase() === repoOwner.toLowerCase()))
+          repoOwner && res.data.orgs.some((o) => o.login.toLowerCase() === repoOwner.toLowerCase())
             ? repoOwner
-            : localStorage.getItem("spec_active_org_login");
+            : localStorage.getItem('spec_active_org_login');
 
         if (targetOrgLogin) {
           const found = res.data.orgs.find(
-            (o) => o.login.toLowerCase() === targetOrgLogin.toLowerCase(),
+            (o) => o.login.toLowerCase() === targetOrgLogin.toLowerCase()
           );
           if (found) {
             set({ activeOrg: found });
-            localStorage.setItem("spec_active_org_login", found.login);
+            localStorage.setItem('spec_active_org_login', found.login);
             await get().loadRepos(found.login);
             return;
           }
@@ -279,7 +302,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
         // para que o SelectOrgModal seja apresentado ao usuário.
       }
     } catch (e) {
-      console.warn("[repoStore] Erro ao carregar organizações:", e);
+      console.warn('[repoStore] Erro ao carregar organizações:', e);
     }
   },
 
@@ -289,7 +312,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
       const orgToFetch =
         targetOrg !== undefined
           ? targetOrg
-          : (get().activeOrg?.login || localStorage.getItem("spec_active_org_login") || "");
+          : get().activeOrg?.login || localStorage.getItem('spec_active_org_login') || '';
 
       const res = await API.getRepos(orgToFetch);
       if (res.data?.auth_error) {
@@ -299,7 +322,9 @@ export const useRepoStore = create<RepoState>((set, get) => ({
       }
       if (res.ok && res.data) {
         if (res.data.repos) {
-          const cleanRepos = res.data.repos.filter((r) => r.name !== "default" && r.name !== "_default");
+          const cleanRepos = res.data.repos.filter(
+            (r) => r.name !== 'default' && r.name !== '_default'
+          );
           set({ repos: cleanRepos });
         }
         if (res.data.active_repo) {
@@ -313,12 +338,14 @@ export const useRepoStore = create<RepoState>((set, get) => ({
             set({ activeRepo: backendActiveRepo });
           }
           const repoOwner = backendActiveRepo.owner;
-          if (repoOwner && repoOwner !== "local" && !get().activeOrg) {
-            const foundOrg = get().orgs.find((o) => o.login.toLowerCase() === repoOwner.toLowerCase());
+          if (repoOwner && repoOwner !== 'local' && !get().activeOrg) {
+            const foundOrg = get().orgs.find(
+              (o) => o.login.toLowerCase() === repoOwner.toLowerCase()
+            );
             const orgToSet = foundOrg || { login: repoOwner, full_name: repoOwner };
             set({ activeOrg: orgToSet });
             try {
-              localStorage.setItem("spec_active_org_login", orgToSet.login);
+              localStorage.setItem('spec_active_org_login', orgToSet.login);
             } catch {}
             // Se buscou sem organização ou com org divergente, recarrega os repos para a org do active_repo
             if (!orgToFetch || orgToFetch.toLowerCase() !== repoOwner.toLowerCase()) {
@@ -338,7 +365,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
         }
       }
     } catch (err) {
-      console.error("[repoStore] Erro ao carregar repositórios:", err);
+      console.error('[repoStore] Erro ao carregar repositórios:', err);
     } finally {
       set({ isLoading: false, isLoadingWorkspace: false });
     }
@@ -362,7 +389,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
       isLoading: true,
     });
     try {
-      localStorage.setItem("spec_active_org_login", orgToSet.login);
+      localStorage.setItem('spec_active_org_login', orgToSet.login);
     } catch {}
     await get().loadRepos(orgToSet.login);
   },
@@ -387,7 +414,8 @@ export const useRepoStore = create<RepoState>((set, get) => ({
           set({ effectivePermission: res.data });
         }
       }
-    } catch {} finally {
+    } catch {
+    } finally {
       if (get().activeRepo?.name === r.name) {
         set({ isLoadingPermission: false });
       }
@@ -400,8 +428,10 @@ export const useRepoStore = create<RepoState>((set, get) => ({
     if (!isSilent) set({ isLoadingTree: true });
     try {
       const targetObj = targetRepo
-        ? (get().repos.find((r) => r.name.toLowerCase() === targetRepo.toLowerCase()) ||
-           (get().activeRepo?.name.toLowerCase() === targetRepo.toLowerCase() ? get().activeRepo : null))
+        ? get().repos.find((r) => r.name.toLowerCase() === targetRepo.toLowerCase()) ||
+          (get().activeRepo?.name.toLowerCase() === targetRepo.toLowerCase()
+            ? get().activeRepo
+            : null)
         : get().activeRepo;
       const canonicalName = targetObj?.name || repo;
       const owner = getRepoOwnerOrOrg(targetObj);
@@ -417,7 +447,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
         }));
       }
     } catch (err) {
-      console.error("[repoStore] Erro ao buscar árvore:", err);
+      console.error('[repoStore] Erro ao buscar árvore:', err);
     } finally {
       if (!isSilent) set({ isLoadingTree: false });
     }
@@ -425,7 +455,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
 
   selectRepo: async (
     repo: Repo,
-    initialFile?: string,
+    initialFile?: string
   ): Promise<{ success: boolean; is_ready?: boolean; diagnosis?: RepoDiagnosis }> => {
     if (!repo || !repo.name) return { success: false, is_ready: false };
     if (inFlightRepo?.toLowerCase() === repo.name.toLowerCase()) {
@@ -472,7 +502,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
       await useEditorStore.getState().flushPendingSave();
 
       if (prevRepo && prevRepo.name.toLowerCase() !== repo.name.toLowerCase()) {
-        useEditorStore.getState().loadFile("");
+        useEditorStore.getState().loadFile('');
       }
 
       set({
@@ -504,7 +534,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
           repos: state.repos.map((r) =>
             r.name.toLowerCase() === repo.name.toLowerCase()
               ? { ...r, is_cloned_locally: Boolean(updated.is_cloned_locally) }
-              : r,
+              : r
           ),
         }));
       }
@@ -534,7 +564,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
           }));
         }
       } catch (treeErr) {
-        console.error("[repoStore] Erro ao carregar árvore do repositório:", treeErr);
+        console.error('[repoStore] Erro ao carregar árvore do repositório:', treeErr);
       }
 
       initializedRepoKey = permKey;
@@ -548,11 +578,15 @@ export const useRepoStore = create<RepoState>((set, get) => ({
       }
 
       if (fileToOpen) {
-        useEditorStore.getState().loadFile(fileToOpen, repo.name).catch((e) =>
-          console.warn("[repoStore] Erro ao carregar arquivo inicial:", e),
-        );
+        useEditorStore
+          .getState()
+          .loadFile(fileToOpen, repo.name)
+          .catch((e) => console.warn('[repoStore] Erro ao carregar arquivo inicial:', e));
       } else {
-        useEditorStore.getState().loadFile("", repo.name).catch(() => {});
+        useEditorStore
+          .getState()
+          .loadFile('', repo.name)
+          .catch(() => {});
       }
 
       setTimeout(() => {
@@ -578,8 +612,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
     if (currentActive?.name.toLowerCase() === repoName.toLowerCase()) {
       const permKey = getPermCacheKey(currentActive.name, getRepoOwnerOrOrg(currentActive));
       const hasLoadedTree =
-        !currentActive.is_cloned_locally ||
-        findTreeEntry(get().treesByRepo, repoName) !== null;
+        !currentActive.is_cloned_locally || findTreeEntry(get().treesByRepo, repoName) !== null;
       if (initializedRepoKey === permKey && hasLoadedTree) {
         if (initialFile && initialFile !== useEditorStore.getState().activeFile) {
           await useEditorStore.getState().loadFile(initialFile, repoName);
@@ -601,7 +634,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
           found = currentRepos.find((r) => r.name.toLowerCase() === repoName.toLowerCase());
         }
       } catch (err) {
-        console.error("[repoStore] Erro ao carregar repos:", err);
+        console.error('[repoStore] Erro ao carregar repos:', err);
       }
     }
 
@@ -618,7 +651,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
 
   cloneLocalRepo: async (targetRepo?: Repo): Promise<{ success: boolean; error?: string }> => {
     const r = targetRepo || get().activeRepo;
-    if (!r?.name) return { success: false, error: "Nenhum repositório selecionado para clonar" };
+    if (!r?.name) return { success: false, error: 'Nenhum repositório selecionado para clonar' };
     set({ isLoadingTree: true });
     try {
       const owner = getRepoOwnerOrOrg(r);
@@ -630,7 +663,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
           repos: state.repos.map((repoItem) =>
             repoItem.name.toLowerCase() === r.name.toLowerCase()
               ? { ...repoItem, is_cloned_locally: true }
-              : repoItem,
+              : repoItem
           ),
         }));
 
@@ -648,7 +681,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
             }));
           }
         } catch (treeErr) {
-          console.error("[repoStore] Erro ao carregar árvore pós-clone:", treeErr);
+          console.error('[repoStore] Erro ao carregar árvore pós-clone:', treeErr);
         }
 
         Promise.allSettled([
@@ -659,18 +692,20 @@ export const useRepoStore = create<RepoState>((set, get) => ({
 
         return { success: true };
       }
-      return { success: false, error: res.data?.error || "Falha ao clonar repositório" };
+      return { success: false, error: res.data?.error || 'Falha ao clonar repositório' };
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erro ao clonar repositório";
+      const msg = err instanceof Error ? err.message : 'Erro ao clonar repositório';
       return { success: false, error: msg };
     } finally {
       set({ isLoadingTree: false });
     }
   },
 
-  pullLocalRepo: async (targetRepo?: Repo): Promise<{ success: boolean; message?: string; error?: string }> => {
+  pullLocalRepo: async (
+    targetRepo?: Repo
+  ): Promise<{ success: boolean; message?: string; error?: string }> => {
     const r = targetRepo || get().activeRepo;
-    if (!r?.name) return { success: false, error: "Nenhum repositório ativo" };
+    if (!r?.name) return { success: false, error: 'Nenhum repositório ativo' };
     try {
       const owner = getRepoOwnerOrOrg(r);
       const res = await API.pullLocalRepo({ repo: r.name, owner });
@@ -682,9 +717,9 @@ export const useRepoStore = create<RepoState>((set, get) => ({
         ]);
         return { success: true, message: res.data.message };
       }
-      return { success: false, error: res.data?.error || "Falha ao puxar alterações" };
+      return { success: false, error: res.data?.error || 'Falha ao puxar alterações' };
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erro ao puxar alterações";
+      const msg = err instanceof Error ? err.message : 'Erro ao puxar alterações';
       return { success: false, error: msg };
     }
   },
@@ -696,7 +731,7 @@ export const useRepoStore = create<RepoState>((set, get) => ({
       tree: [],
       effectivePermission: null,
     });
-    useEditorStore.getState().loadFile("");
+    useEditorStore.getState().loadFile('');
   },
 
   clearPermissionsCache: () => {
@@ -708,12 +743,12 @@ export const useRepoStore = create<RepoState>((set, get) => ({
     sourcePath: string,
     targetPath: string,
     sourceRepo?: string,
-    targetRepo?: string,
+    targetRepo?: string
   ): Promise<{ success: boolean; error?: string }> => {
     const srcRepo = sourceRepo || get().activeRepo?.name;
     const dstRepo = targetRepo || srcRepo;
     if (!srcRepo || !dstRepo || !sourcePath || !targetPath) {
-      return { success: false, error: "Parâmetros inválidos para mover arquivo." };
+      return { success: false, error: 'Parâmetros inválidos para mover arquivo.' };
     }
 
     await useEditorStore.getState().flushPendingSave();
@@ -744,17 +779,22 @@ export const useRepoStore = create<RepoState>((set, get) => ({
           useGitStore.getState().refreshGitStatus(),
         ]);
 
-        const cleanOld = sourcePath.trim().replace(/^\/+/, "").replace(/\/+$/, "");
-        const cleanNew = targetPath.trim().replace(/^\/+/, "").replace(/\/+$/, "");
+        const cleanOld = sourcePath.trim().replace(/^\/+/, '').replace(/\/+$/, '');
+        const cleanNew = targetPath.trim().replace(/^\/+/, '').replace(/\/+$/, '');
         const currentActive = useEditorStore.getState().activeFile;
 
-        if (currentActive === cleanOld || (currentActive && currentActive.startsWith(`${cleanOld}/`))) {
+        if (
+          currentActive === cleanOld ||
+          (currentActive && currentActive.startsWith(`${cleanOld}/`))
+        ) {
           const finalPath =
-            currentActive === cleanOld ? cleanNew : `${cleanNew}${currentActive.slice(cleanOld.length)}`;
+            currentActive === cleanOld
+              ? cleanNew
+              : `${cleanNew}${currentActive.slice(cleanOld.length)}`;
 
           if (srcRepo !== dstRepo) {
             const targetRepoObj = get().repos.find(
-              (r) => r.name.toLowerCase() === dstRepo.toLowerCase(),
+              (r) => r.name.toLowerCase() === dstRepo.toLowerCase()
             ) || {
               id: 0,
               name: dstRepo,
@@ -769,21 +809,21 @@ export const useRepoStore = create<RepoState>((set, get) => ({
 
         return { success: true };
       }
-      return { success: false, error: res.data?.error || "Falha ao mover arquivo/pasta." };
+      return { success: false, error: res.data?.error || 'Falha ao mover arquivo/pasta.' };
     } catch (err: unknown) {
-      console.error("[repoStore] Erro ao mover arquivo:", err);
-      const msg = err instanceof Error ? err.message : "Erro de conexão ao mover arquivo.";
+      console.error('[repoStore] Erro ao mover arquivo:', err);
+      const msg = err instanceof Error ? err.message : 'Erro de conexão ao mover arquivo.';
       return { success: false, error: msg };
     }
   },
 
   duplicateFile: async (
     filePath: string,
-    targetRepo?: string,
+    targetRepo?: string
   ): Promise<{ success: boolean; newPath?: string; error?: string }> => {
     const currentRepoName = targetRepo || get().activeRepo?.name;
     if (!currentRepoName || !filePath) {
-      return { success: false, error: "Parâmetros inválidos para duplicar arquivo." };
+      return { success: false, error: 'Parâmetros inválidos para duplicar arquivo.' };
     }
 
     await useEditorStore.getState().flushPendingSave();
@@ -806,10 +846,10 @@ export const useRepoStore = create<RepoState>((set, get) => ({
 
         return { success: true, newPath };
       }
-      return { success: false, error: res.data?.error || "Falha ao duplicar arquivo." };
+      return { success: false, error: res.data?.error || 'Falha ao duplicar arquivo.' };
     } catch (err: unknown) {
-      console.error("[repoStore] Erro ao duplicar arquivo:", err);
-      const msg = err instanceof Error ? err.message : "Erro de conexão ao duplicar arquivo.";
+      console.error('[repoStore] Erro ao duplicar arquivo:', err);
+      const msg = err instanceof Error ? err.message : 'Erro de conexão ao duplicar arquivo.';
       return { success: false, error: msg };
     }
   },
@@ -817,4 +857,3 @@ export const useRepoStore = create<RepoState>((set, get) => ({
 
 export const getRepoOwnerOrOrg = (targetRepo?: Repo | null): string | undefined =>
   useRepoStore.getState().getRepoOwnerOrOrg(targetRepo);
-

@@ -5,11 +5,5 @@
     "noImplicitAny": true,
     "strictNullChecks": true
   },
-  "include": [
-    "src/utils",
-    "src/services",
-    "src/types",
-    "src/hooks",
-    "src/i18n"
-  ]
+  "include": ["src/utils", "src/services", "src/types", "src/hooks", "src/i18n"]
 }

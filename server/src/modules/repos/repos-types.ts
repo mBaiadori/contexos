@@ -33,7 +33,7 @@ export interface RepoDiagnosis {
 
 export interface RepoInitializePayload {
   name: string;
-  preset?: "recommended" | "custom" | "minimal";
+  preset?: 'recommended' | 'custom' | 'minimal';
   project_config?: {
     name?: string;
     description?: string;

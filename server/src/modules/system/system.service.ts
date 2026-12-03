@@ -67,7 +67,10 @@ class SystemService {
           if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
           const full = path.join(PROJECTS_DIR, entry.name);
           // Check if this directory is a repo itself
-          if (fs.existsSync(path.join(full, '.project.config.json')) || fs.existsSync(path.join(full, '.git'))) {
+          if (
+            fs.existsSync(path.join(full, '.project.config.json')) ||
+            fs.existsSync(path.join(full, '.git'))
+          ) {
             reposCount++;
           } else {
             // Or an org directory containing repos
@@ -151,16 +154,26 @@ class SystemService {
   /**
    * Ativação de Chave de Licença
    */
-  async activateLicense(key: string): Promise<{ success: boolean; message: string; license: LicenseStatus }> {
+  async activateLicense(
+    key: string
+  ): Promise<{ success: boolean; message: string; license: LicenseStatus }> {
     const cleanKey = (key || '').trim();
     if (!cleanKey) {
-      return { success: false, message: 'Chave de licença não informada', license: this.getLicenseStatus() };
+      return {
+        success: false,
+        message: 'Chave de licença não informada',
+        license: this.getLicenseStatus(),
+      };
     }
 
     // Validação de formato ou validação de chave
     const cfg = loadConfig();
     if (!cfg.settings) {
-      cfg.settings = { auto_pr_on_save: false, template_creator_prompt: '', global_system_prompt: '' };
+      cfg.settings = {
+        auto_pr_on_save: false,
+        template_creator_prompt: '',
+        global_system_prompt: '',
+      };
     }
 
     (cfg.settings as Record<string, unknown>).license = {
@@ -183,14 +196,16 @@ class SystemService {
   /**
    * Verifica se o Onboarding Inicial é necessário
    */
-  getOnboardingStatus(): { needed: boolean; stepCompleted: { license: boolean; ai: boolean; workspace: boolean } } {
+  getOnboardingStatus(): {
+    needed: boolean;
+    stepCompleted: { license: boolean; ai: boolean; workspace: boolean };
+  } {
     const cfg = loadConfig();
     const settings = cfg.settings as
-      | { license?: { active?: boolean }; onboarding_completed?: boolean }
-      | undefined;
+      { license?: { active?: boolean }; onboarding_completed?: boolean } | undefined;
     const hasLicense = Boolean(settings?.license?.active);
     const hasAi = Boolean(cfg.ai_settings?.api_key && cfg.ai_settings.api_key.trim().length > 0);
-    
+
     let hasWorkspace = Boolean(cfg.active_repo?.name);
     if (!hasWorkspace && fs.existsSync(PROJECTS_DIR)) {
       try {
@@ -223,8 +238,14 @@ class SystemService {
     workspace_name?: string;
   }): Promise<{ success: boolean; active_repo: string }> {
     const cfg = loadConfig();
-    if (!cfg.settings) cfg.settings = { auto_pr_on_save: false, template_creator_prompt: '', global_system_prompt: '' };
-    if (!cfg.ai_settings) cfg.ai_settings = { provider: 'gemini', model: '', api_key: '', custom_endpoint: '' };
+    if (!cfg.settings)
+      cfg.settings = {
+        auto_pr_on_save: false,
+        template_creator_prompt: '',
+        global_system_prompt: '',
+      };
+    if (!cfg.ai_settings)
+      cfg.ai_settings = { provider: 'gemini', model: '', api_key: '', custom_endpoint: '' };
 
     if (data.license_key) {
       (cfg.settings as Record<string, unknown>).license = {
@@ -269,7 +290,9 @@ class SystemService {
   /**
    * Cria um Workspace Demo completo e rico com regras, specs e estrutura recomendada
    */
-  async createDemoWorkspace(repoName: string = 'contexos-demo'): Promise<{ success: boolean; path: string }> {
+  async createDemoWorkspace(
+    repoName: string = 'contexos-demo'
+  ): Promise<{ success: boolean; path: string }> {
     const safeName = repoName.replace(/[^a-zA-Z0-9_-]/g, '_');
     const repoPath = resolveRepoDir(safeName, 'local');
 

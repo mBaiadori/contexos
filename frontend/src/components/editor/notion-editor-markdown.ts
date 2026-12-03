@@ -40,8 +40,7 @@ export function parseInlineMarkdown(text: string): string {
           const tokenIdx = linkTokens.length;
 
           const cleanLabel =
-            (rawLabel || '').replace(/^description(?=[a-zA-Z0-9_\sÀ-ÿ])/i, '').trim() ||
-            rawLabel;
+            (rawLabel || '').replace(/^description(?=[a-zA-Z0-9_\sÀ-ÿ])/i, '').trim() || rawLabel;
           const trimmedHref = (rawHref || '').trim();
           const safeTargetHref = isSafeUrl(trimmedHref) ? escapeHtml(trimmedHref) : '#';
           const isExternal =
@@ -79,25 +78,19 @@ export function parseInlineMarkdown(text: string): string {
   // Itálico *texto* (protege expressões aritméticas como 2*3*4)
   processed = processed.replace(
     /(^|[^\w\\])\*([^\s*](?:[\s\S]*?[^\s*])?)\*(?=[^\w\\]|$)/g,
-    '$1<em>$2</em>',
+    '$1<em>$2</em>'
   );
 
   // 5. Pass: Restaurar tokens de links e código
-  processed = processed.replace(
-    /\x00LINK_(\d+)\x00/g,
-    (_m, id) => linkTokens[Number(id)],
-  );
-  processed = processed.replace(
-    /\x00CODE_(\d+)\x00/g,
-    (_m, id) => codeTokens[Number(id)],
-  );
+  processed = processed.replace(/\x00LINK_(\d+)\x00/g, (_m, id) => linkTokens[Number(id)]);
+  processed = processed.replace(/\x00CODE_(\d+)\x00/g, (_m, id) => codeTokens[Number(id)]);
 
   return processed;
 }
 
 export function parseListBlock(
   lines: string[],
-  startIndex: number,
+  startIndex: number
 ): { html: string; nextIndex: number } {
   const listLines: { indent: number; type: 'ul' | 'ol'; text: string }[] = [];
   let i = startIndex;
@@ -217,7 +210,7 @@ export function parseMarkdownLinesToHtml(lines: string[]): string {
       }
       i++;
       htmlFragments.push(
-        createToggleBlockHtml(summaryTitle, toggleContent.trim(), parseInlineMarkdown),
+        createToggleBlockHtml(summaryTitle, toggleContent.trim(), parseInlineMarkdown)
       );
       continue;
     }
@@ -232,15 +225,9 @@ export function parseMarkdownLinesToHtml(lines: string[]): string {
       let type = 'note';
       if (['tip', 'dica', 'success', 'sucesso'].includes(rawType)) type = 'tip';
       else if (
-        [
-          'warning',
-          'aviso',
-          'atencao',
-          'important',
-          'importante',
-          'caution',
-          'cuidado',
-        ].includes(rawType)
+        ['warning', 'aviso', 'atencao', 'important', 'importante', 'caution', 'cuidado'].includes(
+          rawType
+        )
       )
         type = 'warning';
       else if (['danger', 'perigo'].includes(rawType)) type = 'danger';
@@ -255,9 +242,7 @@ export function parseMarkdownLinesToHtml(lines: string[]): string {
         i++;
       }
       const calloutBody = calloutLines.join('\n');
-      htmlFragments.push(
-        createCalloutBlockHtml(type, calloutBody.trim(), parseInlineMarkdown),
-      );
+      htmlFragments.push(createCalloutBlockHtml(type, calloutBody.trim(), parseInlineMarkdown));
       continue;
     }
 
@@ -271,15 +256,9 @@ export function parseMarkdownLinesToHtml(lines: string[]): string {
       let type = 'note';
       if (['tip', 'dica', 'success', 'sucesso'].includes(rawType)) type = 'tip';
       else if (
-        [
-          'warning',
-          'aviso',
-          'atencao',
-          'important',
-          'importante',
-          'caution',
-          'cuidado',
-        ].includes(rawType)
+        ['warning', 'aviso', 'atencao', 'important', 'importante', 'caution', 'cuidado'].includes(
+          rawType
+        )
       )
         type = 'warning';
       else if (['danger', 'perigo'].includes(rawType)) type = 'danger';
@@ -297,9 +276,7 @@ export function parseMarkdownLinesToHtml(lines: string[]): string {
         i++;
       }
       const containerBody = containerLines.join('\n');
-      htmlFragments.push(
-        createCalloutBlockHtml(type, containerBody.trim(), parseInlineMarkdown),
-      );
+      htmlFragments.push(createCalloutBlockHtml(type, containerBody.trim(), parseInlineMarkdown));
       continue;
     }
 
@@ -325,9 +302,7 @@ export function parseMarkdownLinesToHtml(lines: string[]): string {
       const indentLevel = Math.floor(indentSpaces / 2);
       const isChecked = todoMatch[2].toLowerCase() === 'x';
       const text = todoMatch[3];
-      htmlFragments.push(
-        createTodoItemHtml(text, isChecked, indentLevel, parseInlineMarkdown),
-      );
+      htmlFragments.push(createTodoItemHtml(text, isChecked, indentLevel, parseInlineMarkdown));
       i++;
       continue;
     }
@@ -549,7 +524,7 @@ export function serializeList(listEl: HTMLElement, depth = 0): string[] {
   let idx = 1;
 
   const directLis = Array.from(listEl.children).filter(
-    (c) => c.tagName && c.tagName.toLowerCase() === 'li',
+    (c) => c.tagName && c.tagName.toLowerCase() === 'li'
   ) as HTMLElement[];
 
   for (const li of directLis) {
@@ -588,8 +563,7 @@ export function serializeCanvasToMarkdown(canvas: HTMLElement): string {
   for (const node of children) {
     if (
       node.classList &&
-      (node.classList.contains('notion-inline-diff-card') ||
-        node.classList.contains('not-prose'))
+      (node.classList.contains('notion-inline-diff-card') || node.classList.contains('not-prose'))
     ) {
       continue;
     }
@@ -655,12 +629,8 @@ export function serializeCanvasToMarkdown(canvas: HTMLElement): string {
       lines.push('```');
       lines.push('');
     } else if (node.classList.contains('notion-mermaid-block')) {
-      const textarea = node.querySelector(
-        '.notion-mermaid-textarea',
-      ) as HTMLTextAreaElement | null;
-      const code = textarea
-        ? textarea.value.trim()
-        : node.dataset.mermaidCode || '';
+      const textarea = node.querySelector('.notion-mermaid-textarea') as HTMLTextAreaElement | null;
+      const code = textarea ? textarea.value.trim() : node.dataset.mermaidCode || '';
       lines.push('```mermaid');
       lines.push(code);
       lines.push('```');
@@ -674,7 +644,10 @@ export function serializeCanvasToMarkdown(canvas: HTMLElement): string {
     }
   }
 
-  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return lines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 export function convertHtmlToMarkdown(htmlString: string): string {
@@ -693,9 +666,7 @@ export function convertHtmlToMarkdown(htmlString: string): string {
     while (
       root.children.length === 1 &&
       root.firstElementChild &&
-      ['div', 'section', 'article', 'main'].includes(
-        root.firstElementChild.tagName.toLowerCase(),
-      )
+      ['div', 'section', 'article', 'main'].includes(root.firstElementChild.tagName.toLowerCase())
     ) {
       root = root.firstElementChild as HTMLElement;
     }
@@ -775,7 +746,10 @@ export function convertHtmlToMarkdown(htmlString: string): string {
       }
     }
 
-    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    return lines
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
   } catch (err) {
     console.warn('[NotionEditorEngine] Erro ao converter HTML colado para Markdown:', err);
     return '';

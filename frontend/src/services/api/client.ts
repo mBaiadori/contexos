@@ -1,5 +1,12 @@
 export interface UpdaterStatusEvent {
-  status: 'checking' | 'available' | 'available-manual' | 'up-to-date' | 'downloaded' | 'updating' | 'error';
+  status:
+    | 'checking'
+    | 'available'
+    | 'available-manual'
+    | 'up-to-date'
+    | 'downloaded'
+    | 'updating'
+    | 'error';
   version?: string;
   releaseDate?: string;
   downloadUrl?: string;
@@ -20,7 +27,11 @@ interface DesktopBridge {
   getSessionToken?: () => Promise<string | null>;
   encrypt?: (plainText: string) => Promise<string>;
   decrypt?: (encryptedBase64: string) => Promise<string>;
-  checkForUpdates?: () => Promise<{ status: string; updateInfo?: UpdaterStatusEvent; error?: string }>;
+  checkForUpdates?: () => Promise<{
+    status: string;
+    updateInfo?: UpdaterStatusEvent;
+    error?: string;
+  }>;
   getUpdateStatus?: () => Promise<UpdaterStatusEvent | null>;
   quitAndInstallUpdate?: () => Promise<void>;
   openExternal?: (url: string) => Promise<void>;
@@ -67,9 +78,12 @@ export async function bootstrapSession(force = false): Promise<string | null> {
     }
 
     try {
-      const res = await (window.fetch ? window.fetch.bind(window) : fetch)('/api/session/bootstrap', {
-        credentials: 'include',
-      });
+      const res = await (window.fetch ? window.fetch.bind(window) : fetch)(
+        '/api/session/bootstrap',
+        {
+          credentials: 'include',
+        }
+      );
       if (res.ok) {
         const data = await res.json();
         if (data?.token) {
@@ -94,7 +108,9 @@ export async function bootstrapSession(force = false): Promise<string | null> {
 if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
   const originalFetch = window.fetch;
 
-  const refreshOrRebootstrapSession = async (failedToken: string | null): Promise<string | null> => {
+  const refreshOrRebootstrapSession = async (
+    failedToken: string | null
+  ): Promise<string | null> => {
     if (refreshPromise) return refreshPromise;
 
     // Se outra requisição concorrente já atualizou o token, reutiliza imediatamente
@@ -137,8 +153,10 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
   };
 
   window.fetch = async function (input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-    const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-    const isSessionEndpoint = urlStr.includes('/api/session/bootstrap') || urlStr.includes('/api/session/refresh');
+    const urlStr =
+      typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const isSessionEndpoint =
+      urlStr.includes('/api/session/bootstrap') || urlStr.includes('/api/session/refresh');
 
     if (urlStr.startsWith('/api/') || urlStr.includes('/api/')) {
       if (!cachedSessionToken && !isSessionEndpoint) {
@@ -181,12 +199,17 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
   bootstrapSession();
 }
 
-export async function safeParseJson<T = Record<string, unknown>>(res: Response, fallback: T = {} as T): Promise<T> {
+export async function safeParseJson<T = Record<string, unknown>>(
+  res: Response,
+  fallback: T = {} as T
+): Promise<T> {
   try {
     const text = await res.text();
     if (!text || !text.trim()) {
       if (!res.ok) {
-        return { error: `Servidor indisponível (${res.status} ${res.statusText || 'Sem resposta'})` } as unknown as T;
+        return {
+          error: `Servidor indisponível (${res.status} ${res.statusText || 'Sem resposta'})`,
+        } as unknown as T;
       }
       return fallback;
     }

@@ -13,13 +13,8 @@ interface SkillsSidebarProps {
 
 export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose }) => {
   const { activeRepo, projectConfig } = useWorkspace();
-  const {
-    activeSkillIds,
-    setActiveSkillIds,
-    toggleSkill,
-    templateSkills,
-    openSkillsModal,
-  } = useAI();
+  const { activeSkillIds, setActiveSkillIds, toggleSkill, templateSkills, openSkillsModal } =
+    useAI();
 
   const [availableSkills, setAvailableSkills] = useState<SkillItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,7 +33,8 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
     setIsLoading(true);
     try {
       const projRes = await API.getSkillsProject(effectiveRepo);
-      const proj = projRes.ok && projRes.data?.installed_skills ? projRes.data.installed_skills : [];
+      const proj =
+        projRes.ok && projRes.data?.installed_skills ? projRes.data.installed_skills : [];
       setAvailableSkills(proj);
     } catch (err) {
       console.warn('[SkillsSidebar] Erro ao carregar skills instaladas no projeto:', err);
@@ -85,7 +81,8 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
       const cat = (skill.category || '').toLowerCase();
       const tags = (skill.tags || []).join(' ').toLowerCase();
 
-      const matchesSearch = !q || title.includes(q) || desc.includes(q) || cat.includes(q) || tags.includes(q);
+      const matchesSearch =
+        !q || title.includes(q) || desc.includes(q) || cat.includes(q) || tags.includes(q);
       const matchesCategory = selectedCategory === 'all' || skill.category === selectedCategory;
 
       return matchesSearch && matchesCategory;
@@ -135,11 +132,19 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
             </span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <strong style={{ fontSize: '12.5px', color: 'var(--color-text-primary, #0f172a)', whiteSpace: 'nowrap' }}>
+            <strong
+              style={{
+                fontSize: '12.5px',
+                color: 'var(--color-text-primary, #0f172a)',
+                whiteSpace: 'nowrap',
+              }}
+            >
               Skills do Projeto
             </strong>
             <span className="ui-text-muted" style={{ fontSize: '10.5px', whiteSpace: 'nowrap' }}>
-              {activeSkillIds.length} {activeSkillIds.length === 1 ? 'skill ativa' : 'skills ativas'} &bull; {availableSkills.length} {availableSkills.length === 1 ? 'instalada' : 'instaladas'}
+              {activeSkillIds.length}{' '}
+              {activeSkillIds.length === 1 ? 'skill ativa' : 'skills ativas'} &bull;{' '}
+              {availableSkills.length} {availableSkills.length === 1 ? 'instalada' : 'instaladas'}
             </span>
           </div>
         </div>
@@ -150,7 +155,14 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
             size="sm"
             onClick={() => openSkillsModal()}
             title="Explorar e instalar novas skills do Hub"
-            icon={<span className="material-symbols-outlined" style={{ fontSize: '14px', color: projectColor }}>storefront</span>}
+            icon={
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: '14px', color: projectColor }}
+              >
+                storefront
+              </span>
+            }
           >
             Hub
           </Button>
@@ -160,7 +172,14 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
               size="sm"
               onClick={handleDeactivateAll}
               title="Desativar todas as skills no prompt"
-              icon={<span className="material-symbols-outlined" style={{ fontSize: '14px', color: 'var(--color-danger, #ef4444)' }}>block</span>}
+              icon={
+                <span
+                  className="material-symbols-outlined"
+                  style={{ fontSize: '14px', color: 'var(--color-danger, #ef4444)' }}
+                >
+                  block
+                </span>
+              }
             >
               Limpar
             </Button>
@@ -232,8 +251,24 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
         }}
       >
         {isLoading ? (
-          <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--color-text-muted)', fontSize: '11.5px' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '24px', animation: 'spin 1s infinite linear', color: projectColor, display: 'block', margin: '0 auto 8px auto' }}>
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '32px 16px',
+              color: 'var(--color-text-muted)',
+              fontSize: '11.5px',
+            }}
+          >
+            <span
+              className="material-symbols-outlined"
+              style={{
+                fontSize: '24px',
+                animation: 'spin 1s infinite linear',
+                color: projectColor,
+                display: 'block',
+                margin: '0 auto 8px auto',
+              }}
+            >
               sync
             </span>
             Carregando skills instaladas...
@@ -243,11 +278,23 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
             {/* Seção 1: Skills do Template Vinculado */}
             {templateSkillItems.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '14px', color: 'var(--color-tertiary, #9333ea)' }}>
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' }}
+                >
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: '14px', color: 'var(--color-tertiary, #9333ea)' }}
+                  >
                     auto_awesome
                   </span>
-                  <strong style={{ fontSize: '11px', color: 'var(--color-text-secondary, #475569)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <strong
+                    style={{
+                      fontSize: '11px',
+                      color: 'var(--color-text-secondary, #475569)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
                     Recomendadas pelo Template ({templateSkillItems.length})
                   </strong>
                 </div>
@@ -263,7 +310,9 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                       style={{
                         padding: '9px 11px',
                         borderRadius: '8px',
-                        background: isChecked ? 'var(--color-tertiary-subtle, rgba(147, 51, 234, 0.08))' : 'var(--color-surface, #ffffff)',
+                        background: isChecked
+                          ? 'var(--color-tertiary-subtle, rgba(147, 51, 234, 0.08))'
+                          : 'var(--color-surface, #ffffff)',
                         border: `1px solid ${isChecked ? 'var(--color-tertiary, #9333ea)' : 'var(--color-border-subtle, #e2e8f0)'}`,
                         cursor: 'pointer',
                         display: 'flex',
@@ -272,8 +321,23 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                         transition: 'all 0.12s ease',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            minWidth: 0,
+                            flex: 1,
+                          }}
+                        >
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -281,11 +345,26 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                             onClick={(e) => e.stopPropagation()}
                             style={{ cursor: 'pointer', margin: 0 }}
                           />
-                          <strong style={{ fontSize: '12px', color: isChecked ? '#6b21a8' : 'var(--color-text-primary, #0f172a)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <strong
+                            style={{
+                              fontSize: '12px',
+                              color: isChecked ? '#6b21a8' : 'var(--color-text-primary, #0f172a)',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
                             {title}
                           </strong>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            flexShrink: 0,
+                          }}
+                        >
                           <Badge variant="purple" size="sm">
                             Template
                           </Badge>
@@ -298,7 +377,14 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                       </div>
 
                       {skill.description && (
-                        <p style={{ margin: '2px 0 0 24px', fontSize: '11px', color: 'var(--color-text-secondary, #475569)', lineHeight: 1.35 }}>
+                        <p
+                          style={{
+                            margin: '2px 0 0 24px',
+                            fontSize: '11px',
+                            color: 'var(--color-text-secondary, #475569)',
+                            lineHeight: 1.35,
+                          }}
+                        >
                           {skill.description}
                         </p>
                       )}
@@ -310,13 +396,32 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
 
             {/* Seção 2: Outras Skills Instaladas no Projeto */}
             {projectSkillItems.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: templateSkillItems.length > 0 ? '6px' : '0' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                  marginTop: templateSkillItems.length > 0 ? '6px' : '0',
+                }}
+              >
                 {templateSkillItems.length > 0 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: '14px', color: 'var(--color-primary, #2563eb)' }}>
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' }}
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: '14px', color: 'var(--color-primary, #2563eb)' }}
+                    >
                       extension
                     </span>
-                    <strong style={{ fontSize: '11px', color: 'var(--color-text-secondary, #475569)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <strong
+                      style={{
+                        fontSize: '11px',
+                        color: 'var(--color-text-secondary, #475569)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
                       Skills do Projeto ({projectSkillItems.length})
                     </strong>
                   </div>
@@ -333,7 +438,9 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                       style={{
                         padding: '9px 11px',
                         borderRadius: '8px',
-                        background: isChecked ? 'var(--color-primary-subtle, rgba(37, 99, 235, 0.08))' : 'var(--color-surface, #ffffff)',
+                        background: isChecked
+                          ? 'var(--color-primary-subtle, rgba(37, 99, 235, 0.08))'
+                          : 'var(--color-surface, #ffffff)',
                         border: `1px solid ${isChecked ? 'var(--color-primary, #2563eb)' : 'var(--color-border-subtle, #e2e8f0)'}`,
                         cursor: 'pointer',
                         display: 'flex',
@@ -342,8 +449,23 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                         transition: 'all 0.12s ease',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            minWidth: 0,
+                            flex: 1,
+                          }}
+                        >
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -351,11 +473,28 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                             onClick={(e) => e.stopPropagation()}
                             style={{ cursor: 'pointer', margin: 0 }}
                           />
-                          <strong style={{ fontSize: '12px', color: isChecked ? 'var(--color-primary, #1d4ed8)' : 'var(--color-text-primary, #0f172a)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <strong
+                            style={{
+                              fontSize: '12px',
+                              color: isChecked
+                                ? 'var(--color-primary, #1d4ed8)'
+                                : 'var(--color-text-primary, #0f172a)',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
                             {title}
                           </strong>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            flexShrink: 0,
+                          }}
+                        >
                           {skill.category && (
                             <Badge variant="neutral" size="sm">
                               {skill.category}
@@ -370,13 +509,27 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                       </div>
 
                       {skill.description && (
-                        <p style={{ margin: '2px 0 0 24px', fontSize: '11px', color: 'var(--color-text-secondary, #475569)', lineHeight: 1.35 }}>
+                        <p
+                          style={{
+                            margin: '2px 0 0 24px',
+                            fontSize: '11px',
+                            color: 'var(--color-text-secondary, #475569)',
+                            lineHeight: 1.35,
+                          }}
+                        >
                           {skill.description}
                         </p>
                       )}
 
                       {skill.tags && skill.tags.length > 0 && (
-                        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', margin: '3px 0 0 24px' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '4px',
+                            flexWrap: 'wrap',
+                            margin: '3px 0 0 24px',
+                          }}
+                        >
                           {skill.tags.map((t) => (
                             <span
                               key={t}
@@ -418,10 +571,20 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                 {searchQuery ? 'search_off' : 'extension_off'}
               </span>
             </div>
-            <strong style={{ display: 'block', fontSize: '12.5px', color: 'var(--color-text-primary, #0f172a)', marginBottom: '4px' }}>
+            <strong
+              style={{
+                display: 'block',
+                fontSize: '12.5px',
+                color: 'var(--color-text-primary, #0f172a)',
+                marginBottom: '4px',
+              }}
+            >
               {searchQuery ? 'Nenhuma skill encontrada' : 'Nenhuma skill instalada neste projeto'}
             </strong>
-            <p className="ui-text-muted" style={{ margin: '0 0 14px 0', fontSize: '11px', lineHeight: 1.4, maxWidth: '280px' }}>
+            <p
+              className="ui-text-muted"
+              style={{ margin: '0 0 14px 0', fontSize: '11px', lineHeight: 1.4, maxWidth: '280px' }}
+            >
               {searchQuery
                 ? `Nenhum resultado corresponde a "${searchQuery}".`
                 : 'Instale diretrizes especializadas e agentes do Hub de Skills para enriquecer a inteligência do Copilot neste projeto.'}
@@ -437,7 +600,11 @@ export const SkillsSidebar: React.FC<SkillsSidebarProps> = ({ isOpen, onClose })
                 onClick={() => {
                   openSkillsModal();
                 }}
-                icon={<span className="material-symbols-outlined" style={{ fontSize: '14px' }}>storefront</span>}
+                icon={
+                  <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                    storefront
+                  </span>
+                }
               >
                 Explorar Hub de Skills
               </Button>

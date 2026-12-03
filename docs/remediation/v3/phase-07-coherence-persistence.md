@@ -7,12 +7,14 @@
 ## Passos
 
 ### 7.1 Persistência atômica
+
 - `server/src/utils/atomic-write.ts`: `writeJsonAtomic(path, data)` (tmp no mesmo diretório, `fsync`, `rename`, modo 0o600 para segredos).
 - Migrar `tool-approvals.json`, `workspace_changes.json`, metadados, dicionário, templates, token de sessão.
 - Guard `writeFileSync_json` com baseline que só desce.
 - Backup rotativo do `config.json` (`config.json.bak`, últimos 3) antes de cada escrita; ação "restaurar" nas configurações.
 
 ### 7.2 Coerência de configuração
+
 - **C1:** `default_branch` do repo ativo nunca deve receber a branch atual. Localizar escrita (`repos.service.ts` L465/L651) e separar `default_branch` de `current_branch`; teste com repo em `gov/update-2675`. Corrigir o valor atual em `config.json`.
 - **C5:** `rollbackToCommit`: recusar com working tree sujo (ou `git stash` automático com aviso), sem `reset --hard` implícito; teste com alteração não commitada.
 - **C7:** substituir o sentinela `local_mode` no campo `token` por campo `mode: 'local' | 'github'`; migração de `config.json` existente.
@@ -21,15 +23,18 @@
 - **C10:** decidir se `docs/remediation/` sai do `.gitignore`.
 
 ### 7.3 Build multiplataforma
+
 - `server/package.json`: `build` hoje usa `tsc && node ../scripts/copy-schemas.mjs`; confirmar que nenhum script restante usa `cp -r`/`rm -rf` (`grep -rn "cp -r\|rm -rf" package.json */package.json`) e trocar por scripts Node.
 - Rodar o job de build também em `windows-latest`.
 
 ### 7.4 Monólitos (um por PR, sem mudar comportamento)
+
 - Ordem sugerida: `WorkspaceContext.tsx` (dividir por domínio: workspace, repos, PRs, IA), `notion-editor-engine.ts`, `git.ts`, `prs.service.ts`, `governance.service.ts`.
 - Regra: testes de caracterização antes de mover código; commit só de movimentação.
 - Limite de tamanho por arquivo no `guards.mjs` (ex.: 1.500 linhas, baseline por arquivo).
 
 ## Gate de saída
+
 - [ ] Nenhum `writeFileSync` direto em JSON de estado (guard).
 - [ ] `default_branch` estável; teste cobre.
 - [ ] `rollbackToCommit` não perde trabalho sujo; teste cobre.

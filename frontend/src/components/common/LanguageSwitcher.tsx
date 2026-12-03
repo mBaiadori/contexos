@@ -20,16 +20,12 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
 
   const currentLangCode = i18n.resolvedLanguage || i18n.language || 'pt-BR';
   const currentLang =
-    SUPPORTED_LANGUAGES.find(
-      (l) => l.code.toLowerCase() === currentLangCode.toLowerCase()
-    ) || SUPPORTED_LANGUAGES[0];
+    SUPPORTED_LANGUAGES.find((l) => l.code.toLowerCase() === currentLangCode.toLowerCase()) ||
+    SUPPORTED_LANGUAGES[0];
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
@@ -90,8 +86,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         onMouseEnter={(e) => {
           e.currentTarget.style.background =
             'var(--color-surface-container-highest, rgba(255, 255, 255, 0.12))';
-          e.currentTarget.style.borderColor =
-            'var(--color-primary, #3b82f6)';
+          e.currentTarget.style.borderColor = 'var(--color-primary, #3b82f6)';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.background = isSubtle
@@ -138,8 +133,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
           }}
         >
           {SUPPORTED_LANGUAGES.map((lang) => {
-            const isSelected =
-              lang.code.toLowerCase() === currentLang.code.toLowerCase();
+            const isSelected = lang.code.toLowerCase() === currentLang.code.toLowerCase();
             return (
               <button
                 key={lang.code}
@@ -182,7 +176,9 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
                   <span style={{ fontSize: '14px' }}>{lang.flag}</span>
                   <span>{lang.label}</span>
                 </div>
-                {isSelected && <Check size={14} style={{ color: 'var(--color-primary, #3b82f6)' }} />}
+                {isSelected && (
+                  <Check size={14} style={{ color: 'var(--color-primary, #3b82f6)' }} />
+                )}
               </button>
             );
           })}

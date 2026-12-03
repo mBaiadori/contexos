@@ -23,7 +23,9 @@ export async function authRoutes(fastify: FastifyInstance) {
       const result = await authService.requestDeviceCode(body.client_id);
       return reply.send(result);
     } catch (err) {
-      return reply.status(400).send({ error: (err as Error)?.message || 'Erro ao gerar código do dispositivo' });
+      return reply
+        .status(400)
+        .send({ error: (err as Error)?.message || 'Erro ao gerar código do dispositivo' });
     }
   });
 
@@ -36,7 +38,9 @@ export async function authRoutes(fastify: FastifyInstance) {
       const result = await authService.pollDeviceToken(body.device_code, body.client_id);
       return reply.send(result);
     } catch (err) {
-      return reply.status(400).send({ error: (err as Error)?.message || 'Erro ao verificar autorização' });
+      return reply
+        .status(400)
+        .send({ error: (err as Error)?.message || 'Erro ao verificar autorização' });
     }
   });
 
@@ -79,27 +83,35 @@ export async function authRoutes(fastify: FastifyInstance) {
       const result = await invitationsService.getPendingInvitations();
       return reply.send(result);
     } catch (err) {
-      return reply.status(500).send({ error: (err as Error)?.message || 'Erro ao consultar convites' });
+      return reply
+        .status(500)
+        .send({ error: (err as Error)?.message || 'Erro ao consultar convites' });
     }
   });
 
   fastify.post('/api/auth/invitations/accept', async (request, reply) => {
-    const body = (request.body as { type: 'repository' | 'org'; id?: number | string; org?: string }) || {};
+    const body =
+      (request.body as { type: 'repository' | 'org'; id?: number | string; org?: string }) || {};
     try {
       const result = await invitationsService.acceptInvitation(body);
       return reply.send(result);
     } catch (err) {
-      return reply.status(400).send({ error: (err as Error)?.message || 'Erro ao aceitar convite' });
+      return reply
+        .status(400)
+        .send({ error: (err as Error)?.message || 'Erro ao aceitar convite' });
     }
   });
 
   fastify.post('/api/auth/invitations/decline', async (request, reply) => {
-    const body = (request.body as { type: 'repository' | 'org'; id?: number | string; org?: string }) || {};
+    const body =
+      (request.body as { type: 'repository' | 'org'; id?: number | string; org?: string }) || {};
     try {
       const result = await invitationsService.declineInvitation(body);
       return reply.send(result);
     } catch (err) {
-      return reply.status(400).send({ error: (err as Error)?.message || 'Erro ao recusar convite' });
+      return reply
+        .status(400)
+        .send({ error: (err as Error)?.message || 'Erro ao recusar convite' });
     }
   });
 }

@@ -40,7 +40,11 @@ describe('Security: Git Command Injection Prevention (RED Tests)', () => {
     await commitChanges(repoDir, maliciousMsg);
 
     const exists = fs.existsSync(pwnedFile);
-    assert.strictEqual(exists, false, 'VULNERABILIDADE: Comando executado via interpolação de mensagem de commit!');
+    assert.strictEqual(
+      exists,
+      false,
+      'VULNERABILIDADE: Comando executado via interpolação de mensagem de commit!'
+    );
   });
 
   test('commitChanges: mensagem com crases `touch PWNED` não deve executar subshell', async () => {
@@ -50,7 +54,11 @@ describe('Security: Git Command Injection Prevention (RED Tests)', () => {
     await commitChanges(repoDir, maliciousMsg);
 
     const exists = fs.existsSync(pwnedFile);
-    assert.strictEqual(exists, false, 'VULNERABILIDADE: Comando executado via crases na mensagem de commit!');
+    assert.strictEqual(
+      exists,
+      false,
+      'VULNERABILIDADE: Comando executado via crases na mensagem de commit!'
+    );
   });
 
   test('commitChanges: argumento de arquivo com quebra de aspas e comando não deve executar subshell', async () => {
@@ -62,7 +70,11 @@ describe('Security: Git Command Injection Prevention (RED Tests)', () => {
     await commitChanges(repoDir, 'Commit com arg de arquivo hostil', [maliciousFileArg]);
 
     const exists = fs.existsSync(pwnedFile);
-    assert.strictEqual(exists, false, 'VULNERABILIDADE: Comando executado via interpolação de arquivo no git add!');
+    assert.strictEqual(
+      exists,
+      false,
+      'VULNERABILIDADE: Comando executado via interpolação de arquivo no git add!'
+    );
   });
 
   test('rollbackToCommit: commit hash hostil com ponto-e-vírgula não deve executar subshell', async () => {
@@ -117,4 +129,3 @@ describe('Security: Git Command Injection Prevention (RED Tests)', () => {
     );
   });
 });
-

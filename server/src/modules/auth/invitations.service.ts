@@ -55,12 +55,15 @@ export class InvitationsService {
               id: item.id,
               type: 'repository',
               repo_name: item.repository.name,
-              full_name: item.repository.full_name || `${item.repository.owner?.login}/${item.repository.name}`,
+              full_name:
+                item.repository.full_name ||
+                `${item.repository.owner?.login}/${item.repository.name}`,
               owner: item.repository.owner?.login || '',
               inviter: item.inviter?.login || 'Administrador',
               permissions: item.permissions || 'write',
               created_at: item.created_at || new Date().toISOString(),
-              html_url: item.html_url || `https://github.com/${item.repository.full_name}/invitations`,
+              html_url:
+                item.html_url || `https://github.com/${item.repository.full_name}/invitations`,
             });
           }
         }
@@ -141,7 +144,10 @@ export class InvitationsService {
         { state: 'active' }
       );
       if (statusCode === 200) {
-        return { success: true, message: `Convite para a organização ${orgLogin} aceito com sucesso!` };
+        return {
+          success: true,
+          message: `Convite para a organização ${orgLogin} aceito com sucesso!`,
+        };
       }
       throw new Error(
         data?.message || `Falha ao aceitar convite da organização (HTTP ${statusCode}).`
@@ -173,9 +179,7 @@ export class InvitationsService {
       if (statusCode === 204 || statusCode === 200) {
         return { success: true, message: 'Convite do repositório recusado.' };
       }
-      throw new Error(
-        data?.message || `Falha ao recusar convite (HTTP ${statusCode}).`
-      );
+      throw new Error(data?.message || `Falha ao recusar convite (HTTP ${statusCode}).`);
     }
 
     if (payload.type === 'org') {
@@ -201,4 +205,3 @@ export class InvitationsService {
 }
 
 export const invitationsService = new InvitationsService();
-

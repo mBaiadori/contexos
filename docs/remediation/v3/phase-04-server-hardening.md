@@ -7,12 +7,14 @@
 ## Passos
 
 ### 4.1 RED — testes
+
 - 21ª requisição/min a `/api/auth/*` e a `/api/aicenter/tools/execute` → 429.
 - Resposta 4xx de rota com erro interno contendo `/Users/...` ou `node_modules` → mensagem sanitizada.
 - 11º cliente SSE simultâneo em `/api/events` → 429/503.
 - Resposta da SPA inclui `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`.
 
 ### 4.2 Implementação
+
 - `@fastify/rate-limit`: global generoso, restrito nas rotas sensíveis.
 - `@fastify/helmet`: CSP compatível com o build do Vite (testar `npm run build` + abrir a app).
 - `events.service.ts`: limite de clientes e heartbeat com limpeza de conexões mortas.
@@ -24,6 +26,7 @@
 **Verifica:** `cd server && npx tsc --noEmit && npm test && node ../scripts/guards.mjs`.
 
 ## Gate de saída
+
 - [ ] Testes de 4.1 verdes.
 - [ ] Guards `err_message_in_reply` e `console_server` com baseline menor que o atual (169 / 124).
 - [ ] App continua carregando com CSP ativo (você valida).

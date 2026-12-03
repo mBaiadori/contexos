@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from "react";
+import React, { memo, useMemo } from 'react';
 import {
   Folder,
   FolderOpen,
@@ -15,11 +15,18 @@ import {
   Laptop,
   Copy,
   Lock,
-} from "lucide-react";
-import type { TreeNode, StatusItem, BadgeOption, CategoryOption, TagOption, TemplateItem } from "../../types";
-import type { InlineCreatingState, InlineRenamingState, DraggedItem } from "./types";
-import { InlineCreateRow } from "./InlineCreateRow";
-import { useWorkspace } from "../../context/WorkspaceContext";
+} from 'lucide-react';
+import type {
+  TreeNode,
+  StatusItem,
+  BadgeOption,
+  CategoryOption,
+  TagOption,
+  TemplateItem,
+} from '../../types';
+import type { InlineCreatingState, InlineRenamingState, DraggedItem } from './types';
+import { InlineCreateRow } from './InlineCreateRow';
+import { useWorkspace } from '../../context/WorkspaceContext';
 
 interface FileTreeNodeProps {
   node: TreeNode;
@@ -48,18 +55,26 @@ interface FileTreeNodeProps {
   isSubmittingInlineRef: React.MutableRefObject<boolean>;
   gitStatusMap: Map<string, unknown>;
   pendingChangesMap: Map<string, unknown>;
-  departmentsMap: Map<string, { id?: string; name?: string; color?: string; [key: string]: unknown }>;
+  departmentsMap: Map<
+    string,
+    { id?: string; name?: string; color?: string; [key: string]: unknown }
+  >;
   canAccessDoc: (doc: TreeNode) => boolean;
   onToggleFolder: (path: string, e: React.MouseEvent) => void;
   onFileClick: (path: string, name: string, repoName?: string) => void;
   onStartInlineCreate: (parentPath: string, isFolder: boolean, e?: React.MouseEvent) => void;
-  onStartInlineRename: (path: string, originalName: string, isFolder: boolean, e?: React.MouseEvent) => void;
+  onStartInlineRename: (
+    path: string,
+    originalName: string,
+    isFolder: boolean,
+    e?: React.MouseEvent
+  ) => void;
   onPromptDeleteItem: (
     path: string,
     name: string,
     isFolder: boolean,
     repoName?: string,
-    e?: React.MouseEvent,
+    e?: React.MouseEvent
   ) => void;
   onDuplicateFile: (path: string, repoName?: string, e?: React.MouseEvent) => void;
   onOpenInOS: (path: string, e?: React.MouseEvent, repoName?: string) => void;
@@ -130,13 +145,12 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
 
   const dynamicTaxonomyColor = useMemo(() => {
     if (node.status) {
-      const statuses: StatusItem[] =
-        projectMetaOptions?.statuses || projectConfig?.statuses || [];
+      const statuses: StatusItem[] = projectMetaOptions?.statuses || projectConfig?.statuses || [];
       const match = statuses.find(
         (s: StatusItem) =>
           s.key?.toLowerCase() === node.status?.toLowerCase() ||
           s.name?.toLowerCase() === node.status?.toLowerCase() ||
-          s.label?.toLowerCase() === node.status?.toLowerCase(),
+          s.label?.toLowerCase() === node.status?.toLowerCase()
       );
       if (match?.color) return match.color;
     }
@@ -146,18 +160,18 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
         projectMetaOptions?.badges || projectConfig?.badges || [];
       const match = badges.find(
         (b: BadgeOption | string) =>
-          typeof b !== "string" && b.name?.toLowerCase() === node.badge?.toLowerCase(),
+          typeof b !== 'string' && b.name?.toLowerCase() === node.badge?.toLowerCase()
       );
-      if (typeof match !== "string" && match?.color) return match.color;
+      if (typeof match !== 'string' && match?.color) return match.color;
     }
 
-    const lowerPath = (node.path || "").toLowerCase();
-    const lowerName = (node.name || "").toLowerCase();
+    const lowerPath = (node.path || '').toLowerCase();
+    const lowerName = (node.name || '').toLowerCase();
 
     const categories: CategoryOption[] =
       projectMetaOptions?.categories || projectConfig?.categories || [];
     for (const cat of categories) {
-      if (typeof cat !== "string" && cat.color && cat.name) {
+      if (typeof cat !== 'string' && cat.color && cat.name) {
         const catLower = cat.name.toLowerCase();
         if (lowerPath.includes(catLower) || lowerName.includes(catLower)) {
           return cat.color;
@@ -165,10 +179,9 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
       }
     }
 
-    const tags: TagOption[] =
-      projectMetaOptions?.tags || projectConfig?.tags || [];
+    const tags: TagOption[] = projectMetaOptions?.tags || projectConfig?.tags || [];
     for (const tag of tags) {
-      if (typeof tag !== "string" && tag.color && tag.name) {
+      if (typeof tag !== 'string' && tag.color && tag.name) {
         const tagLower = tag.name.toLowerCase();
         if (lowerPath.includes(tagLower) || lowerName.includes(tagLower)) {
           return tag.color;
@@ -179,11 +192,8 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
     return null;
   }, [node.status, node.badge, node.path, node.name, projectMetaOptions, projectConfig]);
 
-  const isDir =
-    node.type === "dir" || node.type === "directory" || node.is_directory;
-  const isFolderExpanded = Boolean(
-    expandedFolders[node.path] || (searchTerm && searchTerm.trim()),
-  );
+  const isDir = node.type === 'dir' || node.type === 'directory' || node.is_directory;
+  const isFolderExpanded = Boolean(expandedFolders[node.path] || (searchTerm && searchTerm.trim()));
   const isFolderSelected = selectedFolder === node.path;
   const isDraggingThis = draggedItem?.path === node.path;
   const isDragOverThis = dragOverTarget === node.path;
@@ -191,12 +201,9 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
 
   if (isDir) {
     return (
-      <div
-        key={node.path}
-        className={`tree-node ${isDraggingThis ? "is-dragging" : ""}`}
-      >
+      <div key={node.path} className={`tree-node ${isDraggingThis ? 'is-dragging' : ''}`}>
         <div
-          className={`tree-folder ${isFolderSelected ? "selected" : ""} ${isDraggingThis ? "is-dragging" : ""} ${isDragOverThis ? "drag-over" : ""}`}
+          className={`tree-folder ${isFolderSelected ? 'selected' : ''} ${isDraggingThis ? 'is-dragging' : ''} ${isDragOverThis ? 'drag-over' : ''}`}
           style={depth !== undefined ? { paddingLeft: `${depth * 14 + 8}px` } : undefined}
           data-tree-path={node.path}
           draggable={!isRenamingThis}
@@ -215,13 +222,13 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
         >
           <div className="tree-folder-left">
             <span
-              className={`tree-caret ${isFolderExpanded ? "expanded" : ""}`}
+              className={`tree-caret ${isFolderExpanded ? 'expanded' : ''}`}
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                transform: isFolderExpanded ? "rotate(90deg)" : "none",
-                transition: "transform 0.15s ease",
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: isFolderExpanded ? 'rotate(90deg)' : 'none',
+                transition: 'transform 0.15s ease',
               }}
             >
               <ChevronRight size={12} />
@@ -239,11 +246,11 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
                 value={inlineRenameValue}
                 onChange={(e) => setInlineRenameValue(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === 'Enter') {
                     e.preventDefault();
                     e.stopPropagation();
                     onConfirmInlineRename();
-                  } else if (e.key === "Escape") {
+                  } else if (e.key === 'Escape') {
                     e.preventDefault();
                     e.stopPropagation();
                     onCancelInlineRename();
@@ -261,10 +268,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
               <span className="tree-folder-name">{node.name}</span>
             )}
           </div>
-          <div
-            className="tree-folder-actions"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="tree-folder-actions" onClick={(e) => e.stopPropagation()}>
             <button
               className="btn-tree-action"
               title="Novo Arquivo nesta pasta"
@@ -299,24 +303,14 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
             <button
               className="btn-tree-action"
               title="Renomear pasta"
-              onClick={(e) =>
-                onStartInlineRename(node.path, node.name, true, e)
-              }
+              onClick={(e) => onStartInlineRename(node.path, node.name, true, e)}
             >
               <Edit3 size={11} />
             </button>
             <button
               className="btn-tree-action delete"
               title="Excluir pasta"
-              onClick={(e) =>
-                onPromptDeleteItem(
-                  node.path,
-                  node.name,
-                  true,
-                  repoNameForNode,
-                  e,
-                )
-              }
+              onClick={(e) => onPromptDeleteItem(node.path, node.name, true, repoNameForNode, e)}
             >
               <Trash2 size={12} />
             </button>
@@ -343,21 +337,17 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
 
             {node.children && node.children.length > 0 ? (
               node.children.map((child) => (
-                <FileTreeNode
-                  key={child.path}
-                  {...props}
-                  node={child}
-                />
+                <FileTreeNode key={child.path} {...props} node={child} />
               ))
             ) : inlineCreating?.parentPath !== node.path ? (
               <div
                 style={{
-                  padding: "4px 12px 4px 28px",
-                  fontSize: "11px",
-                  color: "var(--color-outline, #a6adc8)",
-                  fontStyle: "italic",
+                  padding: '4px 12px 4px 28px',
+                  fontSize: '11px',
+                  color: 'var(--color-outline, #a6adc8)',
+                  fontStyle: 'italic',
                   opacity: 0.6,
-                  userSelect: "none",
+                  userSelect: 'none',
                 }}
               >
                 Pasta vazia
@@ -371,30 +361,26 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
 
   // File Node
   const isMarkdown =
-    node.name.endsWith(".md") ||
-    node.name.endsWith(".markdown") ||
-    node.path.endsWith(".md") ||
-    node.path.endsWith(".markdown");
+    node.name.endsWith('.md') ||
+    node.name.endsWith('.markdown') ||
+    node.path.endsWith('.md') ||
+    node.path.endsWith('.markdown');
   const isFileActive = activeFile === node.path;
-  const fileExt = node.name.includes(".")
-    ? (node.name.split(".").pop() || "").toLowerCase()
-    : "";
+  const fileExt = node.name.includes('.') ? (node.name.split('.').pop() || '').toLowerCase() : '';
 
-  const cleanNodePath = node.path ? node.path.replace(/^\/+/, "") : "";
-  const gitFile = (
-    gitStatusMap.get(cleanNodePath) || gitStatusMap.get(node.path)
-  ) as { status?: string } | undefined;
-  const pendingChange = (
-    pendingChangesMap.get(cleanNodePath) || pendingChangesMap.get(node.path)
-  ) as { type?: string } | undefined;
+  const cleanNodePath = node.path ? node.path.replace(/^\/+/, '') : '';
+  const gitFile = (gitStatusMap.get(cleanNodePath) || gitStatusMap.get(node.path)) as
+    { status?: string } | undefined;
+  const pendingChange = (pendingChangesMap.get(cleanNodePath) ||
+    pendingChangesMap.get(node.path)) as { type?: string } | undefined;
   const gitStatusCode = gitFile
-    ? gitFile.status === "??"
-      ? "U"
+    ? gitFile.status === '??'
+      ? 'U'
       : gitFile.status
     : pendingChange
-      ? pendingChange.type === "ADDED"
-        ? "A"
-        : "M"
+      ? pendingChange.type === 'ADDED'
+        ? 'A'
+        : 'M'
       : null;
 
   const deptObj = node.department
@@ -405,12 +391,9 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
   const hasSecProtection = isLocked || deptObj !== undefined;
 
   return (
-    <div
-      key={node.path}
-      className={`tree-node ${isDraggingThis ? "is-dragging" : ""}`}
-    >
+    <div key={node.path} className={`tree-node ${isDraggingThis ? 'is-dragging' : ''}`}>
       <div
-        className={`tree-file-item ${isFileActive ? "active" : ""} ${!isMarkdown ? "non-markdown" : ""} ${isDraggingThis ? "is-dragging" : ""} ${isDragOverThis ? "drag-over" : ""}`}
+        className={`tree-file-item ${isFileActive ? 'active' : ''} ${!isMarkdown ? 'non-markdown' : ''} ${isDraggingThis ? 'is-dragging' : ''} ${isDragOverThis ? 'drag-over' : ''}`}
         style={depth !== undefined ? { paddingLeft: `${depth * 14 + 8}px` } : undefined}
         data-tree-path={node.path}
         draggable={!isRenamingThis}
@@ -431,7 +414,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
         <div className="tree-file-left">
           {isMarkdown ? (
             <span
-              className={`tree-dot ${dynamicTaxonomyColor ? "" : "dot-default"}`}
+              className={`tree-dot ${dynamicTaxonomyColor ? '' : 'dot-default'}`}
               style={
                 dynamicTaxonomyColor
                   ? {
@@ -441,17 +424,13 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
                   : undefined
               }
             />
-          ) : ["csv", "tsv", "xlsx", "xls"].includes(fileExt) ? (
-            <FileSpreadsheet
-              size={13}
-              color="#a6e3a1"
-              style={{ flexShrink: 0 }}
-            />
-          ) : ["pdf"].includes(fileExt) ? (
+          ) : ['csv', 'tsv', 'xlsx', 'xls'].includes(fileExt) ? (
+            <FileSpreadsheet size={13} color="#a6e3a1" style={{ flexShrink: 0 }} />
+          ) : ['pdf'].includes(fileExt) ? (
             <FileText size={13} color="#f38ba8" style={{ flexShrink: 0 }} />
-          ) : ["docx", "doc"].includes(fileExt) ? (
+          ) : ['docx', 'doc'].includes(fileExt) ? (
             <FileText size={13} color="#89b4fa" style={{ flexShrink: 0 }} />
-          ) : ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(fileExt) ? (
+          ) : ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(fileExt) ? (
             <ImageIcon size={13} color="#fab387" style={{ flexShrink: 0 }} />
           ) : (
             <FileCode size={13} color="#89b4fa" style={{ flexShrink: 0 }} />
@@ -465,11 +444,11 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
               value={inlineRenameValue}
               onChange={(e) => setInlineRenameValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === 'Enter') {
                   e.preventDefault();
                   e.stopPropagation();
                   onConfirmInlineRename();
-                } else if (e.key === "Escape") {
+                } else if (e.key === 'Escape') {
                   e.preventDefault();
                   e.stopPropagation();
                   onCancelInlineRename();
@@ -491,34 +470,34 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
             <span
               className="tree-git-status-badge"
               title={
-                gitStatusCode === "M"
-                  ? "Documento Alterado (Rascunho)"
-                  : gitStatusCode === "A"
-                    ? "Documento Adicionado"
-                    : gitStatusCode === "U"
-                      ? "Novo Documento"
-                      : "Alterado"
+                gitStatusCode === 'M'
+                  ? 'Documento Alterado (Rascunho)'
+                  : gitStatusCode === 'A'
+                    ? 'Documento Adicionado'
+                    : gitStatusCode === 'U'
+                      ? 'Novo Documento'
+                      : 'Alterado'
               }
               style={{
-                fontSize: "9.5px",
+                fontSize: '9.5px',
                 fontWeight: 800,
-                padding: "1px 4px",
-                borderRadius: "3px",
-                fontFamily: "var(--font-mono)",
+                padding: '1px 4px',
+                borderRadius: '3px',
+                fontFamily: 'var(--font-mono)',
                 background:
-                  gitStatusCode === "M"
-                    ? "rgba(234, 179, 8, 0.2)"
-                    : gitStatusCode === "A" || gitStatusCode === "U"
-                      ? "rgba(34, 197, 94, 0.2)"
-                      : "rgba(239, 68, 68, 0.2)",
+                  gitStatusCode === 'M'
+                    ? 'rgba(234, 179, 8, 0.2)'
+                    : gitStatusCode === 'A' || gitStatusCode === 'U'
+                      ? 'rgba(34, 197, 94, 0.2)'
+                      : 'rgba(239, 68, 68, 0.2)',
                 color:
-                  gitStatusCode === "M"
-                    ? "#d97706"
-                    : gitStatusCode === "A" || gitStatusCode === "U"
-                      ? "#16a34a"
-                      : "#dc2626",
-                marginLeft: "4px",
-                lineHeight: "1.2",
+                  gitStatusCode === 'M'
+                    ? '#d97706'
+                    : gitStatusCode === 'A' || gitStatusCode === 'U'
+                      ? '#16a34a'
+                      : '#dc2626',
+                marginLeft: '4px',
+                lineHeight: '1.2',
               }}
             >
               {gitStatusCode}
@@ -530,38 +509,31 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
           {hasSecProtection && deptObj && (
             <span
               className="tree-badge-security"
-              title={`Cofre: ${deptObj.name} - ${isLocked ? "Bloqueado por Chave de Cofre" : "Acesso Autorizado"}`}
+              title={`Cofre: ${deptObj.name} - ${isLocked ? 'Bloqueado por Chave de Cofre' : 'Acesso Autorizado'}`}
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "3px",
-                padding: "1px 5px",
-                borderRadius: "4px",
-                fontSize: "10px",
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+                padding: '1px 5px',
+                borderRadius: '4px',
+                fontSize: '10px',
                 fontWeight: 600,
-                marginRight: "4px",
-                backgroundColor: isLocked
-                  ? "rgba(239, 68, 68, 0.14)"
-                  : "rgba(16, 185, 129, 0.14)",
-                color: isLocked ? "#ef4444" : "#10b981",
-                border: `1px solid ${isLocked ? "rgba(239, 68, 68, 0.3)" : "rgba(16, 185, 129, 0.3)"}`,
+                marginRight: '4px',
+                backgroundColor: isLocked ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.14)',
+                color: isLocked ? '#ef4444' : '#10b981',
+                border: `1px solid ${isLocked ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`,
               }}
             >
-              {isLocked ? <Lock size={10} /> : <span style={{ fontSize: "10px" }}>🛡️</span>}
-              <span>{(deptObj.name || "").slice(0, 10)}</span>
+              {isLocked ? <Lock size={10} /> : <span style={{ fontSize: '10px' }}>🛡️</span>}
+              <span>{(deptObj.name || '').slice(0, 10)}</span>
             </span>
           )}
 
-          <div
-            className="tree-file-actions"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="tree-file-actions" onClick={(e) => e.stopPropagation()}>
             <button
               className="btn-tree-action"
               title="Renomear documento"
-              onClick={(e) =>
-                onStartInlineRename(node.path, node.name, false, e)
-              }
+              onClick={(e) => onStartInlineRename(node.path, node.name, false, e)}
             >
               <Edit3 size={11} />
             </button>
@@ -575,15 +547,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
             <button
               className="btn-tree-action delete"
               title="Excluir documento"
-              onClick={(e) =>
-                onPromptDeleteItem(
-                  node.path,
-                  node.name,
-                  false,
-                  repoNameForNode,
-                  e,
-                )
-              }
+              onClick={(e) => onPromptDeleteItem(node.path, node.name, false, repoNameForNode, e)}
             >
               <Trash2 size={11} />
             </button>

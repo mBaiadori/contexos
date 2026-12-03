@@ -10,7 +10,9 @@ export async function systemRoutes(fastify: FastifyInstance) {
       const diagnostics = await systemService.getDiagnostics();
       return reply.send(diagnostics);
     } catch (err: unknown) {
-      return reply.status(500).send({ error: err instanceof Error ? err.message : 'Falha ao coletar diagnósticos' });
+      return reply
+        .status(500)
+        .send({ error: err instanceof Error ? err.message : 'Falha ao coletar diagnósticos' });
     }
   });
 
@@ -21,7 +23,9 @@ export async function systemRoutes(fastify: FastifyInstance) {
     try {
       return reply.send(systemService.getLicenseStatus());
     } catch (err: unknown) {
-      return reply.status(500).send({ error: err instanceof Error ? err.message : 'Falha ao obter status de licença' });
+      return reply
+        .status(500)
+        .send({ error: err instanceof Error ? err.message : 'Falha ao obter status de licença' });
     }
   });
 
@@ -34,7 +38,9 @@ export async function systemRoutes(fastify: FastifyInstance) {
       const result = await systemService.activateLicense(body.key || '');
       return reply.send(result);
     } catch (err: unknown) {
-      return reply.status(400).send({ error: err instanceof Error ? err.message : 'Falha na ativação da licença' });
+      return reply
+        .status(400)
+        .send({ error: err instanceof Error ? err.message : 'Falha na ativação da licença' });
     }
   });
 
@@ -45,7 +51,9 @@ export async function systemRoutes(fastify: FastifyInstance) {
     try {
       return reply.send(systemService.getOnboardingStatus());
     } catch (err: unknown) {
-      return reply.status(500).send({ error: err instanceof Error ? err.message : 'Falha ao checar status de onboarding' });
+      return reply.status(500).send({
+        error: err instanceof Error ? err.message : 'Falha ao checar status de onboarding',
+      });
     }
   });
 
@@ -58,7 +66,9 @@ export async function systemRoutes(fastify: FastifyInstance) {
       const result = await systemService.completeOnboarding(body || {});
       return reply.send(result);
     } catch (err: unknown) {
-      return reply.status(400).send({ error: err instanceof Error ? err.message : 'Falha ao concluir onboarding' });
+      return reply
+        .status(400)
+        .send({ error: err instanceof Error ? err.message : 'Falha ao concluir onboarding' });
     }
   });
 
@@ -71,7 +81,9 @@ export async function systemRoutes(fastify: FastifyInstance) {
       const result = await systemService.createDemoWorkspace(body.name || 'context-os-demo');
       return reply.send(result);
     } catch (err: unknown) {
-      return reply.status(400).send({ error: err instanceof Error ? err.message : 'Falha ao criar workspace demo' });
+      return reply
+        .status(400)
+        .send({ error: err instanceof Error ? err.message : 'Falha ao criar workspace demo' });
     }
   });
 }

@@ -1,10 +1,10 @@
-import React from "react";
-import { Folder, Globe, Layers } from "lucide-react";
-import { EmptyState, FilterChips, SearchInput, Spinner, Tabs } from "../../../../components/ui";
-import type { TemplateItem } from "../../../../types";
-import type { TemplateTab } from "../types";
-import { TemplateCard } from "./TemplateCard";
-import { TemplatesHeader } from "./TemplatesHeader";
+import React from 'react';
+import { Folder, Globe, Layers } from 'lucide-react';
+import { EmptyState, FilterChips, SearchInput, Spinner, Tabs } from '../../../../components/ui';
+import type { TemplateItem } from '../../../../types';
+import type { TemplateTab } from '../types';
+import { TemplateCard } from './TemplateCard';
+import { TemplatesHeader } from './TemplatesHeader';
 
 interface TemplatesGridProps {
   templatesCount: number;
@@ -53,14 +53,14 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
 }) => {
   const tabList = [
     {
-      id: "projeto",
-      label: "Projeto",
+      id: 'projeto',
+      label: 'Projeto',
       badge: templatesCount,
       icon: <Folder size={14} />,
     },
     {
-      id: "comunidade",
-      label: "Comunidade Global",
+      id: 'comunidade',
+      label: 'Comunidade Global',
       badge: communityTemplatesCount,
       icon: <Globe size={14} />,
     },
@@ -70,11 +70,11 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
     <div
       id="subview-templates"
       style={{
-        padding: "24px 32px",
-        maxWidth: "1400px",
-        margin: "0 auto",
-        width: "100%",
-        boxSizing: "border-box",
+        padding: '24px 32px',
+        maxWidth: '1400px',
+        margin: '0 auto',
+        width: '100%',
+        boxSizing: 'border-box',
       }}
     >
       <TemplatesHeader
@@ -86,19 +86,19 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
       {/* Tabs & Search & Category Bar */}
       <div
         style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-          marginBottom: "24px",
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          marginBottom: '24px',
         }}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "12px",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
           }}
         >
           <Tabs
@@ -108,13 +108,13 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
             variant="pills"
           />
 
-          <div style={{ width: "320px" }}>
+          <div style={{ width: '320px' }}>
             <SearchInput
               id="tpl-search-input"
               placeholder="Buscar template por título, tags..."
               value={searchQuery}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value)}
-              onClear={() => onSearchChange("")}
+              onClear={() => onSearchChange('')}
             />
           </div>
         </div>
@@ -122,7 +122,7 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
         {/* Categories Chips */}
         <FilterChips
           items={[
-            { id: "all", label: `Todos (${activeListCount})` },
+            { id: 'all', label: `Todos (${activeListCount})` },
             ...allCategories.map((c) => ({ id: c, label: c })),
           ]}
           activeId={activeCategory}
@@ -135,9 +135,9 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
       {loading ? (
         <div
           style={{
-            padding: "60px 0",
-            display: "flex",
-            justifyContent: "center",
+            padding: '60px 0',
+            display: 'flex',
+            justifyContent: 'center',
           }}
         >
           <Spinner size="lg" message="Carregando templates..." />
@@ -146,28 +146,24 @@ export const TemplatesGrid: React.FC<TemplatesGridProps> = ({
         <EmptyState
           icon={<Layers size={48} />}
           title={
-            activeTab === "projeto"
-              ? "Nenhum template no projeto"
-              : "Nenhum template na comunidade"
+            activeTab === 'projeto' ? 'Nenhum template no projeto' : 'Nenhum template na comunidade'
           }
           description={
             searchQuery
               ? `Nenhum resultado encontrado para "${searchQuery}".`
-              : activeTab === "projeto"
-                ? "Crie modelos estruturados de RFCs, ADRs e especificações técnicas."
-                : "Explore e importe modelos da comunidade global."
+              : activeTab === 'projeto'
+                ? 'Crie modelos estruturados de RFCs, ADRs e especificações técnicas.'
+                : 'Explore e importe modelos da comunidade global.'
           }
-          actionLabel={
-            activeTab === "projeto" ? "Criar Primeiro Template" : undefined
-          }
-          onAction={activeTab === "projeto" ? onOpenCreate : undefined}
+          actionLabel={activeTab === 'projeto' ? 'Criar Primeiro Template' : undefined}
+          onAction={activeTab === 'projeto' ? onOpenCreate : undefined}
         />
       ) : (
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-            gap: "16px",
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gap: '16px',
           }}
         >
           {filteredTemplates.map((tpl) => (

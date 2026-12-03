@@ -11,7 +11,12 @@ export class AntiFatigueService {
   /**
    * Constrói a chave de deduplicação normalizada
    */
-  public buildKey(repo: string, event: NotificationEvent, resourceId?: string | number, recipientEmail?: string): string {
+  public buildKey(
+    repo: string,
+    event: NotificationEvent,
+    resourceId?: string | number,
+    recipientEmail?: string
+  ): string {
     const raw = `${repo.toLowerCase().trim()}:${event}:${String(resourceId || '')}:${(recipientEmail || '').toLowerCase().trim()}`;
     return crypto.createHash('sha256').update(raw).digest('hex').substring(0, 32);
   }

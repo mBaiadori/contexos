@@ -3,7 +3,7 @@ export interface PRApprovalAudit {
   role?: string;
   timestamp: string;
   commit_hash?: string;
-  status: "APPROVED" | "INVALIDATED" | "CHANGES_REQUESTED";
+  status: 'APPROVED' | 'INVALIDATED' | 'CHANGES_REQUESTED';
   comment?: string;
   invalidated_at?: string;
   invalidated_by_commit?: string;

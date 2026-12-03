@@ -1,7 +1,7 @@
-import React from "react";
-import { Badge } from "./Badge";
+import React from 'react';
+import { Badge } from './Badge';
 
-export type TabsVariant = "underline" | "pills";
+export type TabsVariant = 'underline' | 'pills';
 
 export interface TabItem<T extends string = string> {
   id: T;
@@ -9,7 +9,7 @@ export interface TabItem<T extends string = string> {
   icon?: React.ReactNode;
   count?: number;
   badge?: React.ReactNode;
-  badgeVariant?: "primary" | "success" | "warning" | "danger" | "info" | "neutral" | "purple";
+  badgeVariant?: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'purple';
   disabled?: boolean;
 }
 
@@ -26,9 +26,9 @@ export const Tabs = <T extends string = string>({
   tabs,
   activeTab,
   onChange,
-  variant = "underline",
+  variant = 'underline',
   fullWidth = false,
-  className = "",
+  className = '',
 }: TabsProps<T>) => {
   const variantClass = `ui-tabs--${variant}`;
 
@@ -36,12 +36,17 @@ export const Tabs = <T extends string = string>({
     <div
       className={`ui-tabs ${variantClass} ${className}`.trim()}
       role="tablist"
-      style={fullWidth ? { width: "100%", display: "flex" } : undefined}
+      style={fullWidth ? { width: '100%', display: 'flex' } : undefined}
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
-        const countVal = tab.count !== undefined ? tab.count : typeof tab.badge === "number" ? tab.badge : undefined;
-        const customBadge = typeof tab.badge !== "number" ? tab.badge : undefined;
+        const countVal =
+          tab.count !== undefined
+            ? tab.count
+            : typeof tab.badge === 'number'
+              ? tab.badge
+              : undefined;
+        const customBadge = typeof tab.badge !== 'number' ? tab.badge : undefined;
 
         return (
           <button
@@ -50,31 +55,25 @@ export const Tabs = <T extends string = string>({
             role="tab"
             aria-selected={isActive}
             disabled={tab.disabled}
-            className={`ui-tab-item ${isActive ? "ui-tab-item--active" : ""}`}
-            style={fullWidth ? { flex: 1, justifyContent: "center" } : undefined}
+            className={`ui-tab-item ${isActive ? 'ui-tab-item--active' : ''}`}
+            style={fullWidth ? { flex: 1, justifyContent: 'center' } : undefined}
             onClick={() => onChange(tab.id)}
           >
             {tab.icon}
             <span>{tab.label}</span>
             {countVal !== undefined && (
-              <Badge
-                size="sm"
-                variant={
-                  tab.badgeVariant || (isActive ? "primary" : "neutral")
-                }
-              >
+              <Badge size="sm" variant={tab.badgeVariant || (isActive ? 'primary' : 'neutral')}>
                 {countVal}
               </Badge>
             )}
-            {customBadge && (
-              typeof customBadge === "string" ? (
-                <Badge size="sm" variant={tab.badgeVariant || "neutral"}>
+            {customBadge &&
+              (typeof customBadge === 'string' ? (
+                <Badge size="sm" variant={tab.badgeVariant || 'neutral'}>
                   {customBadge}
                 </Badge>
               ) : (
                 customBadge
-              )
-            )}
+              ))}
           </button>
         );
       })}

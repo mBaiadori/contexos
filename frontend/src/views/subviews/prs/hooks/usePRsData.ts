@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../../../../context/AuthContext";
-import { useWorkspace } from "../../../../context/WorkspaceContext";
-import { API } from "../../../../services/api";
-import type { PR, Repo } from "../../../../types";
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../../../context/AuthContext';
+import { useWorkspace } from '../../../../context/WorkspaceContext';
+import { API } from '../../../../services/api';
+import type { PR, Repo } from '../../../../types';
 import type {
   PRStatusFilter,
   MergeabilityInfo,
@@ -11,11 +11,11 @@ import type {
   ActionLoadingState,
   ActionFeedbackState,
   ActiveConflictPR,
-} from "../types";
+} from '../types';
 
 export function usePRsData() {
   const { user, provider } = useAuth();
-  const providerLabel = provider === "github" ? "GitHub" : "Modo Local";
+  const providerLabel = provider === 'github' ? 'GitHub' : 'Modo Local';
   const navigate = useNavigate();
   const {
     activeRepo,
@@ -26,23 +26,26 @@ export function usePRsData() {
     projectConfig,
     getRepoOwnerOrOrg,
   } = useWorkspace();
-  const repoName = activeRepo?.name || "local";
+  const repoName = activeRepo?.name || 'local';
 
   const [selectedRepoFilter, setSelectedRepoFilter] = useState<string>(
-    () => activeRepo?.name || "all",
+    () => activeRepo?.name || 'all'
   );
   const [prs, setPrs] = useState<PR[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [repoOpenCounts, setRepoOpenCounts] = useState<Record<string, number>>(
-    {},
-  );
+  const [repoOpenCounts, setRepoOpenCounts] = useState<Record<string, number>>({});
 
   // Pagination & Server-side Filtering State
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(15);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalItems, setTotalItems] = useState<number>(0);
-  const [counts, setCounts] = useState<{ all: number; open: number; merged: number; closed: number }>({
+  const [counts, setCounts] = useState<{
+    all: number;
+    open: number;
+    merged: number;
+    closed: number;
+  }>({
     all: 0,
     open: 0,
     merged: 0,
@@ -50,20 +53,22 @@ export function usePRsData() {
   });
 
   const [searchParams] = useSearchParams();
-  const prParam = searchParams.get("pr");
+  const prParam = searchParams.get('pr');
 
-  const [activeStatus, setActiveStatus] = useState<PRStatusFilter>("all");
-  const [searchQuery, setSearchQuery] = useState(() => prParam || "");
-  const [debouncedSearch, setDebouncedSearch] = useState(() => prParam || "");
+  const [activeStatus, setActiveStatus] = useState<PRStatusFilter>('all');
+  const [searchQuery, setSearchQuery] = useState(() => prParam || '');
+  const [debouncedSearch, setDebouncedSearch] = useState(() => prParam || '');
 
-  const [expandedPRs, setExpandedPRs] = useState<Record<number | string, boolean>>(
-    () => (prParam ? { [prParam]: true } : {}),
+  const [expandedPRs, setExpandedPRs] = useState<Record<number | string, boolean>>(() =>
+    prParam ? { [prParam]: true } : {}
   );
   const [collapsedFiles, setCollapsedFiles] = useState<Record<string, boolean>>({});
   const [fileDiffsCache, setFileDiffsCache] = useState<Record<string, string>>({});
   const [fileDiffsData, setFileDiffsData] = useState<Record<string, PRFileDiffData>>({});
   const [loadingDiffs, setLoadingDiffs] = useState<Record<string, boolean>>({});
-  const [mergeabilityMap, setMergeabilityMap] = useState<Record<string | number, MergeabilityInfo>>({});
+  const [mergeabilityMap, setMergeabilityMap] = useState<Record<string | number, MergeabilityInfo>>(
+    {}
+  );
   const [activeConflictPR, setActiveConflictPR] = useState<ActiveConflictPR | null>(null);
   const [syncingFromBase, setSyncingFromBase] = useState<Record<string | number, boolean>>({});
   const [actionFeedback, setActionFeedback] = useState<ActionFeedbackState | null>(null);
@@ -133,11 +138,10 @@ export function usePRsData() {
       targetPage?: number,
       targetPageSize?: number,
       targetStatus?: PRStatusFilter,
-      targetSearch?: string,
+      targetSearch?: string
     ) => {
       const currentExecId = ++executionIdRef.current;
-      const filter =
-        targetFilter !== undefined ? targetFilter : selectedRepoFilter;
+      const filter = targetFilter !== undefined ? targetFilter : selectedRepoFilter;
       const curPage = targetPage !== undefined ? targetPage : page;
       const curLimit = targetPageSize !== undefined ? targetPageSize : pageSize;
       const curStatus = targetStatus !== undefined ? targetStatus : activeStatus;
@@ -147,29 +151,25 @@ export function usePRsData() {
 
       const currentRepoList: Repo[] = reposRef.current || [];
       const currentActive = activeRepoRef.current;
-      const isAll = filter === "all";
+      const isAll = filter === 'all';
 
       // 1. Identifica o repositório em contexto
-      const contextRepo =
-        !isAll
-          ? currentRepoList.find(
-              (r: Repo) => r.name.toLowerCase() === filter.toLowerCase(),
-            ) ||
-            (currentActive?.name.toLowerCase() === filter.toLowerCase()
-              ? currentActive
-              : { name: filter })
-          : null;
+      const contextRepo = !isAll
+        ? currentRepoList.find((r: Repo) => r.name.toLowerCase() === filter.toLowerCase()) ||
+          (currentActive?.name.toLowerCase() === filter.toLowerCase()
+            ? currentActive
+            : { name: filter })
+        : null;
 
-      const contextRepoName = isAll ? "all" : (contextRepo?.name || "local");
+      const contextRepoName = isAll ? 'all' : contextRepo?.name || 'local';
       const isContextCloned = Boolean(
         contextRepo?.is_cloned_locally ||
-        currentRepoList.find(
-          (r: Repo) => r.name.toLowerCase() === contextRepoName.toLowerCase(),
-        )?.is_cloned_locally,
+        currentRepoList.find((r: Repo) => r.name.toLowerCase() === contextRepoName.toLowerCase())
+          ?.is_cloned_locally
       );
 
       // PRIORIDADE 1: Pull sempre para o repositório em contexto (se clonado e específico)
-      if (!isAll && !skipContextPull && isContextCloned && contextRepoName !== "local") {
+      if (!isAll && !skipContextPull && isContextCloned && contextRepoName !== 'local') {
         try {
           const owner = getRepoOwnerOrOrg
             ? getRepoOwnerOrOrg(contextRepo)
@@ -178,7 +178,7 @@ export function usePRsData() {
         } catch (pullErr) {
           console.warn(
             `[PRsSubView] Aviso ao realizar pull no contexto (${contextRepoName}):`,
-            pullErr,
+            pullErr
           );
         }
       }
@@ -198,7 +198,7 @@ export function usePRsData() {
           res && Array.isArray(res.prs)
             ? res.prs.map((p: PR) => ({
                 ...p,
-                repo_name: p.repo_name || (contextRepoName !== "all" ? contextRepoName : "local"),
+                repo_name: p.repo_name || (contextRepoName !== 'all' ? contextRepoName : 'local'),
               }))
             : [];
 
@@ -206,10 +206,7 @@ export function usePRsData() {
         setPrs(contextPrs);
         const totalFound = res?.total ?? contextPrs.length;
         setTotalItems(totalFound);
-        setTotalPages(
-          res?.total_pages ??
-            Math.max(1, Math.ceil(totalFound / curLimit)),
-        );
+        setTotalPages(res?.total_pages ?? Math.max(1, Math.ceil(totalFound / curLimit)));
         if (res?.counts) {
           setCounts(res.counts);
         }
@@ -220,12 +217,12 @@ export function usePRsData() {
             ...prev,
             ...res.repoOpenCounts,
           }));
-        } else if (contextRepoName !== "all") {
+        } else if (contextRepoName !== 'all') {
           const openCount =
             res.counts?.open ??
             contextPrs.filter((p) => {
-              const s = (p.status || "").toLowerCase();
-              return s === "open" || s === "in_review";
+              const s = (p.status || '').toLowerCase();
+              return s === 'open' || s === 'in_review';
             }).length;
 
           setRepoOpenCounts((prev) => ({
@@ -234,10 +231,7 @@ export function usePRsData() {
           }));
         }
       } catch (err) {
-        console.error(
-          `[PRsSubView] Erro ao carregar revisões (${contextRepoName}):`,
-          err,
-        );
+        console.error(`[PRsSubView] Erro ao carregar revisões (${contextRepoName}):`, err);
       } finally {
         if (executionIdRef.current === currentExecId) {
           setIsLoading(false);
@@ -247,9 +241,7 @@ export function usePRsData() {
       // PRIORIDADE 2: Em segundo plano APENAS se o backend não retornou repoOpenCounts
       if (!receivedRepoOpenCounts && !isAll) {
         const backgroundClonedRepos = currentRepoList.filter(
-          (r: Repo) =>
-            r.is_cloned_locally &&
-            r.name.toLowerCase() !== contextRepoName.toLowerCase(),
+          (r: Repo) => r.is_cloned_locally && r.name.toLowerCase() !== contextRepoName.toLowerCase()
         );
 
         if (backgroundClonedRepos.length > 0) {
@@ -269,7 +261,7 @@ export function usePRsData() {
               } catch (e) {
                 console.warn(
                   `[PRsSubView] Erro ao obter contagens em background de ${bgRepo.name}:`,
-                  e,
+                  e
                 );
               }
             }
@@ -277,14 +269,7 @@ export function usePRsData() {
         }
       }
     },
-    [
-      selectedRepoFilter,
-      page,
-      pageSize,
-      activeStatus,
-      debouncedSearch,
-      getRepoOwnerOrOrg,
-    ],
+    [selectedRepoFilter, page, pageSize, activeStatus, debouncedSearch, getRepoOwnerOrOrg]
   );
 
   useEffect(() => {
@@ -324,7 +309,7 @@ export function usePRsData() {
         setLoadingDiffs((prev) => ({ ...prev, [fileKey]: false }));
       }
     },
-    [fileDiffsData, loadingDiffs, repoName],
+    [fileDiffsData, loadingDiffs, repoName]
   );
 
   const fetchMergeability = useCallback(
@@ -336,13 +321,10 @@ export function usePRsData() {
           setMergeabilityMap((prev) => ({ ...prev, [pr.id]: res.data }));
         }
       } catch (e) {
-        console.warn(
-          `[PRsSubView] Erro ao verificar mergeabilidade do PR #${pr.id}:`,
-          e,
-        );
+        console.warn(`[PRsSubView] Erro ao verificar mergeabilidade do PR #${pr.id}:`, e);
       }
     },
-    [repoName],
+    [repoName]
   );
 
   const handleUpdateFromBase = async (pr: PR) => {
@@ -354,25 +336,23 @@ export function usePRsData() {
       if (res.ok) {
         setActionFeedback({
           id: pr.id,
-          message:
-            res.data?.message ||
-            "Proposta sincronizada com a versão oficial com sucesso!",
-          type: "success",
+          message: res.data?.message || 'Proposta sincronizada com a versão oficial com sucesso!',
+          type: 'success',
         });
         await loadPRs();
         fetchMergeability(pr);
       } else {
         setActionFeedback({
           id: pr.id,
-          message: res.data?.error || "Erro ao atualizar da versão oficial.",
-          type: "error",
+          message: res.data?.error || 'Erro ao atualizar da versão oficial.',
+          type: 'error',
         });
       }
     } catch (err: unknown) {
       setActionFeedback({
         id: pr.id,
-        message: err instanceof Error ? err.message : "Erro ao atualizar da versão oficial.",
-        type: "error",
+        message: err instanceof Error ? err.message : 'Erro ao atualizar da versão oficial.',
+        type: 'error',
       });
     } finally {
       setSyncingFromBase((prev) => ({ ...prev, [pr.id]: false }));
@@ -391,11 +371,12 @@ export function usePRsData() {
         setActiveConflictPR({ pr, filePath, bundle: res.data });
       } else {
         alert(
-          (res.data as { error?: string } | undefined)?.error || "Erro ao carregar dados do conflito.",
+          (res.data as { error?: string } | undefined)?.error ||
+            'Erro ao carregar dados do conflito.'
         );
       }
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Erro ao carregar dados do conflito.");
+      alert(e instanceof Error ? e.message : 'Erro ao carregar dados do conflito.');
     }
   };
 
@@ -415,15 +396,15 @@ export function usePRsData() {
         setActionFeedback({
           id: pr.id,
           message: `Conflito em "${filePath}" resolvido com sucesso!`,
-          type: "success",
+          type: 'success',
         });
         await loadPRs();
         fetchMergeability(pr);
       } else {
-        alert(res.data?.error || "Erro ao salvar resolução de conflito.");
+        alert(res.data?.error || 'Erro ao salvar resolução de conflito.');
       }
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Erro ao salvar resolução de conflito.");
+      alert(e instanceof Error ? e.message : 'Erro ao salvar resolução de conflito.');
     }
   };
 
@@ -433,13 +414,13 @@ export function usePRsData() {
 
     if (nextState && Array.isArray(pr.files)) {
       const isStatusOpen =
-        (pr.status || "").toLowerCase() === "open" ||
-        (pr.status || "").toLowerCase() === "in_review";
+        (pr.status || '').toLowerCase() === 'open' ||
+        (pr.status || '').toLowerCase() === 'in_review';
       if (isStatusOpen) {
         fetchMergeability(pr);
       }
       const visibleFiles = pr.files.filter(
-        (file) => file?.path && file.path !== ".docs.metadata.json",
+        (file) => file?.path && file.path !== '.docs.metadata.json'
       );
       for (const file of visibleFiles) {
         if (!file.restricted) {
@@ -459,7 +440,7 @@ export function usePRsData() {
     });
   };
 
-  const handleExpandAllFiles = (prId: number | string, files: NonNullable<PR["files"]>) => {
+  const handleExpandAllFiles = (prId: number | string, files: NonNullable<PR['files']>) => {
     setCollapsedFiles((prev) => {
       const next = { ...prev };
       files.forEach((f, idx) => {
@@ -470,7 +451,7 @@ export function usePRsData() {
     });
   };
 
-  const handleCollapseAllFiles = (prId: number | string, files: NonNullable<PR["files"]>) => {
+  const handleCollapseAllFiles = (prId: number | string, files: NonNullable<PR['files']>) => {
     setCollapsedFiles((prev) => {
       const next = { ...prev };
       files.forEach((f, idx) => {
@@ -484,22 +465,21 @@ export function usePRsData() {
   const handleEditDocumentInPR = (pr: PR, filePath: string) => {
     const prRepo = pr.repo_name || repoName;
     navigate(
-      `/repo/${encodeURIComponent(prRepo)}/editor?file=${encodeURIComponent(filePath)}&pr=${encodeURIComponent(String(pr.id))}&base=${encodeURIComponent(pr.head_sha || "")}`,
+      `/repo/${encodeURIComponent(prRepo)}/editor?file=${encodeURIComponent(filePath)}&pr=${encodeURIComponent(String(pr.id))}&base=${encodeURIComponent(pr.head_sha || '')}`
     );
   };
 
   const handleMerge = async (id: number | string, customRepo?: string) => {
     const prRepo = customRepo || repoName;
-    setActionLoading({ id, action: "merge" });
+    setActionLoading({ id, action: 'merge' });
     setActionFeedback(null);
     try {
       const res = await API.mergePR(id, prRepo);
       if (res.ok) {
         setActionFeedback({
           id,
-          message:
-            res.data?.message || "Versão publicada e integrada com sucesso!",
-          type: "success",
+          message: res.data?.message || 'Versão publicada e integrada com sucesso!',
+          type: 'success',
         });
         await loadPRs();
         refreshGitStatus?.();
@@ -508,15 +488,15 @@ export function usePRsData() {
       } else {
         setActionFeedback({
           id,
-          message: res.data?.error || "Erro ao publicar versão.",
-          type: "error",
+          message: res.data?.error || 'Erro ao publicar versão.',
+          type: 'error',
         });
       }
     } catch (err: unknown) {
       setActionFeedback({
         id,
-        message: err instanceof Error ? err.message : "Erro ao publicar versão.",
-        type: "error",
+        message: err instanceof Error ? err.message : 'Erro ao publicar versão.',
+        type: 'error',
       });
     } finally {
       setActionLoading(null);
@@ -525,22 +505,18 @@ export function usePRsData() {
 
   const handleReject = async (id: number | string, customRepo?: string) => {
     const prRepo = customRepo || repoName;
-    const reason = window.prompt("Informe o motivo da rejeição (opcional):");
+    const reason = window.prompt('Informe o motivo da rejeição (opcional):');
     if (reason === null) return;
 
-    setActionLoading({ id, action: "reject" });
+    setActionLoading({ id, action: 'reject' });
     setActionFeedback(null);
     try {
-      const res = await API.rejectPR(
-        id,
-        reason || "Rejeitado pelo revisor",
-        prRepo,
-      );
+      const res = await API.rejectPR(id, reason || 'Rejeitado pelo revisor', prRepo);
       if (res.ok) {
         setActionFeedback({
           id,
-          message: "Proposta arquivada e rejeitada.",
-          type: "success",
+          message: 'Proposta arquivada e rejeitada.',
+          type: 'success',
         });
         await loadPRs();
         refreshGitStatus?.();
@@ -549,15 +525,15 @@ export function usePRsData() {
       } else {
         setActionFeedback({
           id,
-          message: res.data?.error || "Erro ao rejeitar proposta.",
-          type: "error",
+          message: res.data?.error || 'Erro ao rejeitar proposta.',
+          type: 'error',
         });
       }
     } catch (err: unknown) {
       setActionFeedback({
         id,
-        message: err instanceof Error ? err.message : "Erro ao rejeitar proposta.",
-        type: "error",
+        message: err instanceof Error ? err.message : 'Erro ao rejeitar proposta.',
+        type: 'error',
       });
     } finally {
       setActionLoading(null);
@@ -568,7 +544,7 @@ export function usePRsData() {
     if (!rollbackTarget) return;
     const target = rollbackTarget;
     const prRepo = target.repo_name || repoName;
-    setActionLoading({ id: target.id, action: "rollback" });
+    setActionLoading({ id: target.id, action: 'rollback' });
     setActionFeedback(null);
 
     try {
@@ -584,7 +560,7 @@ export function usePRsData() {
           message:
             res.data?.message ||
             `Versão #${target.short_id || target.id} restaurada como a versão atual!`,
-          type: "success",
+          type: 'success',
         });
         setRollbackTarget(null);
         await loadPRs();
@@ -594,15 +570,15 @@ export function usePRsData() {
       } else {
         setActionFeedback({
           id: target.id,
-          message: res.data?.error || "Erro ao restaurar versão.",
-          type: "error",
+          message: res.data?.error || 'Erro ao restaurar versão.',
+          type: 'error',
         });
       }
     } catch (err: unknown) {
       setActionFeedback({
         id: target.id,
-        message: err instanceof Error ? err.message : "Erro ao restaurar versão.",
-        type: "error",
+        message: err instanceof Error ? err.message : 'Erro ao restaurar versão.',
+        type: 'error',
       });
     } finally {
       setActionLoading(null);

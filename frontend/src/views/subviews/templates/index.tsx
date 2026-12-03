@@ -1,7 +1,7 @@
-import React from "react";
-import { TemplateEditorView } from "./components/TemplateEditorView";
-import { TemplatesGrid } from "./components/TemplatesGrid";
-import { useTemplatesData } from "./hooks/useTemplatesData";
+import React from 'react';
+import { TemplateEditorView } from './components/TemplateEditorView';
+import { TemplatesGrid } from './components/TemplatesGrid';
+import { useTemplatesData } from './hooks/useTemplatesData';
 
 interface TemplatesSubViewProps {
   onApplyTemplate?: (filePath: string) => void;
@@ -70,7 +70,7 @@ export const TemplatesSubView: React.FC<TemplatesSubViewProps> = () => {
     updateActiveEditingTemplate,
   } = useTemplatesData();
 
-  if (viewMode === "editor") {
+  if (viewMode === 'editor') {
     return (
       <TemplateEditorView
         isEditMode={isEditMode}
@@ -86,7 +86,7 @@ export const TemplatesSubView: React.FC<TemplatesSubViewProps> = () => {
         saveSuccessMsg={saveSuccessMsg}
         setSaveSuccessMsg={setSaveSuccessMsg}
         onBack={() => {
-          setViewMode("grid");
+          setViewMode('grid');
           fetchTemplates();
         }}
         onSaveTemplate={handleSaveTemplate}

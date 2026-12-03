@@ -31,7 +31,10 @@ interface OrgMemberInfo {
   role: string;
 }
 
-const PERMISSION_BADGES: Record<string, { label: string; color: string; bg: string; border: string }> = {
+const PERMISSION_BADGES: Record<
+  string,
+  { label: string; color: string; bg: string; border: string }
+> = {
   admin: {
     label: 'Administrador',
     color: '#ec4899',
@@ -101,7 +104,10 @@ export const RepoGovernanceModal: React.FC<RepoGovernanceModalProps> = ({
   const [teams, setTeams] = useState<RepoTeamInfo[]>([]);
   const [memberPermissions, setMemberPermissions] = useState<Record<string, string>>({});
   const [invitingLogin, setInvitingLogin] = useState<string | null>(null);
-  const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [feedbackMsg, setFeedbackMsg] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -117,9 +123,7 @@ export const RepoGovernanceModal: React.FC<RepoGovernanceModalProps> = ({
         isOrg
           ? API.getRepoTeams(orgLogin, repoName)
           : Promise.resolve({ ok: true, data: { teams: [] } }),
-        isOrg
-          ? API.getOrgMembers(orgLogin)
-          : Promise.resolve({ ok: true, data: { members: [] } }),
+        isOrg ? API.getOrgMembers(orgLogin) : Promise.resolve({ ok: true, data: { members: [] } }),
       ]);
 
       if (collabRes.ok && collabRes.data?.collaborators) {
@@ -442,9 +446,7 @@ export const RepoGovernanceModal: React.FC<RepoGovernanceModalProps> = ({
                       )}
                       <div className="repo-gov-info">
                         <div className="repo-gov-name-row">
-                          <span className="repo-gov-name">
-                            {person.name || person.login}
-                          </span>
+                          <span className="repo-gov-name">{person.name || person.login}</span>
                           {person.is_owner && (
                             <span className="repo-gov-owner-badge">Proprietário</span>
                           )}
@@ -530,9 +532,7 @@ export const RepoGovernanceModal: React.FC<RepoGovernanceModalProps> = ({
                       )}
                       <div className="repo-gov-info">
                         <div className="repo-gov-name-row">
-                          <span className="repo-gov-name">
-                            {member.name || member.login}
-                          </span>
+                          <span className="repo-gov-name">{member.name || member.login}</span>
                           <span
                             className="repo-gov-owner-badge"
                             style={{
@@ -658,8 +658,7 @@ export const RepoGovernanceModal: React.FC<RepoGovernanceModalProps> = ({
                               borderColor: 'var(--md-sys-color-outline-variant, #dadce0)',
                             }}
                           >
-                            {team.members_count}{' '}
-                            {team.members_count === 1 ? 'membro' : 'membros'}
+                            {team.members_count} {team.members_count === 1 ? 'membro' : 'membros'}
                           </span>
                         )}
                       </div>

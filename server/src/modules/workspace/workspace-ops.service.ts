@@ -1,57 +1,56 @@
-import fs from "node:fs";
-import path from "node:path";
-import {
-  loadConfig,
-  recordChange,
-  removeWorkspaceChange,
-} from "../../config/storage.js";
-import { isGitRepo, executeGit } from "../../utils/git.js";
-import { assertGitPath } from "../../utils/git-validate.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadConfig, recordChange, removeWorkspaceChange } from '../../config/storage.js';
+import { isGitRepo, executeGit } from '../../utils/git.js';
+import { assertGitPath } from '../../utils/git-validate.js';
 import {
   docsMetadataService,
   extractDocLinksFromMarkdown,
   extractFrontmatterMeta,
-} from "./docs-metadata.service.js";
-import { translationsService } from "../translations/translations.service.js";
-import { governanceService } from "../governance/governance.service.js";
-import { canAccessDocument } from "../../utils/crypto.js";
-import { isPathInside, resolveSafeRepoPath } from "../../utils/repo-ref.js";
-import { getRepoDir, workspaceTreeService } from "./workspace-tree.service.js";
-import type { TreeNode } from "./workspace-types.js";
+} from './docs-metadata.service.js';
+import { translationsService } from '../translations/translations.service.js';
+import { governanceService } from '../governance/governance.service.js';
+import { canAccessDocument } from '../../utils/crypto.js';
+import { isPathInside, resolveSafeRepoPath } from '../../utils/repo-ref.js';
+import { getRepoDir, workspaceTreeService } from './workspace-tree.service.js';
+import type { TreeNode } from './workspace-types.js';
 
 const BINARY_EXTENSIONS = new Set([
-  "pdf",
-  "xlsx",
-  "xls",
-  "docx",
-  "doc",
-  "png",
-  "jpg",
-  "jpeg",
-  "gif",
-  "webp",
-  "ico",
-  "zip",
-  "gz",
-  "tar",
-  "exe",
-  "bin",
-  "mp4",
-  "mp3",
+  'pdf',
+  'xlsx',
+  'xls',
+  'docx',
+  'doc',
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'webp',
+  'ico',
+  'zip',
+  'gz',
+  'tar',
+  'exe',
+  'bin',
+  'mp4',
+  'mp3',
 ]);
 
 export function isBinaryFilePath(filePath: string): boolean {
-  const ext = path.extname(filePath || "").replace(".", "").toLowerCase();
+  const ext = path
+    .extname(filePath || '')
+    .replace('.', '')
+    .toLowerCase();
   return BINARY_EXTENSIONS.has(ext);
 }
 
 export class WorkspaceOpsService {
   getFile(filePath: string, targetRepoName?: string) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repoName);
-    const cleanPath = (filePath || "").trim().replace(/^\/+/, "");
-    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Arquivo");
+    const cleanPath = (filePath || '').trim().replace(/^\/+/, '');
+    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Arquivo');
 
     if (!fs.existsSync(fullPath)) {
       throw new Error(`Arquivo '${cleanPath}' não encontrado no repositório '${repoName}'.`);
@@ -62,12 +61,12 @@ export class WorkspaceOpsService {
     const stat = fs.statSync(fullPath);
     const isBinary = isBinaryFilePath(cleanPath);
 
-    let content = "";
+    let content = '';
     if (!isBinary) {
       try {
-        content = fs.readFileSync(fullPath, "utf-8");
+        content = fs.readFileSync(fullPath, 'utf-8');
       } catch {
-        content = "";
+        content = '';
       }
     }
 
@@ -85,10 +84,10 @@ export class WorkspaceOpsService {
 
   getRawFile(filePath: string, targetRepoName?: string) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repoName);
-    const cleanPath = (filePath || "").trim().replace(/^\/+/, "");
-    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Arquivo");
+    const cleanPath = (filePath || '').trim().replace(/^\/+/, '');
+    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Arquivo');
 
     if (!fs.existsSync(fullPath)) {
       throw new Error(`Arquivo '${cleanPath}' não encontrado no repositório '${repoName}'.`);
@@ -96,33 +95,33 @@ export class WorkspaceOpsService {
 
     this.verifyUserClearance(repoName, cleanPath);
 
-    const ext = path.extname(cleanPath).replace(".", "").toLowerCase();
+    const ext = path.extname(cleanPath).replace('.', '').toLowerCase();
     const mimeTypes: Record<string, string> = {
-      pdf: "application/pdf",
-      xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      xls: "application/vnd.ms-excel",
-      docx: "application/vnd.wordprocessingml.document",
-      doc: "application/msword",
-      csv: "text/csv; charset=utf-8",
-      tsv: "text/tab-separated-values; charset=utf-8",
-      png: "image/png",
-      jpg: "image/jpeg",
-      jpeg: "image/jpeg",
-      gif: "image/gif",
-      svg: "image/svg+xml",
-      webp: "image/webp",
-      json: "application/json; charset=utf-8",
-      yaml: "text/yaml; charset=utf-8",
-      yml: "text/yaml; charset=utf-8",
-      txt: "text/plain; charset=utf-8",
-      md: "text/markdown; charset=utf-8",
-      html: "text/html; charset=utf-8",
-      css: "text/css; charset=utf-8",
-      js: "application/javascript; charset=utf-8",
-      ts: "text/plain; charset=utf-8",
+      pdf: 'application/pdf',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      xls: 'application/vnd.ms-excel',
+      docx: 'application/vnd.wordprocessingml.document',
+      doc: 'application/msword',
+      csv: 'text/csv; charset=utf-8',
+      tsv: 'text/tab-separated-values; charset=utf-8',
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      gif: 'image/gif',
+      svg: 'image/svg+xml',
+      webp: 'image/webp',
+      json: 'application/json; charset=utf-8',
+      yaml: 'text/yaml; charset=utf-8',
+      yml: 'text/yaml; charset=utf-8',
+      txt: 'text/plain; charset=utf-8',
+      md: 'text/markdown; charset=utf-8',
+      html: 'text/html; charset=utf-8',
+      css: 'text/css; charset=utf-8',
+      js: 'application/javascript; charset=utf-8',
+      ts: 'text/plain; charset=utf-8',
     };
 
-    const mimeType = mimeTypes[ext] || "application/octet-stream";
+    const mimeType = mimeTypes[ext] || 'application/octet-stream';
     const buffer = fs.readFileSync(fullPath);
     return {
       buffer,
@@ -132,23 +131,42 @@ export class WorkspaceOpsService {
     };
   }
 
-  verifyUserClearance(repoName: string, filePath: string, meta?: { department?: string; [key: string]: unknown }): void {
+  verifyUserClearance(
+    repoName: string,
+    filePath: string,
+    meta?: { department?: string; [key: string]: unknown }
+  ): void {
     const cfg = loadConfig();
     const activeUserLogin = cfg.user?.login || 'local';
     const pConfig = governanceService.readProjectConfig(repoName);
     const localMemberMeta = pConfig.governance_collaborators || {};
-    const collabMeta = (Object.entries(localMemberMeta).find(
-      ([k]) => k.toLowerCase() === activeUserLogin.toLowerCase()
-    )?.[1] as { departments?: string[]; allowed_paths?: string[]; denied_paths?: string[] } | undefined) || {};
+    const collabMeta =
+      (Object.entries(localMemberMeta).find(
+        ([k]) => k.toLowerCase() === activeUserLogin.toLowerCase()
+      )?.[1] as
+        | { departments?: string[]; allowed_paths?: string[]; denied_paths?: string[] }
+        | undefined) || {};
 
-    const repoObj = cfg.repos?.find((r: { name?: string }) => r.name === repoName) || (cfg.active_repo?.name === repoName ? cfg.active_repo : undefined);
+    const repoObj =
+      cfg.repos?.find((r: { name?: string }) => r.name === repoName) ||
+      (cfg.active_repo?.name === repoName ? cfg.active_repo : undefined);
     const resolvedFullName = repoObj?.full_name || '';
-    const isOwner = activeUserLogin.toLowerCase() === (resolvedFullName.split('/')[0] || cfg.user?.login || '').toLowerCase();
+    const isOwner =
+      activeUserLogin.toLowerCase() ===
+      (resolvedFullName.split('/')[0] || cfg.user?.login || '').toLowerCase();
 
     const userProfile = {
       isOwner,
-      departments: isOwner ? ['*'] : (Array.isArray(collabMeta.departments) && collabMeta.departments.length > 0 ? collabMeta.departments : ['engineering']),
-      allowed_paths: isOwner ? ['*'] : (Array.isArray(collabMeta.allowed_paths) && collabMeta.allowed_paths.length > 0 ? collabMeta.allowed_paths : ['*']),
+      departments: isOwner
+        ? ['*']
+        : Array.isArray(collabMeta.departments) && collabMeta.departments.length > 0
+          ? collabMeta.departments
+          : ['engineering'],
+      allowed_paths: isOwner
+        ? ['*']
+        : Array.isArray(collabMeta.allowed_paths) && collabMeta.allowed_paths.length > 0
+          ? collabMeta.allowed_paths
+          : ['*'],
       denied_paths: Array.isArray(collabMeta.denied_paths) ? collabMeta.denied_paths : [],
     };
 
@@ -157,32 +175,39 @@ export class WorkspaceOpsService {
     const docDept = meta?.department || docMeta?.department || cleanPath.split('/')[0];
 
     if (!canAccessDocument(userProfile, { department: docDept, path: cleanPath })) {
-      throw new Error(`Acesso Negado: Você não possui autorização de departamento ou rota para acessar o documento '${cleanPath}'.`);
+      throw new Error(
+        `Acesso Negado: Você não possui autorização de departamento ou rota para acessar o documento '${cleanPath}'.`
+      );
     }
   }
 
-  async saveFile(filePath: string, content: string, meta?: Record<string, unknown>, targetRepoName?: string) {
+  async saveFile(
+    filePath: string,
+    content: string,
+    meta?: Record<string, unknown>,
+    targetRepoName?: string
+  ) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repoName);
-    const cleanPath = (filePath || "").trim().replace(/^\/+/, "");
-    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Arquivo");
-    
+    const cleanPath = (filePath || '').trim().replace(/^\/+/, '');
+    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Arquivo');
+
     // Validação estrita de Clearance de Governança
     this.verifyUserClearance(repoName, cleanPath, meta);
 
-    let oldContent = "";
-    let changeType: "ADDED" | "MODIFIED" = "ADDED";
+    let oldContent = '';
+    let changeType: 'ADDED' | 'MODIFIED' = 'ADDED';
 
     if (fs.existsSync(fullPath)) {
-      oldContent = fs.readFileSync(fullPath, "utf-8");
-      changeType = "MODIFIED";
+      oldContent = fs.readFileSync(fullPath, 'utf-8');
+      changeType = 'MODIFIED';
     } else {
       fs.mkdirSync(path.dirname(fullPath), { recursive: true });
     }
 
-    if (changeType === "ADDED" || oldContent !== content) {
-      fs.writeFileSync(fullPath, content, "utf-8");
+    if (changeType === 'ADDED' || oldContent !== content) {
+      fs.writeFileSync(fullPath, content, 'utf-8');
     }
     recordChange(repoName, cleanPath, changeType, oldContent, content);
 
@@ -192,20 +217,20 @@ export class WorkspaceOpsService {
 
     const metaUpdatePayload = {
       ...frontmatterMeta,
-      ...(meta && typeof meta === "object" ? meta : {}),
+      ...(meta && typeof meta === 'object' ? meta : {}),
       links: extractedLinks,
     };
 
     const { meta: updatedMetaItem } = docsMetadataService.updateDocMetadataItem(
       repoName,
       cleanPath,
-      metaUpdatePayload,
+      metaUpdatePayload
     );
 
     // Otimização: arquivos modificados não alteram a topologia de pastas do workspace.
     // Evita reconstrução recursiva do disco (buildTree) e re-render massivo do React a cada autosave.
     let newTree: TreeNode[] | undefined = undefined;
-    if (changeType === "ADDED") {
+    if (changeType === 'ADDED') {
       workspaceTreeService.invalidateTreeCache(repoName);
       newTree = (await workspaceTreeService.getTree(repoName, true)).tree;
     }
@@ -220,27 +245,24 @@ export class WorkspaceOpsService {
 
   async createFile(
     filePath: string,
-    initialContent: string = "",
+    initialContent: string = '',
     isFolder: boolean = false,
     meta?: Record<string, unknown>,
-    targetRepoName?: string,
+    targetRepoName?: string
   ) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
-    let cleanPath = (filePath || "")
-      .trim()
-      .replace(/^\/+/, "")
-      .replace(/\/+$/, "");
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
+    let cleanPath = (filePath || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
 
     if (!cleanPath) {
-      throw new Error("Caminho não pode ser vazio.");
+      throw new Error('Caminho não pode ser vazio.');
     }
 
     if (!isFolder) {
       const base = path.basename(cleanPath);
-      if (!base.includes(".")) {
+      if (!base.includes('.')) {
         cleanPath = `${cleanPath}.md`;
-      } else if (base.endsWith(".")) {
+      } else if (base.endsWith('.')) {
         cleanPath = `${cleanPath.slice(0, -1)}.md`;
       }
     }
@@ -253,12 +275,12 @@ export class WorkspaceOpsService {
     const repoDir = getRepoDir(repoName);
 
     if (isFolder) {
-      const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Pasta");
+      const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Pasta');
       if (fs.existsSync(fullPath)) {
         throw new Error(`Pasta '${cleanPath}' já existe.`);
       }
       fs.mkdirSync(fullPath, { recursive: true });
-      recordChange(repoName, cleanPath, "ADDED", "", "");
+      recordChange(repoName, cleanPath, 'ADDED', '', '');
 
       workspaceTreeService.invalidateTreeCache(repoName);
       const newTree = (await workspaceTreeService.getTree(repoName, true)).tree;
@@ -270,26 +292,26 @@ export class WorkspaceOpsService {
       };
     }
 
-    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Arquivo");
+    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Arquivo');
     if (fs.existsSync(fullPath)) {
       throw new Error(`Arquivo '${cleanPath}' já existe.`);
     }
 
     fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-    fs.writeFileSync(fullPath, initialContent, "utf-8");
+    fs.writeFileSync(fullPath, initialContent, 'utf-8');
 
-    recordChange(repoName, cleanPath, "ADDED", "", initialContent);
+    recordChange(repoName, cleanPath, 'ADDED', '', initialContent);
 
     const extractedLinks = extractDocLinksFromMarkdown(initialContent);
     const metaPayload = {
-      ...(meta && typeof meta === "object" ? meta : {}),
+      ...(meta && typeof meta === 'object' ? meta : {}),
       links: extractedLinks,
     };
 
     const { meta: newItem } = docsMetadataService.updateDocMetadataItem(
       repoName,
       cleanPath,
-      metaPayload,
+      metaPayload
     );
 
     workspaceTreeService.invalidateTreeCache(repoName);
@@ -305,7 +327,7 @@ export class WorkspaceOpsService {
   }
 
   async importFiles(
-    targetFolder: string = "",
+    targetFolder: string = '',
     filesToImport: Array<{
       name: string;
       relativePath?: string;
@@ -313,15 +335,12 @@ export class WorkspaceOpsService {
       base64?: string;
       meta?: Record<string, unknown>;
     }>,
-    targetRepoName?: string,
+    targetRepoName?: string
   ) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repoName);
-    const cleanTarget = (targetFolder || "")
-      .trim()
-      .replace(/^\/+/, "")
-      .replace(/\/+$/, "");
+    const cleanTarget = (targetFolder || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
 
     const importedFiles: Array<{
       path: string;
@@ -338,9 +357,7 @@ export class WorkspaceOpsService {
 
     for (const item of filesToImport) {
       try {
-        const itemRel = (item.relativePath || item.name || "")
-          .trim()
-          .replace(/^\/+/, "");
+        const itemRel = (item.relativePath || item.name || '').trim().replace(/^\/+/, '');
         if (!itemRel) continue;
 
         const fullRelPath = cleanTarget ? `${cleanTarget}/${itemRel}` : itemRel;
@@ -354,13 +371,13 @@ export class WorkspaceOpsService {
 
         fs.mkdirSync(path.dirname(fullDiskPath), { recursive: true });
 
-        let oldContent = "";
+        let oldContent = '';
         const exists = fs.existsSync(fullDiskPath);
         if (exists) {
           try {
-            oldContent = fs.readFileSync(fullDiskPath, "utf-8");
+            oldContent = fs.readFileSync(fullDiskPath, 'utf-8');
           } catch {
-            oldContent = "";
+            oldContent = '';
           }
         }
 
@@ -368,46 +385,40 @@ export class WorkspaceOpsService {
         let fileSize = 0;
 
         if (item.base64) {
-          const buffer = Buffer.from(item.base64, "base64");
+          const buffer = Buffer.from(item.base64, 'base64');
           fs.writeFileSync(fullDiskPath, buffer);
           fileSize = buffer.length;
           isBinary = true;
         } else {
-          const textContent = item.content ?? "";
-          fs.writeFileSync(fullDiskPath, textContent, "utf-8");
-          fileSize = Buffer.byteLength(textContent, "utf-8");
+          const textContent = item.content ?? '';
+          fs.writeFileSync(fullDiskPath, textContent, 'utf-8');
+          fileSize = Buffer.byteLength(textContent, 'utf-8');
         }
 
         const isMd =
-          fullRelPath.toLowerCase().endsWith(".md") ||
-          fullRelPath.toLowerCase().endsWith(".markdown");
-        const textForLinks = isMd && !item.base64 ? item.content || "" : "";
-        const extractedLinks = textForLinks
-          ? extractDocLinksFromMarkdown(textForLinks)
-          : [];
+          fullRelPath.toLowerCase().endsWith('.md') ||
+          fullRelPath.toLowerCase().endsWith('.markdown');
+        const textForLinks = isMd && !item.base64 ? item.content || '' : '';
+        const extractedLinks = textForLinks ? extractDocLinksFromMarkdown(textForLinks) : [];
 
-        const defaultTitle = item.name.replace(/\.[^/.]+$/, "");
+        const defaultTitle = item.name.replace(/\.[^/.]+$/, '');
         const metaPayload = {
           title: defaultTitle,
-          status: "",
-          categories: "",
+          status: '',
+          categories: '',
           tags: [],
           approvers: [],
-          ...(item.meta && typeof item.meta === "object" ? item.meta : {}),
+          ...(item.meta && typeof item.meta === 'object' ? item.meta : {}),
           links: extractedLinks,
         };
 
-        docsMetadataService.updateDocMetadataItem(
-          repoName,
-          fullRelPath,
-          metaPayload,
-        );
+        docsMetadataService.updateDocMetadataItem(repoName, fullRelPath, metaPayload);
         recordChange(
           repoName,
           fullRelPath,
-          exists ? "MODIFIED" : "ADDED",
+          exists ? 'MODIFIED' : 'ADDED',
           oldContent,
-          item.content || "",
+          item.content || ''
         );
 
         importedFiles.push({
@@ -435,28 +446,22 @@ export class WorkspaceOpsService {
 
   async renameFile(oldPath: string, newPath: string, targetRepoName?: string) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
     const repoDir = getRepoDir(repoName);
-    const cleanOld = (oldPath || "")
-      .trim()
-      .replace(/^\/+/, "")
-      .replace(/\/+$/, "");
-    let cleanNew = (newPath || "")
-      .trim()
-      .replace(/^\/+/, "")
-      .replace(/\/+$/, "");
+    const cleanOld = (oldPath || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
+    let cleanNew = (newPath || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
 
-    const fullOld = resolveSafeRepoPath(repoDir, cleanOld, "Origem");
+    const fullOld = resolveSafeRepoPath(repoDir, cleanOld, 'Origem');
     if (!fs.existsSync(fullOld)) {
       throw new Error(`Origem '${cleanOld}' não existe.`);
     }
 
     const isDir = fs.statSync(fullOld).isDirectory();
     if (!isDir && !path.extname(cleanNew)) {
-      cleanNew += ".md";
+      cleanNew += '.md';
     }
 
-    const fullNew = resolveSafeRepoPath(repoDir, cleanNew, "Destino");
+    const fullNew = resolveSafeRepoPath(repoDir, cleanNew, 'Destino');
     if (fs.existsSync(fullNew)) {
       throw new Error(`Destino '${cleanNew}' já existe.`);
     }
@@ -464,13 +469,13 @@ export class WorkspaceOpsService {
     fs.mkdirSync(path.dirname(fullNew), { recursive: true });
     fs.renameSync(fullOld, fullNew);
 
-    let oldContent = "";
+    let oldContent = '';
     if (!isDir) {
       if (fs.existsSync(fullNew) && !isBinaryFilePath(cleanNew)) {
-        oldContent = fs.readFileSync(fullNew, "utf-8");
+        oldContent = fs.readFileSync(fullNew, 'utf-8');
       }
-      recordChange(repoName, cleanOld, "DELETED", oldContent, "");
-      recordChange(repoName, cleanNew, "ADDED", "", oldContent);
+      recordChange(repoName, cleanOld, 'DELETED', oldContent, '');
+      recordChange(repoName, cleanNew, 'ADDED', '', oldContent);
     }
 
     docsMetadataService.renameDocMetadata(repoName, cleanOld, cleanNew);
@@ -497,7 +502,7 @@ export class WorkspaceOpsService {
     targetRepoName?: string
   ) {
     const cfg = loadConfig();
-    const sourceRepo = sourceRepoName || cfg.active_repo?.name || "local";
+    const sourceRepo = sourceRepoName || cfg.active_repo?.name || 'local';
     const targetRepo = targetRepoName || sourceRepo;
 
     if (sourceRepo === targetRepo) {
@@ -511,11 +516,11 @@ export class WorkspaceOpsService {
       };
     }
 
-    const cleanOld = (sourcePath || "").trim().replace(/^\/+/, "").replace(/\/+$/, "");
-    let cleanNew = (targetPath || "").trim().replace(/^\/+/, "").replace(/\/+$/, "");
+    const cleanOld = (sourcePath || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
+    let cleanNew = (targetPath || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
 
-    if (!cleanOld) throw new Error("Caminho de origem não pode ser vazio.");
-    if (!cleanNew) throw new Error("Caminho de destino não pode ser vazio.");
+    if (!cleanOld) throw new Error('Caminho de origem não pode ser vazio.');
+    if (!cleanNew) throw new Error('Caminho de destino não pode ser vazio.');
 
     const sourceRepoDir = getRepoDir(sourceRepo);
     const targetRepoDir = getRepoDir(targetRepo);
@@ -527,7 +532,7 @@ export class WorkspaceOpsService {
 
     const isDir = fs.statSync(fullOld).isDirectory();
     if (!isDir && !path.extname(cleanNew)) {
-      cleanNew += path.extname(cleanOld) || ".md";
+      cleanNew += path.extname(cleanOld) || '.md';
     }
 
     const fullNew = path.join(targetRepoDir, cleanNew);
@@ -549,17 +554,17 @@ export class WorkspaceOpsService {
 
     // Record changes in both repositories
     if (!isDir) {
-      let content = "";
+      let content = '';
       if (fs.existsSync(fullNew)) {
         try {
-          content = fs.readFileSync(fullNew, "utf-8");
+          content = fs.readFileSync(fullNew, 'utf-8');
         } catch {}
       }
-      recordChange(sourceRepo, cleanOld, "DELETED", content, "");
-      recordChange(targetRepo, cleanNew, "ADDED", "", content);
+      recordChange(sourceRepo, cleanOld, 'DELETED', content, '');
+      recordChange(targetRepo, cleanNew, 'ADDED', '', content);
     } else {
-      recordChange(sourceRepo, cleanOld, "DELETED", "", "");
-      recordChange(targetRepo, cleanNew, "ADDED", "", "");
+      recordChange(sourceRepo, cleanOld, 'DELETED', '', '');
+      recordChange(targetRepo, cleanNew, 'ADDED', '', '');
     }
 
     // Migrate metadata & translations
@@ -586,32 +591,26 @@ export class WorkspaceOpsService {
 
   async deleteFile(filePath: string, targetRepoName?: string) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
-    const cleanPath = (filePath || "").trim().replace(/^\/+/, "");
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
+    const cleanPath = (filePath || '').trim().replace(/^\/+/, '');
 
     if (!cleanPath) {
-      throw new Error("Caminho de arquivo inválido.");
+      throw new Error('Caminho de arquivo inválido.');
     }
 
     const repoDir = getRepoDir(repoName);
-    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Arquivo");
-    let oldContent = "";
+    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Arquivo');
+    let oldContent = '';
 
     // Verifica se o repositório é Git e se o arquivo já existia rastreado (no HEAD ou index)
     let existedInGit = false;
     const isGit = await isGitRepo(repoDir);
     if (isGit) {
       const safeClean = assertGitPath(cleanPath);
-      const headCheck = await executeGit(
-        ["cat-file", "-e", `HEAD:${safeClean}`],
-        repoDir,
-      );
+      const headCheck = await executeGit(['cat-file', '-e', `HEAD:${safeClean}`], repoDir);
       existedInGit = headCheck.success;
       if (!existedInGit) {
-        const indexCheck = await executeGit(
-          ["ls-files", "--error-unmatch", safeClean],
-          repoDir,
-        );
+        const indexCheck = await executeGit(['ls-files', '--error-unmatch', safeClean], repoDir);
         existedInGit = indexCheck.success;
       }
     }
@@ -621,7 +620,7 @@ export class WorkspaceOpsService {
         fs.rmSync(fullPath, { recursive: true, force: true });
       } else {
         if (!isBinaryFilePath(cleanPath)) {
-          oldContent = fs.readFileSync(fullPath, "utf-8");
+          oldContent = fs.readFileSync(fullPath, 'utf-8');
         }
         fs.unlinkSync(fullPath);
       }
@@ -630,10 +629,12 @@ export class WorkspaceOpsService {
     if (isGit && !existedInGit) {
       // O arquivo nunca existiu no repositório Git (era apenas um rascunho/arquivo não rastreado local).
       // Se porventura tiver sido indexado com git add, limpa do index do Git
-      await executeGit(["rm", "-f", "--cached", "--", assertGitPath(cleanPath)], repoDir).catch(() => {});
+      await executeGit(['rm', '-f', '--cached', '--', assertGitPath(cleanPath)], repoDir).catch(
+        () => {}
+      );
       removeWorkspaceChange(repoName, cleanPath);
     } else {
-      recordChange(repoName, cleanPath, "DELETED", oldContent, "");
+      recordChange(repoName, cleanPath, 'DELETED', oldContent, '');
     }
 
     docsMetadataService.deleteDocMetadata(repoName, cleanPath);
@@ -651,22 +652,22 @@ export class WorkspaceOpsService {
 
   async duplicateFile(filePath: string, targetRepoName?: string) {
     const cfg = loadConfig();
-    const repoName = targetRepoName || cfg.active_repo?.name || "local";
-    const cleanPath = (filePath || "").trim().replace(/^\/+/, "");
+    const repoName = targetRepoName || cfg.active_repo?.name || 'local';
+    const cleanPath = (filePath || '').trim().replace(/^\/+/, '');
 
     if (!cleanPath) {
-      throw new Error("Caminho de arquivo inválido.");
+      throw new Error('Caminho de arquivo inválido.');
     }
 
     const repoDir = getRepoDir(repoName);
-    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, "Arquivo");
+    const fullPath = resolveSafeRepoPath(repoDir, cleanPath, 'Arquivo');
     if (!fs.existsSync(fullPath)) {
       throw new Error(`Arquivo '${cleanPath}' não existe.`);
     }
 
     const stat = fs.statSync(fullPath);
     if (stat.isDirectory()) {
-      throw new Error("Não é possível duplicar pastas diretamente.");
+      throw new Error('Não é possível duplicar pastas diretamente.');
     }
 
     this.verifyUserClearance(repoName, cleanPath);
@@ -676,11 +677,11 @@ export class WorkspaceOpsService {
     const baseName = path.basename(cleanPath, ext);
 
     let copyName = `${baseName}-copia${ext}`;
-    let copyRelPath = dir === "." || !dir ? copyName : `${dir}/${copyName}`;
+    let copyRelPath = dir === '.' || !dir ? copyName : `${dir}/${copyName}`;
     let counter = 2;
     while (fs.existsSync(path.join(repoDir, copyRelPath))) {
       copyName = `${baseName}-copia-${counter}${ext}`;
-      copyRelPath = dir === "." || !dir ? copyName : `${dir}/${copyName}`;
+      copyRelPath = dir === '.' || !dir ? copyName : `${dir}/${copyName}`;
       counter++;
     }
 
@@ -688,18 +689,18 @@ export class WorkspaceOpsService {
     fs.mkdirSync(path.dirname(fullCopyPath), { recursive: true });
     fs.copyFileSync(fullPath, fullCopyPath);
 
-    let content = "";
+    let content = '';
     if (!isBinaryFilePath(copyRelPath)) {
       try {
-        content = fs.readFileSync(fullCopyPath, "utf-8");
+        content = fs.readFileSync(fullCopyPath, 'utf-8');
       } catch {}
     }
 
-    recordChange(repoName, copyRelPath, "ADDED", "", content);
+    recordChange(repoName, copyRelPath, 'ADDED', '', content);
 
     try {
       const existingMeta = docsMetadataService.getDocMetadata(repoName, cleanPath);
-      const newTitle = (existingMeta?.title || baseName) + " (Cópia)";
+      const newTitle = (existingMeta?.title || baseName) + ' (Cópia)';
       docsMetadataService.updateDocMetadataItem(repoName, copyRelPath, {
         ...(existingMeta || {}),
         title: newTitle,

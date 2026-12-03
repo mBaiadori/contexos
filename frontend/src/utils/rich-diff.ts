@@ -21,7 +21,10 @@ export { escapeHtml } from './html-escape';
 /**
  * Computes statistics on added and removed words and lines.
  */
-export function computeVisualDiffStats(oldText: string = '', newText: string = ''): VisualDiffStats {
+export function computeVisualDiffStats(
+  oldText: string = '',
+  newText: string = ''
+): VisualDiffStats {
   const cleanOld = (oldText || '').trim();
   const cleanNew = (newText || '').trim();
 
@@ -98,7 +101,10 @@ export function computeLineDiff(oldText: string = '', newText: string = ''): Dif
 /**
  * Generates an intuitive, readable HTML document with visual insertions and deletions.
  */
-export function generateVisualMarkdownDiffHtml(oldMarkdown: string = '', newMarkdown: string = ''): string {
+export function generateVisualMarkdownDiffHtml(
+  oldMarkdown: string = '',
+  newMarkdown: string = ''
+): string {
   const cleanOld = (oldMarkdown || '').trim();
   const cleanNew = (newMarkdown || '').trim();
 
@@ -215,15 +221,11 @@ export function generateSideBySideMarkdownHtml(
     if (part.removed) {
       // Left side: soft red background
       const parsed = marked.parse(part.value) as string;
-      oldChunks.push(
-        `<div class="diff-highlight-removed">${parsed}</div>`
-      );
+      oldChunks.push(`<div class="diff-highlight-removed">${parsed}</div>`);
     } else if (part.added) {
       // Right side: soft green background
       const parsed = marked.parse(part.value) as string;
-      newChunks.push(
-        `<div class="diff-highlight-added">${parsed}</div>`
-      );
+      newChunks.push(`<div class="diff-highlight-added">${parsed}</div>`);
     } else {
       // Unchanged content in both sides
       const parsed = marked.parse(part.value) as string;
@@ -233,8 +235,10 @@ export function generateSideBySideMarkdownHtml(
   }
 
   return {
-    oldHtml: oldChunks.join('\n') || '<p class="diff-empty-message">Documento vazio na versão oficial.</p>',
-    newHtml: newChunks.join('\n') || '<p class="diff-empty-message">Documento vazio no rascunho.</p>',
+    oldHtml:
+      oldChunks.join('\n') ||
+      '<p class="diff-empty-message">Documento vazio na versão oficial.</p>',
+    newHtml:
+      newChunks.join('\n') || '<p class="diff-empty-message">Documento vazio no rascunho.</p>',
   };
 }
-

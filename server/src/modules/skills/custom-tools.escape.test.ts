@@ -67,14 +67,18 @@ describe('Fase 1 (S3, S4, B4): Custom Tools Sandbox Escape Prevention & Strict A
       didThrow = true;
       assert.ok(
         err.message.includes('disallowed') ||
-        err.message.includes('Code generation') ||
-        err.message.includes('not a function') ||
-        err.message.includes('Acesso negado'),
+          err.message.includes('Code generation') ||
+          err.message.includes('not a function') ||
+          err.message.includes('Acesso negado'),
         `Mensagem esperada de bloqueio de code generation: ${err.message}`
       );
     }
 
-    assert.strictEqual(didThrow, true, 'VIOLAÇÃO S3: (async()=>{}).constructor compilou string em runtime');
+    assert.strictEqual(
+      didThrow,
+      true,
+      'VIOLAÇÃO S3: (async()=>{}).constructor compilou string em runtime'
+    );
   });
 
   test('1.1.3: Tentativa de rede via fetch deve falhar ou ser bloqueada', async () => {
@@ -98,7 +102,11 @@ describe('Fase 1 (S3, S4, B4): Custom Tools Sandbox Escape Prevention & Strict A
       didThrow = true;
     }
 
-    assert.strictEqual(didThrow, true, 'VIOLAÇÃO S3: fetch não deve estar acessível dentro do sandbox');
+    assert.strictEqual(
+      didThrow,
+      true,
+      'VIOLAÇÃO S3: fetch não deve estar acessível dentro do sandbox'
+    );
   });
 
   test('1.1.4: Escrita através de pasta pai que é symlink para fora deve ser rejeitada (B4)', async () => {
@@ -122,10 +130,10 @@ describe('Fase 1 (S3, S4, B4): Custom Tools Sandbox Escape Prevention & Strict A
       didThrow = true;
       assert.ok(
         err.message.includes('symlink') ||
-        err.message.includes('fora do diretório') ||
-        err.message.includes('negado') ||
-        err.message.includes('restricted') ||
-        err.message.includes('ERR_ACCESS_DENIED'),
+          err.message.includes('fora do diretório') ||
+          err.message.includes('negado') ||
+          err.message.includes('restricted') ||
+          err.message.includes('ERR_ACCESS_DENIED'),
         `Erro esperado de symlink escape: ${err.message}`
       );
     } finally {
@@ -134,7 +142,11 @@ describe('Fase 1 (S3, S4, B4): Custom Tools Sandbox Escape Prevention & Strict A
       } catch {}
     }
 
-    assert.strictEqual(didThrow, true, 'VIOLAÇÃO B4: Escrita permitida através de symlink para fora do repositório');
+    assert.strictEqual(
+      didThrow,
+      true,
+      'VIOLAÇÃO B4: Escrita permitida através de symlink para fora do repositório'
+    );
   });
 
   test('1.1.5: Rota de aprovação deve exigir cabeçalho X-ContextOS-Confirm e registrar identidade real do usuário (S4)', async () => {
@@ -377,5 +389,3 @@ describe('Fase 1 (S3, S4, B4): Custom Tools Sandbox Escape Prevention & Strict A
     assert.strictEqual(writeAgentsThrew, true, 'VIOLAÇÃO SEC-05: Escrita em .agents foi permitida');
   });
 });
-
-

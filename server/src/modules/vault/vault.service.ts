@@ -36,11 +36,17 @@ function getKeyringEntryClass(): KeyringEntryConstructor | null {
     }
     if (req) {
       try {
-        const mod = req('@napi-rs/keyring') as { Entry?: KeyringEntryConstructor; default?: { Entry?: KeyringEntryConstructor } };
+        const mod = req('@napi-rs/keyring') as {
+          Entry?: KeyringEntryConstructor;
+          default?: { Entry?: KeyringEntryConstructor };
+        };
         KeyringEntry = mod?.Entry || mod?.default?.Entry || null;
       } catch {
         // Tenta resolver a partir de locais conhecidos no Electron empacotado e workspaces
-        const resources = (process as unknown as { resourcesPath?: string }).resourcesPath || process.env.CONTEXT_OS_RESOURCES || '';
+        const resources =
+          (process as unknown as { resourcesPath?: string }).resourcesPath ||
+          process.env.CONTEXT_OS_RESOURCES ||
+          '';
         const candidatePaths = [
           path.join(resources, 'app.asar.unpacked', 'node_modules', '@napi-rs/keyring'),
           path.join(resources, 'node_modules', '@napi-rs/keyring'),
@@ -51,7 +57,10 @@ function getKeyringEntryClass(): KeyringEntryConstructor | null {
         for (const candidate of candidatePaths) {
           try {
             if (fs.existsSync(candidate)) {
-              const mod = req(candidate) as { Entry?: KeyringEntryConstructor; default?: { Entry?: KeyringEntryConstructor } };
+              const mod = req(candidate) as {
+                Entry?: KeyringEntryConstructor;
+                default?: { Entry?: KeyringEntryConstructor };
+              };
               KeyringEntry = mod?.Entry || mod?.default?.Entry || null;
               if (KeyringEntry) break;
             }
@@ -74,7 +83,7 @@ export const VAULT_KEYS = {
   NOTIFICATION_WEBHOOK_SECRET: 'notification_webhook_secret',
 } as const;
 
-export type VaultKey = typeof VAULT_KEYS[keyof typeof VAULT_KEYS] | string;
+export type VaultKey = (typeof VAULT_KEYS)[keyof typeof VAULT_KEYS] | string;
 
 /**
  * Cofre Seguro Criptografado com AES-256-GCM
@@ -268,5 +277,3 @@ export class VaultService {
 }
 
 export const vaultService = new VaultService();
-
-

@@ -10,12 +10,12 @@ import { NotionTable } from './notion-table';
 import {
   parseTextFragmentUrl,
   findTextFragmentInElement,
-  type TextFragmentQuery
+  type TextFragmentQuery,
 } from '../../utils/text-fragment';
 import {
   decorateHtmlWithTerms,
   stripDictionaryHighlightSpans,
-  findDictionaryTerm
+  findDictionaryTerm,
 } from '../../utils/dictionary-matcher';
 import type { DictionaryTerm } from '../../types';
 import type { DictionaryPopoverData } from '../dictionary/DictionaryPopover';
@@ -87,7 +87,11 @@ export class NotionEditorEngine {
   onNavigateFile?: (path: string) => void;
   onSendSelectionToCopilot?: (text: string) => void;
   onToast?: (msg: string, type?: 'info' | 'success' | 'warning') => void;
-  onOpenLinkModal?: (defaultText: string, callback: (url: string, text: string) => void, initialUrl?: string) => void;
+  onOpenLinkModal?: (
+    defaultText: string,
+    callback: (url: string, text: string) => void,
+    initialUrl?: string
+  ) => void;
   onFragmentStatus?: (info: FragmentStatusInfo | null) => void;
   onShowDictionaryPopover?: (data: DictionaryPopoverData | null) => void;
   onAddDictionaryTerm?: (text: string) => void;
@@ -149,7 +153,11 @@ export class NotionEditorEngine {
     onNavigateFile?: (path: string) => void;
     onSendSelectionToCopilot?: (text: string) => void;
     onToast?: (msg: string, type?: 'info' | 'success' | 'warning') => void;
-    onOpenLinkModal?: (defaultText: string, callback: (url: string, text: string) => void, initialUrl?: string) => void;
+    onOpenLinkModal?: (
+      defaultText: string,
+      callback: (url: string, text: string) => void,
+      initialUrl?: string
+    ) => void;
     onFragmentStatus?: (info: FragmentStatusInfo | null) => void;
     onShowDictionaryPopover?: (data: DictionaryPopoverData | null) => void;
     onAddDictionaryTerm?: (text: string) => void;
@@ -184,7 +192,11 @@ export class NotionEditorEngine {
       if (this.blockMenu && !this.blockMenu.contains(e.target as Node)) {
         this.blockMenu.style.display = 'none';
       }
-      if (this.linkPopover && !this.linkPopover.contains(e.target as Node) && !(e.target as HTMLElement).closest('a')) {
+      if (
+        this.linkPopover &&
+        !this.linkPopover.contains(e.target as Node) &&
+        !(e.target as HTMLElement).closest('a')
+      ) {
         this.hideLinkPopover();
       }
     };
@@ -201,7 +213,7 @@ export class NotionEditorEngine {
     this.slashMenu = new SlashMenuEngine({
       container: this.canvas,
       dictionaryTerms: this.dictionaryTerms,
-      onSelectCommand: (cmdId, targetRange) => this.handleSlashCommand(cmdId, targetRange)
+      onSelectCommand: (cmdId, targetRange) => this.handleSlashCommand(cmdId, targetRange),
     });
 
     this.bubbleMenu = new BubbleMenuEngine({
@@ -218,9 +230,12 @@ export class NotionEditorEngine {
       },
       onCopyLink: () => {
         if (this.onToast) {
-          this.onToast('Link resiliente do trecho copiado para a área de transferência!', 'success');
+          this.onToast(
+            'Link resiliente do trecho copiado para a área de transferência!',
+            'success'
+          );
         }
-      }
+      },
     });
 
     // 2. Side Handle e Menu de Contexto
@@ -282,7 +297,9 @@ export class NotionEditorEngine {
     `;
     document.body.appendChild(this.blockMenu);
 
-    const dragBtn = this.sideHandle.querySelector('[data-action="block-options"]') as HTMLElement | null;
+    const dragBtn = this.sideHandle.querySelector(
+      '[data-action="block-options"]'
+    ) as HTMLElement | null;
 
     if (dragBtn) {
       dragBtn.addEventListener('dragstart', (e: DragEvent) => {
@@ -340,7 +357,7 @@ export class NotionEditorEngine {
     });
 
     // Ações do Menu de Bloco
-    this.blockMenu.querySelectorAll('.block-menu-item').forEach(item => {
+    this.blockMenu.querySelectorAll('.block-menu-item').forEach((item) => {
       item.addEventListener('click', () => {
         const action = (item as HTMLElement).dataset.action;
         const turn = (item as HTMLElement).dataset.turn;
@@ -425,10 +442,13 @@ export class NotionEditorEngine {
             this.scrollToFragment(href);
           } else {
             const hashIndex = href.indexOf('#');
-            const linkFile = hashIndex !== -1 ? href.slice(0, hashIndex).replace(/^\.?\//, '') : href.replace(/^\.?\//, '');
+            const linkFile =
+              hashIndex !== -1
+                ? href.slice(0, hashIndex).replace(/^\.?\//, '')
+                : href.replace(/^\.?\//, '');
             const hash = hashIndex !== -1 ? href.slice(hashIndex) : '';
             const currentFile = (this.filePath || '').replace(/^\.?\//, '');
-            
+
             if (linkFile === currentFile || !linkFile) {
               if (hash) {
                 this.scrollToFragment(hash);
@@ -443,22 +463,29 @@ export class NotionEditorEngine {
           const currentText = anchor.textContent || '';
           this.hideLinkPopover();
           if (this.onOpenLinkModal) {
-            this.onOpenLinkModal(currentText, (newUrl, newText) => {
-              if (anchor && anchor.isConnected) {
-                anchor.setAttribute('href', newUrl);
-                anchor.textContent = newText || newUrl;
-                const isDoc = newUrl.endsWith('.md') || newUrl.includes('.md#') || newUrl.includes(':~:text=');
-                if (isDoc) {
-                  anchor.classList.add('notion-doc-link');
-                } else {
-                  anchor.classList.remove('notion-doc-link');
+            this.onOpenLinkModal(
+              currentText,
+              (newUrl, newText) => {
+                if (anchor && anchor.isConnected) {
+                  anchor.setAttribute('href', newUrl);
+                  anchor.textContent = newText || newUrl;
+                  const isDoc =
+                    newUrl.endsWith('.md') ||
+                    newUrl.includes('.md#') ||
+                    newUrl.includes(':~:text=');
+                  if (isDoc) {
+                    anchor.classList.add('notion-doc-link');
+                  } else {
+                    anchor.classList.remove('notion-doc-link');
+                  }
+                  this.recordChange();
+                  if (this.onToast) {
+                    this.onToast('Link atualizado com sucesso!', 'success');
+                  }
                 }
-                this.recordChange();
-                if (this.onToast) {
-                  this.onToast('Link atualizado com sucesso!', 'success');
-                }
-              }
-            }, href);
+              },
+              href
+            );
           }
         } else if (action === 'copy-link') {
           const href = this.activeAnchor.getAttribute('href') || '';
@@ -488,13 +515,17 @@ export class NotionEditorEngine {
     this.activeAnchor = anchor;
     const href = anchor.getAttribute('href') || '';
     const isDoc = href.endsWith('.md') || href.includes('.md#') || href.includes(':~:text=');
-    
-    const typeIcon = this.linkPopover.querySelector('.link-popover-type-icon') as HTMLElement | null;
+
+    const typeIcon = this.linkPopover.querySelector(
+      '.link-popover-type-icon'
+    ) as HTMLElement | null;
     if (typeIcon) {
       typeIcon.textContent = isDoc ? 'description' : href.startsWith('http') ? 'public' : 'link';
     }
 
-    const urlText = this.linkPopover.querySelector('.link-popover-url-text') as HTMLAnchorElement | null;
+    const urlText = this.linkPopover.querySelector(
+      '.link-popover-url-text'
+    ) as HTMLAnchorElement | null;
     if (urlText) {
       urlText.textContent = href;
       urlText.title = href;
@@ -504,8 +535,11 @@ export class NotionEditorEngine {
     this.linkPopover.style.display = 'flex';
     const rect = anchor.getBoundingClientRect();
     const popWidth = this.linkPopover.offsetWidth || 320;
-    const left = Math.max(10, Math.min(rect.left + (rect.width / 2) - (popWidth / 2), window.innerWidth - popWidth - 10));
-    
+    const left = Math.max(
+      10,
+      Math.min(rect.left + rect.width / 2 - popWidth / 2, window.innerWidth - popWidth - 10)
+    );
+
     let top = rect.bottom + 6;
     if (top + 45 > window.innerHeight && rect.top - 45 > 0) {
       top = rect.top - 45;
@@ -557,8 +591,15 @@ export class NotionEditorEngine {
     }
 
     // 2. Dictionary Term Hover Popover
-    const dictSpan = (e.target as HTMLElement)?.closest('.dict-term-highlight') as HTMLElement | null;
-    if (dictSpan && this.onShowDictionaryPopover && this.dictionaryTerms && this.dictionaryTerms.length > 0) {
+    const dictSpan = (e.target as HTMLElement)?.closest(
+      '.dict-term-highlight'
+    ) as HTMLElement | null;
+    if (
+      dictSpan &&
+      this.onShowDictionaryPopover &&
+      this.dictionaryTerms &&
+      this.dictionaryTerms.length > 0
+    ) {
       if (this.dictCurrentHoverEl !== dictSpan) {
         this.dictCurrentHoverEl = dictSpan;
         if (this.dictHoverTimer) clearTimeout(this.dictHoverTimer);
@@ -671,10 +712,13 @@ export class NotionEditorEngine {
             this.scrollToFragment(href);
           } else {
             const hashIndex = href.indexOf('#');
-            const linkFile = hashIndex !== -1 ? href.slice(0, hashIndex).replace(/^\.?\//, '') : href.replace(/^\.?\//, '');
+            const linkFile =
+              hashIndex !== -1
+                ? href.slice(0, hashIndex).replace(/^\.?\//, '')
+                : href.replace(/^\.?\//, '');
             const hash = hashIndex !== -1 ? href.slice(hashIndex) : '';
             const currentFile = (this.filePath || '').replace(/^\.?\//, '');
-            
+
             if (linkFile === currentFile || !linkFile) {
               if (hash) {
                 this.scrollToFragment(hash);
@@ -749,7 +793,7 @@ export class NotionEditorEngine {
             type: 'not_found',
             exact: query!.exact,
             prefix: query!.prefix,
-            suffix: query!.suffix
+            suffix: query!.suffix,
           });
         }
       }, 180);
@@ -762,7 +806,7 @@ export class NotionEditorEngine {
           type: 'not_found',
           exact: query.exact,
           prefix: query.prefix,
-          suffix: query.suffix
+          suffix: query.suffix,
         });
       }
       return false;
@@ -772,7 +816,10 @@ export class NotionEditorEngine {
     return true;
   }
 
-  private applyFragmentMatch(match: { element: HTMLElement; range: Range; isExact: boolean }, query: TextFragmentQuery) {
+  private applyFragmentMatch(
+    match: { element: HTMLElement; range: Range; isExact: boolean },
+    query: TextFragmentQuery
+  ) {
     if (match.isExact) {
       if (this.onFragmentStatus) {
         this.onFragmentStatus(null);
@@ -784,7 +831,7 @@ export class NotionEditorEngine {
           exact: query.exact,
           prefix: query.prefix,
           suffix: query.suffix,
-          currentFoundText: match.element.textContent?.trim()
+          currentFoundText: match.element.textContent?.trim(),
         });
       }
     }
@@ -808,8 +855,10 @@ export class NotionEditorEngine {
    * Remove marcações de destaque de fragmentos
    */
   clearFragmentHighlights() {
-    const highlightedBlocks = this.canvas.querySelectorAll('.notion-fragment-highlight-block, .is-fuzzy-match');
-    highlightedBlocks.forEach(b => {
+    const highlightedBlocks = this.canvas.querySelectorAll(
+      '.notion-fragment-highlight-block, .is-fuzzy-match'
+    );
+    highlightedBlocks.forEach((b) => {
       b.classList.remove('notion-fragment-highlight-block', 'is-fuzzy-match');
       b.removeAttribute('data-fragment-note');
     });
@@ -1056,7 +1105,9 @@ export class NotionEditorEngine {
     return createCodeBlockHtml(lang, code);
   }
 
-  createMermaidBlockHtml(code = 'flowchart TD\n  A[Início] --> B[Processo]\n  B --> C[Fim]'): string {
+  createMermaidBlockHtml(
+    code = 'flowchart TD\n  A[Início] --> B[Processo]\n  B --> C[Fim]'
+  ): string {
     return createMermaidBlockHtml(code);
   }
 
@@ -1065,35 +1116,47 @@ export class NotionEditorEngine {
   // ===========================================================================
 
   attachInteractiveListeners() {
-    this.canvas.querySelectorAll('.notion-table-block, .notion-table-wrapper').forEach(wrapper => {
-      new NotionTable({
-        wrapper: wrapper as HTMLElement,
-        onChange: () => this.recordChange()
+    this.canvas
+      .querySelectorAll('.notion-table-block, .notion-table-wrapper')
+      .forEach((wrapper) => {
+        new NotionTable({
+          wrapper: wrapper as HTMLElement,
+          onChange: () => this.recordChange(),
+        });
       });
-    });
 
-    this.canvas.querySelectorAll('.btn-code-copy').forEach(btn => {
+    this.canvas.querySelectorAll('.btn-code-copy').forEach((btn) => {
       (btn as HTMLElement).onclick = (e) => {
         e.preventDefault();
-        const codeEl = btn.closest('.notion-code-block')?.querySelector('.notion-code-content') as HTMLElement | null;
+        const codeEl = btn
+          .closest('.notion-code-block')
+          ?.querySelector('.notion-code-content') as HTMLElement | null;
         if (codeEl) {
           navigator.clipboard.writeText(codeEl.innerText);
           btn.textContent = 'Copiado!';
-          setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
+          setTimeout(() => {
+            btn.textContent = 'Copiar';
+          }, 1500);
         }
       };
     });
 
-    this.canvas.querySelectorAll('.notion-mermaid-block').forEach(block => {
+    this.canvas.querySelectorAll('.notion-mermaid-block').forEach((block) => {
       const mermaidBlock = block as HTMLElement;
       // Restaura contenteditable="false" removido pelo sanitizeHtml ao carregar Markdown
       mermaidBlock.setAttribute('contenteditable', 'false');
 
-      const btnToggle = mermaidBlock.querySelector('.btn-toggle-mermaid-editor') as HTMLElement | null;
+      const btnToggle = mermaidBlock.querySelector(
+        '.btn-toggle-mermaid-editor'
+      ) as HTMLElement | null;
       const btnCopy = mermaidBlock.querySelector('.btn-copy-mermaid') as HTMLElement | null;
       const btnRefresh = mermaidBlock.querySelector('.btn-refresh-mermaid') as HTMLElement | null;
-      const editorPanel = mermaidBlock.querySelector('.notion-mermaid-editor') as HTMLElement | null;
-      const textarea = mermaidBlock.querySelector('.notion-mermaid-textarea') as HTMLTextAreaElement | null;
+      const editorPanel = mermaidBlock.querySelector(
+        '.notion-mermaid-editor'
+      ) as HTMLElement | null;
+      const textarea = mermaidBlock.querySelector(
+        '.notion-mermaid-textarea'
+      ) as HTMLTextAreaElement | null;
 
       if (btnToggle && editorPanel) {
         btnToggle.onclick = (e) => {
@@ -1110,10 +1173,12 @@ export class NotionEditorEngine {
         btnCopy.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const code = textarea ? textarea.value : (mermaidBlock.dataset.mermaidCode || '');
+          const code = textarea ? textarea.value : mermaidBlock.dataset.mermaidCode || '';
           navigator.clipboard.writeText(code);
           btnCopy.textContent = 'Copiado!';
-          setTimeout(() => { btnCopy.textContent = 'Copiar'; }, 1500);
+          setTimeout(() => {
+            btnCopy.textContent = 'Copiar';
+          }, 1500);
         };
       }
 
@@ -1148,7 +1213,9 @@ export class NotionEditorEngine {
   }
 
   async renderAllMermaidBlocks() {
-    const blocks = Array.from(this.canvas.querySelectorAll('.notion-mermaid-block')) as HTMLElement[];
+    const blocks = Array.from(
+      this.canvas.querySelectorAll('.notion-mermaid-block')
+    ) as HTMLElement[];
     for (const block of blocks) {
       await this.renderMermaidBlock(block);
     }
@@ -1158,7 +1225,7 @@ export class NotionEditorEngine {
     if (typeof mermaid === 'undefined') return;
     const renderArea = block.querySelector('.notion-mermaid-render');
     const textarea = block.querySelector('.notion-mermaid-textarea') as HTMLTextAreaElement | null;
-    const code = textarea ? textarea.value.trim() : (block.dataset.mermaidCode || '');
+    const code = textarea ? textarea.value.trim() : block.dataset.mermaidCode || '';
 
     if (!renderArea || !code) return;
 
@@ -1268,52 +1335,62 @@ export class NotionEditorEngine {
       const selection = window.getSelection();
       let existingAnchor: HTMLAnchorElement | null = null;
       if (selection && selection.anchorNode) {
-        const parentEl = selection.anchorNode.nodeType === Node.ELEMENT_NODE 
-          ? (selection.anchorNode as HTMLElement) 
-          : selection.anchorNode.parentElement;
+        const parentEl =
+          selection.anchorNode.nodeType === Node.ELEMENT_NODE
+            ? (selection.anchorNode as HTMLElement)
+            : selection.anchorNode.parentElement;
         existingAnchor = (parentEl?.closest('a') as HTMLAnchorElement) || null;
       }
       const initialUrl = existingAnchor ? existingAnchor.getAttribute('href') || '' : '';
       const selectedText = selection ? selection.toString().trim() : '';
       const initialText = selectedText || (existingAnchor ? existingAnchor.textContent || '' : '');
-      const savedRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
+      const savedRange =
+        selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
 
       if (this.onOpenLinkModal) {
-        this.onOpenLinkModal(initialText, (newUrl, newText) => {
-          const isDoc = newUrl.endsWith('.md') || newUrl.includes('.md#') || newUrl.includes(':~:text=') || newUrl.startsWith('#');
-          if (existingAnchor && existingAnchor.isConnected) {
-            existingAnchor.setAttribute('href', newUrl);
-            existingAnchor.textContent = newText || newUrl;
-            if (isDoc) {
-              existingAnchor.classList.add('notion-doc-link');
-              existingAnchor.target = '_self';
+        this.onOpenLinkModal(
+          initialText,
+          (newUrl, newText) => {
+            const isDoc =
+              newUrl.endsWith('.md') ||
+              newUrl.includes('.md#') ||
+              newUrl.includes(':~:text=') ||
+              newUrl.startsWith('#');
+            if (existingAnchor && existingAnchor.isConnected) {
+              existingAnchor.setAttribute('href', newUrl);
+              existingAnchor.textContent = newText || newUrl;
+              if (isDoc) {
+                existingAnchor.classList.add('notion-doc-link');
+                existingAnchor.target = '_self';
+              } else {
+                existingAnchor.classList.remove('notion-doc-link');
+                existingAnchor.target = '_blank';
+              }
+            } else if (savedRange) {
+              const sel = window.getSelection();
+              if (sel) {
+                sel.removeAllRanges();
+                sel.addRange(savedRange);
+              }
+              const anchor = document.createElement('a');
+              anchor.setAttribute('href', newUrl);
+              if (isDoc) {
+                anchor.className = 'notion-doc-link';
+                anchor.target = '_self';
+              } else {
+                anchor.target = '_blank';
+              }
+              anchor.textContent = newText || newUrl;
+              savedRange.deleteContents();
+              savedRange.insertNode(anchor);
             } else {
-              existingAnchor.classList.remove('notion-doc-link');
-              existingAnchor.target = '_blank';
+              document.execCommand('createLink', false, newUrl);
             }
-          } else if (savedRange) {
-            const sel = window.getSelection();
-            if (sel) {
-              sel.removeAllRanges();
-              sel.addRange(savedRange);
-            }
-            const anchor = document.createElement('a');
-            anchor.setAttribute('href', newUrl);
-            if (isDoc) {
-              anchor.className = 'notion-doc-link';
-              anchor.target = '_self';
-            } else {
-              anchor.target = '_blank';
-            }
-            anchor.textContent = newText || newUrl;
-            savedRange.deleteContents();
-            savedRange.insertNode(anchor);
-          } else {
-            document.execCommand('createLink', false, newUrl);
-          }
-          this.attachInteractiveListeners();
-          this.recordChange();
-        }, initialUrl);
+            this.attachInteractiveListeners();
+            this.recordChange();
+          },
+          initialUrl
+        );
       }
       return;
     }
@@ -1323,7 +1400,10 @@ export class NotionEditorEngine {
       this.undo();
       return;
     }
-    if ((modifier && (e.key === 'y' || e.key === 'Y')) || (modifier && e.shiftKey && (e.key === 'z' || e.key === 'Z'))) {
+    if (
+      (modifier && (e.key === 'y' || e.key === 'Y')) ||
+      (modifier && e.shiftKey && (e.key === 'z' || e.key === 'Z'))
+    ) {
       e.preventDefault();
       this.redo();
       return;
@@ -1334,9 +1414,10 @@ export class NotionEditorEngine {
       const selection = window.getSelection();
       let activeLi: HTMLElement | null = null;
       if (selection && selection.anchorNode) {
-        const parentEl = selection.anchorNode.nodeType === Node.ELEMENT_NODE 
-          ? (selection.anchorNode as HTMLElement) 
-          : selection.anchorNode.parentElement;
+        const parentEl =
+          selection.anchorNode.nodeType === Node.ELEMENT_NODE
+            ? (selection.anchorNode as HTMLElement)
+            : selection.anchorNode.parentElement;
         activeLi = parentEl ? (parentEl.closest('li') as HTMLElement | null) : null;
       }
 
@@ -1386,7 +1467,9 @@ export class NotionEditorEngine {
     // Tab Navigation & Indentation (Tabelas, Listas, To-Dos, Parágrafos)
     if (e.key === 'Tab') {
       // 1. Tab em Tabelas
-      const cell = document.activeElement ? document.activeElement.closest('td, th') as HTMLElement | null : null;
+      const cell = document.activeElement
+        ? (document.activeElement.closest('td, th') as HTMLElement | null)
+        : null;
       if (cell) {
         e.preventDefault();
         const tr = cell.parentElement as HTMLTableRowElement | null;
@@ -1423,9 +1506,10 @@ export class NotionEditorEngine {
       const selection = window.getSelection();
       let activeLi: HTMLElement | null = null;
       if (selection && selection.anchorNode) {
-        const parentEl = selection.anchorNode.nodeType === Node.ELEMENT_NODE 
-          ? (selection.anchorNode as HTMLElement) 
-          : selection.anchorNode.parentElement;
+        const parentEl =
+          selection.anchorNode.nodeType === Node.ELEMENT_NODE
+            ? (selection.anchorNode as HTMLElement)
+            : selection.anchorNode.parentElement;
         activeLi = parentEl ? (parentEl.closest('li') as HTMLElement | null) : null;
       }
 
@@ -1442,10 +1526,13 @@ export class NotionEditorEngine {
       // 3. Tab / Shift+Tab em To-Do Items
       let activeTodo: HTMLElement | null = null;
       if (selection && selection.anchorNode) {
-        const parentEl = selection.anchorNode.nodeType === Node.ELEMENT_NODE 
-          ? (selection.anchorNode as HTMLElement) 
-          : selection.anchorNode.parentElement;
-        activeTodo = parentEl ? (parentEl.closest('.notion-todo-item') as HTMLElement | null) : null;
+        const parentEl =
+          selection.anchorNode.nodeType === Node.ELEMENT_NODE
+            ? (selection.anchorNode as HTMLElement)
+            : selection.anchorNode.parentElement;
+        activeTodo = parentEl
+          ? (parentEl.closest('.notion-todo-item') as HTMLElement | null)
+          : null;
       }
 
       if (activeTodo) {
@@ -1490,11 +1577,14 @@ export class NotionEditorEngine {
       let activeTodo: HTMLElement | null = null;
 
       if (selection && selection.anchorNode) {
-        const parentEl = selection.anchorNode.nodeType === Node.ELEMENT_NODE 
-          ? (selection.anchorNode as HTMLElement) 
-          : selection.anchorNode.parentElement;
+        const parentEl =
+          selection.anchorNode.nodeType === Node.ELEMENT_NODE
+            ? (selection.anchorNode as HTMLElement)
+            : selection.anchorNode.parentElement;
         activeLi = parentEl ? (parentEl.closest('li') as HTMLElement | null) : null;
-        activeTodo = parentEl ? (parentEl.closest('.notion-todo-item') as HTMLElement | null) : null;
+        activeTodo = parentEl
+          ? (parentEl.closest('.notion-todo-item') as HTMLElement | null)
+          : null;
       }
 
       if (activeLi && !e.shiftKey) {
@@ -1603,10 +1693,15 @@ export class NotionEditorEngine {
             if (!url) return;
             const trimmedUrl = url.trim();
             const isExternal = /^[a-z][a-z0-9+.-]*:/i.test(trimmedUrl);
-            const isDoc = !isExternal && (trimmedUrl.endsWith('.md') || trimmedUrl.includes('.md#') || trimmedUrl.includes(':~:text=') || trimmedUrl.startsWith('#'));
+            const isDoc =
+              !isExternal &&
+              (trimmedUrl.endsWith('.md') ||
+                trimmedUrl.includes('.md#') ||
+                trimmedUrl.includes(':~:text=') ||
+                trimmedUrl.startsWith('#'));
             const safeHref = isSafeUrl(trimmedUrl) ? trimmedUrl : '#';
             const label = text || url;
-            
+
             const anchor = document.createElement('a');
             anchor.setAttribute('href', safeHref);
             if (isDoc) {
@@ -1632,7 +1727,9 @@ export class NotionEditorEngine {
                 sel.addRange(newRange);
               }
             } else {
-              this.insertBlockHtml(`<p><a href="${escapeHtml(safeHref)}" class="${isDoc ? 'notion-doc-link' : ''}" target="${isDoc ? '_self' : '_blank'}"${!isDoc ? ' rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a></p>`);
+              this.insertBlockHtml(
+                `<p><a href="${escapeHtml(safeHref)}" class="${isDoc ? 'notion-doc-link' : ''}" target="${isDoc ? '_self' : '_blank'}"${!isDoc ? ' rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a></p>`
+              );
             }
 
             this.attachInteractiveListeners();
@@ -1645,22 +1742,32 @@ export class NotionEditorEngine {
         this.insertBlockHtml(this.createTableHtml(2, 3));
         break;
       case 'toggle':
-        this.insertBlockHtml(this.createToggleBlockHtml('Nova Seção Expansível', 'Conteúdo da seção...'));
+        this.insertBlockHtml(
+          this.createToggleBlockHtml('Nova Seção Expansível', 'Conteúdo da seção...')
+        );
         break;
       case 'divider':
         this.insertBlockHtml('<hr>');
         break;
       case 'callout-note':
-        this.insertBlockHtml(this.createCalloutBlockHtml('note', 'Nota explicativa ou regra de negócio...'));
+        this.insertBlockHtml(
+          this.createCalloutBlockHtml('note', 'Nota explicativa ou regra de negócio...')
+        );
         break;
       case 'callout-tip':
-        this.insertBlockHtml(this.createCalloutBlockHtml('tip', 'Dica de implementação ou boas práticas...'));
+        this.insertBlockHtml(
+          this.createCalloutBlockHtml('tip', 'Dica de implementação ou boas práticas...')
+        );
         break;
       case 'callout-warning':
-        this.insertBlockHtml(this.createCalloutBlockHtml('warning', 'Atenção aos critérios de aceite e contratos...'));
+        this.insertBlockHtml(
+          this.createCalloutBlockHtml('warning', 'Atenção aos critérios de aceite e contratos...')
+        );
         break;
       case 'callout-danger':
-        this.insertBlockHtml(this.createCalloutBlockHtml('danger', 'Restrição crítica de segurança ou arquitetura...'));
+        this.insertBlockHtml(
+          this.createCalloutBlockHtml('danger', 'Restrição crítica de segurança ou arquitetura...')
+        );
         break;
       case 'todo':
         this.insertBlockHtml(this.createTodoItemHtml('Nova tarefa a executar', false));
@@ -1683,7 +1790,9 @@ export class NotionEditorEngine {
       default:
         if (cmdId.startsWith('term:')) {
           const termName = cmdId.replace(/^term:/, '');
-          this.insertBlockHtml(`<p><span class="dict-term-highlight" data-term-key="${escapeHtml(termName.toLowerCase())}">${escapeHtml(termName)}</span></p>`);
+          this.insertBlockHtml(
+            `<p><span class="dict-term-highlight" data-term-key="${escapeHtml(termName.toLowerCase())}">${escapeHtml(termName)}</span></p>`
+          );
         }
         break;
     }
@@ -1712,7 +1821,10 @@ export class NotionEditorEngine {
       if (node && node.parentElement === this.canvas) {
         currentTarget = node as HTMLElement;
         const text = currentTarget.textContent?.trim() || '';
-        if (!text && !currentTarget.querySelector('table, pre, .notion-mermaid-block, .notion-callout')) {
+        if (
+          !text &&
+          !currentTarget.querySelector('table, pre, .notion-mermaid-block, .notion-callout')
+        ) {
           shouldReplaceTarget = true;
         }
       }
@@ -1778,15 +1890,21 @@ export class NotionEditorEngine {
   handlePaste(e: ClipboardEvent) {
     e.preventDefault();
     const clipboardData =
-      e.clipboardData ||
-      (window as Window & { clipboardData?: DataTransfer }).clipboardData;
+      e.clipboardData || (window as Window & { clipboardData?: DataTransfer }).clipboardData;
     let text = clipboardData?.getData('text/plain') || '';
     const htmlData = clipboardData?.getData('text/html') || '';
 
     // Se temos HTML na área de transferência com elementos ricos (ex: <code>, <li>, <strong>, etc.)
     // mas o texto plano perdeu formatações como crases de código (comum ao copiar de saídas renderizadas do ChatGPT ou web),
     // convertemos o HTML preservando a sintaxe Markdown
-    if (htmlData && (htmlData.includes('<code') || htmlData.includes('<strong') || htmlData.includes('<b') || htmlData.includes('<li') || htmlData.includes('<h'))) {
+    if (
+      htmlData &&
+      (htmlData.includes('<code') ||
+        htmlData.includes('<strong') ||
+        htmlData.includes('<b') ||
+        htmlData.includes('<li') ||
+        htmlData.includes('<h'))
+    ) {
       const converted = this.convertHtmlToMarkdown(htmlData);
       if (converted && converted.trim()) {
         text = converted;

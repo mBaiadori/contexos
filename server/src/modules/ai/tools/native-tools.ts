@@ -1,12 +1,12 @@
-import fs from "node:fs";
-import path from "node:path";
-import { AgentTool, ToolResult } from "./tool.types.js";
-import { PROJECTS_DIR } from "../../../config/constants.js";
-import { docsMetadataService } from "../../workspace/docs-metadata.service.js";
-import { dictionaryService } from "../../dictionary/dictionary.service.js";
-import { templatesService } from "../../templates/templates.service.js";
-import { customToolsService } from "../../skills/custom-tools.service.js";
-import type { CustomToolDefinition } from "../../skills/skills.types.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { AgentTool, ToolResult } from './tool.types.js';
+import { PROJECTS_DIR } from '../../../config/constants.js';
+import { docsMetadataService } from '../../workspace/docs-metadata.service.js';
+import { dictionaryService } from '../../dictionary/dictionary.service.js';
+import { templatesService } from '../../templates/templates.service.js';
+import { customToolsService } from '../../skills/custom-tools.service.js';
+import type { CustomToolDefinition } from '../../skills/skills.types.js';
 
 interface DictionaryTermEntry {
   term?: string;
@@ -17,17 +17,14 @@ interface DictionaryTermEntry {
   code_name?: string;
   aliases?: string[];
 }
-import { wikiService } from "../../wiki/wiki.service.js";
+import { wikiService } from '../../wiki/wiki.service.js';
 
-import { resolveRepoDir } from "../../../config/constants.js";
-import { resolveSafeRepoPath } from "../../../utils/repo-ref.js";
+import { resolveRepoDir } from '../../../config/constants.js';
+import { resolveSafeRepoPath } from '../../../utils/repo-ref.js';
 
-export function getSafeRepoPath(
-  repoName: string,
-  relativeFilePath: string,
-): string | null {
+export function getSafeRepoPath(repoName: string, relativeFilePath: string): string | null {
   try {
-    const repoDir = resolveRepoDir(repoName || "local");
+    const repoDir = resolveRepoDir(repoName || 'local');
     return resolveSafeRepoPath(repoDir, relativeFilePath);
   } catch {
     return null;
@@ -36,14 +33,14 @@ export function getSafeRepoPath(
 
 export const nativeTools: AgentTool[] = [
   {
-    name: "docs_get_graph",
+    name: 'docs_get_graph',
     description:
-      "Obtém o grafo de conexões, links de entrada/saída, status e metadados de documentos no projeto.",
+      'Obtém o grafo de conexões, links de entrada/saída, status e metadados de documentos no projeto.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         target_path: {
-          type: "string",
+          type: 'string',
           description:
             'Caminho relativo do documento específico para inspecionar conexões (ex: "docs/architecture.md"). Se omitido, retorna resumo de todo o grafo.',
         },
@@ -53,10 +50,8 @@ export const nativeTools: AgentTool[] = [
       try {
         const metaList = docsMetadataService.loadDocsMetadata(context.repoName);
         if (args.target_path) {
-          const cleanPath = args.target_path.replace(/^\/+/, "");
-          const doc = metaList.find(
-            (d) => d.path === cleanPath || d.id === cleanPath,
-          );
+          const cleanPath = args.target_path.replace(/^\/+/, '');
+          const doc = metaList.find((d) => d.path === cleanPath || d.id === cleanPath);
           if (!doc) {
             return {
               success: false,
@@ -69,9 +64,7 @@ export const nativeTools: AgentTool[] = [
             .filter(
               (d) =>
                 Array.isArray(d.links) &&
-                d.links.some(
-                  (l) => l.includes(cleanPath) || l.includes(doc.id),
-                ),
+                d.links.some((l) => l.includes(cleanPath) || l.includes(doc.id))
             )
             .map((d) => ({ path: d.path, title: d.title, status: d.status }));
 
@@ -109,27 +102,24 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "docs_list_by_status",
+    name: 'docs_list_by_status',
     description:
-      "Lista documentos filtrados por status do ciclo de vida (draft, proposed, review, approved, superseded, deprecated).",
+      'Lista documentos filtrados por status do ciclo de vida (draft, proposed, review, approved, superseded, deprecated).',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         status: {
-          type: "string",
-          description:
-            'O status a ser filtrado (ex: "approved", "draft", "deprecated", "review").',
+          type: 'string',
+          description: 'O status a ser filtrado (ex: "approved", "draft", "deprecated", "review").',
         },
       },
-      required: ["status"],
+      required: ['status'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
         const metaList = docsMetadataService.loadDocsMetadata(context.repoName);
         const filtered = metaList.filter(
-          (d) =>
-            (d.status || "draft").toLowerCase() ===
-            (args.status || "").toLowerCase(),
+          (d) => (d.status || 'draft').toLowerCase() === (args.status || '').toLowerCase()
         );
         return {
           success: true,
@@ -156,19 +146,19 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "docs_read_file",
+    name: 'docs_read_file',
     description:
-      "Lê com segurança o conteúdo de texto de um arquivo markdown ou especificação dentro do repositório.",
+      'Lê com segurança o conteúdo de texto de um arquivo markdown ou especificação dentro do repositório.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         file_path: {
-          type: "string",
+          type: 'string',
           description:
             'Caminho relativo do arquivo no repositório (ex: "docs/index.md", "README.md").',
         },
       },
-      required: ["file_path"],
+      required: ['file_path'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
@@ -176,7 +166,7 @@ export const nativeTools: AgentTool[] = [
         if (!fullPath) {
           return {
             success: false,
-            error: "Acesso negado: Caminho fora dos limites do repositório.",
+            error: 'Acesso negado: Caminho fora dos limites do repositório.',
           };
         }
         if (!fs.existsSync(fullPath)) {
@@ -185,13 +175,13 @@ export const nativeTools: AgentTool[] = [
             error: `Arquivo '${args.file_path}' não encontrado no repositório.`,
           };
         }
-        const content = fs.readFileSync(fullPath, "utf-8");
+        const content = fs.readFileSync(fullPath, 'utf-8');
         return {
           success: true,
           data: {
             file_path: args.file_path,
             content,
-            size_bytes: Buffer.byteLength(content, "utf-8"),
+            size_bytes: Buffer.byteLength(content, 'utf-8'),
           },
         };
       } catch (err: unknown) {
@@ -202,28 +192,27 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "docs_propose_diff",
+    name: 'docs_propose_diff',
     description:
-      "Propõe uma alteração estruturada (patch/diff) para um arquivo. Não sobrescreve diretamente; gera uma proposta para aprovação do usuário.",
+      'Propõe uma alteração estruturada (patch/diff) para um arquivo. Não sobrescreve diretamente; gera uma proposta para aprovação do usuário.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         file_path: {
-          type: "string",
-          description: "Caminho do arquivo a ser modificado.",
+          type: 'string',
+          description: 'Caminho do arquivo a ser modificado.',
         },
         proposed_content: {
-          type: "string",
-          description:
-            "Conteúdo completo proposto para o arquivo após a alteração.",
+          type: 'string',
+          description: 'Conteúdo completo proposto para o arquivo após a alteração.',
         },
         rationale: {
-          type: "string",
+          type: 'string',
           description:
-            "Justificativa clara da mudança proposta e quais regras ou documentos motivaram a alteração.",
+            'Justificativa clara da mudança proposta e quais regras ou documentos motivaram a alteração.',
         },
       },
-      required: ["file_path", "proposed_content", "rationale"],
+      required: ['file_path', 'proposed_content', 'rationale'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
@@ -231,13 +220,13 @@ export const nativeTools: AgentTool[] = [
         if (!fullPath) {
           return {
             success: false,
-            error: "Acesso negado: Caminho fora do repositório.",
+            error: 'Acesso negado: Caminho fora do repositório.',
           };
         }
 
-        let originalContent = "";
+        let originalContent = '';
         if (fs.existsSync(fullPath)) {
-          originalContent = fs.readFileSync(fullPath, "utf-8");
+          originalContent = fs.readFileSync(fullPath, 'utf-8');
         }
 
         return {
@@ -263,19 +252,19 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "dictionary_validate_terms",
+    name: 'dictionary_validate_terms',
     description:
-      "Valida se o texto ou documento fornecido utiliza corretamente os termos canônicos e a Linguagem Ubíqua cadastrada no projeto.",
+      'Valida se o texto ou documento fornecido utiliza corretamente os termos canônicos e a Linguagem Ubíqua cadastrada no projeto.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         text_sample: {
-          type: "string",
+          type: 'string',
           description:
-            "Texto ou trecho de especificação para validar contra o dicionário de domínio.",
+            'Texto ou trecho de especificação para validar contra o dicionário de domínio.',
         },
       },
-      required: ["text_sample"],
+      required: ['text_sample'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
@@ -284,10 +273,10 @@ export const nativeTools: AgentTool[] = [
         const foundTerms: Array<{ term?: string; definition?: string; domain?: string }> = [];
         const missingOrMisused: string[] = [];
 
-        const lowerText = (args.text_sample || "").toLowerCase();
+        const lowerText = (args.text_sample || '').toLowerCase();
 
         for (const t of terms) {
-          const termName = (t.term || t.name || "").toLowerCase();
+          const termName = (t.term || t.name || '').toLowerCase();
           if (termName && lowerText.includes(termName)) {
             foundTerms.push({
               term: t.term || t.name,
@@ -316,62 +305,56 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "dictionary_upsert_term",
+    name: 'dictionary_upsert_term',
     description:
-      "Adiciona um novo termo canônico ou atualiza a definição, domínio, categoria ou aliases de um termo existente no Dicionário de Linguagem Ubíqua do projeto.",
+      'Adiciona um novo termo canônico ou atualiza a definição, domínio, categoria ou aliases de um termo existente no Dicionário de Linguagem Ubíqua do projeto.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         term: {
-          type: "string",
+          type: 'string',
           description:
             'Nome canônico do termo (ex: "Workspace", "Living Documentation", "Tenant").',
         },
         definition: {
-          type: "string",
-          description: "Definição conceitual do termo no contexto do projeto.",
+          type: 'string',
+          description: 'Definição conceitual do termo no contexto do projeto.',
         },
         domain: {
-          type: "string",
+          type: 'string',
           description:
             'Domínio ou Bounded Context ao qual o termo pertence (ex: "Core", "Billing", "Identity"). Opcional.',
         },
         category: {
-          type: "string",
+          type: 'string',
           description:
             'Classificação do termo (ex: "Entity", "Value Object", "Process", "Architecture"). Opcional.',
         },
         code_name: {
-          type: "string",
+          type: 'string',
           description:
             'Nome correspondente no código-fonte/API (ex: "WorkspaceEntity", "BillingPlan"). Opcional.',
         },
         aliases: {
-          type: "array",
-          items: { type: "string" },
-          description:
-            "Sinônimos, variações ou termos legados equivalentes. Opcional.",
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Sinônimos, variações ou termos legados equivalentes. Opcional.',
         },
       },
-      required: ["term", "definition"],
+      required: ['term', 'definition'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
-        if (!args.term || typeof args.term !== "string" || !args.term.trim()) {
+        if (!args.term || typeof args.term !== 'string' || !args.term.trim()) {
           return {
             success: false,
             error: 'O parâmetro "term" é obrigatório e não pode ser vazio.',
           };
         }
-        if (
-          !args.definition ||
-          typeof args.definition !== "string" ||
-          !args.definition.trim()
-        ) {
+        if (!args.definition || typeof args.definition !== 'string' || !args.definition.trim()) {
           return {
             success: false,
-            error:
-              'O parâmetro "definition" é obrigatório e não pode ser vazio.',
+            error: 'O parâmetro "definition" é obrigatório e não pode ser vazio.',
           };
         }
 
@@ -382,8 +365,7 @@ export const nativeTools: AgentTool[] = [
         const normalizedTermName = args.term.trim();
         const existingIndex = dict.terms.findIndex(
           (t: DictionaryTermEntry) =>
-            (t.term || t.name || "").toLowerCase() ===
-            normalizedTermName.toLowerCase(),
+            (t.term || t.name || '').toLowerCase() === normalizedTermName.toLowerCase()
         );
 
         const updatedEntry: DictionaryTermEntry = {
@@ -394,17 +376,15 @@ export const nativeTools: AgentTool[] = [
           ...(args.code_name ? { code_name: args.code_name.trim() } : {}),
           ...(Array.isArray(args.aliases)
             ? {
-                aliases: args.aliases
-                  .map((a: unknown) => String(a).trim())
-                  .filter(Boolean),
+                aliases: args.aliases.map((a: unknown) => String(a).trim()).filter(Boolean),
               }
             : {}),
         };
 
-        let action: "created" | "updated" = "created";
+        let action: 'created' | 'updated' = 'created';
 
         if (existingIndex >= 0) {
-          action = "updated";
+          action = 'updated';
           dict.terms[existingIndex] = {
             ...dict.terms[existingIndex],
             ...updatedEntry,
@@ -413,7 +393,7 @@ export const nativeTools: AgentTool[] = [
           dict.terms.push(updatedEntry);
         }
 
-        if (args.domain && typeof args.domain === "string") {
+        if (args.domain && typeof args.domain === 'string') {
           const trimmedDomain = args.domain.trim();
           if (trimmedDomain && !dict.domains.includes(trimmedDomain)) {
             dict.domains.push(trimmedDomain);
@@ -428,7 +408,7 @@ export const nativeTools: AgentTool[] = [
             action,
             term: updatedEntry,
             total_terms: dict.terms.length,
-            message: `Termo '${normalizedTermName}' ${action === "created" ? "adicionado" : "atualizado"} com sucesso no dicionário.`,
+            message: `Termo '${normalizedTermName}' ${action === 'created' ? 'adicionado' : 'atualizado'} com sucesso no dicionário.`,
           },
         };
       } catch (err: unknown) {
@@ -442,26 +422,22 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "templates_get_template",
+    name: 'templates_get_template',
     description:
-      "Obtém a estrutura e o esqueleto de um template oficial cadastrado no projeto ou no catálogo global.",
+      'Obtém a estrutura e o esqueleto de um template oficial cadastrado no projeto ou no catálogo global.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         template_id: {
-          type: "string",
-          description:
-            'ID ou slug do template desejado (ex: "adr-template", "technical-spec").',
+          type: 'string',
+          description: 'ID ou slug do template desejado (ex: "adr-template", "technical-spec").',
         },
       },
-      required: ["template_id"],
+      required: ['template_id'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
-        const tpl = templatesService.resolveTemplate(
-          args.template_id,
-          context.repoName,
-        );
+        const tpl = templatesService.resolveTemplate(args.template_id, context.repoName);
         if (!tpl) {
           return {
             success: false,
@@ -489,20 +465,21 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "memory_wiki_search",
+    name: 'memory_wiki_search',
     description:
-      "Pesquisa por palavras-chave ou lista notas e decisões na Base de Conhecimento Wiki do projeto (.wiki/).",
+      'Pesquisa por palavras-chave ou lista notas e decisões na Base de Conhecimento Wiki do projeto (.wiki/).',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         query: {
-          type: "string",
-          description: "Termo de busca ou palavra-chave para filtrar notas da Wiki (opcional).",
+          type: 'string',
+          description: 'Termo de busca ou palavra-chave para filtrar notas da Wiki (opcional).',
         },
         category: {
-          type: "string",
-          enum: ["all", "decisions", "_rules", "concepts", "gotchas", "handoffs", "geral"],
-          description: "Filtrar por categoria específica (decisions = ADRs, _rules = regras de governança, concepts = termos/domínio, gotchas = armadilhas/bugs, handoffs = marcos de sessão, all = todas).",
+          type: 'string',
+          enum: ['all', 'decisions', '_rules', 'concepts', 'gotchas', 'handoffs', 'geral'],
+          description:
+            'Filtrar por categoria específica (decisions = ADRs, _rules = regras de governança, concepts = termos/domínio, gotchas = armadilhas/bugs, handoffs = marcos de sessão, all = todas).',
         },
       },
     },
@@ -513,13 +490,15 @@ export const nativeTools: AgentTool[] = [
           success: true,
           data: {
             total: pages.length,
-            category: args.category || "all",
-            query: args.query || "",
+            category: args.category || 'all',
+            query: args.query || '',
             entries: pages.map((p) => ({
               slug: p.slug,
               title: p.title,
               category: p.category,
-              snippet: p.content.slice(0, 160).replace(/\n+/g, " ") + (p.content.length > 160 ? "..." : ""),
+              snippet:
+                p.content.slice(0, 160).replace(/\n+/g, ' ') +
+                (p.content.length > 160 ? '...' : ''),
               updated_at: p.updated_at,
               path: p.path,
             })),
@@ -533,22 +512,24 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "memory_wiki_get",
+    name: 'memory_wiki_get',
     description:
-      "Recupera o conteúdo completo de uma nota específica da Wiki do projeto por categoria e slug.",
+      'Recupera o conteúdo completo de uma nota específica da Wiki do projeto por categoria e slug.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         category: {
-          type: "string",
-          description: 'Categoria da nota (ex: "decisions", "_rules", "concepts", "gotchas", "handoffs", "geral").',
+          type: 'string',
+          description:
+            'Categoria da nota (ex: "decisions", "_rules", "concepts", "gotchas", "handoffs", "geral").',
         },
         slug: {
-          type: "string",
-          description: 'Slug identificador da nota (ex: "0001-autenticacao-stateless", "regra-lgpd-sanitizacao-logs").',
+          type: 'string',
+          description:
+            'Slug identificador da nota (ex: "0001-autenticacao-stateless", "regra-lgpd-sanitizacao-logs").',
         },
       },
-      required: ["category", "slug"],
+      required: ['category', 'slug'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
@@ -571,31 +552,32 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "memory_wiki_upsert",
+    name: 'memory_wiki_upsert',
     description:
-      "Cria ou atualiza uma nota de conhecimento na Wiki do projeto (.wiki/) nas categorias decisions, _rules, concepts, gotchas ou handoffs.",
+      'Cria ou atualiza uma nota de conhecimento na Wiki do projeto (.wiki/) nas categorias decisions, _rules, concepts, gotchas ou handoffs.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         category: {
-          type: "string",
-          enum: ["decisions", "_rules", "concepts", "gotchas", "handoffs", "geral"],
-          description: "Categoria da nota (decisions, _rules, concepts, gotchas, handoffs, geral).",
+          type: 'string',
+          enum: ['decisions', '_rules', 'concepts', 'gotchas', 'handoffs', 'geral'],
+          description: 'Categoria da nota (decisions, _rules, concepts, gotchas, handoffs, geral).',
         },
         title: {
-          type: "string",
+          type: 'string',
           description: "Título descritivo da nota (ex: 'ADR 0003: Validação de Payload com Zod').",
         },
         slug: {
-          type: "string",
-          description: "Slug identificador único do arquivo (ex: '0003-validacao-zod'). Se omitido, será gerado a partir do título.",
+          type: 'string',
+          description:
+            "Slug identificador único do arquivo (ex: '0003-validacao-zod'). Se omitido, será gerado a partir do título.",
         },
         content: {
-          type: "string",
-          description: "Conteúdo completo da nota formatado em Markdown.",
+          type: 'string',
+          description: 'Conteúdo completo da nota formatado em Markdown.',
         },
       },
-      required: ["category", "title", "content"],
+      required: ['category', 'title', 'content'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
@@ -621,11 +603,10 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "project_tool_list",
-    description:
-      "Lista todas as ferramentas customizadas e ativas cadastradas no projeto.",
+    name: 'project_tool_list',
+    description: 'Lista todas as ferramentas customizadas e ativas cadastradas no projeto.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {},
     },
     execute: async (_args, context): Promise<ToolResult> => {
@@ -656,60 +637,60 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "project_tool_upsert",
+    name: 'project_tool_upsert',
     description:
-      "Cria ou atualiza uma ferramenta customizada no projeto (.tools/), permitindo que o próprio Copilot execute scripts Node.js, chamadas HTTP ou comandos CLI.",
+      'Cria ou atualiza uma ferramenta customizada no projeto (.tools/), permitindo que o próprio Copilot execute scripts Node.js, chamadas HTTP ou comandos CLI.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         name: {
-          type: "string",
+          type: 'string',
           description:
             'Identificador único da ferramenta no formato snake_case (ex: "format_sql_query", "jira_create_issue").',
         },
         title: {
-          type: "string",
-          description: "Título legível da ferramenta para exibição na UI.",
+          type: 'string',
+          description: 'Título legível da ferramenta para exibição na UI.',
         },
         description: {
-          type: "string",
+          type: 'string',
           description:
-            "Descrição clara e detalhada para que o modelo saiba quando e como invocar a ferramenta.",
+            'Descrição clara e detalhada para que o modelo saiba quando e como invocar a ferramenta.',
         },
         category: {
-          type: "string",
+          type: 'string',
           description:
-            "Categoria da ferramenta (utility, integration, domain, validation, general).",
+            'Categoria da ferramenta (utility, integration, domain, validation, general).',
         },
         handler_type: {
-          type: "string",
-          enum: ["javascript", "http", "shell"],
+          type: 'string',
+          enum: ['javascript', 'http', 'shell'],
           description:
-            "Tipo de executor: javascript (código assíncrono em sandbox), http (webhook/API) ou shell (CLI).",
+            'Tipo de executor: javascript (código assíncrono em sandbox), http (webhook/API) ou shell (CLI).',
         },
         handler_code: {
-          type: "string",
+          type: 'string',
           description:
             'Código JavaScript executado quando handler_type for "javascript". Recebe args, context, utils.',
         },
         parameters_json: {
-          type: "string",
+          type: 'string',
           description:
             'String JSON contendo a definição do schema de parâmetros no formato { "type": "object", "properties": { ... }, "required": [...] }.',
         },
       },
-      required: ["name", "description", "handler_type"],
+      required: ['name', 'description', 'handler_type'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
-        let parsedParameters = { type: "object", properties: {}, required: [] };
+        let parsedParameters = { type: 'object', properties: {}, required: [] };
         if (args.parameters_json) {
           try {
             parsedParameters = JSON.parse(args.parameters_json);
           } catch {
             return {
               success: false,
-              error: "O campo parameters_json não é um JSON válido.",
+              error: 'O campo parameters_json não é um JSON válido.',
             };
           }
         }
@@ -718,10 +699,10 @@ export const nativeTools: AgentTool[] = [
           name: args.name,
           title: args.title || args.name,
           description: args.description,
-          category: args.category as CustomToolDefinition["category"],
+          category: args.category as CustomToolDefinition['category'],
           handler_type: args.handler_type,
           handler_code: args.handler_code,
-          parameters: parsedParameters as CustomToolDefinition["parameters"],
+          parameters: parsedParameters as CustomToolDefinition['parameters'],
         });
 
         return {
@@ -742,25 +723,21 @@ export const nativeTools: AgentTool[] = [
   },
 
   {
-    name: "project_tool_delete",
-    description:
-      "Remove uma ferramenta customizada do projeto pelo ID ou nome.",
+    name: 'project_tool_delete',
+    description: 'Remove uma ferramenta customizada do projeto pelo ID ou nome.',
     parameters: {
-      type: "object",
+      type: 'object',
       properties: {
         tool_id: {
-          type: "string",
-          description: "ID ou nome da ferramenta a ser removida.",
+          type: 'string',
+          description: 'ID ou nome da ferramenta a ser removida.',
         },
       },
-      required: ["tool_id"],
+      required: ['tool_id'],
     },
     execute: async (args, context): Promise<ToolResult> => {
       try {
-        const res = customToolsService.deleteCustomTool(
-          context.repoName,
-          args.tool_id,
-        );
+        const res = customToolsService.deleteCustomTool(context.repoName, args.tool_id);
         return {
           success: res.success,
           data: { message: res.message },

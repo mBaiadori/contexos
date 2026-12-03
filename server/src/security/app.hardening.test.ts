@@ -36,7 +36,10 @@ describe('Fase 4 (S6, C13): Endurecimento do Servidor e Persistência Segura', (
     assert.strictEqual(res.headers['x-content-type-options'], 'nosniff');
     assert.strictEqual(res.headers['referrer-policy'], 'no-referrer');
     assert.strictEqual(res.headers['x-frame-options'], 'DENY');
-    assert.ok(res.headers['content-security-policy'], 'Content-Security-Policy deve estar configurado');
+    assert.ok(
+      res.headers['content-security-policy'],
+      'Content-Security-Policy deve estar configurado'
+    );
     assert.match(res.headers['content-security-policy'] as string, /default-src 'self'/);
   });
 
@@ -114,7 +117,10 @@ describe('Fase 4 (S6, C13): Endurecimento do Servidor e Persistência Segura', (
         got429 = true;
         assert.ok(res.headers['retry-after'], 'Deve retornar header Retry-After');
         const json = JSON.parse(res.body);
-        assert.ok(json.error.includes('operações pesadas de Git'), `Mensagem esperada: ${json.error}`);
+        assert.ok(
+          json.error.includes('operações pesadas de Git'),
+          `Mensagem esperada: ${json.error}`
+        );
         break;
       }
     }

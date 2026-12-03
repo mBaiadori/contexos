@@ -1,28 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { DraftsTrashModal } from "../../components/modals/DraftsTrashModal";
-import { SafeSwitchModal } from "../../components/modals/SafeSwitchModal";
-import { CompareVersionsModal } from "../../components/modals/CompareVersionsModal";
-import { CreatePublicationModal } from "../../components/modals/CreatePublicationModal";
-import {
-  AlertBanner,
-  Button,
-  Input,
-  PageContainer,
-} from "../../components/ui";
-import { useWorkspace } from "../../context/WorkspaceContext";
-import { API } from "../../services/api";
-import type { GitFileStatus, GitGraphCommit } from "../../types";
-import { VersionCanvasView } from "./versions/components/VersionCanvasView";
-import { CommitPanel } from "./versions/components/CommitPanel";
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { DraftsTrashModal } from '../../components/modals/DraftsTrashModal';
+import { SafeSwitchModal } from '../../components/modals/SafeSwitchModal';
+import { CompareVersionsModal } from '../../components/modals/CompareVersionsModal';
+import { CreatePublicationModal } from '../../components/modals/CreatePublicationModal';
+import { AlertBanner, Button, Input, PageContainer } from '../../components/ui';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import { API } from '../../services/api';
+import type { GitFileStatus, GitGraphCommit } from '../../types';
+import { VersionCanvasView } from './versions/components/VersionCanvasView';
+import { CommitPanel } from './versions/components/CommitPanel';
 
 export interface VersionsCanvasSubViewProps {
   onNavigateToProposal?: (proposalId: number | string) => void;
   onOpenDiffModal?: (targetBranch?: string) => void;
 }
 
-export const VersionsCanvasSubView: React.FC<
-  VersionsCanvasSubViewProps
-> = ({ onNavigateToProposal }) => {
+export const VersionsCanvasSubView: React.FC<VersionsCanvasSubViewProps> = ({
+  onNavigateToProposal,
+}) => {
   const {
     activeRepo,
     versionGraph,
@@ -36,23 +31,19 @@ export const VersionsCanvasSubView: React.FC<
     refreshPendingChanges,
   } = useWorkspace();
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [hidePublished, setHidePublished] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [compareHeadBranch, setCompareHeadBranch] = useState<string | undefined>(undefined);
   const [isPubModalOpen, setIsPubModalOpen] = useState(false);
   const [pubSourceBranch, setPubSourceBranch] = useState<string | undefined>(undefined);
-  const [selectedCommitHash, setSelectedCommitHash] = useState<string | null>(
-    null,
-  );
-  const [selectedTargetBranch, setSelectedTargetBranch] = useState<
-    string | null
-  >(null);
+  const [selectedCommitHash, setSelectedCommitHash] = useState<string | null>(null);
+  const [selectedTargetBranch, setSelectedTargetBranch] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
+    type: 'success' | 'error';
     message: string;
   } | null>(null);
 
@@ -85,8 +76,8 @@ export const VersionsCanvasSubView: React.FC<
   }, [feedback]);
 
   const commits = versionGraph?.commits || [];
-  const currentBranch = versionGraph?.currentBranch || "main";
-  const defaultBranch = versionGraph?.defaultBranch || "main";
+  const currentBranch = versionGraph?.currentBranch || 'main';
+  const defaultBranch = versionGraph?.defaultBranch || 'main';
   const isDetached = Boolean(versionGraph?.isDetached);
   const headHash = versionGraph?.headHash;
   const currentNode = versionGraph?.nodes?.find((n) => n.name === currentBranch);
@@ -94,7 +85,7 @@ export const VersionsCanvasSubView: React.FC<
   const isProtectedSource =
     isDetached ||
     isOfficialSource ||
-    Boolean(currentNode?.isMerged || currentNode?.publicationStatus === "published");
+    Boolean(currentNode?.isMerged || currentNode?.publicationStatus === 'published');
 
   // Seleciona o commit HEAD inicialmente quando os dados chegam
   useEffect(() => {
@@ -113,14 +104,10 @@ export const VersionsCanvasSubView: React.FC<
   }, [commits, selectedCommitHash]);
 
   // Manipulador único e seguro de alternância (Branch ou Commit)
-  const handleSwitchTarget = async (target: {
-    branch?: string;
-    commitHash?: string;
-  }) => {
+  const handleSwitchTarget = async (target: { branch?: string; commitHash?: string }) => {
     // Evita no-op se já estiver no alvo
     if (target.branch && target.branch === currentBranch && !isDetached) return;
-    if (target.commitHash && target.commitHash === headHash && isDetached)
-      return;
+    if (target.commitHash && target.commitHash === headHash && isDetached) return;
 
     setIsProcessing(true);
     setFeedback(null);
@@ -129,14 +116,10 @@ export const VersionsCanvasSubView: React.FC<
       // 1. Checagem de segurança de arquivos não salvos
       const checkRes = await safeSwitch({
         ...target,
-        action: "check",
+        action: 'check',
       });
 
-      if (
-        checkRes.hasUncommitted &&
-        checkRes.files &&
-        checkRes.files.length > 0
-      ) {
+      if (checkRes.hasUncommitted && checkRes.files && checkRes.files.length > 0) {
         setPendingTarget(target);
         setUncommittedFiles(checkRes.files);
         setSafeModalOpen(true);
@@ -147,12 +130,12 @@ export const VersionsCanvasSubView: React.FC<
       // 2. Se o workspace estiver limpo, realiza a troca direta
       const switchRes = await safeSwitch({
         ...target,
-        action: "switch",
+        action: 'switch',
       });
 
       if (switchRes.success) {
         setFeedback({
-          type: "success",
+          type: 'success',
           message:
             switchRes.message ||
             `Alternado com sucesso para a versão "${target.branch || target.commitHash}".`,
@@ -182,14 +165,14 @@ export const VersionsCanvasSubView: React.FC<
         }
       } else {
         setFeedback({
-          type: "error",
-          message: switchRes.error || "Erro ao alternar de versão.",
+          type: 'error',
+          message: switchRes.error || 'Erro ao alternar de versão.',
         });
       }
     } catch (err) {
       setFeedback({
-        type: "error",
-        message: (err as Error).message || "Erro inesperado ao alternar.",
+        type: 'error',
+        message: (err as Error).message || 'Erro inesperado ao alternar.',
       });
     } finally {
       setIsProcessing(false);
@@ -206,9 +189,8 @@ export const VersionsCanvasSubView: React.FC<
       const commitRes = await commitGit(msg);
       if (!commitRes || !commitRes.success) {
         setFeedback({
-          type: "error",
-          message:
-            commitRes?.message || "Falha ao gravar marco antes de alternar.",
+          type: 'error',
+          message: commitRes?.message || 'Falha ao gravar marco antes de alternar.',
         });
         setIsProcessing(false);
         return;
@@ -216,17 +198,15 @@ export const VersionsCanvasSubView: React.FC<
 
       const switchRes = await safeSwitch({
         ...target,
-        action: "switch",
+        action: 'switch',
       });
 
       if (switchRes.success) {
         setSafeModalOpen(false);
         setPendingTarget(null);
         setFeedback({
-          type: "success",
-          message:
-            switchRes.message ||
-            "Marco salvo com sucesso e versão alternada.",
+          type: 'success',
+          message: switchRes.message || 'Marco salvo com sucesso e versão alternada.',
         });
         const [, , newGraph] = await Promise.all([
           refreshGitStatus?.(),
@@ -251,12 +231,12 @@ export const VersionsCanvasSubView: React.FC<
         }
       } else {
         setFeedback({
-          type: "error",
-          message: switchRes.error || "Falha ao alternar após salvar marco.",
+          type: 'error',
+          message: switchRes.error || 'Falha ao alternar após salvar marco.',
         });
       }
     } catch (err) {
-      setFeedback({ type: "error", message: (err as Error).message });
+      setFeedback({ type: 'error', message: (err as Error).message });
     } finally {
       setIsProcessing(false);
     }
@@ -271,22 +251,22 @@ export const VersionsCanvasSubView: React.FC<
     const branchSlug =
       draftTitle
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
         .slice(0, 48) || `rascunho-${Date.now().toString().slice(-4)}`;
 
     try {
       const branchRes = await createOrSwitchBranch(
         branchSlug,
         defaultBranch,
-        draftTitle.trim() || branchSlug,
+        draftTitle.trim() || branchSlug
       );
       if (branchRes?.success === false) {
         setFeedback({
-          type: "error",
-          message: branchRes?.message || "Não foi possível criar o rascunho de versão.",
+          type: 'error',
+          message: branchRes?.message || 'Não foi possível criar o rascunho de versão.',
         });
         setIsProcessing(false);
         return;
@@ -295,9 +275,8 @@ export const VersionsCanvasSubView: React.FC<
       const commitRes = await commitGit(`Checkpoint em ${draftTitle.trim() || branchSlug}`);
       if (!commitRes || !commitRes.success) {
         setFeedback({
-          type: "error",
-          message:
-            commitRes?.message || "Falha ao gravar checkpoint no novo rascunho.",
+          type: 'error',
+          message: commitRes?.message || 'Falha ao gravar checkpoint no novo rascunho.',
         });
         setIsProcessing(false);
         return;
@@ -305,14 +284,14 @@ export const VersionsCanvasSubView: React.FC<
 
       const switchRes = await safeSwitch({
         ...target,
-        action: "switch",
+        action: 'switch',
       });
 
       if (switchRes.success) {
         setSafeModalOpen(false);
         setPendingTarget(null);
         setFeedback({
-          type: "success",
+          type: 'success',
           message:
             switchRes.message ||
             `Alterações salvas no rascunho "${draftTitle}" e versão alternada.`,
@@ -340,12 +319,12 @@ export const VersionsCanvasSubView: React.FC<
         }
       } else {
         setFeedback({
-          type: "error",
-          message: switchRes.error || "Falha ao alternar após salvar no rascunho.",
+          type: 'error',
+          message: switchRes.error || 'Falha ao alternar após salvar no rascunho.',
         });
       }
     } catch (err) {
-      setFeedback({ type: "error", message: (err as Error).message });
+      setFeedback({ type: 'error', message: (err as Error).message });
     } finally {
       setIsProcessing(false);
     }
@@ -360,14 +339,14 @@ export const VersionsCanvasSubView: React.FC<
     try {
       const res = await safeSwitch({
         ...target,
-        action: "stash",
+        action: 'stash',
       });
       if (res.success) {
         setSafeModalOpen(false);
         setPendingTarget(null);
         setFeedback({
-          type: "success",
-          message: res.message || "Alterações guardadas no stash e versão alternada.",
+          type: 'success',
+          message: res.message || 'Alterações guardadas no stash e versão alternada.',
         });
         const [, , newGraph] = await Promise.all([
           refreshGitStatus?.(),
@@ -385,12 +364,12 @@ export const VersionsCanvasSubView: React.FC<
         }
       } else {
         setFeedback({
-          type: "error",
-          message: res.error || "Falha ao guardar alterações no stash.",
+          type: 'error',
+          message: res.error || 'Falha ao guardar alterações no stash.',
         });
       }
     } catch (err) {
-      setFeedback({ type: "error", message: (err as Error).message });
+      setFeedback({ type: 'error', message: (err as Error).message });
     } finally {
       setIsProcessing(false);
     }
@@ -404,15 +383,14 @@ export const VersionsCanvasSubView: React.FC<
     try {
       const res = await safeSwitch({
         ...target,
-        action: "discard",
+        action: 'discard',
       });
       if (res.success) {
         setSafeModalOpen(false);
         setPendingTarget(null);
         setFeedback({
-          type: "success",
-          message:
-            res.message || "Alterações salvas na lixeira e versão alternada.",
+          type: 'success',
+          message: res.message || 'Alterações salvas na lixeira e versão alternada.',
         });
         const [, , newGraph] = await Promise.all([
           refreshGitStatus?.(),
@@ -437,12 +415,12 @@ export const VersionsCanvasSubView: React.FC<
         }
       } else {
         setFeedback({
-          type: "error",
-          message: res.error || "Falha ao descartar alterações.",
+          type: 'error',
+          message: res.error || 'Falha ao descartar alterações.',
         });
       }
     } catch (err) {
-      setFeedback({ type: "error", message: (err as Error).message });
+      setFeedback({ type: 'error', message: (err as Error).message });
     } finally {
       setIsProcessing(false);
     }
@@ -456,22 +434,18 @@ export const VersionsCanvasSubView: React.FC<
       const res = await createOrSwitchBranch(name, fromHash, name);
       if (res.success) {
         setFeedback({
-          type: "success",
+          type: 'success',
           message: `Nova versão "${name}" criada e ativada com sucesso.`,
         });
-        await Promise.all([
-          refreshGitStatus?.(),
-          refreshPendingChanges?.(),
-          loadGraph(),
-        ]);
+        await Promise.all([refreshGitStatus?.(), refreshPendingChanges?.(), loadGraph()]);
       } else {
         setFeedback({
-          type: "error",
-          message: res.message || "Erro ao criar nova versão.",
+          type: 'error',
+          message: res.message || 'Erro ao criar nova versão.',
         });
       }
     } catch (err) {
-      setFeedback({ type: "error", message: (err as Error).message });
+      setFeedback({ type: 'error', message: (err as Error).message });
     } finally {
       setIsProcessing(false);
     }
@@ -485,16 +459,19 @@ export const VersionsCanvasSubView: React.FC<
     try {
       const res = await syncGit();
       setFeedback({
-        type: res?.success !== false ? "success" : "error",
+        type: res?.success !== false ? 'success' : 'error',
         message:
           res?.message ||
           (res?.success !== false
-            ? "Projeto atualizado com sucesso!"
-            : "Não foi possível buscar atualizações."),
+            ? 'Projeto atualizado com sucesso!'
+            : 'Não foi possível buscar atualizações.'),
       });
       await loadGraph();
     } catch (err: unknown) {
-      setFeedback({ type: "error", message: err instanceof Error ? err.message : "Erro ao buscar atualizações." });
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Erro ao buscar atualizações.',
+      });
     } finally {
       setIsSyncing(false);
     }
@@ -511,31 +488,31 @@ export const VersionsCanvasSubView: React.FC<
       {/* Top Bar Minimalista e Clara */}
       <div
         style={{
-          padding: "10px 20px",
-          borderBottom: "1px solid var(--border-color)",
-          background: "var(--bg-surface)",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "16px",
-          minHeight: "54px",
+          padding: '10px 20px',
+          borderBottom: '1px solid var(--border-color)',
+          background: 'var(--bg-surface)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '16px',
+          minHeight: '54px',
           zIndex: 5,
         }}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
             flexShrink: 0,
           }}
         >
           <h2
             style={{
               margin: 0,
-              fontSize: "16px",
+              fontSize: '16px',
               fontWeight: 700,
-              color: "var(--text-heading)",
+              color: 'var(--text-heading)',
             }}
           >
             Versões & Linha do Tempo
@@ -545,9 +522,9 @@ export const VersionsCanvasSubView: React.FC<
         {/* Ações da Barra Superior */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
             flexShrink: 0,
           }}
         >
@@ -556,16 +533,16 @@ export const VersionsCanvasSubView: React.FC<
             placeholder="Buscar por checkpoint, autor ou versão..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ width: "210px", height: "32px", fontSize: "12px" }}
+            style={{ width: '210px', height: '32px', fontSize: '12px' }}
           />
 
           <Button
-            variant={hidePublished ? "secondary" : "ghost"}
+            variant={hidePublished ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => setHidePublished((v) => !v)}
             title="Ocultar ou mostrar versões já publicadas na Oficial"
           >
-            {hidePublished ? "Mostrar publicadas" : "Ocultar publicadas"}
+            {hidePublished ? 'Mostrar publicadas' : 'Ocultar publicadas'}
           </Button>
 
           <Button
@@ -586,7 +563,7 @@ export const VersionsCanvasSubView: React.FC<
             disabled={isSyncing || isProcessing}
             isLoading={isSyncing}
           >
-            {isSyncing ? "Atualizando..." : "Buscar Atualizações"}
+            {isSyncing ? 'Atualizando...' : 'Buscar Atualizações'}
           </Button>
 
           <Button
@@ -596,7 +573,7 @@ export const VersionsCanvasSubView: React.FC<
             disabled={isProcessing || isVersionGraphLoading}
             title="Recarregar linha do tempo"
           >
-            {isVersionGraphLoading ? "Atualizando..." : "Recarregar"}
+            {isVersionGraphLoading ? 'Atualizando...' : 'Recarregar'}
           </Button>
 
           <Button
@@ -604,23 +581,16 @@ export const VersionsCanvasSubView: React.FC<
             size="sm"
             onClick={() => setIsTrashModalOpen(true)}
             title="Abrir lixeira local de rascunhos descartados"
-            style={{ display: "flex", alignItems: "center", gap: "6px" }}
+            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "16px" }}
-            >
+            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
               delete
             </span>
             <span>Lixeira</span>
           </Button>
 
           {!isDrawerOpen && selectedCommit && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsDrawerOpen(true)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setIsDrawerOpen(true)}>
               Ver Detalhes
             </Button>
           )}
@@ -631,19 +601,17 @@ export const VersionsCanvasSubView: React.FC<
       {isDetached && (
         <div
           style={{
-            padding: "8px 20px",
-            background: "rgba(245, 158, 11, 0.12)",
-            borderBottom: "1px solid rgba(245, 158, 11, 0.35)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontSize: "12.5px",
-            color: "#b45309",
+            padding: '8px 20px',
+            background: 'rgba(245, 158, 11, 0.12)',
+            borderBottom: '1px solid rgba(245, 158, 11, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '12.5px',
+            color: '#b45309',
           }}
         >
-          <span style={{ fontWeight: 600 }}>
-            Visualizando checkpoint passado (modo leitura)
-          </span>
+          <span style={{ fontWeight: 600 }}>Visualizando checkpoint passado (modo leitura)</span>
           <Button
             variant="primary"
             size="sm"
@@ -657,9 +625,9 @@ export const VersionsCanvasSubView: React.FC<
 
       {/* Banner de Feedback */}
       {feedback && (
-        <div style={{ padding: "8px 20px 0 20px" }}>
+        <div style={{ padding: '8px 20px 0 20px' }}>
           <AlertBanner
-            type={feedback.type === "success" ? "success" : "error"}
+            type={feedback.type === 'success' ? 'success' : 'error'}
             message={feedback.message}
             onClose={() => setFeedback(null)}
           />
@@ -669,15 +637,15 @@ export const VersionsCanvasSubView: React.FC<
       {/* Área Principal: Grafo à Esquerda + Painel de Detalhes à Direita */}
       <div
         style={{
-          position: "relative",
-          display: "flex",
+          position: 'relative',
+          display: 'flex',
           flex: 1,
-          height: "calc(100vh - 120px)",
-          overflow: "hidden",
+          height: 'calc(100vh - 120px)',
+          overflow: 'hidden',
         }}
       >
         {/* Grafo: Mapa (Canvas 2D) */}
-        <div style={{ flex: 1, height: "100%", overflow: "hidden" }}>
+        <div style={{ flex: 1, height: '100%', overflow: 'hidden' }}>
           <VersionCanvasView
             commits={commits}
             nodes={visibleNodes}
@@ -692,16 +660,11 @@ export const VersionsCanvasSubView: React.FC<
               setSelectedTargetBranch(branchName || null);
               setIsDrawerOpen(true);
             }}
-            onSwitchCommit={(
-              commit: GitGraphCommit,
-              targetBranch?: string,
-            ) => {
+            onSwitchCommit={(commit: GitGraphCommit, targetBranch?: string) => {
               if (targetBranch) {
                 handleSwitchTarget({ branch: targetBranch });
               } else {
-                const b = commit.branches?.find(
-                  (x) => x.name !== currentBranch,
-                );
+                const b = commit.branches?.find((x) => x.name !== currentBranch);
                 if (b) {
                   handleSwitchTarget({ branch: b.name });
                 } else {
@@ -740,26 +703,22 @@ export const VersionsCanvasSubView: React.FC<
                 const res = await API.deleteBranch(branchName, activeRepo?.name);
                 if (res.ok && res.data?.success) {
                   setFeedback({
-                    type: "success",
+                    type: 'success',
                     message: res.data.message || `Rascunho "${branchName}" excluído.`,
                   });
                   setIsDrawerOpen(false);
                   setSelectedTargetBranch(null);
-                  await Promise.all([
-                    loadGraph(),
-                    refreshGitStatus?.(),
-                    refreshPendingChanges?.(),
-                  ]);
+                  await Promise.all([loadGraph(), refreshGitStatus?.(), refreshPendingChanges?.()]);
                 } else {
                   setFeedback({
-                    type: "error",
-                    message: res.data?.error || res.data?.message || "Erro ao excluir rascunho.",
+                    type: 'error',
+                    message: res.data?.error || res.data?.message || 'Erro ao excluir rascunho.',
                   });
                 }
               } catch (err: unknown) {
                 setFeedback({
-                  type: "error",
-                  message: err instanceof Error ? err.message : "Falha ao excluir rascunho.",
+                  type: 'error',
+                  message: err instanceof Error ? err.message : 'Falha ao excluir rascunho.',
                 });
               } finally {
                 setIsProcessing(false);
@@ -779,15 +738,13 @@ export const VersionsCanvasSubView: React.FC<
         }}
         targetBranch={
           pendingTarget?.branch ||
-          (pendingTarget?.commitHash
-            ? `checkpoint ${pendingTarget.commitHash.slice(0, 7)}`
-            : "")
+          (pendingTarget?.commitHash ? `checkpoint ${pendingTarget.commitHash.slice(0, 7)}` : '')
         }
         currentBranch={
           isDetached
-            ? "Visualização de Histórico"
+            ? 'Visualização de Histórico'
             : currentBranch === defaultBranch
-              ? "Versão Oficial"
+              ? 'Versão Oficial'
               : currentBranch
         }
         uncommittedFiles={uncommittedFiles}
@@ -818,8 +775,8 @@ export const VersionsCanvasSubView: React.FC<
         initialSourceBranch={pubSourceBranch}
         onCreated={async (pr) => {
           setFeedback({
-            type: "success",
-            message: "Pedido de publicação enviado com sucesso!",
+            type: 'success',
+            message: 'Pedido de publicação enviado com sucesso!',
           });
           await loadGraph();
           if (pr?.id && onNavigateToProposal) {
@@ -829,10 +786,7 @@ export const VersionsCanvasSubView: React.FC<
       />
 
       {/* Modal da Lixeira Permanente de Rascunhos */}
-      <DraftsTrashModal
-        isOpen={isTrashModalOpen}
-        onClose={() => setIsTrashModalOpen(false)}
-      />
+      <DraftsTrashModal isOpen={isTrashModalOpen} onClose={() => setIsTrashModalOpen(false)} />
     </PageContainer>
   );
 };

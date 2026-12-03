@@ -1,10 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
-import { loadConfig } from "../../config/storage.js";
-import { getGitDiff, getGitStatus, executeGit } from "../../utils/git.js";
-import { isPathHidden, loadHiddenFiles, isSystemPath } from "../../utils/hidden-files.js";
-import { aiService } from "../ai/ai.service.js";
-import { prsStorageService } from "./prs-storage.service.js";
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadConfig } from '../../config/storage.js';
+import { getGitDiff, getGitStatus, executeGit } from '../../utils/git.js';
+import { isPathHidden, loadHiddenFiles, isSystemPath } from '../../utils/hidden-files.js';
+import { aiService } from '../ai/ai.service.js';
+import { prsStorageService } from './prs-storage.service.js';
 
 export class PRsSummaryService {
   parseDiffInsights(diffText: string): Map<
@@ -32,16 +32,14 @@ export class PRsSummaryService {
 
     if (!diffText) return result;
 
-    const chunks = diffText.split(
-      /(?=^diff --git |^--- \/dev\/null\n\+\+\+ b\/)/m,
-    );
+    const chunks = diffText.split(/(?=^diff --git |^--- \/dev\/null\n\+\+\+ b\/)/m);
 
     for (const chunk of chunks) {
       if (!chunk.trim()) continue;
 
-      let filePath = "";
+      let filePath = '';
       const headerMatch = chunk.match(
-        /^(?:diff --git a\/[^\s\n\r]+\s+b\/([^\s\n\r]+)|\+\+\+ b\/([^\s\n\r]+))/m,
+        /^(?:diff --git a\/[^\s\n\r]+\s+b\/([^\s\n\r]+)|\+\+\+ b\/([^\s\n\r]+))/m
       );
       if (headerMatch) {
         filePath = headerMatch[1] || headerMatch[2];
@@ -60,13 +58,13 @@ export class PRsSummaryService {
       let inFrontmatter = false;
 
       for (const line of lines) {
-        if (line.startsWith("+++") || line.startsWith("---")) continue;
+        if (line.startsWith('+++') || line.startsWith('---')) continue;
 
-        if (line.startsWith("+---") || line.startsWith("----")) {
+        if (line.startsWith('+---') || line.startsWith('----')) {
           inFrontmatter = !inFrontmatter;
         }
 
-        if (line.startsWith("+")) {
+        if (line.startsWith('+')) {
           additions++;
           const content = line.substring(1).trim();
           const headerMatch = content.match(/^(#{1,4})\s+([^#\n\r]+)/);
@@ -76,27 +74,24 @@ export class PRsSummaryService {
               sectionsAdded.push(title);
             }
           }
-          if (
-            inFrontmatter ||
-            /^(?:title|status|category|version|type):\s*/i.test(content)
-          ) {
+          if (inFrontmatter || /^(?:title|status|category|version|type):\s*/i.test(content)) {
             const fmMatch = content.match(/^([a-zA-Z0-9_-]+):\s*(.+)/);
-            if (fmMatch && !["title"].includes(fmMatch[1].toLowerCase())) {
+            if (fmMatch && !['title'].includes(fmMatch[1].toLowerCase())) {
               frontmatterChanges.push(`+ ${fmMatch[1]}: ${fmMatch[2].trim()}`);
             }
           }
-          if (content.includes("```mermaid")) {
+          if (content.includes('```mermaid')) {
             hasMermaid = true;
           }
-          if (content.includes("|") && content.split("|").length >= 3) {
+          if (content.includes('|') && content.split('|').length >= 3) {
             hasTables = true;
           }
-        } else if (line.startsWith("-")) {
+        } else if (line.startsWith('-')) {
           deletions++;
           const content = line.substring(1).trim();
           if (inFrontmatter || /^(?:status|version|type):\s*/i.test(content)) {
             const fmMatch = content.match(/^([a-zA-Z0-9_-]+):\s*(.+)/);
-            if (fmMatch && !["title"].includes(fmMatch[1].toLowerCase())) {
+            if (fmMatch && !['title'].includes(fmMatch[1].toLowerCase())) {
               frontmatterChanges.push(`- ${fmMatch[1]}: ${fmMatch[2].trim()}`);
             }
           }
@@ -118,19 +113,17 @@ export class PRsSummaryService {
 
   async generatePRSummary(repoNameQuery?: string) {
     const cfg = loadConfig();
-    const repoName = repoNameQuery || cfg.active_repo?.name || "local";
+    const repoName = repoNameQuery || cfg.active_repo?.name || 'local';
     const repoDir = prsStorageService.getRepoDir(repoName);
     const hiddenList = loadHiddenFiles(repoDir);
 
     const wsChanges = (cfg.workspace_changes?.[repoName] || []).filter(
-      (c) => !isPathHidden(c.path, hiddenList) || isSystemPath(c.path),
+      (c) => !isPathHidden(c.path, hiddenList) || isSystemPath(c.path)
     );
 
     const gitStatus = await getGitStatus(repoDir);
     const gitFiles = [
-      ...(gitStatus.files || []).filter(
-        (f) => !isPathHidden(f.path, hiddenList),
-      ),
+      ...(gitStatus.files || []).filter((f) => !isPathHidden(f.path, hiddenList)),
       ...(gitStatus.systemFiles || []),
     ];
 
@@ -144,11 +137,11 @@ export class PRsSummaryService {
     if (changedPaths.length === 0) {
       return {
         success: true,
-        title: "docs: atualização de especificações",
-        description: "Nenhuma alteração pendente detectada no repositório.",
-        body: "Nenhuma alteração pendente detectada no repositório.",
-        type: "docs",
-        layer: "Geral",
+        title: 'docs: atualização de especificações',
+        description: 'Nenhuma alteração pendente detectada no repositório.',
+        body: 'Nenhuma alteração pendente detectada no repositório.',
+        type: 'docs',
+        layer: 'Geral',
         is_ai_generated: false,
       };
     }
@@ -164,27 +157,23 @@ export class PRsSummaryService {
     for (const p of changedPaths) {
       const fullPath = path.join(repoDir, p);
       let docTitle = path.basename(p, path.extname(p));
-      let action = "Modificado";
+      let action = 'Modificado';
 
       const gitItem = gitFiles.find((f) => f.path === p);
       const wsItem = wsChanges.find((c) => c.path === p);
 
-      if (gitItem?.status === "??" || wsItem?.type === "ADDED") {
-        action = "Novo Documento";
-      } else if (gitItem?.status === "D" || wsItem?.type === "DELETED") {
-        action = "Removido";
+      if (gitItem?.status === '??' || wsItem?.type === 'ADDED') {
+        action = 'Novo Documento';
+      } else if (gitItem?.status === 'D' || wsItem?.type === 'DELETED') {
+        action = 'Removido';
       }
 
       if (fs.existsSync(fullPath) && !fs.statSync(fullPath).isDirectory()) {
         try {
-          const content = fs.readFileSync(fullPath, "utf-8");
-          const frontmatterMatch = content.match(
-            /^---\s*[\r\n]+([\s\S]*?)[\r\n]+---/,
-          );
+          const content = fs.readFileSync(fullPath, 'utf-8');
+          const frontmatterMatch = content.match(/^---\s*[\r\n]+([\s\S]*?)[\r\n]+---/);
           if (frontmatterMatch) {
-            const titleMatch = frontmatterMatch[1].match(
-              /^title:\s*["']?([^"'\r\n]+)["']?/m,
-            );
+            const titleMatch = frontmatterMatch[1].match(/^title:\s*["']?([^"'\r\n]+)["']?/m);
             if (titleMatch && titleMatch[1].trim()) {
               docTitle = titleMatch[1].trim();
             }
@@ -192,14 +181,14 @@ export class PRsSummaryService {
           if (docTitle === path.basename(p, path.extname(p))) {
             const h1Match = content.match(/^#\s+([^\r\n]+)/m);
             if (h1Match && h1Match[1].trim()) {
-              docTitle = h1Match[1].replace(/^[📄🏛️📌✨🔧📋\s]+/, "").trim();
+              docTitle = h1Match[1].replace(/^[📄🏛️📌✨🔧📋\s]+/, '').trim();
             }
           }
         } catch {}
       }
 
-      const parts = p.split("/");
-      const moduleName = parts.length > 1 ? parts[0] : "raiz";
+      const parts = p.split('/');
+      const moduleName = parts.length > 1 ? parts[0] : 'raiz';
 
       fileDetails.push({
         path: p,
@@ -211,31 +200,30 @@ export class PRsSummaryService {
     }
 
     // Extrair diff do Git e analisar alterações estruturais
-    let diffText = "";
+    let diffText = '';
     try {
       const gitDiffRes = await getGitDiff(repoDir);
-      diffText = gitDiffRes?.diff || "";
+      diffText = gitDiffRes?.diff || '';
     } catch (diffErr) {
-      console.warn("[PRsService] Erro ao extrair git diff:", diffErr);
+      console.warn('[PRsService] Erro ao extrair git diff:', diffErr);
     }
     const diffInsights = this.parseDiffInsights(diffText);
 
     // Verificar se existe modelo de IA configurado
     const aiSettings = cfg.ai_settings || {
-      provider: "gemini",
-      model: "gemini-2.5-flash",
-      api_key: "",
-      custom_endpoint: "",
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      api_key: '',
+      custom_endpoint: '',
     };
 
     const hasApiKey = Boolean(
       (aiSettings.api_key && aiSettings.api_key.trim().length > 0) ||
       process.env.GEMINI_API_KEY ||
       process.env.OPENAI_API_KEY ||
-      process.env.ANTHROPIC_API_KEY,
+      process.env.ANTHROPIC_API_KEY
     );
-    const isLocalProvider =
-      aiSettings.provider === "local" || aiSettings.provider === "ollama";
+    const isLocalProvider = aiSettings.provider === 'local' || aiSettings.provider === 'ollama';
     const isAIConfigured = hasApiKey || isLocalProvider;
 
     // Se houver IA configurada, tentar gerar resumo semântico profundo
@@ -244,11 +232,11 @@ export class PRsSummaryService {
         const fileSummaries = fileDetails
           .map((f) => {
             const insight = diffInsights.get(f.path);
-            const addStr = insight ? `+${insight.additions}` : "";
-            const delStr = insight ? `-${insight.deletions}` : "";
-            return `- ${f.path} (${f.action}, módulo: ${f.module}${addStr ? `, ${addStr} ${delStr}` : ""}): "${f.title}"`;
+            const addStr = insight ? `+${insight.additions}` : '';
+            const delStr = insight ? `-${insight.deletions}` : '';
+            return `- ${f.path} (${f.action}, módulo: ${f.module}${addStr ? `, ${addStr} ${delStr}` : ''}): "${f.title}"`;
           })
-          .join("\n");
+          .join('\n');
 
         // Truncar diff com segurança para não estourar a janela de contexto de tokens (limite de 14.000 caracteres)
         const safeDiff =
@@ -281,41 +269,35 @@ DIRETRIZES OBRIGATÓRIAS:
         const userPrompt =
           `Analise os seguintes arquivos alterados e o diff do repositório "${repoName}":\n\n` +
           `### Arquivos Alterados:\n${fileSummaries}\n\n` +
-          `### Git Diff:\n\`\`\`diff\n${safeDiff || "Diff indisponível, considere os arquivos alterados."}\n\`\`\``;
+          `### Git Diff:\n\`\`\`diff\n${safeDiff || 'Diff indisponível, considere os arquivos alterados.'}\n\`\`\``;
 
         const aiRes = await aiService.callLLM(
           aiSettings,
           userPrompt,
-          "",
-          "pr-summary.md",
+          '',
+          'pr-summary.md',
           [],
           systemPrompt,
-          repoName,
+          repoName
         );
 
-        let parsedTitle = "";
-        let parsedDescription = "";
+        let parsedTitle = '';
+        let parsedDescription = '';
 
         if (aiRes && aiRes.reply) {
           const raw = aiRes.reply.trim();
-          const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/) || [
-            null,
-            raw,
-          ];
+          const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/) || [null, raw];
           try {
             const data = JSON.parse(jsonMatch[1] || raw);
             if (data.title) parsedTitle = String(data.title).trim();
-            if (data.description)
-              parsedDescription = String(data.description).trim();
+            if (data.description) parsedDescription = String(data.description).trim();
           } catch {
-            const lines = raw.split("\n");
-            const titleLine = lines.find((l) =>
-              /^(?:título|title):\s*/i.test(l),
-            );
+            const lines = raw.split('\n');
+            const titleLine = lines.find((l) => /^(?:título|title):\s*/i.test(l));
             if (titleLine) {
               parsedTitle = titleLine
-                .replace(/^(?:título|title):\s*/i, "")
-                .replace(/[*"`]/g, "")
+                .replace(/^(?:título|title):\s*/i, '')
+                .replace(/[*"`]/g, '')
                 .trim();
             }
             parsedDescription = raw;
@@ -328,32 +310,28 @@ DIRETRIZES OBRIGATÓRIAS:
             title: parsedTitle,
             description: parsedDescription,
             body: parsedDescription,
-            type: "docs",
-            layer: "Especificações",
+            type: 'docs',
+            layer: 'Especificações',
             is_ai_generated: true,
           };
         }
       } catch (err: unknown) {
         console.warn(
-          `[PRsService] Falha na geração com IA (${err instanceof Error ? err.message : String(err)}), utilizando fallback estruturado de diff.`,
+          `[PRsService] Falha na geração com IA (${err instanceof Error ? err.message : String(err)}), utilizando fallback estruturado de diff.`
         );
       }
     }
 
     // Fallback Estruturado por Diff (Abordagem B: Determinística e sem dependência de chaves de IA)
-    const allNew = fileDetails.every((f) => f.action === "Novo Documento");
-    const allDeleted = fileDetails.every((f) => f.action === "Removido");
+    const allNew = fileDetails.every((f) => f.action === 'Novo Documento');
+    const allDeleted = fileDetails.every((f) => f.action === 'Removido');
 
-    const titleAction = allNew
-      ? "Inclusão de"
-      : allDeleted
-        ? "Remoção de"
-        : "Atualização em";
+    const titleAction = allNew ? 'Inclusão de' : allDeleted ? 'Remoção de' : 'Atualização em';
     const namesList = fileDetails
       .slice(0, 3)
-      .map((f) => f.title || f.name.replace(/\.md$/i, ""))
-      .join(", ");
-    const autoTitle = `${titleAction} ${namesList}${fileDetails.length > 3 ? ` e mais ${fileDetails.length - 3} documento(s)` : ""}`;
+      .map((f) => f.title || f.name.replace(/\.md$/i, ''))
+      .join(', ');
+    const autoTitle = `${titleAction} ${namesList}${fileDetails.length > 3 ? ` e mais ${fileDetails.length - 3} documento(s)` : ''}`;
 
     let totalAdditions = 0;
     let totalDeletions = 0;
@@ -368,14 +346,10 @@ DIRETRIZES OBRIGATÓRIAS:
       const points: string[] = [];
       if (ins) {
         if (ins.sectionsAdded.length > 0) {
-          points.push(
-            `seções: ${ins.sectionsAdded.map((s) => `\`${s}\``).join(", ")}`,
-          );
+          points.push(`seções: ${ins.sectionsAdded.map((s) => `\`${s}\``).join(', ')}`);
         }
         if (ins.frontmatterChanges.length > 0) {
-          points.push(
-            `metadados alterados (${ins.frontmatterChanges.join(", ")})`,
-          );
+          points.push(`metadados alterados (${ins.frontmatterChanges.join(', ')})`);
         }
         if (ins.hasMermaid) {
           points.push(`diagrama visual Mermaid`);
@@ -384,33 +358,28 @@ DIRETRIZES OBRIGATÓRIAS:
           points.push(`tabelas de dados`);
         }
       }
-      const detailsStr = points.length > 0 ? ` — *${points.join("; ")}*` : "";
+      const detailsStr = points.length > 0 ? ` — *${points.join('; ')}*` : '';
       const linesStr =
         ins && (ins.additions > 0 || ins.deletions > 0)
           ? ` (\`+${ins.additions}\` / \`-${ins.deletions}\` linhas)`
-          : "";
-      structuralHighlights.push(
-        `- **\`${f.path}\`** (${f.action})${linesStr}${detailsStr}`,
-      );
+          : '';
+      structuralHighlights.push(`- **\`${f.path}\`** (${f.action})${linesStr}${detailsStr}`);
     }
 
     const autoDescription =
       `> 💡 **Nota:** Resumo gerado via análise estruturada de alterações (Git Diff). Configure uma chave de IA (Gemini, OpenAI, Claude ou Ollama) nas Configurações para obter resumos semânticos contextuais avançados.\n\n` +
       `## 📋 Visão Geral da Proposta\n\n` +
-      `Esta proposta de evolução reúne alterações em **${fileDetails.length} documento(s)** no repositório \`${repoName}\`${totalAdditions > 0 || totalDeletions > 0 ? ` com total de \`+${totalAdditions}\` adições e \`-${totalDeletions}\` deleções` : ""}.\n\n` +
+      `Esta proposta de evolução reúne alterações em **${fileDetails.length} documento(s)** no repositório \`${repoName}\`${totalAdditions > 0 || totalDeletions > 0 ? ` com total de \`+${totalAdditions}\` adições e \`-${totalDeletions}\` deleções` : ''}.\n\n` +
       `### 🔍 Alterações Estruturais Identificadas:\n\n` +
       (structuralHighlights.length > 0
-        ? structuralHighlights.join("\n")
-        : "- Nenhuma alteração estrutural específica detectada.") +
+        ? structuralHighlights.join('\n')
+        : '- Nenhuma alteração estrutural específica detectada.') +
       `\n\n### 📂 Documentos Impactados:\n\n` +
       `| Documento | Módulo / Domínio | Ação | Título Canônico |\n` +
       `| :--- | :--- | :--- | :--- |\n` +
       fileDetails
-        .map(
-          (f) =>
-            `| \`${f.path}\` | \`${f.module}\` | **${f.action}** | ${f.title} |`,
-        )
-        .join("\n") +
+        .map((f) => `| \`${f.path}\` | \`${f.module}\` | **${f.action}** | ${f.title} |`)
+        .join('\n') +
       `\n\n### 🎯 Objetivos de Governança:\n` +
       `- Manter a documentação viva e canônica sincronizada com a arquitetura.\n` +
       `- Rastrear as evoluções através do fluxo formal de revisão e Pull Request.\n\n` +
@@ -421,21 +390,18 @@ DIRETRIZES OBRIGATÓRIAS:
       title: autoTitle,
       description: autoDescription,
       body: autoDescription,
-      type: "docs",
-      layer: "Especificações",
+      type: 'docs',
+      layer: 'Especificações',
       is_ai_generated: false,
     };
   }
 
-  async checkConflictingProposals(
-    repoNameParam?: string,
-    filesToCheck?: string[],
-  ) {
+  async checkConflictingProposals(repoNameParam?: string, filesToCheck?: string[]) {
     const cfg = loadConfig();
-    const repoName = repoNameParam || cfg.active_repo?.name || "local";
+    const repoName = repoNameParam || cfg.active_repo?.name || 'local';
     const repoDir = prsStorageService.getRepoDir(repoName);
     const prs = prsStorageService.loadRepoPRs(repoName);
-    const openPRs = prs.filter((p: { status?: string }) => p.status === "OPEN" || !p.status);
+    const openPRs = prs.filter((p: { status?: string }) => p.status === 'OPEN' || !p.status);
 
     if (openPRs.length === 0) {
       return { hasConflicts: false, conflicts: [] };
@@ -459,15 +425,11 @@ DIRETRIZES OBRIGATÓRIAS:
       let prFiles: string[] = [];
       try {
         const diffRes = await executeGit(
-          [
-            "diff",
-            "--name-only",
-            `${pr.base_sha || "main"}...${pr.head_sha || pr.branch}`,
-          ],
-          repoDir,
+          ['diff', '--name-only', `${pr.base_sha || 'main'}...${pr.head_sha || pr.branch}`],
+          repoDir
         );
         if (diffRes.success && diffRes.stdout) {
-          prFiles = diffRes.stdout.trim().split("\n").filter(Boolean);
+          prFiles = diffRes.stdout.trim().split('\n').filter(Boolean);
         }
       } catch {}
 
@@ -477,7 +439,7 @@ DIRETRIZES OBRIGATÓRIAS:
           id: pr.id,
           title: pr.title,
           branch: pr.branch,
-          author: pr.author || "Autor",
+          author: pr.author || 'Autor',
           matchingFiles: matching,
         });
       }

@@ -81,14 +81,19 @@ export class AuthService {
 
     // 1. Preserva organizações já salvas ou vinculadas anteriormente APENAS da mesma conta
     const existingAccount = Array.isArray(cfg.accounts)
-      ? cfg.accounts.find((a) => a.id === accountId || a.user?.login?.toLowerCase() === user.login.toLowerCase())
+      ? cfg.accounts.find(
+          (a) => a.id === accountId || a.user?.login?.toLowerCase() === user.login.toLowerCase()
+        )
       : null;
 
     if (existingAccount && Array.isArray(existingAccount.orgs)) {
       for (const o of existingAccount.orgs) {
         if (o?.login) orgsMap.set(o.login.toLowerCase(), o);
       }
-    } else if (cfg.user?.login?.toLowerCase() === user.login.toLowerCase() && Array.isArray(cfg.orgs)) {
+    } else if (
+      cfg.user?.login?.toLowerCase() === user.login.toLowerCase() &&
+      Array.isArray(cfg.orgs)
+    ) {
       for (const o of cfg.orgs) {
         if (o?.login) orgsMap.set(o.login.toLowerCase(), o);
       }
@@ -124,7 +129,11 @@ export class AuthService {
 
     // 4. Memberships ativas (/user/memberships/orgs)
     try {
-      const { data: memData } = await callGitHubAPI('/user/memberships/orgs?state=active&per_page=100', token, 'GET');
+      const { data: memData } = await callGitHubAPI(
+        '/user/memberships/orgs?state=active&per_page=100',
+        token,
+        'GET'
+      );
       if (Array.isArray(memData)) {
         for (const item of memData) {
           const org = item.organization;
@@ -148,16 +157,22 @@ export class AuthService {
       const { data: repoData } = await callGitHubAPI(
         '/user/repos?per_page=100&affiliation=owner,collaborator,organization_member&sort=updated',
         token,
-        'GET',
+        'GET'
       );
       if (Array.isArray(repoData)) {
         for (const r of repoData) {
-          if (r.owner && (r.owner.type === 'Organization' || r.owner.login?.toLowerCase() !== user.login.toLowerCase()) && r.owner.login) {
+          if (
+            r.owner &&
+            (r.owner.type === 'Organization' ||
+              r.owner.login?.toLowerCase() !== user.login.toLowerCase()) &&
+            r.owner.login
+          ) {
             const oLogin = r.owner.login;
             if (!orgsMap.has(oLogin.toLowerCase())) {
               orgsMap.set(oLogin.toLowerCase(), {
                 login: oLogin,
-                avatar_url: r.owner.avatar_url || `https://github.com/${encodeURIComponent(oLogin)}.png`,
+                avatar_url:
+                  r.owner.avatar_url || `https://github.com/${encodeURIComponent(oLogin)}.png`,
                 description: '',
                 full_name: oLogin,
               });
@@ -282,17 +297,27 @@ export class AuthService {
     } else if (!targetToken) {
       targetToken =
         vaultService.getSecret(`account_token_${target.id}`) ||
-        (target.user?.login ? vaultService.getSecret(`account_token_github:${target.user.login}`) : null) ||
-        (target.user?.login ? vaultService.getSecret(`account_token_${target.user.login}`) : null) ||
+        (target.user?.login
+          ? vaultService.getSecret(`account_token_github:${target.user.login}`)
+          : null) ||
+        (target.user?.login
+          ? vaultService.getSecret(`account_token_${target.user.login}`)
+          : null) ||
         null;
 
-      if (!targetToken && target.user?.login && cfg.user?.login?.toLowerCase() === target.user.login.toLowerCase()) {
+      if (
+        !targetToken &&
+        target.user?.login &&
+        cfg.user?.login?.toLowerCase() === target.user.login.toLowerCase()
+      ) {
         targetToken = vaultService.getSecret(VAULT_KEYS.GITHUB_TOKEN);
       }
     }
 
     if (!targetToken) {
-      throw new Error(`Sessão expirada para a conta @${target.user?.login || accountId}. Por favor, conecte-se novamente com a empresa.`);
+      throw new Error(
+        `Sessão expirada para a conta @${target.user?.login || accountId}. Por favor, conecte-se novamente com a empresa.`
+      );
     }
 
     target.token = targetToken;
@@ -432,7 +457,9 @@ export class AuthService {
       };
     } catch (err: unknown) {
       console.error('[AuthService] Erro ao solicitar device code:', err);
-      throw new Error(err instanceof Error ? err.message : 'Erro de conexão com o servidor de autenticação.');
+      throw new Error(
+        err instanceof Error ? err.message : 'Erro de conexão com o servidor de autenticação.'
+      );
     }
   }
 
@@ -526,7 +553,9 @@ export class AuthService {
       };
     } catch (err: unknown) {
       console.error('[AuthService] Erro durante o polling do device token:', err);
-      throw new Error(err instanceof Error ? err.message : 'Erro ao consultar status da autorização.');
+      throw new Error(
+        err instanceof Error ? err.message : 'Erro ao consultar status da autorização.'
+      );
     }
   }
 

@@ -52,10 +52,7 @@ describe('RepoRef & Path Security: Proteção contra Symlink Escape (Fase 4 - N4
     fs.symlinkSync(outsideFolder, symlinkDir);
 
     const newFileTarget = path.join(symlinkDir, 'novo-arquivo.md');
-    assert.throws(
-      () => assertPathInside(repoDir, newFileTarget),
-      /fora do diretório/i
-    );
+    assert.throws(() => assertPathInside(repoDir, newFileTarget), /fora do diretório/i);
   });
 
   it('deve permitir arquivos e pastas legítimos normais dentro do repositório', () => {
