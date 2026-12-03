@@ -1320,9 +1320,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
         <input
           ref={folderInputRef}
           type="file"
-          // @ts-ignore
-          webkitdirectory=""
-          directory=""
+          {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
           multiple
           style={{ display: "none" }}
           onChange={async (e) => {
