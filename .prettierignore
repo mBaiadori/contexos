@@ -1,0 +1,8 @@
+node_modules
+dist
+release
+graphify-out
+projects
+sessions.db
+*.lock
+package-lock.json
