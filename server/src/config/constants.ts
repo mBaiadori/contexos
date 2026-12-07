@@ -79,7 +79,7 @@ export function getAppVersion(): string {
       }
     }
   } catch {}
-  return '1.1.14';
+  return '1.1.15';
 }
 export const APP_VERSION = getAppVersion();
 
