@@ -12,6 +12,7 @@ import {
   isSystemPath,
 } from '../../utils/hidden-files.js';
 import type { TreeNode } from './workspace-types.js';
+import type { UserSessionContext } from '../../security/session.js';
 import {
   WorkspaceTreeService,
   workspaceTreeService,
@@ -69,9 +70,15 @@ export class WorkspaceService {
   async getTree(
     targetRepoName?: string,
     ownerOrOrgOrForce?: string | boolean,
-    forceRefresh = false
+    forceRefresh = false,
+    sessionCtx?: UserSessionContext
   ) {
-    return workspaceTreeService.getTree(targetRepoName, ownerOrOrgOrForce, forceRefresh);
+    return workspaceTreeService.getTree(
+      targetRepoName,
+      ownerOrOrgOrForce,
+      forceRefresh,
+      sessionCtx
+    );
   }
 
   getFile(filePath: string, targetRepoName?: string) {

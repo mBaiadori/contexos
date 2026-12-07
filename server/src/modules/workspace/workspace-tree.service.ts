@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { resolveRepoDir } from '../../config/constants.js';
+import { getContexosRuntime, resolveRepoDir } from '../../config/constants.js';
 import { loadConfig } from '../../config/storage.js';
+import { type UserSessionContext } from '../../security/session.js';
+import { resolveWorkspaceContext } from '../../utils/workspace-context.js';
 import { loadHiddenFiles, isPathHidden, isEngineeringCodePath } from '../../utils/hidden-files.js';
 import { globalPolicyService } from '../settings/global-policy.service.js';
 import { isPathInside } from '../../utils/repo-ref.js';
@@ -30,7 +32,11 @@ export class WorkspaceTreeService {
 
   invalidateTreeCache(repoName?: string): void {
     if (repoName) {
-      this.treeCache.delete(repoName);
+      for (const key of Array.from(this.treeCache.keys())) {
+        if (key === repoName || key.startsWith(`${repoName}::`)) {
+          this.treeCache.delete(key);
+        }
+      }
       docsMetadataService.clearCache(repoName);
     } else {
       this.treeCache.clear();
@@ -88,7 +94,7 @@ export class WorkspaceTreeService {
           path: relPath,
           type: 'directory',
           children,
-          ...(pathRule ? { ai_policy: pathRule.mode } : {}),
+          ...(pathRule && pathRule.mode !== 'allow_external' ? { ai_policy: pathRule.mode } : {}),
         });
       } else if (entry.isFile()) {
         const docMeta = metaMap.get(relPath);
@@ -130,14 +136,26 @@ export class WorkspaceTreeService {
   async getTree(
     targetRepoName?: string,
     ownerOrOrgOrForce?: string | boolean,
-    forceRefresh = false
+    forceRefresh = false,
+    sessionCtx?: UserSessionContext
   ) {
     const isBool = typeof ownerOrOrgOrForce === 'boolean';
     const actualOwner = isBool ? undefined : ownerOrOrgOrForce;
     const actualForce = isBool ? ownerOrOrgOrForce : forceRefresh;
     const cfg = loadConfig();
     const repoName = targetRepoName || cfg.active_repo?.name || 'local';
-    const repoDir = getRepoDir(repoName, actualOwner);
+    const repoDir =
+      sessionCtx || getContexosRuntime() === 'web'
+        ? (
+            await resolveWorkspaceContext({
+              repoName,
+              ownerOrOrg: actualOwner,
+              userId: sessionCtx?.userId || sessionCtx?.login,
+              gitToken: sessionCtx?.gitToken,
+            })
+          ).effectiveRepoDir
+        : getRepoDir(repoName, actualOwner);
+    const cacheKey = `${repoName}::${repoDir}`;
 
     if (!fs.existsSync(repoDir)) {
       return {
@@ -149,7 +167,7 @@ export class WorkspaceTreeService {
     if (actualForce) {
       this.invalidateTreeCache(repoName);
     } else {
-      const cached = this.treeCache.get(repoName);
+      const cached = this.treeCache.get(cacheKey);
       if (cached && Date.now() - cached.timestamp < 30000) {
         return {
           repo: repoName,
@@ -162,7 +180,7 @@ export class WorkspaceTreeService {
     const metaMap = new Map(docsMetadata.map((d) => [d.path, d]));
     const tree = this.buildTree(repoDir, repoDir, metaMap);
 
-    this.treeCache.set(repoName, {
+    this.treeCache.set(cacheKey, {
       tree,
       timestamp: Date.now(),
     });

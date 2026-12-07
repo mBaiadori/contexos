@@ -6,6 +6,7 @@ import path from 'node:path';
 import { FastifyInstance } from 'fastify';
 import { buildApp } from '../../app.js';
 import { getSessionToken } from '../../security/session.js';
+import { PROJECTS_DIR } from '../../config/constants.js';
 import { globalPolicyService } from './global-policy.service.js';
 import { checkAiPolicy } from '../ai/ai-policy.service.js';
 import { aiService } from '../ai/ai.service.js';
@@ -352,6 +353,59 @@ describe('Marco 1: Política Global, Runtime (desktop/web) e Travas de Seguranç
     const salariosNode = rhNode?.children?.find((n) => n.name === 'salarios.md');
     assert.equal(rhNode?.ai_policy, 'deny');
     assert.equal(salariosNode?.ai_policy, 'deny');
+  });
+
+  it('deve permitir desbloquear item interno dentro de pasta bloqueada (override allow_external)', async () => {
+    const overrideRepoName = `gp-override-${Date.now()}`;
+    const overrideRepoDir = path.join(PROJECTS_DIR, 'local', overrideRepoName);
+    fs.mkdirSync(path.join(overrideRepoDir, 'domains', 'rh', 'sub'), { recursive: true });
+    fs.writeFileSync(
+      path.join(overrideRepoDir, 'domains', 'rh', 'sub', 'guia.md'),
+      '# Guia público\n',
+      'utf-8'
+    );
+    fs.writeFileSync(
+      path.join(overrideRepoDir, '.project.config.json'),
+      JSON.stringify({
+        ai_policy: {
+          default: 'allow_external',
+          by_path: {
+            'domains/rh': 'deny',
+          },
+        },
+      }),
+      'utf-8'
+    );
+
+    try {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/workspace/privacy-rule',
+        headers: {
+          'x-contextos-token': token,
+          'content-type': 'application/json',
+        },
+        payload: {
+          repo: overrideRepoName,
+          path: 'domains/rh/sub',
+          level: null,
+        },
+      });
+      assert.equal(res.statusCode, 200);
+      const body = res.json() as { ai_policy?: { by_path?: Record<string, string> } };
+      assert.equal(body.ai_policy?.by_path?.['domains/rh/sub'], 'allow_external');
+
+      const tree = workspaceTreeService.buildTree(overrideRepoDir, overrideRepoDir);
+      const domainsNode = tree.find((n) => n.name === 'domains');
+      const rhNode = domainsNode?.children?.find((n) => n.name === 'rh');
+      const subNode = rhNode?.children?.find((n) => n.name === 'sub');
+      const guiaNode = subNode?.children?.find((n) => n.name === 'guia.md');
+      assert.equal(rhNode?.ai_policy, 'deny');
+      assert.equal(subNode?.ai_policy, undefined);
+      assert.equal(guiaNode?.ai_policy, undefined);
+    } finally {
+      fs.rmSync(overrideRepoDir, { recursive: true, force: true });
+    }
   });
 
   it('POST /api/workspace/privacy-rule deve rejeitar nível inválido com 400', async () => {

@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Folder,
   FolderOpen,
@@ -15,7 +15,7 @@ import {
   Laptop,
   Copy,
   Lock,
-  Shield,
+  Cpu,
 } from 'lucide-react';
 import { API } from '../../services/api';
 import type {
@@ -143,8 +143,83 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
     isFlatItem,
   } = props;
 
-  const { projectMetaOptions, projectConfig, loadTree, loadProjectConfig, activeRepo } =
-    useWorkspace();
+  const {
+    projectMetaOptions,
+    projectConfig,
+    loadTree,
+    loadProjectConfig,
+    refreshGitStatus,
+    activeRepo,
+  } = useWorkspace();
+  const [privacyToast, setPrivacyToast] = useState<{
+    text: string;
+    tone: 'deny' | 'local' | 'default';
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showPrivacyToast = (nextLevel: 'deny' | 'local_only' | null) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    const toast =
+      nextLevel === 'deny'
+        ? { text: 'IA bloqueada (Confidencial)', tone: 'deny' as const }
+        : nextLevel === 'local_only'
+          ? { text: 'Somente IA local (Restrito)', tone: 'local' as const }
+          : { text: 'Sem trava de IA (Padrão)', tone: 'default' as const };
+    setPrivacyToast(toast);
+    toastTimerRef.current = window.setTimeout(() => {
+      setPrivacyToast(null);
+      toastTimerRef.current = null;
+    }, 2400);
+  };
+
+  const renderPrivacyToast = () => {
+    if (!privacyToast) return null;
+    const palette =
+      privacyToast.tone === 'deny'
+        ? { bg: '#fef2f2', border: '#fecaca', color: '#b91c1c' }
+        : privacyToast.tone === 'local'
+          ? { bg: '#f0f9ff', border: '#bae6fd', color: '#0369a1' }
+          : { bg: '#f8fafc', border: '#cbd5e1', color: '#334155' };
+
+    return (
+      <div
+        role="status"
+        style={{
+          position: 'relative',
+          margin: '2px 8px 4px 24px',
+          padding: '4px 8px',
+          borderRadius: '6px',
+          fontSize: '11px',
+          fontWeight: 600,
+          backgroundColor: palette.bg,
+          border: `1px solid ${palette.border}`,
+          color: palette.color,
+          boxShadow: '0 2px 6px rgba(15, 23, 42, 0.08)',
+          pointerEvents: 'none',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '5px',
+        }}
+      >
+        {privacyToast.tone === 'deny' ? (
+          <Lock size={11} />
+        ) : privacyToast.tone === 'local' ? (
+          <Cpu size={11} />
+        ) : null}
+        <span>{privacyToast.text}</span>
+      </div>
+    );
+  };
 
   const handleCyclePrivacy = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -154,7 +229,12 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
     try {
       const res = await API.setWorkspacePrivacyRule(node.path, nextLevel, targetRepo);
       if (res.ok) {
-        await Promise.all([loadTree(targetRepo, true), loadProjectConfig()]);
+        showPrivacyToast(nextLevel);
+        await Promise.all([
+          loadTree(targetRepo, true),
+          loadProjectConfig(),
+          refreshGitStatus(targetRepo),
+        ]);
       }
     } catch {
       // ignore transient error
@@ -289,31 +369,24 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
               <span
                 title={
                   node.ai_policy === 'deny'
-                    ? 'Pasta Confidencial: IA bloqueada para todos os documentos internos'
-                    : 'Pasta Restrita: somente provedores locais (Ollama/On-Premise)'
+                    ? 'Pasta Confidencial: envio para IA bloqueado'
+                    : 'Pasta Restrita: permitido apenas em provedores locais (Ollama/On-Premise)'
+                }
+                aria-label={
+                  node.ai_policy === 'deny'
+                    ? 'Pasta Confidencial: envio para IA bloqueado'
+                    : 'Pasta Restrita: permitido apenas em provedores locais'
                 }
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '2px',
-                  padding: '1px 5px',
-                  borderRadius: '4px',
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  marginLeft: '6px',
-                  backgroundColor:
-                    node.ai_policy === 'deny'
-                      ? 'rgba(239, 68, 68, 0.14)'
-                      : 'rgba(245, 158, 11, 0.14)',
-                  color: node.ai_policy === 'deny' ? '#ef4444' : '#d97706',
-                  border: `1px solid ${
-                    node.ai_policy === 'deny' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(245, 158, 11, 0.3)'
-                  }`,
+                  justifyContent: 'center',
+                  marginLeft: '5px',
+                  color: node.ai_policy === 'deny' ? '#ef4444' : '#0284c7',
                   flexShrink: 0,
                 }}
               >
-                {node.ai_policy === 'deny' ? <Lock size={10} /> : <Shield size={10} />}
-                <span>{node.ai_policy === 'deny' ? 'IA Bloq.' : 'IA Local'}</span>
+                {node.ai_policy === 'deny' ? <Lock size={12} /> : <Cpu size={12} />}
               </span>
             )}
           </div>
@@ -323,7 +396,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
               title="Alternar bloqueio de IA da pasta (Confidencial / Restrito / Padrão)"
               onClick={handleCyclePrivacy}
             >
-              {node.ai_policy === 'local_only' ? <Shield size={11} /> : <Lock size={11} />}
+              <Lock size={11} />
             </button>
             <button
               className="btn-tree-action"
@@ -372,6 +445,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
             </button>
           </div>
         </div>
+        {renderPrivacyToast()}
 
         {isFolderExpanded && !isFlatItem && (
           <div className="tree-children">
@@ -570,27 +644,21 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
                   ? 'Documento Confidencial: envio para IA bloqueado'
                   : 'Documento Restrito: permitido apenas em IA local'
               }
+              aria-label={
+                node.ai_policy === 'deny'
+                  ? 'Documento Confidencial: envio para IA bloqueado'
+                  : 'Documento Restrito: permitido apenas em IA local'
+              }
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '3px',
-                padding: '1px 5px',
-                borderRadius: '4px',
-                fontSize: '10px',
-                fontWeight: 600,
+                justifyContent: 'center',
                 marginRight: '4px',
-                backgroundColor:
-                  node.ai_policy === 'deny'
-                    ? 'rgba(239, 68, 68, 0.14)'
-                    : 'rgba(245, 158, 11, 0.14)',
-                color: node.ai_policy === 'deny' ? '#ef4444' : '#d97706',
-                border: `1px solid ${
-                  node.ai_policy === 'deny' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(245, 158, 11, 0.3)'
-                }`,
+                color: node.ai_policy === 'deny' ? '#ef4444' : '#0284c7',
+                flexShrink: 0,
               }}
             >
-              {node.ai_policy === 'deny' ? <Lock size={10} /> : <Shield size={10} />}
-              <span>{node.ai_policy === 'deny' ? 'IA Bloq.' : 'IA Local'}</span>
+              {node.ai_policy === 'deny' ? <Lock size={12} /> : <Cpu size={12} />}
             </span>
           )}
 
@@ -623,7 +691,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
               title="Alternar bloqueio de IA do documento (Confidencial / Restrito / Padrão)"
               onClick={handleCyclePrivacy}
             >
-              {node.ai_policy === 'local_only' ? <Shield size={11} /> : <Lock size={11} />}
+              <Lock size={11} />
             </button>
             <button
               className="btn-tree-action"
@@ -649,6 +717,7 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
           </div>
         </div>
       </div>
+      {renderPrivacyToast()}
     </div>
   );
 });

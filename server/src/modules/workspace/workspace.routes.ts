@@ -4,7 +4,9 @@ import path from 'node:path';
 import { workspaceService } from './workspace.service.js';
 import { docsMetadataService } from './docs-metadata.service.js';
 import { loadConfig } from '../../config/storage.js';
-import { resolveRepoDir } from '../../config/constants.js';
+import { getContexosRuntime, resolveRepoDir } from '../../config/constants.js';
+import { getRequestSessionContext } from '../../security/session.js';
+import { resolveWorkspaceContext } from '../../utils/workspace-context.js';
 import { isPathInside } from '../../utils/repo-ref.js';
 import { writeJsonAtomic } from '../../utils/atomic-write.js';
 import { normalizePolicyPath } from '../ai/ai-policy.service.js';
@@ -17,7 +19,14 @@ export async function workspaceRoutes(fastify: FastifyInstance) {
   fastify.get('/api/project/tree', async (request, reply) => {
     try {
       const query = request.query as { repo?: string; org?: string; owner?: string };
-      return reply.send(await workspaceService.getTree(query.repo, query.org || query.owner));
+      return reply.send(
+        await workspaceService.getTree(
+          query.repo,
+          query.org || query.owner,
+          false,
+          getRequestSessionContext(request)
+        )
+      );
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err) });
     }
@@ -460,7 +469,17 @@ export async function workspaceRoutes(fastify: FastifyInstance) {
     try {
       const cfg = loadConfig();
       const repoName = body.repo || cfg.active_repo?.name || 'local';
-      const repoRoot = resolveRepoDir(repoName);
+      const sessionCtx = getRequestSessionContext(request);
+      const repoRoot =
+        sessionCtx || getContexosRuntime() === 'web'
+          ? (
+              await resolveWorkspaceContext({
+                repoName,
+                userId: sessionCtx?.userId || sessionCtx?.login,
+                gitToken: sessionCtx?.gitToken,
+              })
+            ).effectiveRepoDir
+          : resolveRepoDir(repoName);
       const cleanRel = normalizePolicyPath(rawPath);
       const absTarget = path.resolve(repoRoot, cleanRel);
       if (!cleanRel || !isPathInside(repoRoot, absTarget)) {
@@ -479,8 +498,22 @@ export async function workspaceRoutes(fastify: FastifyInstance) {
       >;
       const byPath = { ...((aiPolicy.by_path as Record<string, string>) || {}) };
 
+      const hasRestrictedAncestor = Object.entries(byPath).some(([k, v]) => {
+        const cleanKey = normalizePolicyPath(k);
+        return (
+          Boolean(cleanKey) &&
+          cleanKey !== cleanRel &&
+          cleanRel.startsWith(`${cleanKey}/`) &&
+          (v === 'deny' || v === 'local_only')
+        );
+      });
+
       if (!body.level || body.level === 'allow_external') {
-        delete byPath[cleanRel];
+        if (hasRestrictedAncestor) {
+          byPath[cleanRel] = 'allow_external';
+        } else {
+          delete byPath[cleanRel];
+        }
       } else {
         byPath[cleanRel] = body.level;
       }
