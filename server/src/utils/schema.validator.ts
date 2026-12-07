@@ -27,9 +27,24 @@ function getValidator(schemaName: string): ValidateFunction {
 
   let schemaPath = path.join(SCHEMAS_DIR, `${schemaName}.schema.json`);
   if (!fs.existsSync(schemaPath)) {
-    const srcFallback = path.resolve(__dirname, '../../src/schemas', `${schemaName}.schema.json`);
-    if (fs.existsSync(srcFallback)) {
-      schemaPath = srcFallback;
+    const candidates = [
+      path.resolve(__dirname, '../../src/schemas', `${schemaName}.schema.json`),
+      ...(process.env.CONTEXT_OS_RESOURCES_DIR
+        ? [
+            path.join(
+              process.env.CONTEXT_OS_RESOURCES_DIR,
+              'server',
+              'schemas',
+              `${schemaName}.schema.json`
+            ),
+          ]
+        : []),
+    ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        schemaPath = candidate;
+        break;
+      }
     }
   }
 
