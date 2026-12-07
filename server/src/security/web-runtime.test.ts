@@ -10,6 +10,7 @@ import { globalPolicyService } from '../modules/settings/global-policy.service.j
 import { workspaceTreeService } from '../modules/workspace/workspace-tree.service.js';
 import { executeGit } from '../utils/git-core.js';
 import { commitChanges } from '../utils/git-ops.js';
+import { gitService } from '../modules/git/git.service.js';
 import { resolveWorkspaceContext } from '../utils/workspace-context.js';
 import {
   _resetSessionForTesting,
@@ -201,6 +202,18 @@ describe('Marco 4: Runtime Web Multi-Usuário, Worktrees Isolados e Filtro Docs'
     );
     assert.match(mariaContent, /Alterado por Maria/);
     assert.match(joaoContent, /Alterado por Joao/);
+
+    // Ambos os usuários no modo Web conseguem alternar para 'main' sem erro de worktree em uso
+    const switchMariaMain = await gitService.safeSwitch(
+      { repo: repoName, branch: 'main', action: 'stash' },
+      { userId: 'maria', login: 'maria', createdAt: Date.now(), expiresAt: Date.now() + 60000 }
+    );
+    const switchJoaoMain = await gitService.safeSwitch(
+      { repo: repoName, branch: 'main', action: 'stash' },
+      { userId: 'joao', login: 'joao', createdAt: Date.now(), expiresAt: Date.now() + 60000 }
+    );
+    assert.equal(switchMariaMain.success, true);
+    assert.equal(switchJoaoMain.success, true);
   });
 
   it('deve aplicar docs_only_filter ocultando código e preservando documentos Markdown', () => {

@@ -66,7 +66,7 @@ export async function resolveWorkspaceContext(params: {
     };
   }
 
-  const safeUser = sanitizeUserId(params.userId || 'anon');
+  const safeUser = sanitizeUserId(params.userId || cfg.user?.login || 'anon');
   if (!fs.existsSync(path.join(baseRepoDir, '.git'))) {
     return {
       runtime: 'web',
@@ -91,6 +91,16 @@ export async function resolveWorkspaceContext(params: {
 
   const worktreeBranch = `ws/${safeUser}/${safeRepo}`;
   assertBranchName(worktreeBranch);
+
+  // Em modo Web, o clone base atua apenas como âncora/banco de objetos para os worktrees.
+  // Desacoplar a branch do clone base (se limpo) libera 'main' para os worktrees de usuários.
+  const baseSymRef = await executeGit(['symbolic-ref', '-q', '--short', 'HEAD'], baseRepoDir);
+  if (baseSymRef.success && baseSymRef.stdout.trim()) {
+    const baseStatus = await executeGit(['status', '--porcelain'], baseRepoDir);
+    if (baseStatus.success && !baseStatus.stdout.trim()) {
+      await executeGit(['checkout', '--detach'], baseRepoDir);
+    }
+  }
 
   if (!fs.existsSync(path.join(worktreeDir, '.git'))) {
     fs.mkdirSync(path.dirname(worktreeDir), { recursive: true });

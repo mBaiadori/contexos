@@ -177,6 +177,17 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
 
       const res = await originalFetch(input, modifiedInit);
 
+      if (res.ok && urlStr.includes('/api/auth/')) {
+        try {
+          const data = (await res.clone().json()) as { session_token?: string };
+          if (data?.session_token) {
+            cachedSessionToken = data.session_token;
+          }
+        } catch {
+          // Resposta não-JSON ou vazia
+        }
+      }
+
       // Tratamento automático de sessão expirada / não inicializada (single-flight)
       if (res.status === 401 && !isSessionEndpoint) {
         const newToken = await refreshOrRebootstrapSession(sentToken);

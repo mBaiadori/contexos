@@ -11,6 +11,8 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/release/**',
+      '**/coverage/**',
+      '.worktrees/**',
       'graphify-out/**',
       'projects/**',
       'docs/ECC-main/**',

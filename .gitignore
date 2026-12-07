@@ -89,3 +89,7 @@ scratch/
 docker/forgejo/data/
 forgejo-data/
 coverage/
+sessions.db
+*.db
+*.db-*
+*.sqlite*

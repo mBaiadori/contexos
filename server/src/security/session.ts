@@ -277,3 +277,24 @@ export function parseCookies(cookieHeader?: string): Record<string, string> {
 
   return cookies;
 }
+
+export function buildSessionCookieHeader(token: string): string {
+  const isSecure =
+    getContexosRuntime() === 'web' &&
+    (process.env.NODE_ENV === 'production' || process.env.CONTEXOS_COOKIE_SECURE === 'true');
+  return `ctxos_session=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL_SEC}${isSecure ? '; Secure' : ''}`;
+}
+
+export function extractSessionToken(request: {
+  headers: Record<string, string | string[] | undefined>;
+}): string | undefined {
+  const headerToken = request.headers['x-contextos-token'] as string | undefined;
+  const cookies = parseCookies(request.headers.cookie as string | undefined);
+  const cookieToken = cookies['ctxos_session'];
+  let bearerToken: string | undefined;
+  const authHeader = request.headers.authorization as string | undefined;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    bearerToken = authHeader.substring(7).trim();
+  }
+  return headerToken || cookieToken || bearerToken;
+}

@@ -237,12 +237,15 @@ export async function gitRoutes(app: FastifyInstance) {
       if (!sourceBranch) {
         return reply.status(400).send({ error: 'Branch de origem (sourceBranch) é obrigatória' });
       }
-      const res = await gitService.mergeBranch({
-        sourceBranch,
-        targetBranch,
-        message,
-        repo,
-      });
+      const res = await gitService.mergeBranch(
+        {
+          sourceBranch,
+          targetBranch,
+          message,
+          repo,
+        },
+        getRequestSessionContext(req)
+      );
       return res;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao mesclar branch';
@@ -257,7 +260,12 @@ export async function gitRoutes(app: FastifyInstance) {
       if (!branch || !branch.trim()) {
         return reply.status(400).send({ error: 'Nome do rascunho é obrigatório' });
       }
-      const res = await gitService.deleteBranch(branch, repo);
+      const res = await gitService.deleteBranch(
+        branch,
+        repo,
+        undefined,
+        getRequestSessionContext(req)
+      );
       return res;
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err, 'Erro ao excluir rascunho') });

@@ -184,11 +184,16 @@ export class GitService {
     }
 
     const status = await getGitStatus(repoDir);
+    const visibleBranch =
+      status.branch && status.branch.startsWith('ws/')
+        ? await this.resolveDefaultBranch(repoName, repoDir, cfg)
+        : status.branch;
     return {
       repo_name: repoName,
       active_repo: repoObj,
       isCloned: true,
       ...status,
+      branch: visibleBranch,
     };
   }
 
@@ -276,7 +281,16 @@ export class GitService {
     if (!(await isGitRepo(repoDir))) {
       return { current: 'main', branches: ['main'] };
     }
-    return await getGitBranches(repoDir);
+    const res = await getGitBranches(repoDir);
+    const visibleBranches = res.branches.filter((b) => !b.startsWith('ws/'));
+    let visibleCurrent = res.current;
+    if (visibleCurrent && visibleCurrent.startsWith('ws/')) {
+      visibleCurrent = await this.resolveDefaultBranch(repoName, repoDir, cfg);
+      if (visibleCurrent && !visibleBranches.includes(visibleCurrent)) {
+        visibleBranches.unshift(visibleCurrent);
+      }
+    }
+    return { current: visibleCurrent, branches: visibleBranches };
   }
 
   async switchOrCreateBranch(
@@ -452,16 +466,42 @@ export class GitService {
     return await getFileBlameDetails(repoDir, filePath);
   }
 
-  async mergeBranch(payload: {
-    sourceBranch: string;
-    targetBranch?: string;
-    message?: string;
-    repo?: string;
-    owner?: string;
-  }) {
+  private async checkoutBranchSafeInRuntime(
+    repoDir: string,
+    targetBranch: string,
+    baseBranch?: string,
+    displayTitle?: string
+  ): Promise<{ success: boolean; message?: string }> {
+    const res = await createAndCheckoutBranch(repoDir, targetBranch, baseBranch, displayTitle);
+    if (
+      !res.success &&
+      getContexosRuntime() === 'web' &&
+      (res.message || '').includes('already used by worktree')
+    ) {
+      const detachRes = await executeGit(['checkout', '--detach', targetBranch], repoDir);
+      if (detachRes.success) {
+        return {
+          success: true,
+          message: `Alternado para visualização da versão '${targetBranch}' (modo leitura compartilhada).`,
+        };
+      }
+    }
+    return res;
+  }
+
+  async mergeBranch(
+    payload: {
+      sourceBranch: string;
+      targetBranch?: string;
+      message?: string;
+      repo?: string;
+      owner?: string;
+    },
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = payload.repo || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, payload.owner);
+    const repoDir = await this.resolveEffectiveDir(repoName, payload.owner, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
@@ -557,7 +597,12 @@ export class GitService {
     const headHash = headHashRes.success ? headHashRes.stdout.trim() : '';
     const symBranch = symRefRes.success ? symRefRes.stdout.trim() : '';
     const isDetached = Boolean(headHash && !symBranch);
-    const currentBranch = isDetached ? 'HEAD' : symBranch || defaultBranch;
+    const isInternalWorktreeBranch = symBranch.startsWith('ws/');
+    const currentBranch = isDetached
+      ? 'HEAD'
+      : isInternalWorktreeBranch
+        ? defaultBranch
+        : symBranch || defaultBranch;
     const currentStatusFiles: GitFileStatus[] = statusRes?.files || [];
 
     // 2. Stashes
@@ -610,6 +655,7 @@ export class GitService {
           let isRemoteRef = false;
           if (branchName.startsWith('refs/heads/')) {
             branchName = branchName.slice('refs/heads/'.length);
+            if (branchName.startsWith('ws/')) continue;
             localBranches.add(branchName);
           } else if (branchName.startsWith('refs/remotes/origin/')) {
             branchName = branchName.slice('refs/remotes/origin/'.length);
@@ -1009,7 +1055,7 @@ export class GitService {
             throw new Error(coRes.stderr || `Falha ao alternar para o marco ${targetRef}.`);
           }
         } else {
-          const res = await createAndCheckoutBranch(repoDir, targetRef);
+          const res = await this.checkoutBranchSafeInRuntime(repoDir, targetRef);
           if (!res.success) {
             throw new Error(res.message || `Falha ao alternar para a versão ${targetRef}.`);
           }
@@ -1362,10 +1408,15 @@ export class GitService {
     };
   }
 
-  async deleteBranch(branchNameParam: string, repoNameParam?: string, ownerParam?: string) {
+  async deleteBranch(
+    branchNameParam: string,
+    repoNameParam?: string,
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
@@ -1402,7 +1453,7 @@ export class GitService {
       }
 
       try {
-        const switchRes = await createAndCheckoutBranch(repoDir, defaultBranch);
+        const switchRes = await this.checkoutBranchSafeInRuntime(repoDir, defaultBranch);
         if (!switchRes.success) {
           throw new Error(switchRes.message || 'Não foi possível retornar à Versão Oficial.');
         }

@@ -5,6 +5,7 @@ import fastify, { FastifyInstance } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveUiDistDir, getContexosRuntime } from './config/constants.js';
+import { loadConfig } from './config/storage.js';
 import { AppError, redactPaths } from './utils/errors.js';
 import { aiRoutes } from './modules/ai/ai.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -27,13 +28,14 @@ import { wikiRoutes } from './modules/wiki/wiki.routes.js';
 import { workspaceRoutes } from './modules/workspace/workspace.routes.js';
 import {
   getSessionToken,
+  createUserSession,
   getSessionContext,
   setRequestSessionContext,
   rotateSessionToken,
   validateSessionToken,
   isValidHostHeader,
-  parseCookies,
-  SESSION_TTL_SEC,
+  buildSessionCookieHeader,
+  extractSessionToken,
 } from './security/session.js';
 
 function getAllowedWebOriginsFromEnv(): string[] {
@@ -67,12 +69,6 @@ function isOriginAllowedForRuntime(origin: string): boolean {
   return false;
 }
 
-function buildSessionCookieHeader(token: string): string {
-  const isSecure =
-    getContexosRuntime() === 'web' &&
-    (process.env.NODE_ENV === 'production' || process.env.CONTEXOS_COOKIE_SECURE === 'true');
-  return `ctxos_session=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL_SEC}${isSecure ? '; Secure' : ''}`;
-}
 import {
   authRateLimiter,
   toolExecRateLimiter,
@@ -82,20 +78,6 @@ import {
   aiStreamRateLimiter,
 } from './security/rate-limit.js';
 import { validateRepoName } from './utils/repo-ref.js';
-
-function extractSessionToken(request: {
-  headers: Record<string, string | string[] | undefined>;
-}): string | undefined {
-  const headerToken = request.headers['x-contextos-token'] as string | undefined;
-  const cookies = parseCookies(request.headers.cookie as string | undefined);
-  const cookieToken = cookies['ctxos_session'];
-  let bearerToken: string | undefined;
-  const authHeader = request.headers.authorization as string | undefined;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    bearerToken = authHeader.substring(7).trim();
-  }
-  return headerToken || cookieToken || bearerToken;
-}
 
 export async function buildApp(): Promise<FastifyInstance> {
   // Inicializa a sessão atômica no boot para persistir o token imediatamente no disco (evita race condition no Desktop)
@@ -420,7 +402,27 @@ export async function buildApp(): Promise<FastifyInstance> {
       }
     }
 
-    const token = getSessionToken();
+    let token: string;
+    if (getContexosRuntime() === 'web') {
+      const existingToken = extractSessionToken(request);
+      const existingUserCtx = existingToken ? getSessionContext(existingToken) : null;
+      if (existingUserCtx && existingToken) {
+        token = existingToken;
+      } else {
+        const cfg = loadConfig();
+        if (cfg.authenticated && cfg.user?.login) {
+          token = createUserSession({
+            userId: cfg.user.login,
+            login: cfg.user.login,
+            gitToken: cfg.token,
+          }).token;
+        } else {
+          token = getSessionToken();
+        }
+      }
+    } else {
+      token = getSessionToken();
+    }
     reply.header('Set-Cookie', buildSessionCookieHeader(token));
     return reply.send({ token, authenticated: true });
   });
