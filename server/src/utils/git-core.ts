@@ -533,7 +533,7 @@ export function ensureGitIgnore(repoDir: string): void {
     }
   }
 
-  let lines = currentContent
+  const lines = currentContent
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => {

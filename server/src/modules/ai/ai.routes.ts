@@ -355,7 +355,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
 
     // Modo Direto (Direct API - Gemini / OpenAI / Anthropic)
     let resolvedSkillPrompt = '';
-    let skillTools: string[] = [];
+    const skillTools: string[] = [];
 
     if (!isRawMode && effectiveSkillIds.length > 0) {
       for (const sId of effectiveSkillIds) {

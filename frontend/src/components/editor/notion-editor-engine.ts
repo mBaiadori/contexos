@@ -782,7 +782,7 @@ export class NotionEditorEngine {
       return false;
     }
 
-    let match = findTextFragmentInElement(this.canvas, query);
+    const match = findTextFragmentInElement(this.canvas, query);
     if (!match && retryCount < 2) {
       setTimeout(() => {
         const retryMatch = findTextFragmentInElement(this.canvas, query!);
@@ -1645,7 +1645,7 @@ export class NotionEditorEngine {
   }
 
   handleSlashCommand(cmdId: string, targetRange: Range | null) {
-    let savedRange: Range | null = targetRange ? targetRange.cloneRange() : null;
+    const savedRange: Range | null = targetRange ? targetRange.cloneRange() : null;
 
     if (savedRange) {
       const node = savedRange.startContainer;

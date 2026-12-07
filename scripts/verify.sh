@@ -28,7 +28,10 @@ echo "=== 8/10: Frontend Production Build ==="
 echo "=== 9/10: Desktop TypeScript Check ==="
 (cd desktop && npx tsc --noEmit)
 
-echo "=== 10/10: Static Security & Quality Guards ==="
+echo "=== 10/11: Static Security & Quality Guards ==="
 node scripts/guards.mjs
+
+echo "=== 11/11: Prettier Format Check ==="
+npm run format:check
 
 echo "🎉 VERIFICATION COMPLETED SUCCESSFULLY!"

@@ -88,3 +88,4 @@ scratch/
 *.worktrees
 docker/forgejo/data/
 forgejo-data/
+coverage/

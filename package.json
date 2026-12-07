@@ -20,9 +20,11 @@
     "desktop:package:all": "npm run clean && npm run build && npm --prefix desktop run build && npm --prefix desktop run compile:bytecode && npm --prefix desktop run package:all",
     "seed:lab": "bash scripts/seed-lab-versoes.sh",
     "typecheck": "(cd server && npx tsc --noEmit) && (cd frontend && npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.strict.json --noEmit) && (cd desktop && npx tsc --noEmit)",
-    "lint": "eslint . --quiet",
+    "lint": "eslint . --max-warnings=477",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "coverage:server": "npm --prefix server run test:coverage",
+    "coverage:frontend": "npm --prefix frontend run test:coverage",
     "prepare": "husky",
     "verify": "bash scripts/verify.sh",
     "release": "node scripts/release.mjs"

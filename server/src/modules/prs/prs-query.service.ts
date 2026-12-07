@@ -203,7 +203,7 @@ export class PRsQueryService {
       };
     }
 
-    let allPRs = prsStorageService.loadRepoPRs(repoName);
+    const allPRs = prsStorageService.loadRepoPRs(repoName);
     const targetRepoObj = prsStorageService.resolveTargetRepoObj(repoName, cfg);
 
     // Auto-sync remote GitHub Pull Requests if authenticated and target matches active or matched remote repo

@@ -37,9 +37,16 @@ const testEnv = {
 };
 
 // Argumentos passados para o test runner
-const userArgs = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const enableCoverage = rawArgs.includes('--coverage');
+const userArgs = rawArgs.filter((a) => a !== '--coverage');
 const testTargets = userArgs.length > 0 ? userArgs : ['src/**/*.test.ts'];
-const tsxArgs = ['--test', '--test-timeout=60000', ...testTargets];
+const tsxArgs = [
+  '--test',
+  '--test-timeout=60000',
+  ...(enableCoverage ? ['--experimental-test-coverage'] : []),
+  ...testTargets,
+];
 
 const child = spawn('npx', ['tsx', ...tsxArgs], {
   cwd: serverDir,

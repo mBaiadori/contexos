@@ -96,6 +96,19 @@ for (const f of serverFiles) {
   serverAnyCount += anyMatches;
 }
 
+const genericAnyRegex = /<[^>]*\bany\b[^>]*>/g;
+let frontendGenericAnyCount = 0;
+for (const f of frontendFiles) {
+  const content = fs.readFileSync(f, 'utf-8');
+  frontendGenericAnyCount += (content.match(genericAnyRegex) || []).length;
+}
+
+let serverGenericAnyCount = 0;
+for (const f of serverFiles) {
+  const content = fs.readFileSync(f, 'utf-8');
+  serverGenericAnyCount += (content.match(genericAnyRegex) || []).length;
+}
+
 const current = {
   executeGitCommand_server_src: executeGitCommandCount,
   newFunction_server_src: newFunctionCount,
@@ -104,6 +117,8 @@ const current = {
   innerHTML_unsanitized_frontend: innerHTMLUnsanitizedFrontend,
   any_frontend_src: frontendAnyCount,
   any_server_src: serverAnyCount,
+  any_generic_frontend_src: frontendGenericAnyCount,
+  any_generic_server_src: serverGenericAnyCount,
 };
 
 console.log('🛡️  Verificação de Guardas Estáticos:');

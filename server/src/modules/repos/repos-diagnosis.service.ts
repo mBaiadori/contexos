@@ -31,7 +31,7 @@ export class ReposDiagnosisService {
 
     // 1. Check .project.config.json
     const pConfigPath = path.join(repoDir, '.project.config.json');
-    let hasPConfig = fs.existsSync(pConfigPath);
+    const hasPConfig = fs.existsSync(pConfigPath);
     let validPConfig = false;
     let pConfigDetails = 'Não encontrado';
     if (hasPConfig) {
@@ -87,7 +87,7 @@ export class ReposDiagnosisService {
     const hasTemplates = fs.existsSync(pTemplatesPath);
 
     // 7. Check Branch Protection (only if checkRemote is explicitly requested)
-    let branchProtectionSupported = !isLocal && Boolean(cfg.token) && canAdmin;
+    const branchProtectionSupported = !isLocal && Boolean(cfg.token) && canAdmin;
     let branchProtectionActive = false;
     let branchProtectionDetails = isLocal ? 'Não aplicável (modo local)' : 'Não verificada';
 

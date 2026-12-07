@@ -844,7 +844,7 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       let createdAssistantMsg = false;
       const streamEventsList: Array<Record<string, unknown>> = [];
       let receivedTelemetry: RawTurnTelemetry | null = null;
-      let receivedToolCalls: ToolCallRecord[] = [];
+      const receivedToolCalls: ToolCallRecord[] = [];
 
       try {
         await API.streamChatMessage(chatPayload, (event) => {

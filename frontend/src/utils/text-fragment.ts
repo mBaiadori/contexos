@@ -213,7 +213,7 @@ export function findTextFragmentInElement(
     'div[contenteditable="true"]',
   ].join(', ');
 
-  let rawBlocks = Array.from(container.querySelectorAll(blockSelector)) as HTMLElement[];
+  const rawBlocks = Array.from(container.querySelectorAll(blockSelector)) as HTMLElement[];
   // Filtrar elementos que contenham texto e não sejam duplicatas puras
   let blocks = rawBlocks.filter((b) => (b.textContent || '').trim().length > 0);
 
@@ -225,7 +225,7 @@ export function findTextFragmentInElement(
   const suffixNorm = fragment.suffix ? normalizeForSearch(fragment.suffix) : '';
 
   // ETAPA 1: Busca Exata com preferência por correspondência de prefixo/sufixo
-  let exactCandidates: { element: HTMLElement; index: number; textNorm: string }[] = [];
+  const exactCandidates: { element: HTMLElement; index: number; textNorm: string }[] = [];
 
   for (const block of blocks) {
     const rawText = block.textContent || block.innerText || '';

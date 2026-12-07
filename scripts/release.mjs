@@ -224,7 +224,7 @@ async function main() {
       }
       logSuccess(`${item.file} -> ${nextVersion}`);
     } else if (item.type === 'ts-constant') {
-      let content = fs.readFileSync(fullPath, 'utf-8');
+      const content = fs.readFileSync(fullPath, 'utf-8');
       // Atualiza o retorno fallback de getAppVersion: return '...';
       const updated = content.replace(
         /(export function getAppVersion[\s\S]*?return\s+['"])[^'"]+(['"];)/,

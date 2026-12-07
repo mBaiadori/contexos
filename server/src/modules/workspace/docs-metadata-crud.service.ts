@@ -432,7 +432,7 @@ export class DocsMetadataCrudService {
           ? await this.getGitDelta(repoDir, cachedHeadHash)
           : await this.getGitDelta(repoDir, undefined);
 
-      let nextHeadHash = gitDelta.supported ? gitDelta.headHash : undefined;
+      const nextHeadHash = gitDelta.supported ? gitDelta.headHash : undefined;
 
       if (gitDelta.supported && gitDelta.upToDate && metaMap.size > 0) {
         if (nextHeadHash && nextHeadHash !== cachedHeadHash) {

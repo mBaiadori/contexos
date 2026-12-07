@@ -628,7 +628,7 @@ export class PRsLifecycleService {
       throw new Error(`PR #${prId} não encontrado.`);
     }
     const { pr: target, repoName } = foundData;
-    let prs = foundData.prs;
+    const prs = foundData.prs;
 
     if (target.status === 'MERGED') {
       throw new Error(`PR #${prId} já está aprovado e mesclado.`);
@@ -953,7 +953,7 @@ export class PRsLifecycleService {
       throw new Error(`PR #${prId} não encontrado.`);
     }
     const { pr: target, repoName } = foundData;
-    let prs = foundData.prs;
+    const prs = foundData.prs;
 
     if (target.status === 'MERGED') {
       throw new Error(`PR #${prId} já foi mesclado anteriormente.`);
@@ -995,7 +995,7 @@ export class PRsLifecycleService {
       throw new Error(`PR #${prId} não encontrado.`);
     }
     const { pr: target, repoName } = foundData;
-    let prs = foundData.prs;
+    const prs = foundData.prs;
 
     target.status = 'CLOSED';
     target.closed_at = new Date().toISOString();
