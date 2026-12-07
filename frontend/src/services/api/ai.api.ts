@@ -97,7 +97,14 @@ export const aiApi = {
     });
 
     if (!res.ok || !res.body) {
-      throw new Error(`Falha no streaming: ${res.statusText}`);
+      let errMsg = `Falha no streaming: ${res.statusText}`;
+      try {
+        const errJson = (await res.json()) as { error?: string };
+        if (errJson?.error) {
+          errMsg = errJson.error;
+        }
+      } catch {}
+      throw new Error(errMsg);
     }
 
     const reader = res.body.getReader();
@@ -134,6 +141,8 @@ export const aiApi = {
         isAvailable: boolean;
         isAuthenticated: boolean;
         statusMessage?: string;
+        blockedByPolicy?: boolean;
+        blockReason?: string;
         models?: Array<{ id: string; name: string; badge?: string }>;
       }>;
     }>

@@ -8,6 +8,7 @@ import {
   GitPullRequest,
   Settings,
   ShieldCheck,
+  Sliders,
   SpellCheck,
 } from 'lucide-react';
 import React, { useState } from 'react';
@@ -22,7 +23,8 @@ export type SubViewType =
   | 'aicenter'
   | 'prs'
   | 'governance'
-  | 'settings';
+  | 'settings'
+  | 'control-center';
 
 export const MODULES_SIDEBAR_COLLAPSED_KEY = 'spec_modules_sidebar_collapsed';
 
@@ -105,7 +107,13 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ activeView, onSelectView
       id: 'settings' as SubViewType,
       label: 'Configurações',
       icon: <Settings size={19} />,
-      title: 'Configurações do Projeto, Equipe & IA',
+      title: 'Configurações do Repositório Atual (Taxonomias & Idiomas)',
+    },
+    {
+      id: 'control-center' as SubViewType,
+      label: 'Central Global',
+      icon: <Sliders size={19} />,
+      title: 'Central de Controle Global: Segurança, API & Harness',
     },
   ];
 

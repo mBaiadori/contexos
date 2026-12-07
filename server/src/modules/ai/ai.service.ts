@@ -33,6 +33,17 @@ export interface AIServiceCallOptions {
   max_steps?: number;
 }
 
+export interface LLMStreamCallbacks {
+  onToken?: (chunk: string) => void;
+  onToolEvent?: (ev: {
+    type: 'tool_call' | 'tool_result';
+    tool: string;
+    args?: Record<string, unknown>;
+    result?: unknown;
+  }) => void;
+  timeoutMs?: number;
+}
+
 export interface RawTurnMetrics {
   prompt_tokens: number;
   completion_tokens: number;
@@ -161,7 +172,8 @@ export class AIService {
     history: ChatMessage[] = [],
     customSystemPrompt?: string,
     repoName: string = 'local',
-    attachments: ChatMediaAttachment[] = []
+    attachments: ChatMediaAttachment[] = [],
+    streamCallbacks?: LLMStreamCallbacks
   ): Promise<AIExecutionResult> {
     const startTime = Date.now();
     const provider = (aiSettings.provider || 'gemini').toLowerCase();
@@ -284,8 +296,27 @@ export class AIService {
 
           while (currentStep < maxSteps) {
             currentStep++;
-            const result = await geminiModel.generateContent({ contents: stepContents });
-            const response = result.response;
+            let response;
+            let streamedStepText = '';
+
+            if (streamCallbacks?.onToken) {
+              const streamRes = await geminiModel.generateContentStream({ contents: stepContents });
+              for await (const chunk of streamRes.stream) {
+                try {
+                  const chunkText = chunk.text();
+                  if (chunkText) {
+                    streamedStepText += chunkText;
+                    streamCallbacks.onToken(chunkText);
+                  }
+                } catch {
+                  // Chunks puramente de functionCall podem não conter texto
+                }
+              }
+              response = await streamRes.response;
+            } else {
+              const result = await geminiModel.generateContent({ contents: stepContents });
+              response = result.response;
+            }
 
             // Extrai uso de tokens real da API se disponível
             if (response.usageMetadata) {
@@ -297,7 +328,7 @@ export class AIService {
             const functionCalls = response.functionCalls();
 
             if (!functionCalls || functionCalls.length === 0) {
-              finalResponseText = response.text();
+              finalResponseText = streamedStepText || response.text();
               break;
             }
 
@@ -308,14 +339,26 @@ export class AIService {
 
             const functionResponseParts: Part[] = [];
             for (const call of functionCalls) {
+              const callArgs = (call.args || {}) as Record<string, unknown>;
+              streamCallbacks?.onToolEvent?.({
+                type: 'tool_call',
+                tool: call.name,
+                args: callArgs,
+              });
               const toolResult = await toolRegistry.executeTool(
                 call.name,
                 call.args || {},
                 executionContext
               );
+              streamCallbacks?.onToolEvent?.({
+                type: 'tool_result',
+                tool: call.name,
+                args: callArgs,
+                result: toolResult,
+              });
               executedToolRecords.push({
                 tool: call.name,
-                args: call.args as Record<string, unknown>,
+                args: callArgs,
                 result: toolResult,
                 timestamp: new Date().toISOString(),
               });
@@ -461,52 +504,124 @@ export class AIService {
 
         while (currentStep < maxSteps) {
           currentStep++;
-          const response = await client.chat.completions.create({
-            model: model || 'gpt-4o',
-            messages,
-            tools: openAITools,
-          });
+          let assistantText = '';
+          let toolCallsList: Array<{ id: string; name: string; arguments: string }> = [];
 
-          if (response.usage) {
-            totalPromptTokens = response.usage.prompt_tokens;
-            totalCompletionTokens += response.usage.completion_tokens;
+          if (streamCallbacks?.onToken) {
+            const stream = await client.chat.completions.create(
+              {
+                model: model || 'gpt-4o',
+                messages,
+                tools: openAITools,
+                stream: true,
+                stream_options: { include_usage: true },
+              },
+              streamCallbacks.timeoutMs ? { timeout: streamCallbacks.timeoutMs } : undefined
+            );
+
+            const toolMap = new Map<number, { id: string; name: string; arguments: string }>();
+            for await (const chunk of stream) {
+              if (chunk.usage) {
+                totalPromptTokens = chunk.usage.prompt_tokens;
+                totalCompletionTokens += chunk.usage.completion_tokens;
+              }
+              const delta = chunk.choices[0]?.delta;
+              if (delta?.content) {
+                assistantText += delta.content;
+                streamCallbacks.onToken(delta.content);
+              }
+              if (Array.isArray(delta?.tool_calls)) {
+                for (const tcDelta of delta.tool_calls) {
+                  const idx = tcDelta.index ?? 0;
+                  const entry = toolMap.get(idx) || { id: '', name: '', arguments: '' };
+                  if (tcDelta.id) entry.id = tcDelta.id;
+                  if (tcDelta.function?.name) entry.name += tcDelta.function.name;
+                  if (tcDelta.function?.arguments) entry.arguments += tcDelta.function.arguments;
+                  toolMap.set(idx, entry);
+                }
+              }
+            }
+            toolCallsList = Array.from(toolMap.entries())
+              .sort((a, b) => a[0] - b[0])
+              .map(([, val]) => val);
+          } else {
+            const response = await client.chat.completions.create(
+              {
+                model: model || 'gpt-4o',
+                messages,
+                tools: openAITools,
+              },
+              streamCallbacks?.timeoutMs ? { timeout: streamCallbacks.timeoutMs } : undefined
+            );
+
+            if (response.usage) {
+              totalPromptTokens = response.usage.prompt_tokens;
+              totalCompletionTokens += response.usage.completion_tokens;
+            }
+
+            const msg = response.choices[0]?.message;
+            assistantText = msg?.content || '';
+            toolCallsList = [];
+            for (const tc of msg?.tool_calls || []) {
+              if (tc.type === 'function') {
+                toolCallsList.push({
+                  id: tc.id,
+                  name: tc.function.name,
+                  arguments: tc.function.arguments || '{}',
+                });
+              }
+            }
           }
 
-          const choice = response.choices[0];
-          const msg = choice?.message;
-
-          if (!msg?.tool_calls || msg.tool_calls.length === 0) {
-            finalReply = msg?.content || '';
+          if (toolCallsList.length === 0) {
+            finalReply = assistantText;
             break;
           }
 
-          messages.push(msg);
+          messages.push({
+            role: 'assistant',
+            content: assistantText || null,
+            tool_calls: toolCallsList.map((tc) => ({
+              id: tc.id,
+              type: 'function' as const,
+              function: { name: tc.name, arguments: tc.arguments },
+            })),
+          });
 
-          for (const tc of msg.tool_calls) {
-            if (tc.type === 'function') {
-              let parsedArgs = {};
-              try {
-                parsedArgs = JSON.parse(tc.function.arguments || '{}');
-              } catch {}
+          for (const tc of toolCallsList) {
+            let parsedArgs: Record<string, unknown> = {};
+            try {
+              parsedArgs = JSON.parse(tc.arguments || '{}') as Record<string, unknown>;
+            } catch {}
 
-              const toolResult = await toolRegistry.executeTool(
-                tc.function.name,
-                parsedArgs,
-                executionContext
-              );
-              executedToolRecords.push({
-                tool: tc.function.name,
-                args: parsedArgs,
-                result: toolResult,
-                timestamp: new Date().toISOString(),
-              });
+            streamCallbacks?.onToolEvent?.({
+              type: 'tool_call',
+              tool: tc.name,
+              args: parsedArgs,
+            });
+            const toolResult = await toolRegistry.executeTool(
+              tc.name,
+              parsedArgs,
+              executionContext
+            );
+            streamCallbacks?.onToolEvent?.({
+              type: 'tool_result',
+              tool: tc.name,
+              args: parsedArgs,
+              result: toolResult,
+            });
+            executedToolRecords.push({
+              tool: tc.name,
+              args: parsedArgs,
+              result: toolResult,
+              timestamp: new Date().toISOString(),
+            });
 
-              messages.push({
-                role: 'tool',
-                tool_call_id: tc.id,
-                content: JSON.stringify(toolResult),
-              });
-            }
+            messages.push({
+              role: 'tool',
+              tool_call_id: tc.id,
+              content: JSON.stringify(toolResult),
+            });
           }
         }
 
@@ -623,13 +738,35 @@ export class AIService {
 
         while (currentStep < maxSteps) {
           currentStep++;
-          const response = await client.messages.create({
-            model: model || 'claude-3-5-sonnet-20241022',
-            max_tokens: 4096,
-            system: systemPrompt,
-            messages,
-            tools: anthropicTools,
-          });
+          let response: Anthropic.Message;
+
+          if (streamCallbacks?.onToken) {
+            const stream = client.messages.stream(
+              {
+                model: model || 'claude-3-5-sonnet-20241022',
+                max_tokens: 4096,
+                system: systemPrompt,
+                messages,
+                tools: anthropicTools,
+              },
+              streamCallbacks.timeoutMs ? { timeout: streamCallbacks.timeoutMs } : undefined
+            );
+            stream.on('text', (delta) => {
+              streamCallbacks.onToken?.(delta);
+            });
+            response = await stream.finalMessage();
+          } else {
+            response = await client.messages.create(
+              {
+                model: model || 'claude-3-5-sonnet-20241022',
+                max_tokens: 4096,
+                system: systemPrompt,
+                messages,
+                tools: anthropicTools,
+              },
+              streamCallbacks?.timeoutMs ? { timeout: streamCallbacks.timeoutMs } : undefined
+            );
+          }
 
           if (response.usage) {
             totalInputTokens = response.usage.input_tokens;
@@ -652,14 +789,26 @@ export class AIService {
           const toolResultBlocks: Anthropic.ToolResultBlockParam[] = [];
           for (const block of response.content) {
             if (block.type === 'tool_use') {
+              const blockArgs = (block.input as Record<string, unknown>) || {};
+              streamCallbacks?.onToolEvent?.({
+                type: 'tool_call',
+                tool: block.name,
+                args: blockArgs,
+              });
               const toolResult = await toolRegistry.executeTool(
                 block.name,
-                (block.input as Record<string, unknown>) || {},
+                blockArgs,
                 executionContext
               );
+              streamCallbacks?.onToolEvent?.({
+                type: 'tool_result',
+                tool: block.name,
+                args: blockArgs,
+                result: toolResult,
+              });
               executedToolRecords.push({
                 tool: block.name,
-                args: block.input as Record<string, any>,
+                args: blockArgs,
                 result: toolResult,
                 timestamp: new Date().toISOString(),
               });
@@ -765,16 +914,44 @@ export class AIService {
           { role: 'user', content: openAIUserContent },
         ];
 
-        const response = await client.chat.completions.create({
-          model: model || 'llama3.3',
-          messages,
-        });
+        let finalReply = '';
+        let promptTokens = 0;
+        let completionTokens = 0;
+
+        if (streamCallbacks?.onToken) {
+          const stream = await client.chat.completions.create(
+            {
+              model: model || 'llama3.3',
+              messages,
+              stream: true,
+            },
+            streamCallbacks.timeoutMs ? { timeout: streamCallbacks.timeoutMs } : undefined
+          );
+          for await (const chunk of stream) {
+            const textChunk = chunk.choices[0]?.delta?.content;
+            if (textChunk) {
+              finalReply += textChunk;
+              streamCallbacks.onToken(textChunk);
+            }
+          }
+          promptTokens = estimateTokens(systemPrompt + JSON.stringify(messages));
+          completionTokens = estimateTokens(finalReply);
+        } else {
+          const response = await client.chat.completions.create(
+            {
+              model: model || 'llama3.3',
+              messages,
+            },
+            streamCallbacks?.timeoutMs ? { timeout: streamCallbacks.timeoutMs } : undefined
+          );
+          finalReply = response.choices[0]?.message?.content || '';
+          promptTokens =
+            response.usage?.prompt_tokens ||
+            estimateTokens(systemPrompt + JSON.stringify(messages));
+          completionTokens = response.usage?.completion_tokens || estimateTokens(finalReply);
+        }
 
         const durationMs = Date.now() - startTime;
-        const finalReply = response.choices[0]?.message?.content || '';
-        const promptTokens =
-          response.usage?.prompt_tokens || estimateTokens(systemPrompt + JSON.stringify(messages));
-        const completionTokens = response.usage?.completion_tokens || estimateTokens(finalReply);
 
         return {
           reply: finalReply,

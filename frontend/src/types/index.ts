@@ -956,3 +956,82 @@ export interface OrgTeam {
   repos_count?: number;
   repos?: string[];
 }
+
+export type ContexosRuntime = 'desktop' | 'web';
+export type AiPolicyFloor = 'allow_external' | 'local_only' | 'deny';
+export type UiExperienceMode = 'simple' | 'advanced';
+export type DefaultAiMode = 'direct-api' | 'antigravity';
+
+export interface GlobalSecurityPolicy {
+  version: 1;
+  default_mode: DefaultAiMode;
+  ui_experience_mode: UiExperienceMode;
+  docs_only_filter?: boolean;
+  privacy: {
+    min_policy: AiPolicyFloor;
+    block_external_for_confidential: boolean;
+    block_external_for_restricted: boolean;
+  };
+  harness: {
+    enabled: boolean;
+    consent_accepted: boolean;
+    consent_accepted_at: string | null;
+    consent_version: string | null;
+    allowed_provider: 'antigravity';
+  };
+  api_controls: {
+    allow_custom_endpoints: boolean;
+    max_context_tokens: number;
+    request_timeout_ms: number;
+    fallback_provider: string | null;
+    enabled_tools: string[] | null;
+  };
+}
+
+export interface GlobalPolicyPatch {
+  default_mode?: DefaultAiMode;
+  ui_experience_mode?: UiExperienceMode;
+  docs_only_filter?: boolean;
+  privacy?: Partial<GlobalSecurityPolicy['privacy']>;
+  harness?: Partial<Omit<GlobalSecurityPolicy['harness'], 'allowed_provider'>>;
+  api_controls?: Partial<GlobalSecurityPolicy['api_controls']>;
+}
+
+export interface EffectiveGlobalPolicyResponse {
+  runtime: ContexosRuntime;
+  policy: GlobalSecurityPolicy;
+  locks: {
+    harness_blocked_by_runtime: boolean;
+    experimental_claude_enabled: boolean;
+  };
+}
+
+export interface HarnessInstallOption {
+  manager: string;
+  label: string;
+  recommended: boolean;
+  command: string;
+  notes?: string;
+}
+
+export interface HarnessPreflightResponse {
+  supported: boolean;
+  runtime: ContexosRuntime;
+  reason?: string;
+  os_platform?: string;
+  checks?: {
+    git_installed: boolean;
+    git_version: string;
+    cli_found: boolean;
+    cli_path: string | null;
+    cli_error?: string;
+    cli_authenticated: boolean;
+    auth_details: string;
+  };
+  install_guides?: {
+    official_docs_url: string;
+    macos: HarnessInstallOption[];
+    windows: HarnessInstallOption[];
+    linux: HarnessInstallOption[];
+  };
+}

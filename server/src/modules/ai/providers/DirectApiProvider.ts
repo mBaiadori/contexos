@@ -12,6 +12,7 @@ import {
 import type { ToolCallExecutionRecord } from '../tools/tool.types.js';
 import { aiService } from '../ai.service.js';
 import { loadConfig } from '../../../config/storage.js';
+import { globalPolicyService } from '../../settings/global-policy.service.js';
 
 export class DirectApiProvider implements IAgentProvider {
   readonly id: ProviderId = 'direct-api';
@@ -73,10 +74,19 @@ export class DirectApiProvider implements IAgentProvider {
     const session = this.sessions.get(sessionId);
     const repoName = session?.repoName || 'local';
     const cfg = loadConfig();
-    const aiSettings = cfg.ai_settings || {
+    const apiControls = globalPolicyService.getEffectiveGlobalPolicy().policy.api_controls;
+    const rawSettings = cfg.ai_settings || {
       provider: 'gemini',
       model: 'gemini-2.5-flash',
       api_key: '',
+      custom_endpoint: '',
+    };
+    const aiSettings = {
+      ...rawSettings,
+      custom_endpoint: apiControls.allow_custom_endpoints ? rawSettings.custom_endpoint : '',
+      ...(Array.isArray(apiControls.enabled_tools) && apiControls.enabled_tools.length > 0
+        ? { allowed_tools: apiControls.enabled_tools }
+        : {}),
     };
 
     onEvent({
@@ -97,6 +107,9 @@ export class DirectApiProvider implements IAgentProvider {
       .filter(Boolean)
       .join('\n\n');
 
+    let streamedAnyToken = false;
+    let streamedAnyTool = false;
+
     try {
       const result = await aiService.callLLM(
         aiSettings,
@@ -106,10 +119,45 @@ export class DirectApiProvider implements IAgentProvider {
         (options?.history || []).map((h) => ({ role: h.role, text: h.content })),
         systemPrompt,
         repoName,
-        options?.attachments
+        options?.attachments,
+        {
+          timeoutMs: apiControls.request_timeout_ms,
+          onToken: (chunk) => {
+            streamedAnyToken = true;
+            onEvent({
+              type: 'token',
+              provider: this.id,
+              sessionId,
+              text: chunk,
+              timestamp: Date.now(),
+            });
+          },
+          onToolEvent: (ev) => {
+            streamedAnyTool = true;
+            if (ev.type === 'tool_call') {
+              onEvent({
+                type: 'tool_call',
+                provider: this.id,
+                sessionId,
+                toolName: ev.tool,
+                toolArgs: ev.args,
+                timestamp: Date.now(),
+              });
+            } else {
+              onEvent({
+                type: 'tool_result',
+                provider: this.id,
+                sessionId,
+                toolName: ev.tool,
+                data: ev.result,
+                timestamp: Date.now(),
+              });
+            }
+          },
+        }
       );
 
-      if (result.tool_calls && result.tool_calls.length > 0) {
+      if (!streamedAnyTool && result.tool_calls && result.tool_calls.length > 0) {
         for (const tc of result.tool_calls) {
           onEvent({
             type: 'tool_call',
@@ -131,13 +179,15 @@ export class DirectApiProvider implements IAgentProvider {
         }
       }
 
-      onEvent({
-        type: 'token',
-        provider: this.id,
-        sessionId,
-        text: result.reply,
-        timestamp: Date.now(),
-      });
+      if (!streamedAnyToken && result.reply) {
+        onEvent({
+          type: 'token',
+          provider: this.id,
+          sessionId,
+          text: result.reply,
+          timestamp: Date.now(),
+        });
+      }
 
       if (result.usage) {
         onEvent({

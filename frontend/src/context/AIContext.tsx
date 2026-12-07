@@ -7,6 +7,8 @@ import type {
   RawTurnMetrics,
   ToolCallRecord,
   TreeNode,
+  EffectiveGlobalPolicyResponse,
+  GlobalPolicyPatch,
 } from '../types';
 import { API } from '../services/api';
 import { useWorkspace } from './WorkspaceContext';
@@ -23,6 +25,11 @@ export type { DynamicContext, CopilotTabSession };
 
 interface AIContextType {
   aiSettings: AISettingsState | null;
+  globalPolicy: EffectiveGlobalPolicyResponse | null;
+  loadGlobalPolicy: () => Promise<void>;
+  updateGlobalPolicy: (
+    patch: GlobalPolicyPatch
+  ) => Promise<{ ok: boolean; error?: string; code?: string }>;
   isSettingsModalOpen: boolean;
   messages: ChatMessage[];
   isThinking: boolean;
@@ -265,6 +272,25 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     }
   }, [activeFile, isGlobalScope, referencedDocs.length, setReferencedDocs]);
 
+  const [globalPolicy, setGlobalPolicy] = useState<EffectiveGlobalPolicyResponse | null>(null);
+
+  const loadGlobalPolicy = useCallback(async () => {
+    try {
+      const res = await API.getGlobalPolicy();
+      if (res.ok && res.data) {
+        setGlobalPolicy(res.data);
+        if (
+          !res.data.policy.harness.enabled &&
+          useCopilotStore.getState().activeProviderId !== 'direct-api'
+        ) {
+          useCopilotStore.getState().setActiveProviderId('direct-api');
+        }
+      }
+    } catch (err) {
+      console.error('[AIContext] Erro ao carregar política global:', err);
+    }
+  }, []);
+
   const loadAISettings = useCallback(async () => {
     try {
       const res = await API.getAISettings();
@@ -279,9 +305,37 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     }
   }, [setAiSettings]);
 
+  const updateGlobalPolicy = useCallback(
+    async (patch: GlobalPolicyPatch): Promise<{ ok: boolean; error?: string; code?: string }> => {
+      try {
+        const res = await API.updateGlobalPolicy(patch);
+        if (res.ok && res.data) {
+          setGlobalPolicy(res.data);
+          if (!res.data.policy.harness.enabled) {
+            useCopilotStore.getState().setActiveProviderId('direct-api');
+          }
+          await loadAISettings();
+          return { ok: true };
+        }
+        return {
+          ok: false,
+          error: res.data?.error || 'Falha ao atualizar política global.',
+          code: res.data?.code,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Erro ao atualizar política global.',
+        };
+      }
+    },
+    [loadAISettings]
+  );
+
   useEffect(() => {
+    loadGlobalPolicy();
     loadAISettings();
-  }, [loadAISettings]);
+  }, [loadGlobalPolicy, loadAISettings]);
 
   const saveAISettings = async (
     provider: string,
@@ -340,6 +394,7 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     claude_model?: string;
     agent_effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
   }): Promise<boolean> => {
+    const previousProviderId = useCopilotStore.getState().activeProviderId;
     try {
       if (payload.default_provider) {
         useCopilotStore.getState().setActiveProviderId(payload.default_provider);
@@ -349,8 +404,14 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         await loadAISettings();
         return true;
       }
+      if (payload.default_provider) {
+        useCopilotStore.getState().setActiveProviderId(previousProviderId);
+      }
       return false;
     } catch (err) {
+      if (payload.default_provider) {
+        useCopilotStore.getState().setActiveProviderId(previousProviderId);
+      }
       console.error('[AIContext] Erro ao atualizar conexão/modelo CLI:', err);
       return false;
     }
@@ -1174,6 +1235,9 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     <AIContext.Provider
       value={{
         aiSettings,
+        globalPolicy,
+        loadGlobalPolicy,
+        updateGlobalPolicy,
         isSettingsModalOpen,
         messages,
         isThinking,

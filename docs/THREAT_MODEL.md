@@ -104,3 +104,12 @@ Para garantir clareza arquitetural e evitar falsa sensação de segurança, os s
 
 - **Classificação de Documentos**: Documentos classificados como `confidential` ou `restricted` são barrados de envio para provedores de nuvem externos (Gemini, OpenAI, Anthropic), sendo autorizados apenas para instâncias locais (Ollama/On-Premise).
 - **Leitura Dinâmica**: A política é lida dinamicamente do `.project.config.json` via WorkspaceContext.
+
+### 6.5 Central de Controle Global, Perfis de Runtime (`desktop` / `web`) e Protocolo de Modos (API / Harness)
+
+- **Precedência Estrita (`Runtime/Env > Política Global > Repositório`)**: As travas de segurança globais residem em `global-policy.json` e nas variáveis de ambiente do servidor (`CONTEXOS_RUNTIME`). Um repositório clonado (`.project.config.json`) só pode aplicar restrições **iguais ou maiores** às da política global, nunca enfraquecê-las.
+- **Bloqueio de CLI Local no Runtime `web`**: Quando `CONTEXOS_RUNTIME=web`, a execução do modo **Harness** (`antigravity` / `claude-code`) e o endpoint de preflight são bloqueados fisicamente no servidor (`HTTP 403`), evitando exposição de processos locais ou shell em ambiente multi-usuário na nuvem.
+- **Avisos Explícitos nos Modos API e Harness**:
+  - **Modo API (`direct-api`)**: padrão inicial do aplicativo; executa no backend com catálogo fechado de ferramentas (`native-tools.ts`), exibindo avisos de egresso de dados para provedores externos, custos e política de classificação aplicada.
+  - **Modo Harness (`antigravity`)**: disponível apenas no runtime `desktop`, desabilitado por padrão e condicionado à leitura de alerta de risco, consentimento explícito auditado (`consent_accepted_at`) e validação estrita de binário via allowlist (`validateCliExecutable`).
+- **Preflight Read-Only de Dependências**: a assistência de instalação para o Harness utiliza detecção somente-leitura e instruções copiáveis por sistema operacional (`Homebrew`, `winget`, `Chocolatey`), mantendo **zero invocação de shell** (`shell: false`).

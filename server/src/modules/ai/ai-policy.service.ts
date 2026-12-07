@@ -3,6 +3,7 @@ import path from 'node:path';
 import { resolveRepoDir } from '../../config/constants.js';
 import { extractFrontmatterMeta } from '../workspace/docs-metadata-parser.js';
 import { docsMetadataCrudService } from '../workspace/docs-metadata-crud.service.js';
+import { globalPolicyService } from '../settings/global-policy.service.js';
 
 export type AiPolicyMode = 'allow_external' | 'local_only' | 'deny';
 
@@ -76,6 +77,16 @@ export interface AiPolicyCheckResult {
   allowed: boolean;
   reason?: string;
   policy: AiPolicyMode;
+}
+
+const POLICY_SEVERITY: Record<AiPolicyMode, number> = {
+  allow_external: 0,
+  local_only: 1,
+  deny: 2,
+};
+
+export function mostRestrictivePolicy(a: AiPolicyMode, b: AiPolicyMode): AiPolicyMode {
+  return POLICY_SEVERITY[a] >= POLICY_SEVERITY[b] ? a : b;
 }
 
 const LOCAL_PROVIDERS = new Set(['ollama', 'local', 'local_ai', 'onprem']);
@@ -201,6 +212,25 @@ export function checkAiPolicy(options: CheckAiPolicyOptions): AiPolicyCheckResul
       ) {
         effectivePolicy = deptPolicy;
       }
+    }
+  }
+
+  // 3. Piso Global Obrigatório (Política Global > .project.config.json)
+  const globalPrivacy = globalPolicyService.getEffectiveGlobalPolicy().policy.privacy;
+  effectivePolicy = mostRestrictivePolicy(effectivePolicy, globalPrivacy.min_policy);
+
+  if (classification) {
+    const normClass = classification.toLowerCase().trim();
+    if (
+      globalPrivacy.block_external_for_confidential &&
+      (normClass === 'confidential' || normClass === 'confidencial')
+    ) {
+      effectivePolicy = mostRestrictivePolicy(effectivePolicy, 'deny');
+    } else if (
+      globalPrivacy.block_external_for_restricted &&
+      (normClass === 'restricted' || normClass === 'restrito')
+    ) {
+      effectivePolicy = mostRestrictivePolicy(effectivePolicy, 'local_only');
     }
   }
 

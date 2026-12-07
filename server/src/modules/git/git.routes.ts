@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { gitService } from './git.service.js';
 import { draftsTrashService } from './drafts-trash.service.js';
+import { getRequestSessionContext } from '../../security/session.js';
 
 function getErrMsg(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
@@ -11,7 +12,7 @@ export async function gitRoutes(app: FastifyInstance) {
   app.get('/api/git/status', async (req, reply) => {
     try {
       const { repo } = req.query as { repo?: string };
-      const data = await gitService.getStatus(repo);
+      const data = await gitService.getStatus(repo, undefined, getRequestSessionContext(req));
       return data;
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err, 'Erro ao obter status do Git') });
@@ -22,7 +23,12 @@ export async function gitRoutes(app: FastifyInstance) {
   app.get('/api/git/log', async (req, reply) => {
     try {
       const { limit, repo } = req.query as { limit?: string; repo?: string };
-      const data = await gitService.getLog(limit ? parseInt(limit, 10) : 20, repo);
+      const data = await gitService.getLog(
+        limit ? parseInt(limit, 10) : 20,
+        repo,
+        undefined,
+        getRequestSessionContext(req)
+      );
       return data;
     } catch (err: unknown) {
       return reply
@@ -35,7 +41,7 @@ export async function gitRoutes(app: FastifyInstance) {
   app.get('/api/git/branches', async (req, reply) => {
     try {
       const { repo } = req.query as { repo?: string };
-      const data = await gitService.getBranches(repo);
+      const data = await gitService.getBranches(repo, undefined, getRequestSessionContext(req));
       return data;
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err, 'Erro ao listar branches') });
@@ -46,9 +52,14 @@ export async function gitRoutes(app: FastifyInstance) {
   app.get('/api/git/version-graph', async (req, reply) => {
     try {
       const { repo, fetchRemote } = req.query as { repo?: string; fetchRemote?: string };
-      const data = await gitService.getVersionGraph(repo, undefined, {
-        fetchRemote: fetchRemote === 'true' || fetchRemote === '1',
-      });
+      const data = await gitService.getVersionGraph(
+        repo,
+        undefined,
+        {
+          fetchRemote: fetchRemote === 'true' || fetchRemote === '1',
+        },
+        getRequestSessionContext(req)
+      );
       return data;
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err, 'Erro ao carregar grafo de versões') });
@@ -69,7 +80,7 @@ export async function gitRoutes(app: FastifyInstance) {
           .status(400)
           .send({ error: 'Nome da versão (branch) ou hash do commit é obrigatório' });
       }
-      const res = await gitService.safeSwitch(body);
+      const res = await gitService.safeSwitch(body, getRequestSessionContext(req));
       return res;
     } catch (err) {
       return reply
@@ -205,7 +216,8 @@ export async function gitRoutes(app: FastifyInstance) {
         repo,
         undefined,
         baseBranch,
-        displayTitle
+        displayTitle,
+        getRequestSessionContext(req)
       );
       return res;
     } catch (err: unknown) {
@@ -264,7 +276,14 @@ export async function gitRoutes(app: FastifyInstance) {
       if (!message || !message.trim()) {
         return reply.status(400).send({ error: 'Mensagem de commit é obrigatória' });
       }
-      const res = await gitService.commit(message.trim(), files, user, repo);
+      const res = await gitService.commit(
+        message.trim(),
+        files,
+        user,
+        repo,
+        undefined,
+        getRequestSessionContext(req)
+      );
       if (!res?.success) {
         return reply.status(400).send({
           ...res,
@@ -281,7 +300,7 @@ export async function gitRoutes(app: FastifyInstance) {
   app.post('/api/git/sync', async (req, reply) => {
     try {
       const { branch, repo } = (req.body as { branch?: string; repo?: string }) || {};
-      const res = await gitService.sync(branch, repo);
+      const res = await gitService.sync(branch, repo, undefined, getRequestSessionContext(req));
       return res;
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err, 'Erro ao sincronizar com remote') });
@@ -336,7 +355,7 @@ export async function gitRoutes(app: FastifyInstance) {
   app.get('/api/git/diff', async (req, reply) => {
     try {
       const { path, repo } = req.query as { path?: string; repo?: string };
-      const data = await gitService.getDiff(path, repo);
+      const data = await gitService.getDiff(path, repo, undefined, getRequestSessionContext(req));
       return data;
     } catch (err: unknown) {
       return reply.status(500).send({ error: getErrMsg(err, 'Erro ao obter diff do Git') });
@@ -407,7 +426,7 @@ export async function gitRoutes(app: FastifyInstance) {
     try {
       const { repo, branch, owner } =
         (req.body as { repo?: string; branch?: string; owner?: string }) || {};
-      const res = await gitService.pull(repo, branch, owner);
+      const res = await gitService.pull(repo, branch, owner, getRequestSessionContext(req));
       return res;
     } catch (err: unknown) {
       return reply

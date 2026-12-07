@@ -22,6 +22,36 @@ import { wikiService } from '../../wiki/wiki.service.js';
 import { resolveRepoDir } from '../../../config/constants.js';
 import { resolveSafeRepoPath } from '../../../utils/repo-ref.js';
 
+const SKIP_DOC_DIRS = new Set(['.git', 'node_modules', 'dist', '.cache', '.worktrees']);
+
+function extractFrontmatterStringField(content: string, fieldName: string): string {
+  const match = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return '';
+  const regex = new RegExp(`^${fieldName}\\s*:\\s*(.+)$`, 'mi');
+  const lineMatch = match[1].match(regex);
+  if (!lineMatch) return '';
+  let val = lineMatch[1].trim();
+  if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+    val = val.slice(1, -1).trim();
+  }
+  return val;
+}
+
+function collectMarkdownFiles(baseDir: string, currentDir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(currentDir)) return out;
+  const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (SKIP_DOC_DIRS.has(entry.name)) continue;
+    const full = path.join(currentDir, entry.name);
+    if (entry.isDirectory()) {
+      collectMarkdownFiles(baseDir, full, out);
+    } else if (entry.name.endsWith('.md') || entry.name.endsWith('.markdown')) {
+      out.push(path.relative(baseDir, full).replace(/\\/g, '/'));
+    }
+  }
+  return out;
+}
+
 export function getSafeRepoPath(repoName: string, relativeFilePath: string): string | null {
   try {
     const repoDir = resolveRepoDir(repoName || 'local');
@@ -748,6 +778,285 @@ export const nativeTools: AgentTool[] = [
           success: false,
           error: `Erro ao remover ferramenta: ${errMessage}`,
         };
+      }
+    },
+  },
+
+  {
+    name: 'docs_search_content',
+    description:
+      'Busca trechos de texto (case-insensitive) nos arquivos Markdown do repositório, com filtro opcional de subpasta.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Texto ou termo a ser procurado dentro das especificações.',
+        },
+        folder: {
+          type: 'string',
+          description:
+            'Subpasta relativa opcional para restringir a busca (ex: "domains/billing").',
+        },
+        max_results: {
+          type: 'integer',
+          description: 'Número máximo de ocorrências retornadas (padrão 25, máximo 25).',
+        },
+      },
+      required: ['query'],
+    },
+    execute: async (args, context): Promise<ToolResult> => {
+      try {
+        const query = typeof args.query === 'string' ? args.query.trim() : '';
+        if (!query) {
+          return { success: false, error: 'O parâmetro "query" é obrigatório.' };
+        }
+
+        const repoDir = resolveRepoDir(context.repoName || 'local');
+        let searchRoot = repoDir;
+        if (typeof args.folder === 'string' && args.folder.trim()) {
+          const safeFolder = getSafeRepoPath(context.repoName, args.folder.trim());
+          if (!safeFolder) {
+            return {
+              success: false,
+              error: 'Acesso negado: Subpasta fora dos limites do repositório.',
+            };
+          }
+          searchRoot = safeFolder;
+        }
+
+        const maxResults = Math.min(Math.max(Number(args.max_results) || 25, 1), 25);
+        const files = collectMarkdownFiles(repoDir, searchRoot);
+        const lowerQuery = query.toLowerCase();
+        const matches: Array<{ file_path: string; line_number: number; snippet: string }> = [];
+
+        for (const relPath of files) {
+          if (matches.length >= maxResults) break;
+          const abs = getSafeRepoPath(context.repoName, relPath);
+          if (!abs || !fs.existsSync(abs)) continue;
+          const lines = fs.readFileSync(abs, 'utf-8').split(/\r?\n/);
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].toLowerCase().includes(lowerQuery)) {
+              matches.push({
+                file_path: relPath,
+                line_number: i + 1,
+                snippet: lines[i].trim().slice(0, 220),
+              });
+              if (matches.length >= maxResults) break;
+            }
+          }
+        }
+
+        return {
+          success: true,
+          data: {
+            query,
+            total_matches: matches.length,
+            results: matches,
+          },
+        };
+      } catch (err: unknown) {
+        const errMessage = err instanceof Error ? err.message : String(err);
+        return { success: false, error: `Erro ao buscar conteúdo: ${errMessage}` };
+      }
+    },
+  },
+
+  {
+    name: 'docs_validate_spec_gates',
+    description:
+      'Executa quality gates estruturais em uma especificação Markdown: valida frontmatter YAML, vínculo de paternidade (zero órfãos), termos do dicionário e estrutura mínima.',
+    parameters: {
+      type: 'object',
+      properties: {
+        file_path: {
+          type: 'string',
+          description: 'Caminho relativo do documento Markdown no repositório.',
+        },
+      },
+      required: ['file_path'],
+    },
+    execute: async (args, context): Promise<ToolResult> => {
+      try {
+        const relPath = typeof args.file_path === 'string' ? args.file_path.trim() : '';
+        const fullPath = getSafeRepoPath(context.repoName, relPath);
+        if (!fullPath) {
+          return {
+            success: false,
+            error: 'Acesso negado: Caminho fora dos limites do repositório.',
+          };
+        }
+        if (!fs.existsSync(fullPath)) {
+          return {
+            success: false,
+            error: `Documento '${relPath}' não encontrado no repositório.`,
+          };
+        }
+
+        const content = fs.readFileSync(fullPath, 'utf-8');
+        const errors: string[] = [];
+        const warnings: string[] = [];
+
+        const hasFrontmatter = /^---\s*\r?\n[\s\S]*?\r?\n---/.test(content);
+        if (!hasFrontmatter) {
+          errors.push('Frontmatter YAML ausente no início do documento.');
+        }
+
+        const normalizedRel = relPath.replace(/^\/+/, '');
+        const isRootDoc =
+          normalizedRel === 'index.md' || normalizedRel.toLowerCase() === 'readme.md';
+
+        if (!isRootDoc) {
+          const parentVal = extractFrontmatterStringField(content, 'parent');
+          if (!parentVal) {
+            errors.push(
+              'Documento órfão: campo "parent" ausente no frontmatter (obrigatório para nós fora da raiz).'
+            );
+          } else {
+            const parentFull = getSafeRepoPath(context.repoName, parentVal);
+            if (!parentFull || !fs.existsSync(parentFull)) {
+              errors.push(`Vínculo de paternidade quebrado: pai '${parentVal}' não encontrado.`);
+            }
+          }
+        }
+
+        const bodyWithoutFm = content.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\r?\n?/, '').trim();
+        if (!/^#\s+.+/m.test(bodyWithoutFm)) {
+          warnings.push('Documento sem título principal Markdown (# Título).');
+        }
+        if (bodyWithoutFm.length < 40) {
+          warnings.push('Conteúdo descritivo muito curto (< 40 caracteres).');
+        }
+
+        const dict = dictionaryService.getDictionary(context.repoName);
+        const terms: DictionaryTermEntry[] = dict.terms || [];
+        const lowerBody = bodyWithoutFm.toLowerCase();
+        const matchedCanonicalTerms: string[] = [];
+
+        for (const t of terms) {
+          const canonical = (t.term || t.name || '').trim();
+          if (!canonical) continue;
+          if (lowerBody.includes(canonical.toLowerCase())) {
+            matchedCanonicalTerms.push(canonical);
+          } else if (Array.isArray(t.aliases)) {
+            for (const alias of t.aliases) {
+              if (
+                typeof alias === 'string' &&
+                alias.trim() &&
+                lowerBody.includes(alias.toLowerCase())
+              ) {
+                warnings.push(
+                  `Uso do alias '${alias}' em vez do termo canônico '${canonical}' do dicionário.`
+                );
+              }
+            }
+          }
+        }
+
+        return {
+          success: true,
+          data: {
+            file_path: normalizedRel,
+            passed: errors.length === 0,
+            errors,
+            warnings,
+            matched_canonical_terms: matchedCanonicalTerms,
+          },
+        };
+      } catch (err: unknown) {
+        const errMessage = err instanceof Error ? err.message : String(err);
+        return { success: false, error: `Erro ao validar spec gates: ${errMessage}` };
+      }
+    },
+  },
+
+  {
+    name: 'docs_impact_analysis',
+    description:
+      'Analisa quais documentos e jornadas dependem (direta ou indiretamente até profundidade 2) do arquivo especificado.',
+    parameters: {
+      type: 'object',
+      properties: {
+        target_path: {
+          type: 'string',
+          description: 'Caminho relativo do documento que sofrerá alteração.',
+        },
+      },
+      required: ['target_path'],
+    },
+    execute: async (args, context): Promise<ToolResult> => {
+      try {
+        const targetRaw = typeof args.target_path === 'string' ? args.target_path.trim() : '';
+        const safeTarget = getSafeRepoPath(context.repoName, targetRaw);
+        if (!safeTarget) {
+          return {
+            success: false,
+            error: 'Acesso negado: Caminho fora dos limites do repositório.',
+          };
+        }
+
+        const cleanTarget = targetRaw.replace(/^\/+/, '');
+        const repoDir = resolveRepoDir(context.repoName || 'local');
+        const allFiles = collectMarkdownFiles(repoDir, repoDir);
+        const metaList = docsMetadataService.loadDocsMetadata(context.repoName);
+
+        const dependentsMap = new Map<string, Set<string>>();
+        for (const relPath of allFiles) {
+          const abs = getSafeRepoPath(context.repoName, relPath);
+          if (!abs || !fs.existsSync(abs)) continue;
+          const content = fs.readFileSync(abs, 'utf-8');
+          const parentRef = extractFrontmatterStringField(content, 'parent').replace(/^\/+/, '');
+          const metaItem = metaList.find((m) => m.path === relPath);
+
+          const refs = new Set<string>();
+          if (parentRef) refs.add(parentRef);
+          if (Array.isArray(metaItem?.links)) {
+            for (const l of metaItem.links) {
+              if (typeof l === 'string' && l.trim()) refs.add(l.replace(/^\/+/, ''));
+            }
+          }
+          for (const candidate of allFiles) {
+            if (candidate !== relPath && content.includes(candidate)) {
+              refs.add(candidate);
+            }
+          }
+
+          for (const ref of refs) {
+            const list = dependentsMap.get(ref) || new Set<string>();
+            list.add(relPath);
+            dependentsMap.set(ref, list);
+          }
+        }
+
+        const directSet = new Set<string>(dependentsMap.get(cleanTarget) || []);
+        directSet.delete(cleanTarget);
+
+        const indirectSet = new Set<string>();
+        for (const dep of directSet) {
+          const level2 = dependentsMap.get(dep);
+          if (!level2) continue;
+          for (const d2 of level2) {
+            if (d2 !== cleanTarget && !directSet.has(d2)) {
+              indirectSet.add(d2);
+            }
+          }
+        }
+
+        const direct_dependents = Array.from(directSet).sort();
+        const indirect_dependents = Array.from(indirectSet).sort();
+
+        return {
+          success: true,
+          data: {
+            target_path: cleanTarget,
+            direct_dependents,
+            indirect_dependents,
+            total_impacted: direct_dependents.length + indirect_dependents.length,
+          },
+        };
+      } catch (err: unknown) {
+        const errMessage = err instanceof Error ? err.message : String(err);
+        return { success: false, error: `Erro na análise de impacto: ${errMessage}` };
       }
     },
   },

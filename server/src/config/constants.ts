@@ -83,11 +83,31 @@ export function getAppVersion(): string {
 }
 export const APP_VERSION = getAppVersion();
 
+export type ContexosRuntime = 'desktop' | 'web';
+
+export function getContexosRuntime(): ContexosRuntime {
+  const raw = (process.env.CONTEXOS_RUNTIME || '').trim().toLowerCase();
+  return raw === 'web' ? 'web' : 'desktop';
+}
+
+export function isExperimentalClaudeCliEnabled(): boolean {
+  return process.env.CONTEXOS_ENABLE_EXPERIMENTAL_CLAUDE_CLI === 'true';
+}
+
 export const BASE_DIR =
   USER_DATA_DIR && fs.existsSync(USER_DATA_DIR) ? USER_DATA_DIR : PROJECT_ROOT;
 
 export const PROJECTS_DIR = path.join(BASE_DIR, 'projects');
 export const CONFIG_PATH = path.join(BASE_DIR, 'config.json');
+export const GLOBAL_POLICY_PATH = path.join(BASE_DIR, 'global-policy.json');
+
+export function getGlobalPolicyPath(): string {
+  const customDir = process.env.CONTEXT_OS_USER_DATA;
+  if (customDir && fs.existsSync(customDir)) {
+    return path.join(customDir, 'global-policy.json');
+  }
+  return GLOBAL_POLICY_PATH;
+}
 export const CACHE_DIR = path.join(BASE_DIR, '.cache');
 export const METADATA_CACHE_DIR = path.join(CACHE_DIR, 'metadata');
 export const PROJECTS_CONFIG_PATH = path.join(PROJECTS_DIR, 'project.config.json');

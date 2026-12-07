@@ -114,6 +114,65 @@ export function isPathHidden(filePath: string, hiddenList?: string[]): boolean {
   return false;
 }
 
+const ENGINEERING_CODE_DIRS = new Set([
+  'src',
+  'server',
+  'frontend',
+  'desktop',
+  'scripts',
+  'docker',
+  'dist',
+  'build',
+  'coverage',
+  'node_modules',
+]);
+
+const ENGINEERING_CODE_EXTENSIONS = new Set([
+  '.ts',
+  '.tsx',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.py',
+  '.go',
+  '.rs',
+  '.java',
+  '.c',
+  '.cpp',
+  '.h',
+  '.hpp',
+  '.cs',
+  '.rb',
+  '.php',
+  '.swift',
+  '.kt',
+  '.css',
+  '.scss',
+  '.less',
+  '.lock',
+]);
+
+/**
+ * Filtro opcional (docs_only_filter) para times não técnicos: oculta pastas e arquivos de código-fonte,
+ * preservando Markdown, JSONs de governança, templates e anexos.
+ */
+export function isEngineeringCodePath(relPath: string): boolean {
+  if (!relPath) return false;
+  const normalized = relPath.trim().replace(/^\/+/, '').replace(/\\/g, '/');
+  if (!normalized) return false;
+
+  const segments = normalized.split('/').filter(Boolean);
+  for (const seg of segments) {
+    if (ENGINEERING_CODE_DIRS.has(seg.toLowerCase())) {
+      return true;
+    }
+  }
+
+  const ext = path.extname(normalized).toLowerCase();
+  return Boolean(ext && ENGINEERING_CODE_EXTENSIONS.has(ext));
+}
+
 export const KNOWN_SYSTEM_FILES = [
   '.templates',
   '.templates.json',

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import type { EffectiveGlobalPolicyResponse } from '../../types';
 
 export interface ModelItem {
   id: string;
@@ -80,6 +81,7 @@ interface CopilotModelSelectorProps {
   agentEffort?: AgentEffort;
   detectedProviders?: DetectedProviderInfo[];
   isApiConfigured?: boolean;
+  globalPolicy?: EffectiveGlobalPolicyResponse | null;
   onSelectModel: (provider: string, modelId: string) => void;
   onSelectProvider: (providerId: string) => void;
   onSelectCliModel: (
@@ -89,6 +91,7 @@ interface CopilotModelSelectorProps {
   ) => void;
   onSelectEffort?: (effort: AgentEffort) => void;
   onOpenSettings: () => void;
+  onOpenControlCenter?: () => void;
 }
 
 const DEFAULT_API_MODELS_BY_PROVIDER: ProviderGroup[] = [
@@ -200,10 +203,12 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
   agentEffort = 'medium',
   detectedProviders = [],
   isApiConfigured = false,
+  globalPolicy = null,
   onSelectModel,
   onSelectProvider,
   onSelectCliModel,
   onOpenSettings,
+  onOpenControlCenter,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredAgyModelId, setHoveredAgyModelId] = useState<string | null>(null);
@@ -251,45 +256,65 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
       const found = agyModels.find((m) => m.id === agentModel);
       if (found) {
         return {
-          prefix: 'agy',
+          prefix: 'Harness',
           label: found.badge ? `${found.name} ${found.badge}` : found.name,
         };
       }
       const effortLabel = formatEffortLabel(agentEffort);
       return {
-        prefix: 'agy',
-        label: `${agentModel || 'Modelo padrão'} ${effortLabel}`,
+        prefix: 'Harness',
+        label: `${agentModel || 'Antigravity'} ${effortLabel}`,
       };
     }
     if (activeProviderId === 'claude-code') {
       const found = claudeModels.find((m) => m.id === claudeModel);
       const label = found ? found.name : claudeModel || 'Claude (Padrão)';
-      return { prefix: 'claude', label };
+      return { prefix: 'Harness', label };
     }
-    return { prefix: activeProvider.toUpperCase(), label: activeModel };
+    return { prefix: 'API', label: `${activeProvider.toUpperCase()} · ${activeModel}` };
   };
 
   const trigger = getTriggerLabel();
+  const isWebRuntime = globalPolicy?.runtime === 'web';
+  const isHarnessEnabled = Boolean(
+    !isWebRuntime &&
+    globalPolicy?.policy.harness.enabled &&
+    globalPolicy?.policy.harness.consent_accepted
+  );
+  const showExperimentalClaude = Boolean(globalPolicy?.locks.experimental_claude_enabled);
 
   const connectorOptions = [
     {
-      id: 'antigravity',
-      label: 'Antigravity CLI',
-      cmd: 'agy',
-      ready: Boolean(agyInfo?.isAvailable && agyInfo?.isAuthenticated),
-    },
-    {
-      id: 'claude-code',
-      label: 'Claude Code CLI',
-      cmd: 'claude',
-      ready: Boolean(claudeInfo?.isAvailable && claudeInfo?.isAuthenticated),
-    },
-    {
       id: 'direct-api',
-      label: 'API Direta',
-      cmd: 'api',
+      label: 'Modo API (Backend + Tools Controladas)',
+      cmd: 'API',
       ready: isApiConfigured,
+      locked: false,
     },
+    ...(!isWebRuntime
+      ? [
+          {
+            id: 'antigravity',
+            label: isHarnessEnabled
+              ? 'Modo Harness (Antigravity CLI)'
+              : 'Modo Harness bloqueado — clique para habilitar na Central Global',
+            cmd: 'Harness',
+            ready: Boolean(agyInfo?.isAvailable && agyInfo?.isAuthenticated),
+            locked: !isHarnessEnabled,
+          },
+        ]
+      : []),
+    ...(!isWebRuntime && showExperimentalClaude
+      ? [
+          {
+            id: 'claude-code',
+            label: 'Claude Code CLI (Experimental)',
+            cmd: 'Claude',
+            ready: Boolean(claudeInfo?.isAvailable && claudeInfo?.isAuthenticated),
+            locked: !isHarnessEnabled,
+          },
+        ]
+      : []),
   ];
 
   const renderModelRow = (item: ModelItem, isSelected: boolean, onClick: () => void) => (
@@ -387,7 +412,7 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
       <button
         className="ai-copilot-agent-btn"
         type="button"
-        title="Clique para trocar o conector (CLI / API) ou o modelo de IA"
+        title="Clique para trocar o modo (API / Harness) ou o modelo de IA"
         onClick={() => setIsOpen(!isOpen)}
         style={{
           display: 'inline-flex',
@@ -485,7 +510,7 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1fr',
+                gridTemplateColumns: `repeat(${connectorOptions.length}, 1fr)`,
                 gap: '3px',
                 background: 'var(--color-surface-container, #f1f5f9)',
                 padding: '3px',
@@ -498,7 +523,18 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => onSelectProvider(c.id)}
+                    onClick={() => {
+                      if (c.locked) {
+                        setIsOpen(false);
+                        if (onOpenControlCenter) {
+                          onOpenControlCenter();
+                        } else {
+                          onOpenSettings();
+                        }
+                        return;
+                      }
+                      onSelectProvider(c.id);
+                    }}
                     title={c.label}
                     style={{
                       display: 'flex',
@@ -510,12 +546,15 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
                       border: 'none',
                       background: isSelected ? '#ffffff' : 'transparent',
                       boxShadow: isSelected ? '0 1px 2px rgba(15, 23, 42, 0.08)' : 'none',
-                      color: isSelected
-                        ? 'var(--color-on-surface, #0f172a)'
-                        : 'var(--color-on-surface-variant, #64748b)',
+                      color: c.locked
+                        ? 'var(--text-muted, #94a3b8)'
+                        : isSelected
+                          ? 'var(--color-on-surface, #0f172a)'
+                          : 'var(--color-on-surface-variant, #64748b)',
                       fontSize: '11px',
                       fontWeight: isSelected ? 600 : 500,
                       cursor: 'pointer',
+                      opacity: c.locked ? 0.78 : 1,
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -524,14 +563,34 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
                         width: '6px',
                         height: '6px',
                         borderRadius: '50%',
-                        background: c.ready ? '#22c55e' : '#f59e0b',
+                        background: c.locked ? '#94a3b8' : c.ready ? '#22c55e' : '#f59e0b',
                         flexShrink: 0,
                       }}
                     />
                     <span style={{ whiteSpace: 'nowrap' }}>{c.cmd}</span>
+                    {c.locked && (
+                      <span
+                        className="material-symbols-outlined"
+                        style={{ fontSize: '12px', opacity: 0.85 }}
+                      >
+                        lock
+                      </span>
+                    )}
                   </button>
                 );
               })}
+            </div>
+            <div
+              style={{
+                fontSize: '10.5px',
+                lineHeight: 1.35,
+                color: 'var(--text-muted, #64748b)',
+                padding: '2px 4px 0',
+              }}
+            >
+              {activeProviderId === 'direct-api'
+                ? 'API: roda no servidor com tools controladas e respeito às regras LGPD.'
+                : 'Harness: executa a CLI local Antigravity (agy) no workspace.'}
             </div>
           </div>
 
@@ -560,10 +619,10 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
             >
               <span>
                 {activeProviderId === 'antigravity'
-                  ? 'Modelos Antigravity (agy)'
+                  ? 'Modelos Harness (Antigravity)'
                   : activeProviderId === 'claude-code'
-                    ? 'Modelos Claude Code'
-                    : 'Modelos API Direta'}
+                    ? 'Modelos Harness (Claude Code)'
+                    : 'Modelos API'}
               </span>
             </div>
 
@@ -869,8 +928,40 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
             style={{
               borderTop: '1px solid rgba(15, 23, 42, 0.06)',
               paddingTop: '6px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '2px',
             }}
           >
+            {onOpenControlCenter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenControlCenter();
+                }}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  padding: '6px 8px',
+                  borderRadius: '7px',
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'var(--color-primary, #2563eb)',
+                  fontSize: '11.5px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                  tune
+                </span>
+                Central de Controle Global
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -887,7 +978,7 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
                 borderRadius: '7px',
                 border: 'none',
                 background: 'transparent',
-                color: 'var(--color-primary, #2563eb)',
+                color: 'var(--color-on-surface-variant, #64748b)',
                 fontSize: '11.5px',
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -896,7 +987,7 @@ export const CopilotModelSelector: React.FC<CopilotModelSelectorProps> = ({
               <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
                 settings
               </span>
-              Configurar Chaves & Caminhos
+              Configurar Chaves Rápido
             </button>
           </div>
         </div>

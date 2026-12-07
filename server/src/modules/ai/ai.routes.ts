@@ -7,6 +7,7 @@ import { skillsService } from '../skills/skills.service.js';
 import { providerManager } from './providers/ProviderManager.js';
 import { contextPointerService } from './context/ContextPointerService.js';
 import { ragService } from '../rag/rag.service.js';
+import { globalPolicyService } from '../settings/global-policy.service.js';
 import {
   ProviderId,
   ProviderStreamEvent,
@@ -48,6 +49,22 @@ function safeJsonStringify(obj: unknown): string {
   });
 }
 
+function resolveChatProviderId(
+  requestedProviderId: ProviderId | undefined,
+  rawMode: boolean,
+  cfg: ReturnType<typeof loadConfig>
+): ProviderId {
+  if (requestedProviderId) return requestedProviderId;
+  if (rawMode) return 'direct-api';
+  const effectiveGlobal = globalPolicyService.getEffectiveGlobalPolicy();
+  return (
+    cfg.ai_settings?.default_provider ||
+    cfg.settings?.default_provider ||
+    effectiveGlobal.policy.default_mode ||
+    'direct-api'
+  );
+}
+
 export async function aiRoutes(fastify: FastifyInstance) {
   await sessionStoreService.init();
 
@@ -82,7 +99,17 @@ export async function aiRoutes(fastify: FastifyInstance) {
       return reply.status(400).send({ error: 'session_id é obrigatório' });
     }
 
-    const provider = providerManager.getProvider(body.provider_id || 'antigravity');
+    const cfg = loadConfig();
+    const targetProviderId = resolveChatProviderId(body.provider_id, false, cfg);
+    const policyCheck = globalPolicyService.assertProviderAllowed(targetProviderId);
+    if (!policyCheck.allowed) {
+      return reply.status(policyCheck.statusCode || 403).send({
+        error: policyCheck.reason,
+        code: 'PROVIDER_BLOCKED_BY_POLICY',
+      });
+    }
+
+    const provider = providerManager.getProvider(targetProviderId);
     try {
       await provider.sendApproval(body.session_id, body.approved, body.custom_input);
       return reply.send({ success: true, session_id: body.session_id });
@@ -102,7 +129,16 @@ export async function aiRoutes(fastify: FastifyInstance) {
       return reply.status(400).send({ error: 'session_id é obrigatório' });
     }
 
-    const provider = providerManager.getProvider(body.provider_id);
+    const targetProviderId: ProviderId = body.provider_id || 'direct-api';
+    const policyCheck = globalPolicyService.assertProviderAllowed(targetProviderId);
+    if (!policyCheck.allowed) {
+      return reply.status(policyCheck.statusCode || 403).send({
+        error: policyCheck.reason,
+        code: 'PROVIDER_BLOCKED_BY_POLICY',
+      });
+    }
+
+    const provider = providerManager.getProvider(targetProviderId);
     await provider.stopSession(body.session_id);
     return reply.send({ success: true, session_id: body.session_id });
   });
@@ -149,12 +185,18 @@ export async function aiRoutes(fastify: FastifyInstance) {
     const prompt =
       rawPrompt || (attachments.length > 0 ? 'Analise as mídias/arquivos anexados.' : '');
     const isRawMode = Boolean(body.raw_mode);
-    const providerId =
-      body.provider_id ||
-      (body.raw_mode ? 'direct-api' : cfg.ai_settings?.default_provider || 'direct-api');
+    const providerId = resolveChatProviderId(body.provider_id, isRawMode, cfg);
 
     if (!prompt) {
       return reply.status(400).send({ error: 'Prompt não pode ser vazio.' });
+    }
+
+    const policyCheck = globalPolicyService.assertProviderAllowed(providerId);
+    if (!policyCheck.allowed) {
+      return reply.status(policyCheck.statusCode || 403).send({
+        error: policyCheck.reason,
+        code: 'PROVIDER_BLOCKED_BY_POLICY',
+      });
     }
 
     const effectiveSkillIds: string[] = Array.isArray(body.skill_ids)
@@ -496,12 +538,18 @@ export async function aiRoutes(fastify: FastifyInstance) {
     const prompt =
       rawPrompt || (attachments.length > 0 ? 'Analise as mídias/arquivos anexados.' : '');
     const isRawMode = Boolean(body.raw_mode);
-    const providerId =
-      body.provider_id ||
-      (body.raw_mode ? 'direct-api' : cfg.ai_settings?.default_provider || 'direct-api');
+    const providerId = resolveChatProviderId(body.provider_id, isRawMode, cfg);
 
     if (!prompt) {
       return reply.status(400).send({ error: 'Prompt não pode ser vazio.' });
+    }
+
+    const policyCheck = globalPolicyService.assertProviderAllowed(providerId);
+    if (!policyCheck.allowed) {
+      return reply.status(policyCheck.statusCode || 403).send({
+        error: policyCheck.reason,
+        code: 'PROVIDER_BLOCKED_BY_POLICY',
+      });
     }
 
     reply.raw.writeHead(200, {

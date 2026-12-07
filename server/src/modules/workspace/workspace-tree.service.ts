@@ -3,7 +3,8 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { resolveRepoDir } from '../../config/constants.js';
 import { loadConfig } from '../../config/storage.js';
-import { loadHiddenFiles, isPathHidden } from '../../utils/hidden-files.js';
+import { loadHiddenFiles, isPathHidden, isEngineeringCodePath } from '../../utils/hidden-files.js';
+import { globalPolicyService } from '../settings/global-policy.service.js';
 import { isPathInside } from '../../utils/repo-ref.js';
 import { docsMetadataService, type DocumentMetadataItem } from './docs-metadata.service.js';
 import type { TreeNode } from './workspace-types.js';
@@ -47,6 +48,9 @@ export class WorkspaceTreeService {
         : new Map((docsMetadata || []).map((d) => [d.path, d]));
 
     const hiddenList = hiddenFiles || loadHiddenFiles(baseDir);
+    const docsOnlyFilter = Boolean(
+      globalPolicyService.getEffectiveGlobalPolicy().policy.docs_only_filter
+    );
 
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];
@@ -58,6 +62,7 @@ export class WorkspaceTreeService {
       const relPath = path.relative(baseDir, fullPath).replace(/\\/g, '/');
 
       if (isPathHidden(relPath, hiddenList) || isPathHidden(entry.name, hiddenList)) continue;
+      if (docsOnlyFilter && isEngineeringCodePath(relPath)) continue;
 
       if (entry.isDirectory()) {
         const children = this.buildTree(fullPath, baseDir, metaMap, hiddenList);

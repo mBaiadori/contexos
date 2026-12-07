@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GlobalSecurityPolicy",
+  "type": "object",
+  "required": [
+    "version",
+    "default_mode",
+    "ui_experience_mode",
+    "privacy",
+    "harness",
+    "api_controls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "default_mode": {
+      "type": "string",
+      "enum": ["direct-api", "antigravity"]
+    },
+    "ui_experience_mode": {
+      "type": "string",
+      "enum": ["simple", "advanced"]
+    },
+    "docs_only_filter": {
+      "type": "boolean"
+    },
+    "privacy": {
+      "type": "object",
+      "required": [
+        "min_policy",
+        "block_external_for_confidential",
+        "block_external_for_restricted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min_policy": {
+          "type": "string",
+          "enum": ["allow_external", "local_only", "deny"]
+        },
+        "block_external_for_confidential": {
+          "type": "boolean"
+        },
+        "block_external_for_restricted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "consent_accepted",
+        "consent_accepted_at",
+        "consent_version",
+        "allowed_provider"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "consent_accepted": {
+          "type": "boolean"
+        },
+        "consent_accepted_at": {
+          "type": ["string", "null"]
+        },
+        "consent_version": {
+          "type": ["string", "null"]
+        },
+        "allowed_provider": {
+          "type": "string",
+          "const": "antigravity"
+        }
+      }
+    },
+    "api_controls": {
+      "type": "object",
+      "required": [
+        "allow_custom_endpoints",
+        "max_context_tokens",
+        "request_timeout_ms",
+        "fallback_provider",
+        "enabled_tools"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allow_custom_endpoints": {
+          "type": "boolean"
+        },
+        "max_context_tokens": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 2000000
+        },
+        "request_timeout_ms": {
+          "type": "integer",
+          "minimum": 5000,
+          "maximum": 600000
+        },
+        "fallback_provider": {
+          "type": ["string", "null"]
+        },
+        "enabled_tools": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

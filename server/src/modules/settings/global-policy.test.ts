@@ -1,0 +1,251 @@
+import { describe, it, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { FastifyInstance } from 'fastify';
+import { buildApp } from '../../app.js';
+import { getSessionToken } from '../../security/session.js';
+import { globalPolicyService } from './global-policy.service.js';
+import { checkAiPolicy } from '../ai/ai-policy.service.js';
+import { providerManager } from '../ai/providers/ProviderManager.js';
+
+describe('Marco 1: Política Global, Runtime (desktop/web) e Travas de Segurança', () => {
+  let app: FastifyInstance;
+  let token: string;
+  let tmpDataDir: string;
+  let tmpRepoDir: string;
+  const prevUserData = process.env.CONTEXT_OS_USER_DATA;
+  const prevRuntime = process.env.CONTEXOS_RUNTIME;
+  const prevClaudeFlag = process.env.CONTEXOS_ENABLE_EXPERIMENTAL_CLAUDE_CLI;
+
+  before(async () => {
+    tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctxos-global-policy-'));
+    tmpRepoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctxos-repo-policy-'));
+    process.env.CONTEXT_OS_USER_DATA = tmpDataDir;
+    delete process.env.CONTEXOS_RUNTIME;
+    delete process.env.CONTEXOS_ENABLE_EXPERIMENTAL_CLAUDE_CLI;
+
+    app = await buildApp();
+    await app.ready();
+    token = getSessionToken();
+  });
+
+  beforeEach(() => {
+    delete process.env.CONTEXOS_RUNTIME;
+    delete process.env.CONTEXOS_ENABLE_EXPERIMENTAL_CLAUDE_CLI;
+    const policyFile = path.join(tmpDataDir, 'global-policy.json');
+    if (fs.existsSync(policyFile)) {
+      fs.unlinkSync(policyFile);
+    }
+  });
+
+  after(async () => {
+    await app.close();
+    if (prevUserData !== undefined) process.env.CONTEXT_OS_USER_DATA = prevUserData;
+    else delete process.env.CONTEXT_OS_USER_DATA;
+    if (prevRuntime !== undefined) process.env.CONTEXOS_RUNTIME = prevRuntime;
+    else delete process.env.CONTEXOS_RUNTIME;
+    if (prevClaudeFlag !== undefined)
+      process.env.CONTEXOS_ENABLE_EXPERIMENTAL_CLAUDE_CLI = prevClaudeFlag;
+    else delete process.env.CONTEXOS_ENABLE_EXPERIMENTAL_CLAUDE_CLI;
+
+    fs.rmSync(tmpDataDir, { recursive: true, force: true });
+    fs.rmSync(tmpRepoDir, { recursive: true, force: true });
+  });
+
+  it('deve iniciar com default direct-api e harness desabilitado', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/settings/global-policy',
+      headers: { 'x-contextos-token': token },
+    });
+
+    assert.equal(res.statusCode, 200);
+    const body = JSON.parse(res.body);
+    assert.equal(body.runtime, 'desktop');
+    assert.equal(body.policy.default_mode, 'direct-api');
+    assert.equal(body.policy.harness.enabled, false);
+    assert.equal(body.policy.harness.consent_accepted, false);
+    assert.equal(body.locks.experimental_claude_enabled, false);
+  });
+
+  it('deve rejeitar ativação do Harness sem consentimento explícito', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/settings/global-policy',
+      headers: {
+        'x-contextos-token': token,
+        'content-type': 'application/json',
+      },
+      payload: {
+        harness: {
+          enabled: true,
+          consent_accepted: false,
+        },
+      },
+    });
+
+    assert.equal(res.statusCode, 400);
+    const body = JSON.parse(res.body);
+    assert.equal(body.code, 'HARNESS_CONSENT_REQUIRED');
+  });
+
+  it('deve bloquear /api/chat com antigravity enquanto Harness não estiver habilitado', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/chat',
+      headers: {
+        'x-contextos-token': token,
+        'content-type': 'application/json',
+      },
+      payload: {
+        prompt: 'Olá',
+        provider_id: 'antigravity',
+      },
+    });
+
+    assert.equal(res.statusCode, 403);
+    const body = JSON.parse(res.body);
+    assert.equal(body.code, 'PROVIDER_BLOCKED_BY_POLICY');
+  });
+
+  it('deve permitir habilitar Harness em desktop com consentimento e registrar timestamp', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/settings/global-policy',
+      headers: {
+        'x-contextos-token': token,
+        'content-type': 'application/json',
+      },
+      payload: {
+        harness: {
+          enabled: true,
+          consent_accepted: true,
+        },
+      },
+    });
+
+    assert.equal(res.statusCode, 200);
+    const body = JSON.parse(res.body);
+    assert.equal(body.policy.harness.enabled, true);
+    assert.equal(body.policy.harness.consent_accepted, true);
+    assert.ok(typeof body.policy.harness.consent_accepted_at === 'string');
+
+    const check = globalPolicyService.assertProviderAllowed('antigravity');
+    assert.equal(check.allowed, true);
+  });
+
+  it('deve bloquear Harness, preflight e /api/chat antigravity com 403 em CONTEXOS_RUNTIME=web', async () => {
+    // Primeiro habilita em desktop para garantir que o runtime web sobrescreve o JSON salvo
+    globalPolicyService.updateGlobalPolicy({
+      harness: { enabled: true, consent_accepted: true },
+    });
+
+    process.env.CONTEXOS_RUNTIME = 'web';
+
+    const getRes = await app.inject({
+      method: 'GET',
+      url: '/api/settings/global-policy',
+      headers: { 'x-contextos-token': token },
+    });
+    assert.equal(getRes.statusCode, 200);
+    const getBody = JSON.parse(getRes.body);
+    assert.equal(getBody.runtime, 'web');
+    assert.equal(getBody.policy.harness.enabled, false);
+    assert.equal(getBody.locks.harness_blocked_by_runtime, true);
+
+    const postRes = await app.inject({
+      method: 'POST',
+      url: '/api/settings/global-policy',
+      headers: {
+        'x-contextos-token': token,
+        'content-type': 'application/json',
+      },
+      payload: {
+        harness: { enabled: true, consent_accepted: true },
+      },
+    });
+    assert.equal(postRes.statusCode, 403);
+
+    const preflightRes = await app.inject({
+      method: 'GET',
+      url: '/api/settings/harness/preflight',
+      headers: { 'x-contextos-token': token },
+    });
+    assert.equal(preflightRes.statusCode, 403);
+
+    const chatRes = await app.inject({
+      method: 'POST',
+      url: '/api/chat',
+      headers: {
+        'x-contextos-token': token,
+        'content-type': 'application/json',
+      },
+      payload: {
+        prompt: 'Testando bloqueio web',
+        provider_id: 'antigravity',
+      },
+    });
+    assert.equal(chatRes.statusCode, 403);
+  });
+
+  it('deve impedir que .project.config.json relaxe o piso global de privacidade', () => {
+    fs.writeFileSync(
+      path.join(tmpRepoDir, '.project.config.json'),
+      JSON.stringify({
+        ai_policy: {
+          default: 'allow_external',
+          by_classification: {
+            confidential: 'allow_external',
+            restricted: 'allow_external',
+          },
+        },
+      }),
+      'utf-8'
+    );
+
+    const confCheck = checkAiPolicy({
+      projectRoot: tmpRepoDir,
+      classification: 'confidential',
+      provider: 'gemini',
+    });
+    assert.equal(confCheck.allowed, false);
+    assert.equal(confCheck.policy, 'deny');
+
+    globalPolicyService.updateGlobalPolicy({
+      privacy: { min_policy: 'local_only' },
+    });
+
+    const extCheck = checkAiPolicy({
+      projectRoot: tmpRepoDir,
+      classification: 'public',
+      provider: 'gemini',
+    });
+    assert.equal(extCheck.allowed, false);
+    assert.equal(extCheck.policy, 'local_only');
+
+    const ollamaCheck = checkAiPolicy({
+      projectRoot: tmpRepoDir,
+      classification: 'public',
+      provider: 'ollama',
+    });
+    assert.equal(ollamaCheck.allowed, true);
+  });
+
+  it('deve ocultar e bloquear claude-code por padrão sem flag experimental', async () => {
+    const providers = await providerManager.listProviders();
+    assert.equal(
+      providers.some((p) => p.id === 'claude-code'),
+      false
+    );
+
+    globalPolicyService.updateGlobalPolicy({
+      harness: { enabled: true, consent_accepted: true },
+    });
+
+    const claudeCheck = globalPolicyService.assertProviderAllowed('claude-code');
+    assert.equal(claudeCheck.allowed, false);
+    assert.equal(claudeCheck.statusCode, 403);
+  });
+});

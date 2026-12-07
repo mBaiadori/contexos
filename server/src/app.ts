@@ -4,7 +4,7 @@ import fastifyStatic from '@fastify/static';
 import fastify, { FastifyInstance } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveUiDistDir } from './config/constants.js';
+import { resolveUiDistDir, getContexosRuntime } from './config/constants.js';
 import { AppError, redactPaths } from './utils/errors.js';
 import { aiRoutes } from './modules/ai/ai.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -27,13 +27,52 @@ import { wikiRoutes } from './modules/wiki/wiki.routes.js';
 import { workspaceRoutes } from './modules/workspace/workspace.routes.js';
 import {
   getSessionToken,
+  getSessionContext,
+  setRequestSessionContext,
   rotateSessionToken,
-  isValidSessionToken,
   validateSessionToken,
   isValidHostHeader,
   parseCookies,
   SESSION_TTL_SEC,
 } from './security/session.js';
+
+function getAllowedWebOriginsFromEnv(): string[] {
+  const raw = process.env.CONTEXOS_ALLOWED_ORIGINS || '';
+  return raw
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+function isOriginAllowedForRuntime(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    const isLocalHost =
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === '::1' ||
+      parsed.protocol === 'file:' ||
+      parsed.protocol === 'vscode-webview:' ||
+      parsed.protocol === 'app:';
+    if (isLocalHost) {
+      return true;
+    }
+    if (getContexosRuntime() === 'web') {
+      const allowedOrigins = getAllowedWebOriginsFromEnv();
+      return allowedOrigins.includes(parsed.origin);
+    }
+  } catch {
+    // Falha no parsing de URL
+  }
+  return false;
+}
+
+function buildSessionCookieHeader(token: string): string {
+  const isSecure =
+    getContexosRuntime() === 'web' &&
+    (process.env.NODE_ENV === 'production' || process.env.CONTEXOS_COOKIE_SECURE === 'true');
+  return `ctxos_session=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL_SEC}${isSecure ? '; Secure' : ''}`;
+}
 import {
   authRateLimiter,
   toolExecRateLimiter,
@@ -118,20 +157,8 @@ export async function buildApp(): Promise<FastifyInstance> {
       if (!origin) {
         return cb(null, true);
       }
-      try {
-        const parsed = new URL(origin);
-        const isLocalHost =
-          parsed.hostname === 'localhost' ||
-          parsed.hostname === '127.0.0.1' ||
-          parsed.hostname === '::1' ||
-          parsed.protocol === 'file:' ||
-          parsed.protocol === 'vscode-webview:' ||
-          parsed.protocol === 'app:';
-        if (isLocalHost) {
-          return cb(null, true);
-        }
-      } catch {
-        // Falha no parsing de URL
+      if (isOriginAllowedForRuntime(origin)) {
+        return cb(null, true);
       }
       return cb(null, false);
     },
@@ -150,23 +177,10 @@ export async function buildApp(): Promise<FastifyInstance> {
 
     // 2.2 Validação de Origin (CORS 403 em vez de 500)
     const origin = request.headers.origin;
-    if (origin) {
-      let isOriginAllowed = false;
-      try {
-        const parsed = new URL(origin);
-        isOriginAllowed =
-          parsed.hostname === 'localhost' ||
-          parsed.hostname === '127.0.0.1' ||
-          parsed.hostname === '::1' ||
-          parsed.protocol === 'file:' ||
-          parsed.protocol === 'vscode-webview:' ||
-          parsed.protocol === 'app:';
-      } catch {}
-      if (!isOriginAllowed) {
-        return reply.status(403).send({
-          error: 'Acesso de origem não permitida (CORS).',
-        });
-      }
+    if (origin && !isOriginAllowedForRuntime(origin)) {
+      return reply.status(403).send({
+        error: 'Acesso de origem não permitida (CORS).',
+      });
     }
 
     const url = request.raw.url || '';
@@ -282,6 +296,11 @@ export async function buildApp(): Promise<FastifyInstance> {
           : 'Não autorizado: Sessão inválida ou não informada.',
         reason: validation.reason,
       });
+    }
+
+    const userCtx = getSessionContext(candidateToken);
+    if (userCtx) {
+      setRequestSessionContext(request, userCtx);
     }
   });
 
@@ -402,10 +421,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     }
 
     const token = getSessionToken();
-    reply.header(
-      'Set-Cookie',
-      `ctxos_session=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL_SEC}`
-    );
+    reply.header('Set-Cookie', buildSessionCookieHeader(token));
     return reply.send({ token, authenticated: true });
   });
 
@@ -422,10 +438,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     }
 
     const token = rotateSessionToken();
-    reply.header(
-      'Set-Cookie',
-      `ctxos_session=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL_SEC}`
-    );
+    reply.header('Set-Cookie', buildSessionCookieHeader(token));
     return reply.send({ token, authenticated: true });
   });
 

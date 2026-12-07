@@ -20,6 +20,7 @@ interface AICopilotPanelProps {
   onOpenRaw?: () => void;
   onOpenContext?: () => void;
   onOpenSkills?: () => void;
+  onOpenControlCenter?: () => void;
   onApplyContent?: (content: string) => void;
 }
 
@@ -31,6 +32,7 @@ export const AICopilotPanel: React.FC<AICopilotPanelProps> = ({
   onOpenRaw = () => {},
   onOpenContext = () => {},
   onOpenSkills = () => {},
+  onOpenControlCenter = () => {},
   onApplyContent,
 }) => {
   const {
@@ -54,6 +56,7 @@ export const AICopilotPanel: React.FC<AICopilotPanelProps> = ({
     approveAction,
     rejectAction,
     aiSettings,
+    globalPolicy,
     isSettingsModalOpen,
     openSettingsModal,
     quickSetModel,
@@ -994,31 +997,38 @@ export const AICopilotPanel: React.FC<AICopilotPanelProps> = ({
               }}
             >
               {isRawMode
-                ? 'O modo RAW faz chamadas diretas via API sem usar o harness da CLI. Informe uma Chave de API para continuar ou volte para o modo Harness.'
-                : 'Use uma CLI instalada no computador (com agentes e harness) ou informe uma Chave de API.'}
+                ? 'O modo API realiza chamadas no servidor com tools controladas. Informe uma Chave de API na Central de Controle Global para continuar.'
+                : 'Configure o modo API (padrão) ou habilite o modo Harness na Central de Controle Global.'}
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {['antigravity', 'claude-code'].map((id) => {
-                const p = detectedProviders.find((item) => item.id === id);
-                const ok = Boolean(p?.isAvailable && p?.isAuthenticated);
-                const label = id === 'antigravity' ? 'Antigravity (agy)' : 'Claude Code (claude)';
-                return (
-                  <span
-                    key={id}
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: '999px',
-                      fontSize: '11px',
-                      fontWeight: 500,
-                      background: ok ? 'rgba(34, 197, 94, 0.14)' : 'rgba(148, 163, 184, 0.16)',
-                      color: ok ? '#16a34a' : 'var(--text-muted, #64748b)',
-                    }}
-                  >
-                    {ok ? '✓' : '○'} {label}
-                  </span>
-                );
-              })}
+              {globalPolicy?.runtime !== 'web' &&
+                (globalPolicy?.locks.experimental_claude_enabled
+                  ? ['antigravity', 'claude-code']
+                  : ['antigravity']
+                ).map((id) => {
+                  const p = detectedProviders.find((item) => item.id === id);
+                  const ok = Boolean(
+                    globalPolicy?.policy.harness.enabled && p?.isAvailable && p?.isAuthenticated
+                  );
+                  const label =
+                    id === 'antigravity' ? 'Harness (Antigravity)' : 'Harness (Claude Code)';
+                  return (
+                    <span
+                      key={id}
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        fontSize: '11px',
+                        fontWeight: 500,
+                        background: ok ? 'rgba(34, 197, 94, 0.14)' : 'rgba(148, 163, 184, 0.16)',
+                        color: ok ? '#16a34a' : 'var(--text-muted, #64748b)',
+                      }}
+                    >
+                      {ok ? '✓' : '○'} {label}
+                    </span>
+                  );
+                })}
               <span
                 style={{
                   padding: '2px 8px',
@@ -1031,11 +1041,27 @@ export const AICopilotPanel: React.FC<AICopilotPanelProps> = ({
                   color: isApiConfigured ? '#16a34a' : 'var(--text-muted, #64748b)',
                 }}
               >
-                {isApiConfigured ? '✓' : '○'} Chave de API
+                {isApiConfigured ? '✓' : '○'} Modo API
               </span>
             </div>
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={onOpenControlCenter}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-subtle, rgba(148, 163, 184, 0.35))',
+                  background: 'transparent',
+                  color: 'var(--text-primary)',
+                  fontSize: '11.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Central Global
+              </button>
               <button
                 type="button"
                 onClick={openSettingsModal}
@@ -1656,14 +1682,26 @@ export const AICopilotPanel: React.FC<AICopilotPanelProps> = ({
               agentEffort={aiSettings?.agent_effort}
               detectedProviders={detectedProviders}
               isApiConfigured={isApiConfigured}
+              globalPolicy={globalPolicy}
               onSelectModel={handleQuickModelSelect}
               onSelectProvider={(providerId) => {
+                if (
+                  providerId !== 'direct-api' &&
+                  (!globalPolicy?.policy.harness.enabled || globalPolicy?.runtime === 'web')
+                ) {
+                  onOpenControlCenter();
+                  return;
+                }
                 if (providerId !== 'direct-api' && isRawMode) {
                   setIsRawMode(false);
                 }
                 quickSetCliConfig({ default_provider: providerId });
               }}
               onSelectCliModel={(providerId, modelId, effort) => {
+                if (!globalPolicy?.policy.harness.enabled || globalPolicy?.runtime === 'web') {
+                  onOpenControlCenter();
+                  return;
+                }
                 if (isRawMode) {
                   setIsRawMode(false);
                 }
@@ -1682,6 +1720,7 @@ export const AICopilotPanel: React.FC<AICopilotPanelProps> = ({
               }}
               onSelectEffort={(effort) => quickSetCliConfig({ agent_effort: effort })}
               onOpenSettings={openSettingsModal}
+              onOpenControlCenter={onOpenControlCenter}
             />
           </div>
 

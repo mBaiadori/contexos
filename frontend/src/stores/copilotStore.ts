@@ -346,7 +346,7 @@ export const useCopilotStore = create<CopilotStoreState>((set) => ({
   sessionTelemetry: {},
   activeRawTurnIndex: -1,
 
-  activeProviderId: 'antigravity',
+  activeProviderId: 'direct-api',
   setActiveProviderId: (activeProviderId) => set({ activeProviderId }),
   pendingApproval: initialActiveSession.pendingApproval,
   setPendingApproval: (pendingApproval) =>

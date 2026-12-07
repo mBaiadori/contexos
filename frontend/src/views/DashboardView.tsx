@@ -38,6 +38,11 @@ const SettingsSubView = React.lazy(() =>
     default: m.SettingsSubView,
   }))
 );
+const ControlCenterSubView = React.lazy(() =>
+  import('./subviews/ControlCenterSubView').then((m) => ({
+    default: m.ControlCenterSubView,
+  }))
+);
 
 interface DashboardViewProps {}
 
@@ -55,6 +60,7 @@ const VALID_SUBVIEWS: SubViewType[] = [
   'prs',
   'governance',
   'settings',
+  'control-center',
 ];
 
 export const DashboardView: React.FC<DashboardViewProps> = () => {
@@ -487,6 +493,8 @@ export const DashboardView: React.FC<DashboardViewProps> = () => {
             {activeSubView === 'governance' && <GovernanceMembersSubView />}
 
             {activeSubView === 'settings' && <SettingsSubView />}
+
+            {activeSubView === 'control-center' && <ControlCenterSubView />}
           </React.Suspense>
         </main>
 
@@ -570,6 +578,7 @@ export const DashboardView: React.FC<DashboardViewProps> = () => {
             onOpenRaw={() => toggleCopilotSidebar('raw')}
             onOpenContext={() => toggleCopilotSidebar('context')}
             onOpenSkills={() => toggleCopilotSidebar('skills')}
+            onOpenControlCenter={() => handleSelectView('control-center')}
           />
         </aside>
       </div>

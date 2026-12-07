@@ -1,5 +1,6 @@
 import { loadConfig, saveConfig } from '../../config/storage.js';
 import { validateUrlForSSRF } from '../../utils/ssrf-guard.js';
+import { globalPolicyService, GlobalPolicyError } from './global-policy.service.js';
 
 type AppConfig = ReturnType<typeof loadConfig>;
 type AppSettings = NonNullable<AppConfig['settings']>;
@@ -46,7 +47,7 @@ export class SettingsService {
       active_model: ai.model,
       has_key: Boolean(ai.api_key || process.env.GEMINI_API_KEY),
       custom_endpoint: ai.custom_endpoint,
-      default_provider: ai.default_provider || cfg.settings?.default_provider || 'antigravity',
+      default_provider: ai.default_provider || cfg.settings?.default_provider || 'direct-api',
       antigravity_cli_path: cfg.settings?.antigravity_cli_path || '',
       claude_cli_path: cfg.settings?.claude_cli_path || '',
       agent_effort: cfg.settings?.agent_effort || 'medium',
@@ -69,6 +70,17 @@ export class SettingsService {
         >
       >
   ) {
+    if (aiData.default_provider) {
+      const check = globalPolicyService.assertProviderAllowed(aiData.default_provider);
+      if (!check.allowed) {
+        throw new GlobalPolicyError(
+          check.reason || `Provedor '${aiData.default_provider}' bloqueado pela política global.`,
+          check.statusCode || 403,
+          'PROVIDER_BLOCKED_BY_POLICY'
+        );
+      }
+    }
+
     const cfg = loadConfig();
     cfg.ai_settings = {
       ...cfg.ai_settings,

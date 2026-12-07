@@ -1,9 +1,37 @@
 import type { ApiResponse } from './client';
+import type {
+  EffectiveGlobalPolicyResponse,
+  GlobalPolicyPatch,
+  HarnessPreflightResponse,
+} from '../../types';
 
 export const systemApi = {
-  async getSettings(): Promise<any> {
+  async getSettings(): Promise<Record<string, unknown>> {
     const res = await fetch('/api/settings');
     return res.json();
+  },
+
+  async getGlobalPolicy(): Promise<
+    ApiResponse<EffectiveGlobalPolicyResponse & { error?: string }>
+  > {
+    const res = await fetch('/api/settings/global-policy');
+    return { ok: res.ok, data: await res.json() };
+  },
+
+  async updateGlobalPolicy(
+    patch: GlobalPolicyPatch
+  ): Promise<ApiResponse<EffectiveGlobalPolicyResponse & { error?: string; code?: string }>> {
+    const res = await fetch('/api/settings/global-policy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    return { ok: res.ok, data: await res.json() };
+  },
+
+  async getHarnessPreflight(): Promise<ApiResponse<HarnessPreflightResponse & { error?: string }>> {
+    const res = await fetch('/api/settings/harness/preflight');
+    return { ok: res.ok, data: await res.json() };
   },
 
   async saveSettings(

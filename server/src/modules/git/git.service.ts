@@ -1,7 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { resolveRepoDir } from '../../config/constants.js';
+import { getContexosRuntime, resolveRepoDir } from '../../config/constants.js';
 import { clearWorkspaceChanges, loadConfig, removeWorkspaceChange } from '../../config/storage.js';
+import type { UserSessionContext } from '../../security/session.js';
+import { resolveWorkspaceContext } from '../../utils/workspace-context.js';
 import { assertBranchName, assertCommitish } from '../../utils/git-validate.js';
 import {
   checkRemoteGitUpdates,
@@ -60,6 +62,23 @@ export class GitService {
     return resolveRepoDir(activeRepoName, effectiveOwner);
   }
 
+  private async resolveEffectiveDir(
+    repoName?: string,
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
+  ): Promise<string> {
+    if (sessionCtx || getContexosRuntime() === 'web') {
+      const ws = await resolveWorkspaceContext({
+        repoName,
+        ownerOrOrg: ownerParam,
+        userId: sessionCtx?.userId || sessionCtx?.login,
+        gitToken: sessionCtx?.gitToken,
+      });
+      return ws.effectiveRepoDir;
+    }
+    return this.getRepoDir(repoName, ownerParam);
+  }
+
   async clone(payload: { repo: string; owner?: string; remote_url?: string }) {
     const cfg = loadConfig();
     const ref = parseRepoRef(
@@ -101,11 +120,16 @@ export class GitService {
     };
   }
 
-  async pull(repoNameParam?: string, branch?: string, ownerParam?: string) {
+  async pull(
+    repoNameParam?: string,
+    branch?: string,
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
-    const res = await pullGitRepo(repoDir, branch, cfg.token, (p) => {
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
+    const res = await pullGitRepo(repoDir, branch, sessionCtx?.gitToken || cfg.token, (p) => {
       eventsService.broadcast('repo_progress', {
         repo: repoName,
         owner: ownerParam,
@@ -134,10 +158,10 @@ export class GitService {
     return await checkRemoteGitUpdates(repoDir, branch);
   }
 
-  async getStatus(repoNameParam?: string, ownerParam?: string) {
+  async getStatus(repoNameParam?: string, ownerParam?: string, sessionCtx?: UserSessionContext) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     const repoObj =
       cfg.repos?.find((r) => r.name === repoName) ||
       (cfg.active_repo?.name === repoName
@@ -168,10 +192,15 @@ export class GitService {
     };
   }
 
-  async getDiff(filePath?: string, repoNameParam?: string, ownerParam?: string) {
+  async getDiff(
+    filePath?: string,
+    repoNameParam?: string,
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       return { diff: '', isClean: true };
     }
@@ -193,10 +222,15 @@ export class GitService {
     return await compareGitBranches(repoDir, baseBranch, headBranch);
   }
 
-  async getLog(limit: number = 20, repoNameParam?: string, ownerParam?: string) {
+  async getLog(
+    limit: number = 20,
+    repoNameParam?: string,
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       return { repo_name: repoName, commits: [] };
     }
@@ -235,10 +269,10 @@ export class GitService {
     return await getFileContentAtCommit(repoDir, filePath, commitHash);
   }
 
-  async getBranches(repoNameParam?: string, ownerParam?: string) {
+  async getBranches(repoNameParam?: string, ownerParam?: string, sessionCtx?: UserSessionContext) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       return { current: 'main', branches: ['main'] };
     }
@@ -250,11 +284,12 @@ export class GitService {
     repoNameParam?: string,
     ownerParam?: string,
     baseBranch?: string,
-    displayTitle?: string
+    displayTitle?: string,
+    sessionCtx?: UserSessionContext
   ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
@@ -305,11 +340,12 @@ export class GitService {
     files?: string[],
     _userLogin?: string,
     repo?: string,
-    ownerParam?: string
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
   ) {
     const cfg = loadConfig();
     const repoName = repo || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
@@ -367,10 +403,15 @@ export class GitService {
     return res;
   }
 
-  async sync(branch?: string, repoNameParam?: string, ownerParam?: string) {
+  async sync(
+    branch?: string,
+    repoNameParam?: string,
+    ownerParam?: string,
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }
@@ -387,7 +428,7 @@ export class GitService {
         'main';
     }
 
-    const activeToken = getActiveBearerToken(cfg.token);
+    const activeToken = getActiveBearerToken(sessionCtx?.gitToken || cfg.token);
     const result = await syncGit(repoDir, 'origin', targetBranch, activeToken || undefined);
     workspaceService.invalidateTreeCache(repoName);
 
@@ -440,11 +481,12 @@ export class GitService {
   async getVersionGraph(
     repoNameParam?: string,
     ownerParam?: string,
-    options?: { fetchRemote?: boolean }
+    options?: { fetchRemote?: boolean },
+    sessionCtx?: UserSessionContext
   ) {
     const cfg = loadConfig();
     const repoName = repoNameParam || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, ownerParam);
+    const repoDir = await this.resolveEffectiveDir(repoName, ownerParam, sessionCtx);
 
     const isTargetActive = !repoNameParam || cfg.active_repo?.name === repoNameParam;
     const repoObj =
@@ -914,16 +956,19 @@ export class GitService {
     };
   }
 
-  async safeSwitch(payload: {
-    branch?: string;
-    commitHash?: string;
-    repo?: string;
-    action?: 'check' | 'switch' | 'stash' | 'discard';
-    owner?: string;
-  }) {
+  async safeSwitch(
+    payload: {
+      branch?: string;
+      commitHash?: string;
+      repo?: string;
+      action?: 'check' | 'switch' | 'stash' | 'discard';
+      owner?: string;
+    },
+    sessionCtx?: UserSessionContext
+  ) {
     const cfg = loadConfig();
     const repoName = payload.repo || cfg.active_repo?.name || 'local';
-    const repoDir = this.getRepoDir(repoName, payload.owner);
+    const repoDir = await this.resolveEffectiveDir(repoName, payload.owner, sessionCtx);
     if (!(await isGitRepo(repoDir))) {
       throw new Error(`Repositório ${repoName} não está clonado localmente.`);
     }

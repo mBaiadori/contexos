@@ -2,12 +2,43 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { getContexosRuntime } from '../config/constants.js';
 
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 horas
 export const SESSION_TTL_SEC = SESSION_TTL_MS / 1000; // 43.200 segundos
 
+export interface UserSessionContext {
+  userId: string;
+  login: string;
+  gitToken?: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
 let activeSessionToken: string | null = null;
 let sessionExpiresAt: number = 0;
+const userSessions = new Map<string, UserSessionContext>();
+const requestSessionContexts = new WeakMap<object, UserSessionContext>();
+
+export function setRequestSessionContext(request: object, ctx: UserSessionContext): void {
+  requestSessionContexts.set(request, ctx);
+}
+
+export function getRequestSessionContext(request: object): UserSessionContext | undefined {
+  return requestSessionContexts.get(request);
+}
+
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token, 'utf-8').digest('hex');
+}
+
+function getAllowedHostsFromEnv(): string[] {
+  const raw = process.env.CONTEXOS_ALLOWED_HOSTS || '';
+  return raw
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter((h) => h.length > 0 && !h.includes('*'));
+}
 
 function getTokenStoragePath(): string {
   const home = process.env.CONTEXT_OS_USER_DATA || process.env.HOME || os.homedir();
@@ -55,6 +86,64 @@ export type TokenValidationResult = {
   reason?: 'missing' | 'invalid' | 'expired';
 };
 
+export function createUserSession(identity: { userId: string; login: string; gitToken?: string }): {
+  token: string;
+  expiresAt: number;
+} {
+  const now = Date.now();
+  const token = crypto.randomBytes(32).toString('hex');
+  const digest = hashSessionToken(token);
+  const expiresAt = now + SESSION_TTL_MS;
+
+  userSessions.set(digest, {
+    userId: identity.userId,
+    login: identity.login,
+    gitToken: identity.gitToken,
+    createdAt: now,
+    expiresAt,
+  });
+
+  return { token, expiresAt };
+}
+
+function findMatchingUserSession(
+  candidate: string
+): { digest: string; record: UserSessionContext } | null {
+  if (userSessions.size === 0) return null;
+  const candDigest = hashSessionToken(candidate);
+  const candBuf = Buffer.from(candDigest, 'hex');
+
+  for (const [storedDigest, record] of userSessions.entries()) {
+    const storedBuf = Buffer.from(storedDigest, 'hex');
+    if (candBuf.length === storedBuf.length && crypto.timingSafeEqual(candBuf, storedBuf)) {
+      return { digest: storedDigest, record };
+    }
+  }
+  return null;
+}
+
+export function getSessionContext(candidate?: string | null): UserSessionContext | null {
+  if (!candidate || typeof candidate !== 'string') return null;
+  const matched = findMatchingUserSession(candidate);
+  if (!matched) return null;
+
+  const now = Date.now();
+  if (now > matched.record.expiresAt) {
+    userSessions.delete(matched.digest);
+    return null;
+  }
+
+  matched.record.expiresAt = now + SESSION_TTL_MS;
+  return { ...matched.record };
+}
+
+export function revokeUserSession(candidate?: string | null): boolean {
+  if (!candidate || typeof candidate !== 'string') return false;
+  const matched = findMatchingUserSession(candidate);
+  if (!matched) return false;
+  return userSessions.delete(matched.digest);
+}
+
 /**
  * Validação de token com retorno de motivo (missing | invalid | expired)
  * e renovação deslizante (sliding window).
@@ -64,7 +153,19 @@ export function validateSessionToken(candidate?: string | null): TokenValidation
     return { valid: false, reason: 'missing' };
   }
 
-  // Garante que a sessão inicial foi inicializada
+  // 1. Verifica sessões multi-usuário (Web / sessões nominais)
+  const matchedUser = findMatchingUserSession(candidate);
+  if (matchedUser) {
+    const now = Date.now();
+    if (now > matchedUser.record.expiresAt) {
+      userSessions.delete(matchedUser.digest);
+      return { valid: false, reason: 'expired' };
+    }
+    matchedUser.record.expiresAt = now + SESSION_TTL_MS;
+    return { valid: true };
+  }
+
+  // 2. Fallback para sessão local única (Desktop / Loopback)
   if (!activeSessionToken) {
     getSessionToken();
   }
@@ -112,6 +213,7 @@ export function _setSessionExpiryForTesting(timestamp: number): void {
 export function _resetSessionForTesting(): void {
   activeSessionToken = null;
   sessionExpiresAt = 0;
+  userSessions.clear();
 }
 
 /**
@@ -133,12 +235,21 @@ export function isValidHostHeader(hostHeader?: string): boolean {
     hostname = clean.split(':')[0];
   }
 
-  return (
+  if (
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
     hostname === '::1' ||
     hostname === '[::1]'
-  );
+  ) {
+    return true;
+  }
+
+  if (getContexosRuntime() === 'web') {
+    const allowedHosts = getAllowedHostsFromEnv();
+    return allowedHosts.includes(hostname);
+  }
+
+  return false;
 }
 
 /**

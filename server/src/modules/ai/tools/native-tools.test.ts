@@ -53,4 +53,105 @@ describe('Phase 02: Native AI Tools Safe Path Resolution & Canonical Repo Suppor
       'Conteúdo retornado deve corresponder ao arquivo do repositório organizacional'
     );
   });
+
+  test('docs_search_content deve encontrar trechos e bloquear path traversal', async () => {
+    const searchTool = nativeTools.find((t) => t.name === 'docs_search_content');
+    assert.ok(searchTool);
+
+    fs.mkdirSync(path.join(tmpRepoDir, 'domains', 'billing'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'domains', 'billing', 'pix.md'),
+      '# Regra PIX\nEstorno automático em 24 horas.'
+    );
+
+    const okRes = await searchTool.execute(
+      { query: 'estorno', folder: 'domains/billing' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(okRes.success, true);
+    const data = okRes.data as { total_matches: number; results: Array<{ file_path: string }> };
+    assert.strictEqual(data.total_matches, 1);
+    assert.strictEqual(data.results[0].file_path, 'domains/billing/pix.md');
+
+    const badRes = await searchTool.execute(
+      { query: 'estorno', folder: '../../etc' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(badRes.success, false);
+  });
+
+  test('docs_validate_spec_gates deve validar paternidade, frontmatter e bloquear path traversal', async () => {
+    const gateTool = nativeTools.find((t) => t.name === 'docs_validate_spec_gates');
+    assert.ok(gateTool);
+
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'index.md'),
+      '---\ntitle: Root\n---\n\n# Raiz\nVisão geral do projeto.'
+    );
+    fs.mkdirSync(path.join(tmpRepoDir, 'domains'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'domains', 'valid.md'),
+      '---\ntitle: Valid\nparent: index.md\n---\n\n# Regra Válida\nDescrição completa com mais de quarenta caracteres.'
+    );
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'domains', 'orphan.md'),
+      '---\ntitle: Orphan\n---\n\n# Órfão\nSem parent definido no frontmatter.'
+    );
+
+    const validRes = await gateTool.execute(
+      { file_path: 'domains/valid.md' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(validRes.success, true);
+    assert.strictEqual((validRes.data as { passed: boolean }).passed, true);
+
+    const orphanRes = await gateTool.execute(
+      { file_path: 'domains/orphan.md' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(orphanRes.success, true);
+    assert.strictEqual((orphanRes.data as { passed: boolean }).passed, false);
+
+    const traversalRes = await gateTool.execute(
+      { file_path: '../../outside.md' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(traversalRes.success, false);
+  });
+
+  test('docs_impact_analysis deve identificar dependentes diretos e indiretos (depth 2) e bloquear path traversal', async () => {
+    const impactTool = nativeTools.find((t) => t.name === 'docs_impact_analysis');
+    assert.ok(impactTool);
+
+    fs.writeFileSync(path.join(tmpRepoDir, 'index.md'), '---\ntitle: Root\n---\n# Root');
+    fs.mkdirSync(path.join(tmpRepoDir, 'domains'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'domains', 'billing.md'),
+      '---\ntitle: Billing\nparent: index.md\n---\n# Billing'
+    );
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'domains', 'pix.md'),
+      '---\ntitle: PIX\nparent: domains/billing.md\n---\n# PIX'
+    );
+
+    const res = await impactTool.execute(
+      { target_path: 'index.md' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(res.success, true);
+    const impactData = res.data as {
+      direct_dependents: string[];
+      indirect_dependents: string[];
+      total_impacted: number;
+    };
+    assert.deepStrictEqual(impactData.direct_dependents, ['domains/billing.md']);
+    assert.deepStrictEqual(impactData.indirect_dependents, ['domains/pix.md']);
+    assert.strictEqual(impactData.total_impacted, 2);
+
+    const badRes = await impactTool.execute(
+      { target_path: '../secret.md' },
+      { repoName: 'test-org/test-repo' }
+    );
+    assert.strictEqual(badRes.success, false);
+  });
 });

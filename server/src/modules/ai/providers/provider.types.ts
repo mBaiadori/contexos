@@ -62,6 +62,8 @@ export interface ProviderStatus {
   isAvailable: boolean;
   isAuthenticated: boolean;
   statusMessage?: string;
+  blockedByPolicy?: boolean;
+  blockReason?: string;
   capabilities: ProviderCapabilities;
   models?: ProviderModelOption[];
 }
