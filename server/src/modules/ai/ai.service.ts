@@ -16,6 +16,7 @@ import { estimateTokens, calculateTokenCost } from './tokens.helper.js';
 import { wikiService } from '../wiki/wiki.service.js';
 import { checkAiPolicy } from './ai-policy.service.js';
 import { sessionStoreService } from './session-store.service.js';
+import { globalPolicyService } from '../settings/global-policy.service.js';
 
 export interface ChatMessage {
   role: 'user' | 'model' | 'assistant' | 'system';
@@ -42,6 +43,9 @@ export interface LLMStreamCallbacks {
     result?: unknown;
   }) => void;
   timeoutMs?: number;
+  maxContextTokens?: number;
+  fallbackProvider?: string | null;
+  allowCustomEndpoints?: boolean;
 }
 
 export interface RawTurnMetrics {
@@ -136,6 +140,90 @@ export function sanitizeSessionEvents(events: SessionEventRecord[]): SessionEven
   });
 }
 
+type InternalAIExecutionResult = AIExecutionResult & { _failed?: boolean };
+
+const FALLBACK_DEFAULT_MODELS: Record<string, string> = {
+  gemini: 'gemini-2.5-flash',
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-3-5-sonnet-20241022',
+  ollama: 'llama3.3',
+};
+
+function normalizeProviderKey(provider?: string | null): string {
+  const norm = (provider || '').trim().toLowerCase();
+  if (!norm) return '';
+  if (norm === 'local' || norm === 'local_ai' || norm === 'onprem') return 'ollama';
+  return norm;
+}
+
+function resolveFallbackApiKey(
+  fallbackProvider: string,
+  primaryProvider: string,
+  primaryApiKey?: string
+): string {
+  if (fallbackProvider === 'gemini') {
+    return process.env.GEMINI_API_KEY || (primaryProvider === 'gemini' ? primaryApiKey || '' : '');
+  }
+  if (fallbackProvider === 'openai') {
+    return process.env.OPENAI_API_KEY || (primaryProvider === 'openai' ? primaryApiKey || '' : '');
+  }
+  if (fallbackProvider === 'anthropic') {
+    return (
+      process.env.ANTHROPIC_API_KEY || (primaryProvider === 'anthropic' ? primaryApiKey || '' : '')
+    );
+  }
+  return '';
+}
+
+/**
+ * Ajusta histórico e contexto documental para respeitar o limite global de tokens (`max_context_tokens`).
+ */
+export function applyContextTokenBudget(params: {
+  prompt: string;
+  docContext: string;
+  history: ChatMessage[];
+  systemPrompt?: string;
+  maxContextTokens?: number;
+}): { docContext: string; history: ChatMessage[]; truncated: boolean } {
+  const { prompt, docContext, history, systemPrompt = '', maxContextTokens } = params;
+  if (!maxContextTokens || !Number.isFinite(maxContextTokens) || maxContextTokens <= 0) {
+    return { docContext, history, truncated: false };
+  }
+
+  const baseTokens = estimateTokens(systemPrompt) + estimateTokens(prompt);
+  const trimmedHistory = Array.isArray(history) ? [...history] : [];
+  let currentDoc = docContext || '';
+  let truncated = false;
+
+  const calcTotalTokens = () => {
+    const historyTokens = trimmedHistory.reduce(
+      (sum, h) => sum + estimateTokens(h.content || h.text || ''),
+      0
+    );
+    return baseTokens + estimateTokens(currentDoc) + historyTokens;
+  };
+
+  while (trimmedHistory.length > 0 && calcTotalTokens() > maxContextTokens) {
+    trimmedHistory.shift();
+    truncated = true;
+  }
+
+  const remainingForDoc = maxContextTokens - baseTokens;
+  if (currentDoc && estimateTokens(currentDoc) > remainingForDoc) {
+    truncated = true;
+    const notice = '\n\n[... contexto truncado ao limite global de tokens ...]';
+    const noticeTokens = estimateTokens(notice);
+    if (remainingForDoc <= noticeTokens + 8) {
+      currentDoc = '';
+    } else {
+      const maxChars = Math.max(0, Math.floor((remainingForDoc - noticeTokens) * 3.8));
+      currentDoc = `${currentDoc.slice(0, maxChars)}${notice}`;
+    }
+  }
+
+  return { docContext: currentDoc, history: trimmedHistory, truncated };
+}
+
 export class AIService {
   private getSessionsDir(repoName?: string): string {
     const cfg = loadConfig();
@@ -175,8 +263,97 @@ export class AIService {
     attachments: ChatMediaAttachment[] = [],
     streamCallbacks?: LLMStreamCallbacks
   ): Promise<AIExecutionResult> {
+    const apiControls = globalPolicyService.getEffectiveGlobalPolicy().policy.api_controls;
+    const maxContextTokens = streamCallbacks?.maxContextTokens ?? apiControls.max_context_tokens;
+    const allowCustomEndpoints =
+      streamCallbacks?.allowCustomEndpoints ?? apiControls.allow_custom_endpoints;
+    const fallbackProviderRaw =
+      streamCallbacks?.fallbackProvider !== undefined
+        ? streamCallbacks.fallbackProvider
+        : apiControls.fallback_provider;
+
+    const budgeted = applyContextTokenBudget({
+      prompt,
+      docContext,
+      history,
+      systemPrompt: customSystemPrompt,
+      maxContextTokens,
+    });
+
+    const primaryOutcome = await this.executeSingleProvider(
+      {
+        ...aiSettings,
+        custom_endpoint: allowCustomEndpoints ? aiSettings.custom_endpoint : '',
+      },
+      prompt,
+      budgeted.docContext,
+      filePath,
+      budgeted.history,
+      customSystemPrompt,
+      repoName,
+      attachments,
+      streamCallbacks
+    );
+
+    if (primaryOutcome._failed) {
+      const primaryNorm = normalizeProviderKey(aiSettings.provider || 'gemini');
+      const fallbackNorm = normalizeProviderKey(fallbackProviderRaw);
+      if (fallbackNorm && fallbackNorm !== primaryNorm && fallbackNorm in FALLBACK_DEFAULT_MODELS) {
+        const fallbackPolicy = checkAiPolicy({
+          repoName,
+          filePath,
+          provider: fallbackNorm,
+        });
+        if (fallbackPolicy.allowed) {
+          const fallbackOutcome = await this.executeSingleProvider(
+            {
+              ...aiSettings,
+              provider: fallbackNorm,
+              model: FALLBACK_DEFAULT_MODELS[fallbackNorm],
+              api_key: resolveFallbackApiKey(fallbackNorm, primaryNorm, aiSettings.api_key),
+              custom_endpoint:
+                fallbackNorm === 'ollama' && allowCustomEndpoints ? aiSettings.custom_endpoint : '',
+            },
+            prompt,
+            budgeted.docContext,
+            filePath,
+            budgeted.history,
+            customSystemPrompt,
+            repoName,
+            attachments,
+            streamCallbacks
+          );
+          if (!fallbackOutcome._failed) {
+            const { _failed: _ignored, ...cleanFallback } = fallbackOutcome;
+            return cleanFallback;
+          }
+        }
+      }
+    }
+
+    const { _failed: _ignoredPrimary, ...cleanPrimary } = primaryOutcome;
+    return cleanPrimary;
+  }
+
+  private async executeSingleProvider(
+    aiSettings: {
+      provider?: string;
+      model?: string;
+      api_key?: string;
+      custom_endpoint?: string;
+      allowed_tools?: string[];
+    },
+    prompt: string,
+    docContext: string = '',
+    filePath: string = 'index.md',
+    history: ChatMessage[] = [],
+    customSystemPrompt?: string,
+    repoName: string = 'local',
+    attachments: ChatMediaAttachment[] = [],
+    streamCallbacks?: LLMStreamCallbacks
+  ): Promise<InternalAIExecutionResult> {
     const startTime = Date.now();
-    const provider = (aiSettings.provider || 'gemini').toLowerCase();
+    const provider = normalizeProviderKey(aiSettings.provider || 'gemini') || 'gemini';
     const model = aiSettings.model || 'gemini-2.5-flash';
     const apiKey =
       aiSettings.api_key ||
@@ -198,9 +375,10 @@ export class AIService {
 
     const fullUserPrompt = `${prompt}${contextPrompt}`;
     const allowedTools = aiSettings.allowed_tools;
-    const hasTools = Array.isArray(allowedTools) && allowedTools.length > 0;
-    const activeTools = hasTools
-      ? toolRegistry.getToolsForSkill(allowedTools, repoName)
+    const activeTools = Array.isArray(allowedTools)
+      ? allowedTools.length > 0
+        ? toolRegistry.getToolsForSkill(allowedTools, repoName)
+        : []
       : toolRegistry.getAllTools(repoName);
     const executionContext = { repoName, filePath };
     const executedToolRecords: ToolCallExecutionRecord[] = [];
@@ -234,6 +412,7 @@ export class AIService {
     if (provider === 'gemini') {
       if (!apiKey) {
         return {
+          _failed: true,
           reply: `⚠️ Chave da API do Google Gemini não configurada. Defina sua chave nas Configurações do Sistema ou via variável GEMINI_API_KEY.\n\n*Prompt recebido:* ${prompt}`,
           provider: 'gemini',
           model,
@@ -427,6 +606,7 @@ export class AIService {
       const lastErrMsg = lastError instanceof Error ? lastError.message : String(lastError);
       const durationMs = Date.now() - startTime;
       return {
+        _failed: true,
         reply: `Erro ao comunicar com Google Gemini (${selectedModelName}): ${lastErrMsg}`,
         provider: 'gemini',
         model: selectedModelName,
@@ -449,6 +629,7 @@ export class AIService {
       if (!apiKey) {
         const durationMs = Date.now() - startTime;
         return {
+          _failed: true,
           reply: '⚠️ Chave da API OpenAI não configurada.',
           provider: 'openai',
           model: model || 'gpt-4o',
@@ -652,6 +833,7 @@ export class AIService {
       } catch (err: unknown) {
         const durationMs = Date.now() - startTime;
         return {
+          _failed: true,
           reply: `Erro OpenAI: ${err instanceof Error ? err.message : String(err)}`,
           provider: 'openai',
           model,
@@ -667,6 +849,7 @@ export class AIService {
       if (!apiKey) {
         const durationMs = Date.now() - startTime;
         return {
+          _failed: true,
           reply: '⚠️ Chave da API Anthropic não configurada.',
           provider: 'anthropic',
           model: model || 'claude-3-5-sonnet',
@@ -858,6 +1041,7 @@ export class AIService {
       } catch (err: unknown) {
         const durationMs = Date.now() - startTime;
         return {
+          _failed: true,
           reply: `Erro Anthropic: ${err instanceof Error ? err.message : String(err)}`,
           provider: 'anthropic',
           model,
@@ -970,6 +1154,7 @@ export class AIService {
       } catch (err: unknown) {
         const durationMs = Date.now() - startTime;
         return {
+          _failed: true,
           reply: `Erro Ollama Local (${endpoint}): ${err instanceof Error ? err.message : String(err)}`,
           provider: 'ollama',
           model,
@@ -980,6 +1165,7 @@ export class AIService {
 
     const durationMs = Date.now() - startTime;
     return {
+      _failed: true,
       reply: `Provedor de IA '${provider}' não suportado.`,
       provider,
       model,

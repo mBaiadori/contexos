@@ -8,6 +8,7 @@ import { buildApp } from '../../app.js';
 import { getSessionToken } from '../../security/session.js';
 import { globalPolicyService } from './global-policy.service.js';
 import { checkAiPolicy } from '../ai/ai-policy.service.js';
+import { aiService } from '../ai/ai.service.js';
 import { providerManager } from '../ai/providers/ProviderManager.js';
 
 describe('Marco 1: Política Global, Runtime (desktop/web) e Travas de Segurança', () => {
@@ -247,5 +248,72 @@ describe('Marco 1: Política Global, Runtime (desktop/web) e Travas de Seguranç
     const claudeCheck = globalPolicyService.assertProviderAllowed('claude-code');
     assert.equal(claudeCheck.allowed, false);
     assert.equal(claudeCheck.statusCode, 403);
+  });
+
+  it('deve aplicar api_controls também na rota não-streaming POST /api/chat', async () => {
+    globalPolicyService.updateGlobalPolicy({
+      api_controls: {
+        allow_custom_endpoints: false,
+        max_context_tokens: 4096,
+        request_timeout_ms: 22000,
+        fallback_provider: 'ollama',
+        enabled_tools: ['docs_read_file'],
+      },
+    });
+
+    const originalCallLLM = aiService.callLLM.bind(aiService);
+    let capturedTools: string[] | undefined;
+    let capturedEndpoint: string | undefined;
+    let capturedTimeout: number | undefined;
+    let capturedMaxTokens: number | undefined;
+    let capturedFallback: string | null | undefined;
+
+    aiService.callLLM = async (
+      aiSettings,
+      _prompt,
+      _doc,
+      _filePath,
+      _history,
+      _sys,
+      _repo,
+      _att,
+      streamCallbacks
+    ) => {
+      capturedTools = aiSettings.allowed_tools;
+      capturedEndpoint = aiSettings.custom_endpoint;
+      capturedTimeout = streamCallbacks?.timeoutMs;
+      capturedMaxTokens = streamCallbacks?.maxContextTokens;
+      capturedFallback = streamCallbacks?.fallbackProvider;
+      return {
+        reply: 'ok',
+        provider: 'gemini',
+        model: 'gemini-2.5-flash',
+      };
+    };
+
+    try {
+      const token = getSessionToken();
+      const chatRes = await app.inject({
+        method: 'POST',
+        url: '/api/chat',
+        headers: {
+          'x-contextos-token': token,
+          'content-type': 'application/json',
+        },
+        payload: {
+          prompt: 'Teste api_controls em /api/chat',
+          provider_id: 'direct-api',
+          allowed_tools: ['docs_read_file', 'docs_propose_diff'],
+        },
+      });
+      assert.equal(chatRes.statusCode, 200);
+      assert.deepEqual(capturedTools, ['docs_read_file']);
+      assert.equal(capturedEndpoint, '');
+      assert.equal(capturedTimeout, 22000);
+      assert.equal(capturedMaxTokens, 4096);
+      assert.equal(capturedFallback, 'ollama');
+    } finally {
+      aiService.callLLM = originalCallLLM;
+    }
   });
 });

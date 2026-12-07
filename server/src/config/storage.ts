@@ -371,7 +371,7 @@ export function saveConfig(cfg: AppConfig): void {
             model: cfg.ai_settings.model || 'gemini-2.5-flash',
             api_key: '',
             custom_endpoint: cfg.ai_settings.custom_endpoint || 'http://localhost:11434/v1',
-            default_provider: cfg.ai_settings.default_provider || 'gemini',
+            default_provider: cfg.ai_settings.default_provider || 'direct-api',
           }
         : undefined,
       settings: cfg.settings || {},

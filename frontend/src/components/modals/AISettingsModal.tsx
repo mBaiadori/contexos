@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
+  Lock,
 } from 'lucide-react';
 
 type ConnectionTab = 'cli' | 'api';
@@ -98,15 +99,33 @@ interface DetailedModelItem {
   description?: string;
 }
 
-export const AISettingsModal: React.FC = () => {
+interface AISettingsModalProps {
+  onOpenControlCenter?: () => void;
+}
+
+export const AISettingsModal: React.FC<AISettingsModalProps> = ({ onOpenControlCenter }) => {
   const {
     isSettingsModalOpen,
     closeSettingsModal,
     aiSettings,
+    globalPolicy,
     saveAISettings,
     activeProviderId,
     setActiveProviderId,
   } = useAI();
+
+  const isWebRuntime = globalPolicy?.runtime === 'web';
+  const isHarnessEnabled = Boolean(
+    !isWebRuntime &&
+    globalPolicy?.policy.harness.enabled &&
+    globalPolicy?.policy.harness.consent_accepted
+  );
+  const showExperimentalClaude = Boolean(globalPolicy?.locks.experimental_claude_enabled);
+  const allowCustomEndpoints = globalPolicy?.policy.api_controls.allow_custom_endpoints ?? true;
+  const visibleCliOptions = useMemo(
+    () => CLI_OPTIONS.filter((cli) => cli.id !== 'claude-code' || showExperimentalClaude),
+    [showExperimentalClaude]
+  );
 
   const [activeTab, setActiveTab] = useState<ConnectionTab>('cli');
   const [selectedHarness, setSelectedHarness] = useState<string>('antigravity');
@@ -149,12 +168,14 @@ export const AISettingsModal: React.FC = () => {
     setStatusMessage(null);
     checkCliProviders();
 
-    const currentHarness = activeProviderId || aiSettings?.default_provider || 'antigravity';
-    if (currentHarness === 'direct-api') {
+    const currentHarness = activeProviderId || aiSettings?.default_provider || 'direct-api';
+    if (isWebRuntime || currentHarness === 'direct-api' || !isHarnessEnabled) {
       setActiveTab('api');
     } else {
       setActiveTab('cli');
-      setSelectedHarness(currentHarness);
+      setSelectedHarness(
+        currentHarness === 'claude-code' && !showExperimentalClaude ? 'antigravity' : currentHarness
+      );
     }
 
     if (aiSettings) {
@@ -170,7 +191,15 @@ export const AISettingsModal: React.FC = () => {
       const prov = aiSettings.providers?.[activeProv];
       setEndpoint(prov?.custom_endpoint || aiSettings.custom_endpoint || '');
     }
-  }, [aiSettings, activeProviderId, isSettingsModalOpen, checkCliProviders]);
+  }, [
+    aiSettings,
+    activeProviderId,
+    isSettingsModalOpen,
+    checkCliProviders,
+    isWebRuntime,
+    isHarnessEnabled,
+    showExperimentalClaude,
+  ]);
 
   const fetchModelsForProvider = useCallback(
     async (provId: string, customKey?: string, customEp?: string) => {
@@ -253,16 +282,23 @@ export const AISettingsModal: React.FC = () => {
     API_PROVIDERS.find((p) => p.id === selectedProvider) || API_PROVIDERS[0];
 
   const handleSave = async () => {
-    setIsSaving(true);
     setStatusMessage(null);
+    if (activeTab === 'cli' && !isHarnessEnabled) {
+      setStatusMessage({
+        text: 'Modo Harness bloqueado pela política global. Habilite-o na Central de Controle Global.',
+        type: 'error',
+      });
+      return;
+    }
 
+    setIsSaving(true);
     const targetDefaultProvider = activeTab === 'cli' ? selectedHarness : 'direct-api';
 
     const success = await saveAISettings(
       selectedProvider,
       model,
       apiKey || undefined,
-      endpoint || undefined,
+      allowCustomEndpoints ? endpoint || undefined : undefined,
       {
         default_provider: targetDefaultProvider,
         antigravity_cli_path: antigravityCliPath || undefined,
@@ -300,7 +336,11 @@ export const AISettingsModal: React.FC = () => {
             <span>Conectar IA do Copilot</span>
           </div>
         }
-        subtitle="Escolha uma CLI instalada no computador ou informe uma Chave de API"
+        subtitle={
+          isWebRuntime
+            ? 'Configure o provedor e modelo do modo API (Harness desabilitado no runtime Web)'
+            : 'Escolha uma CLI instalada no computador ou informe uma Chave de API'
+        }
         footer={
           <div
             style={{
@@ -313,81 +353,111 @@ export const AISettingsModal: React.FC = () => {
             <Button variant="secondary" size="sm" onClick={closeSettingsModal}>
               Cancelar
             </Button>
-            <Button variant="primary" size="sm" onClick={handleSave} isLoading={isSaving}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleSave}
+              isLoading={isSaving}
+              disabled={activeTab === 'cli' && !isHarnessEnabled}
+            >
               Salvar & Ativar
             </Button>
           </div>
         }
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Seletor de Modo: CLI vs API Key */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 8,
-              padding: 4,
-              borderRadius: 10,
-              background: 'var(--md-sys-color-surface-container, #f1f5f9)',
-              border: '1px solid var(--md-sys-color-outline-variant, #e2e8f0)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab('cli')}
+          {/* Seletor de Modo: CLI vs API Key (CLI oculta no runtime Web) */}
+          {!isWebRuntime && (
+            <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                padding: '8px 12px',
-                borderRadius: 8,
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: 600,
-                background:
-                  activeTab === 'cli' ? 'var(--md-sys-color-surface, #ffffff)' : 'transparent',
-                color:
-                  activeTab === 'cli'
-                    ? 'var(--md-sys-color-primary, #0f172a)'
-                    : 'var(--md-sys-color-on-surface-variant, #64748b)',
-                boxShadow: activeTab === 'cli' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 8,
+                padding: 4,
+                borderRadius: 10,
+                background: 'var(--md-sys-color-surface-container, #f1f5f9)',
+                border: '1px solid var(--md-sys-color-outline-variant, #e2e8f0)',
               }}
             >
-              <Terminal size={15} />
-              CLI Instalada (Harness)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('api')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                padding: '8px 12px',
-                borderRadius: 8,
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: 600,
-                background:
-                  activeTab === 'api' ? 'var(--md-sys-color-surface, #ffffff)' : 'transparent',
-                color:
-                  activeTab === 'api'
-                    ? 'var(--md-sys-color-primary, #0f172a)'
-                    : 'var(--md-sys-color-on-surface-variant, #64748b)',
-                boxShadow: activeTab === 'api' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              }}
-            >
-              <KeyRound size={15} />
-              Chave de API
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('cli')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  background:
+                    activeTab === 'cli' ? 'var(--md-sys-color-surface, #ffffff)' : 'transparent',
+                  color:
+                    activeTab === 'cli'
+                      ? 'var(--md-sys-color-primary, #0f172a)'
+                      : 'var(--md-sys-color-on-surface-variant, #64748b)',
+                  boxShadow: activeTab === 'cli' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                {isHarnessEnabled ? <Terminal size={15} /> : <Lock size={15} />}
+                CLI Instalada (Harness)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('api')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  background:
+                    activeTab === 'api' ? 'var(--md-sys-color-surface, #ffffff)' : 'transparent',
+                  color:
+                    activeTab === 'api'
+                      ? 'var(--md-sys-color-primary, #0f172a)'
+                      : 'var(--md-sys-color-on-surface-variant, #64748b)',
+                  boxShadow: activeTab === 'api' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                <KeyRound size={15} />
+                Chave de API
+              </button>
+            </div>
+          )}
 
-          {activeTab === 'cli' ? (
+          {!isWebRuntime && activeTab === 'cli' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {!isHarnessEnabled && (
+                <AlertBanner
+                  type="warning"
+                  title="Modo Harness bloqueado pela Política Global"
+                  message="Por padrão, a execução via CLI local fica bloqueada. Leia os avisos de risco e habilite o protocolo na Central de Controle Global para ativar este modo."
+                  action={
+                    onOpenControlCenter ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          closeSettingsModal();
+                          onOpenControlCenter();
+                        }}
+                      >
+                        Abrir Central Global
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              )}
               <div
                 style={{
                   display: 'flex',
@@ -417,7 +487,7 @@ export const AISettingsModal: React.FC = () => {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {CLI_OPTIONS.map((cli) => {
+                {visibleCliOptions.map((cli) => {
                   const detected = detectedProviders.find((p) => p.id === cli.id);
                   const isAvailable = detected?.isAvailable ?? false;
                   const isAuthenticated = detected?.isAuthenticated ?? false;
@@ -766,17 +836,23 @@ export const AISettingsModal: React.FC = () => {
                 </FormField>
               )}
 
-              {currentProviderConfig.hasEndpoint && (
-                <FormField label="Endpoint Customizado (Ollama / Local):">
-                  <Input
-                    id="ai-custom-endpoint"
-                    placeholder="http://localhost:11434/v1"
-                    value={endpoint}
-                    onChange={(e) => setEndpoint(e.target.value)}
-                    onBlur={() => fetchModelsForProvider(selectedProvider, apiKey, endpoint)}
+              {currentProviderConfig.hasEndpoint &&
+                (allowCustomEndpoints ? (
+                  <FormField label="Endpoint Customizado (Ollama / Local):">
+                    <Input
+                      id="ai-custom-endpoint"
+                      placeholder="http://localhost:11434/v1"
+                      value={endpoint}
+                      onChange={(e) => setEndpoint(e.target.value)}
+                      onBlur={() => fetchModelsForProvider(selectedProvider, apiKey, endpoint)}
+                    />
+                  </FormField>
+                ) : (
+                  <AlertBanner
+                    type="info"
+                    message="Endpoints customizados estão desabilitados na Central de Controle Global."
                   />
-                </FormField>
-              )}
+                ))}
             </div>
           )}
 

@@ -495,6 +495,49 @@ export class GlobalPolicyService {
     };
   }
 
+  /**
+   * Aplica os controles globais de API (`api_controls`) sobre configurações e ferramentas de uma chamada LLM.
+   */
+  applyApiControls<
+    T extends {
+      provider?: string;
+      model?: string;
+      api_key?: string;
+      custom_endpoint?: string;
+      allowed_tools?: string[];
+    },
+  >(
+    rawSettings: T,
+    callerAllowedTools?: string[]
+  ): {
+    aiSettings: T & { custom_endpoint: string; allowed_tools?: string[] };
+    apiControls: GlobalSecurityPolicy['api_controls'];
+  } {
+    const apiControls = this.getEffectiveGlobalPolicy().policy.api_controls;
+    const policyTools =
+      Array.isArray(apiControls.enabled_tools) && apiControls.enabled_tools.length > 0
+        ? apiControls.enabled_tools
+        : null;
+
+    let effectiveTools: string[] | undefined = callerAllowedTools ?? rawSettings.allowed_tools;
+    if (policyTools) {
+      if (Array.isArray(effectiveTools)) {
+        const policySet = new Set(policyTools);
+        effectiveTools = effectiveTools.filter((t) => policySet.has(t));
+      } else {
+        effectiveTools = [...policyTools];
+      }
+    }
+
+    const aiSettings = {
+      ...rawSettings,
+      custom_endpoint: apiControls.allow_custom_endpoints ? rawSettings.custom_endpoint || '' : '',
+      ...(effectiveTools !== undefined ? { allowed_tools: effectiveTools } : {}),
+    };
+
+    return { aiSettings, apiControls };
+  }
+
   async getHarnessPreflight(): Promise<HarnessPreflightResponse> {
     const runtime = getContexosRuntime();
     if (runtime === 'web') {

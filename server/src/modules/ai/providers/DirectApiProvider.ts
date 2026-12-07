@@ -74,20 +74,13 @@ export class DirectApiProvider implements IAgentProvider {
     const session = this.sessions.get(sessionId);
     const repoName = session?.repoName || 'local';
     const cfg = loadConfig();
-    const apiControls = globalPolicyService.getEffectiveGlobalPolicy().policy.api_controls;
     const rawSettings = cfg.ai_settings || {
       provider: 'gemini',
       model: 'gemini-2.5-flash',
       api_key: '',
       custom_endpoint: '',
     };
-    const aiSettings = {
-      ...rawSettings,
-      custom_endpoint: apiControls.allow_custom_endpoints ? rawSettings.custom_endpoint : '',
-      ...(Array.isArray(apiControls.enabled_tools) && apiControls.enabled_tools.length > 0
-        ? { allowed_tools: apiControls.enabled_tools }
-        : {}),
-    };
+    const { aiSettings, apiControls } = globalPolicyService.applyApiControls(rawSettings);
 
     onEvent({
       type: 'start',
@@ -122,6 +115,9 @@ export class DirectApiProvider implements IAgentProvider {
         options?.attachments,
         {
           timeoutMs: apiControls.request_timeout_ms,
+          maxContextTokens: apiControls.max_context_tokens,
+          fallbackProvider: apiControls.fallback_provider,
+          allowCustomEndpoints: apiControls.allow_custom_endpoints,
           onToken: (chunk) => {
             streamedAnyToken = true;
             onEvent({

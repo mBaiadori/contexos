@@ -584,7 +584,7 @@ export const DashboardView: React.FC<DashboardViewProps> = () => {
       </div>
 
       {/* Global Modals */}
-      <AISettingsModal />
+      <AISettingsModal onOpenControlCenter={() => handleSelectView('control-center')} />
 
       <ScaffoldModal
         isOpen={isScaffoldModalOpen}

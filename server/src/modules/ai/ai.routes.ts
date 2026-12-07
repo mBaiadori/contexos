@@ -381,11 +381,15 @@ export async function aiRoutes(fastify: FastifyInstance) {
       }
     }
 
-    const aiSettings = {
+    const rawAiSettings = {
       ...(cfg.ai_settings || { provider: 'gemini', model: 'gemini-2.5-flash', api_key: '' }),
       allowed_tools:
         resolvedAllowedTools && resolvedAllowedTools.length > 0 ? resolvedAllowedTools : undefined,
     };
+    const { aiSettings, apiControls } = globalPolicyService.applyApiControls(
+      rawAiSettings,
+      isRawMode ? [] : resolvedAllowedTools
+    );
 
     let ragContext = '';
     if (!isRawMode) {
@@ -409,7 +413,13 @@ export async function aiRoutes(fastify: FastifyInstance) {
       body.history || [],
       customSystem,
       repoName,
-      attachments
+      attachments,
+      {
+        timeoutMs: apiControls.request_timeout_ms,
+        maxContextTokens: apiControls.max_context_tokens,
+        fallbackProvider: apiControls.fallback_provider,
+        allowCustomEndpoints: apiControls.allow_custom_endpoints,
+      }
     );
 
     const durationMs = result.duration_ms || Date.now() - startTime;
@@ -443,7 +453,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
         context_files: filePath ? [{ path: filePath, size: body.content?.length || 0 }] : [],
         dynamic_context: body.content,
         history_messages: body.history || [],
-        tools_schema: resolvedAllowedTools || [],
+        tools_schema: aiSettings.allowed_tools || [],
         full_payload: redactAttachmentPayloads(body),
       },
       response: {
