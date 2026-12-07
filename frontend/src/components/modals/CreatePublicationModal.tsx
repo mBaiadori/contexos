@@ -1,12 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Sparkles, AlertCircle, ChevronDown, ChevronRight, FileText, X } from 'lucide-react';
+import {
+  Send,
+  Sparkles,
+  AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Settings,
+  X,
+} from 'lucide-react';
 import { Button, FormField, Input, Textarea, Spinner, useBackdropClose } from '../ui';
 import { DiffViewer } from '../common';
 import { VisualMarkdownDiff } from '../editor/VisualMarkdownDiff';
 import { API } from '../../services/api';
-import { isPathHidden } from '../../utils/hidden-files';
+import { getSystemFileFriendlyName, isPathHidden, isSystemPath } from '../../utils/hidden-files';
 import type { GitFileStatus, GitStatus, VersionNode, WorkspaceChange } from '../../types';
+
+function isPublishablePath(filePath?: string): boolean {
+  if (!filePath) return false;
+  const clean = filePath.trim().replace(/^\/+/, '').replace(/\\/g, '/');
+  if (clean === '.translations' || clean.startsWith('.translations/')) return false;
+  return !isPathHidden(filePath) || isSystemPath(filePath);
+}
 
 function getVisibleNodeUncommitted(node?: VersionNode): GitFileStatus[] {
   if (!node?.uncommittedFiles) return [];
@@ -14,7 +30,7 @@ function getVisibleNodeUncommitted(node?: VersionNode): GitFileStatus[] {
     .map((u) =>
       typeof u === 'string' ? ({ path: u, status: 'M', staged: false } as GitFileStatus) : u
     )
-    .filter((u): u is GitFileStatus => Boolean(u?.path) && !isPathHidden(u.path));
+    .filter((u): u is GitFileStatus => Boolean(u?.path) && isPublishablePath(u.path));
 }
 
 export interface CreatePublicationModalProps {
@@ -72,13 +88,16 @@ export const CreatePublicationModal: React.FC<CreatePublicationModalProps> = ({
   const wasOpenRef = useRef(false);
   const lastAutoTitleRef = useRef('');
 
-  const liveVisibleGitFiles = useMemo(
-    () =>
-      (liveGitStatus?.files || []).filter(
-        (f): f is GitFileStatus => Boolean(f?.path) && !isPathHidden(f.path)
-      ),
-    [liveGitStatus]
-  );
+  const liveVisibleGitFiles = useMemo(() => {
+    const merged = [...(liveGitStatus?.files || []), ...(liveGitStatus?.systemFiles || [])];
+    const seen = new Set<string>();
+    return merged.filter((f): f is GitFileStatus => {
+      if (!f?.path || !isPublishablePath(f.path)) return false;
+      if (seen.has(f.path)) return false;
+      seen.add(f.path);
+      return true;
+    });
+  }, [liveGitStatus]);
 
   const liveCurrentBranch = useMemo(() => {
     const graphCurrent = nodes.find((n) => n.isCurrent)?.name;
@@ -214,11 +233,13 @@ export const CreatePublicationModal: React.FC<CreatePublicationModalProps> = ({
       .then(([compareRes, wsRes, statusRes]) => {
         if (cancelled) return;
         if (compareRes.ok && compareRes.data?.files) {
-          setDiffFiles(compareRes.data.files.filter((f) => f?.path && !isPathHidden(f.path)));
+          setDiffFiles(compareRes.data.files.filter((f) => f?.path && isPublishablePath(f.path)));
         } else {
           setDiffFiles([]);
         }
-        setWorkspaceChanges((wsRes?.changes || []).filter((c) => c?.path && !isPathHidden(c.path)));
+        setWorkspaceChanges(
+          (wsRes?.changes || []).filter((c) => c?.path && isPublishablePath(c.path))
+        );
         setLiveGitStatus(statusRes?.ok && statusRes.data ? statusRes.data : null);
       })
       .catch(() => {
@@ -653,290 +674,360 @@ export const CreatePublicationModal: React.FC<CreatePublicationModalProps> = ({
                       gap: '8px',
                     }}
                   >
-                    {diffFiles.map((f) => {
-                      const isExpanded = expandedFile === f.path;
-                      const wsMatch = activeWsChanges.find((c) => c.path === f.path);
-                      const effectiveOldContent = f.oldContent ?? wsMatch?.old_content;
-                      const effectiveNewContent =
-                        wsMatch?.new_content !== undefined ? wsMatch.new_content : f.newContent;
-                      const hasVisualContent = Boolean(effectiveOldContent || effectiveNewContent);
-                      const normalizedStatus = (f.status || 'MODIFIED').toUpperCase();
-                      const statusMeta =
-                        normalizedStatus === 'ADDED'
-                          ? { label: 'Novo', color: '#15803d', bg: 'rgba(22, 163, 74, 0.12)' }
-                          : normalizedStatus === 'DELETED'
-                            ? { label: 'Excluído', color: '#b91c1c', bg: 'rgba(220, 38, 38, 0.12)' }
-                            : {
-                                label: 'Modificado',
-                                color: '#1d4ed8',
-                                bg: 'rgba(37, 99, 235, 0.1)',
-                              };
-                      return (
-                        <div
-                          key={f.path}
-                          style={{
-                            flexShrink: 0,
-                            border: '1px solid var(--border-color, #e2e8f0)',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            background: 'var(--bg-surface, #ffffff)',
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setExpandedFile(isExpanded ? null : f.path)}
-                            style={{
-                              width: '100%',
-                              minHeight: '44px',
-                              padding: '11px 14px',
-                              background: 'var(--bg-main, #f8fafc)',
-                              border: 'none',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '10px',
-                              cursor: 'pointer',
-                              fontSize: '13px',
-                              textAlign: 'left',
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                minWidth: 0,
-                              }}
-                            >
-                              {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                              <FileText
-                                size={14}
-                                style={{ flexShrink: 0, color: 'var(--text-secondary)' }}
-                              />
-                              <span
-                                style={{
-                                  fontFamily: 'monospace',
-                                  fontWeight: 600,
-                                  color: 'var(--text-heading)',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {f.path}
-                              </span>
-                              <span
-                                style={{
-                                  fontSize: '11px',
-                                  fontWeight: 600,
-                                  padding: '2px 7px',
-                                  borderRadius: '999px',
-                                  color: statusMeta.color,
-                                  background: statusMeta.bg,
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {statusMeta.label}
-                              </span>
-                            </span>
-                            <span
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '12px',
-                                flexShrink: 0,
-                              }}
-                            >
-                              <span style={{ color: '#16a34a', fontWeight: 600 }}>
-                                +{f.additions}
-                              </span>
-                              <span style={{ color: '#dc2626', fontWeight: 600 }}>
-                                -{f.deletions}
-                              </span>
-                            </span>
-                          </button>
-                          {isExpanded && (
-                            <div
-                              style={{
-                                borderTop: '1px solid var(--border-color, #e2e8f0)',
-                                background: 'var(--bg-surface, #ffffff)',
-                                maxHeight: '400px',
-                                overflowY: 'auto',
-                              }}
-                            >
-                              {hasVisualContent ? (
-                                <VisualMarkdownDiff
-                                  oldContent={effectiveOldContent || ''}
-                                  newContent={effectiveNewContent || ''}
-                                  fileName={f.path}
-                                  oldTitle="Versão Oficial"
-                                  newTitle="Rascunho Atual"
-                                  hideHeader={true}
-                                  initialViewMode="split"
-                                />
-                              ) : (
-                                <div style={{ padding: '8px' }}>
-                                  <DiffViewer diffText={f.diff || 'Sem detalhes textuais.'} />
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                    {uncommittedOnly.map((filePath) => {
-                      const isExpanded = expandedFile === filePath;
-                      const wsMatch = activeWsChanges.find((c) => c.path === filePath);
-                      const gitMatch = uncommittedFilesForSelected.find((u) => u.path === filePath);
-                      const hasVisualContent =
-                        wsMatch &&
-                        (wsMatch.old_content !== undefined || wsMatch.new_content !== undefined);
-                      const rawType = (wsMatch?.type || gitMatch?.status || '').toUpperCase();
-                      const statusMeta =
-                        rawType === 'ADDED' ||
-                        rawType === 'UNTRACKED' ||
-                        rawType === 'CREATE' ||
-                        rawType === '??' ||
-                        rawType === 'A' ||
-                        (wsMatch && !wsMatch.old_content && wsMatch.new_content)
-                          ? { label: 'Novo', color: '#15803d', bg: 'rgba(22, 163, 74, 0.12)' }
-                          : rawType === 'DELETED' ||
-                              rawType === 'DELETE' ||
-                              rawType === 'D' ||
-                              (wsMatch && wsMatch.old_content && !wsMatch.new_content)
-                            ? { label: 'Excluído', color: '#b91c1c', bg: 'rgba(220, 38, 38, 0.12)' }
-                            : rawType === 'R' || rawType === 'RENAMED'
+                    {[...diffFiles]
+                      .sort((a, b) => Number(isSystemPath(a.path)) - Number(isSystemPath(b.path)))
+                      .map((f) => {
+                        const isExpanded = expandedFile === f.path;
+                        const isSysFile = isSystemPath(f.path);
+                        const wsMatch = activeWsChanges.find((c) => c.path === f.path);
+                        const effectiveOldContent = f.oldContent ?? wsMatch?.old_content;
+                        const effectiveNewContent =
+                          wsMatch?.new_content !== undefined ? wsMatch.new_content : f.newContent;
+                        const hasVisualContent = Boolean(
+                          effectiveOldContent || effectiveNewContent
+                        );
+                        const normalizedStatus = (f.status || 'MODIFIED').toUpperCase();
+                        const statusMeta =
+                          normalizedStatus === 'ADDED'
+                            ? { label: 'Novo', color: '#15803d', bg: 'rgba(22, 163, 74, 0.12)' }
+                            : normalizedStatus === 'DELETED'
                               ? {
-                                  label: 'Renomeado',
-                                  color: '#7c3aed',
-                                  bg: 'rgba(124, 58, 237, 0.12)',
+                                  label: 'Excluído',
+                                  color: '#b91c1c',
+                                  bg: 'rgba(220, 38, 38, 0.12)',
                                 }
                               : {
                                   label: 'Modificado',
                                   color: '#1d4ed8',
                                   bg: 'rgba(37, 99, 235, 0.1)',
                                 };
-                      return (
-                        <div
-                          key={filePath}
-                          style={{
-                            flexShrink: 0,
-                            border: '1px solid var(--border-color, #e2e8f0)',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            background: 'var(--bg-surface, #ffffff)',
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setExpandedFile(isExpanded ? null : filePath)}
+                        return (
+                          <div
+                            key={f.path}
                             style={{
-                              width: '100%',
-                              minHeight: '44px',
-                              padding: '11px 14px',
-                              background: 'var(--bg-main, #f8fafc)',
-                              border: 'none',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '10px',
-                              cursor: 'pointer',
-                              fontSize: '13px',
-                              textAlign: 'left',
+                              flexShrink: 0,
+                              border: '1px solid var(--border-color, #e2e8f0)',
+                              borderRadius: '8px',
+                              overflow: 'hidden',
+                              background: 'var(--bg-surface, #ffffff)',
                             }}
                           >
-                            <span
+                            <button
+                              type="button"
+                              onClick={() => setExpandedFile(isExpanded ? null : f.path)}
                               style={{
+                                width: '100%',
+                                minHeight: '44px',
+                                padding: '11px 14px',
+                                background: 'var(--bg-main, #f8fafc)',
+                                border: 'none',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '8px',
-                                minWidth: 0,
+                                justifyContent: 'space-between',
+                                gap: '10px',
+                                cursor: 'pointer',
+                                fontSize: '13px',
+                                textAlign: 'left',
                               }}
                             >
-                              {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                              <FileText
-                                size={14}
-                                style={{ flexShrink: 0, color: 'var(--text-secondary)' }}
-                              />
                               <span
                                 style={{
-                                  fontFamily: 'monospace',
-                                  fontWeight: 600,
-                                  color: 'var(--text-heading)',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  minWidth: 0,
                                 }}
                               >
-                                {filePath}
+                                {isExpanded ? (
+                                  <ChevronDown size={15} />
+                                ) : (
+                                  <ChevronRight size={15} />
+                                )}
+                                {isSysFile ? (
+                                  <Settings size={14} style={{ flexShrink: 0, color: '#7c3aed' }} />
+                                ) : (
+                                  <FileText
+                                    size={14}
+                                    style={{ flexShrink: 0, color: 'var(--text-secondary)' }}
+                                  />
+                                )}
+                                <span
+                                  title={isSysFile ? getSystemFileFriendlyName(f.path) : f.path}
+                                  style={{
+                                    fontFamily: 'monospace',
+                                    fontWeight: 600,
+                                    color: 'var(--text-heading)',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {isSysFile
+                                    ? `${getSystemFileFriendlyName(f.path)} (${f.path})`
+                                    : f.path}
+                                </span>
+                                {isSysFile && (
+                                  <span
+                                    style={{
+                                      fontSize: '10.5px',
+                                      fontWeight: 700,
+                                      padding: '2px 7px',
+                                      borderRadius: '999px',
+                                      color: '#6d28d9',
+                                      background: 'rgba(124, 58, 237, 0.12)',
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    Sistema
+                                  </span>
+                                )}
+                                <span
+                                  style={{
+                                    fontSize: '11px',
+                                    fontWeight: 600,
+                                    padding: '2px 7px',
+                                    borderRadius: '999px',
+                                    color: statusMeta.color,
+                                    background: statusMeta.bg,
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {statusMeta.label}
+                                </span>
                               </span>
                               <span
                                 style={{
-                                  fontSize: '11px',
-                                  fontWeight: 600,
-                                  padding: '2px 7px',
-                                  borderRadius: '999px',
-                                  color: statusMeta.color,
-                                  background: statusMeta.bg,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  fontSize: '12px',
                                   flexShrink: 0,
                                 }}
                               >
-                                {statusMeta.label}
+                                <span style={{ color: '#16a34a', fontWeight: 600 }}>
+                                  +{f.additions}
+                                </span>
+                                <span style={{ color: '#dc2626', fontWeight: 600 }}>
+                                  -{f.deletions}
+                                </span>
                               </span>
-                            </span>
-                            <span
+                            </button>
+                            {isExpanded && (
+                              <div
+                                style={{
+                                  borderTop: '1px solid var(--border-color, #e2e8f0)',
+                                  background: 'var(--bg-surface, #ffffff)',
+                                  maxHeight: '400px',
+                                  overflowY: 'auto',
+                                }}
+                              >
+                                {hasVisualContent ? (
+                                  <VisualMarkdownDiff
+                                    oldContent={effectiveOldContent || ''}
+                                    newContent={effectiveNewContent || ''}
+                                    fileName={f.path}
+                                    oldTitle="Versão Oficial"
+                                    newTitle="Rascunho Atual"
+                                    hideHeader={true}
+                                    initialViewMode="split"
+                                  />
+                                ) : (
+                                  <div style={{ padding: '8px' }}>
+                                    <DiffViewer diffText={f.diff || 'Sem detalhes textuais.'} />
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    {[...uncommittedOnly]
+                      .sort((a, b) => Number(isSystemPath(a)) - Number(isSystemPath(b)))
+                      .map((filePath) => {
+                        const isExpanded = expandedFile === filePath;
+                        const isSysFile = isSystemPath(filePath);
+                        const wsMatch = activeWsChanges.find((c) => c.path === filePath);
+                        const gitMatch = uncommittedFilesForSelected.find(
+                          (u) => u.path === filePath
+                        );
+                        const hasVisualContent =
+                          wsMatch &&
+                          (wsMatch.old_content !== undefined || wsMatch.new_content !== undefined);
+                        const rawType = (wsMatch?.type || gitMatch?.status || '').toUpperCase();
+                        const statusMeta =
+                          rawType === 'ADDED' ||
+                          rawType === 'UNTRACKED' ||
+                          rawType === 'CREATE' ||
+                          rawType === '??' ||
+                          rawType === 'A' ||
+                          (wsMatch && !wsMatch.old_content && wsMatch.new_content)
+                            ? { label: 'Novo', color: '#15803d', bg: 'rgba(22, 163, 74, 0.12)' }
+                            : rawType === 'DELETED' ||
+                                rawType === 'DELETE' ||
+                                rawType === 'D' ||
+                                (wsMatch && wsMatch.old_content && !wsMatch.new_content)
+                              ? {
+                                  label: 'Excluído',
+                                  color: '#b91c1c',
+                                  bg: 'rgba(220, 38, 38, 0.12)',
+                                }
+                              : rawType === 'R' || rawType === 'RENAMED'
+                                ? {
+                                    label: 'Renomeado',
+                                    color: '#7c3aed',
+                                    bg: 'rgba(124, 58, 237, 0.12)',
+                                  }
+                                : {
+                                    label: 'Modificado',
+                                    color: '#1d4ed8',
+                                    bg: 'rgba(37, 99, 235, 0.1)',
+                                  };
+                        return (
+                          <div
+                            key={filePath}
+                            style={{
+                              flexShrink: 0,
+                              border: '1px solid var(--border-color, #e2e8f0)',
+                              borderRadius: '8px',
+                              overflow: 'hidden',
+                              background: 'var(--bg-surface, #ffffff)',
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setExpandedFile(isExpanded ? null : filePath)}
                               style={{
+                                width: '100%',
+                                minHeight: '44px',
+                                padding: '11px 14px',
+                                background: 'var(--bg-main, #f8fafc)',
+                                border: 'none',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '12px',
-                                flexShrink: 0,
+                                justifyContent: 'space-between',
+                                gap: '10px',
+                                cursor: 'pointer',
+                                fontSize: '13px',
+                                textAlign: 'left',
                               }}
                             >
-                              {wsMatch && (
-                                <>
-                                  <span style={{ color: '#16a34a', fontWeight: 600 }}>
-                                    +{wsMatch.additions}
-                                  </span>
-                                  <span style={{ color: '#dc2626', fontWeight: 600 }}>
-                                    -{wsMatch.deletions}
-                                  </span>
-                                </>
-                              )}
-                            </span>
-                          </button>
-                          {isExpanded && (
-                            <div
-                              style={{
-                                borderTop: '1px solid var(--border-color, #e2e8f0)',
-                                background: 'var(--bg-surface, #ffffff)',
-                                maxHeight: '400px',
-                                overflowY: 'auto',
-                              }}
-                            >
-                              {hasVisualContent ? (
-                                <VisualMarkdownDiff
-                                  oldContent={wsMatch.old_content || ''}
-                                  newContent={wsMatch.new_content || ''}
-                                  fileName={filePath}
-                                  oldTitle="Último Checkpoint / Oficial"
-                                  newTitle="Edição Local Atual"
-                                  hideHeader={true}
-                                  initialViewMode="split"
-                                />
-                              ) : (
-                                <div style={{ padding: '8px' }}>
-                                  <DiffViewer
-                                    diffText={wsMatch?.diff_text || 'Sem detalhes textuais.'}
+                              <span
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  minWidth: 0,
+                                }}
+                              >
+                                {isExpanded ? (
+                                  <ChevronDown size={15} />
+                                ) : (
+                                  <ChevronRight size={15} />
+                                )}
+                                {isSysFile ? (
+                                  <Settings size={14} style={{ flexShrink: 0, color: '#7c3aed' }} />
+                                ) : (
+                                  <FileText
+                                    size={14}
+                                    style={{ flexShrink: 0, color: 'var(--text-secondary)' }}
                                   />
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                                )}
+                                <span
+                                  title={isSysFile ? getSystemFileFriendlyName(filePath) : filePath}
+                                  style={{
+                                    fontFamily: 'monospace',
+                                    fontWeight: 600,
+                                    color: 'var(--text-heading)',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {isSysFile
+                                    ? `${getSystemFileFriendlyName(filePath)} (${filePath})`
+                                    : filePath}
+                                </span>
+                                {isSysFile && (
+                                  <span
+                                    style={{
+                                      fontSize: '10.5px',
+                                      fontWeight: 700,
+                                      padding: '2px 7px',
+                                      borderRadius: '999px',
+                                      color: '#6d28d9',
+                                      background: 'rgba(124, 58, 237, 0.12)',
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    Sistema
+                                  </span>
+                                )}
+                                <span
+                                  style={{
+                                    fontSize: '11px',
+                                    fontWeight: 600,
+                                    padding: '2px 7px',
+                                    borderRadius: '999px',
+                                    color: statusMeta.color,
+                                    background: statusMeta.bg,
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {statusMeta.label}
+                                </span>
+                              </span>
+                              <span
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  fontSize: '12px',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {wsMatch && (
+                                  <>
+                                    <span style={{ color: '#16a34a', fontWeight: 600 }}>
+                                      +{wsMatch.additions}
+                                    </span>
+                                    <span style={{ color: '#dc2626', fontWeight: 600 }}>
+                                      -{wsMatch.deletions}
+                                    </span>
+                                  </>
+                                )}
+                              </span>
+                            </button>
+                            {isExpanded && (
+                              <div
+                                style={{
+                                  borderTop: '1px solid var(--border-color, #e2e8f0)',
+                                  background: 'var(--bg-surface, #ffffff)',
+                                  maxHeight: '400px',
+                                  overflowY: 'auto',
+                                }}
+                              >
+                                {hasVisualContent ? (
+                                  <VisualMarkdownDiff
+                                    oldContent={wsMatch.old_content || ''}
+                                    newContent={wsMatch.new_content || ''}
+                                    fileName={filePath}
+                                    oldTitle="Último Checkpoint / Oficial"
+                                    newTitle="Edição Local Atual"
+                                    hideHeader={true}
+                                    initialViewMode="split"
+                                  />
+                                ) : (
+                                  <div style={{ padding: '8px' }}>
+                                    <DiffViewer
+                                      diffText={wsMatch?.diff_text || 'Sem detalhes textuais.'}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                   </div>
                 )}
               </div>

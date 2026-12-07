@@ -11,6 +11,7 @@ export interface AiProjectPolicy {
   default: AiPolicyMode;
   by_classification?: Record<string, AiPolicyMode>;
   by_department?: Record<string, AiPolicyMode>;
+  by_path?: Record<string, AiPolicyMode>;
 }
 
 const DEFAULT_AI_POLICY: AiProjectPolicy = {
@@ -55,6 +56,9 @@ export function getProjectAiPolicy(projectRootOrName?: string): AiProjectPolicy 
         by_department: {
           ...(parsed.ai_policy.by_department || {}),
         },
+        by_path: {
+          ...(parsed.ai_policy.by_path || {}),
+        },
       };
     }
   } catch (err) {
@@ -62,6 +66,34 @@ export function getProjectAiPolicy(projectRootOrName?: string): AiProjectPolicy 
   }
 
   return DEFAULT_AI_POLICY;
+}
+
+export function normalizePolicyPath(relPath: string): string {
+  return (relPath || '').trim().replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '');
+}
+
+/**
+ * Resolve a política de privacidade configurada para um arquivo ou pasta (herança pelo prefixo mais específico).
+ */
+export function resolvePathAiPolicy(
+  policyConfig: AiProjectPolicy,
+  filePath?: string
+): { mode: AiPolicyMode; matchedPath: string } | null {
+  if (!filePath || !policyConfig.by_path) return null;
+  const cleanTarget = normalizePolicyPath(filePath);
+  if (!cleanTarget) return null;
+
+  let bestMatch: { mode: AiPolicyMode; matchedPath: string } | null = null;
+  for (const [rawKey, mode] of Object.entries(policyConfig.by_path)) {
+    const cleanKey = normalizePolicyPath(rawKey);
+    if (!cleanKey) continue;
+    if (cleanTarget === cleanKey || cleanTarget.startsWith(`${cleanKey}/`)) {
+      if (!bestMatch || cleanKey.length > bestMatch.matchedPath.length) {
+        bestMatch = { mode, matchedPath: cleanKey };
+      }
+    }
+  }
+  return bestMatch;
 }
 
 export interface CheckAiPolicyOptions {
@@ -212,6 +244,15 @@ export function checkAiPolicy(options: CheckAiPolicyOptions): AiPolicyCheckResul
       ) {
         effectivePolicy = deptPolicy;
       }
+    }
+  }
+
+  // 2.5 Caminho (arquivo ou pasta pai configurada em ai_policy.by_path)
+  const pathPolicy = resolvePathAiPolicy(policyConfig, options.filePath);
+  if (pathPolicy) {
+    effectivePolicy = mostRestrictivePolicy(effectivePolicy, pathPolicy.mode);
+    if (!classification && (pathPolicy.mode === 'deny' || pathPolicy.mode === 'local_only')) {
+      classification = pathPolicy.mode === 'deny' ? 'confidential' : 'restricted';
     }
   }
 

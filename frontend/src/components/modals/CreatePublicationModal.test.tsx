@@ -188,4 +188,59 @@ describe('CreatePublicationModal', () => {
     expect(screen.getAllByText('guia.md').length).toBe(1);
     expect(screen.getByText('novo-local.md')).toBeTruthy();
   });
+
+  it('exibe arquivos de sistema/configuração (ex: .project.config.json) com badge Sistema', async () => {
+    vi.mocked(API.getWorkspaceChanges).mockResolvedValue({
+      changes: [],
+      total_additions: 0,
+      total_deletions: 0,
+      guardrail: '',
+    });
+    vi.mocked(API.getGitStatus).mockResolvedValue({
+      ok: true,
+      data: {
+        isRepo: true,
+        isCloned: true,
+        branch: 'main',
+        ahead: 0,
+        behind: 0,
+        isClean: false,
+        files: [{ path: 'doc.md', status: 'M', staged: false }],
+        systemFiles: [{ path: '.project.config.json', status: 'M', staged: false }],
+      },
+    } as never);
+
+    const nodes: VersionNode[] = [
+      {
+        name: 'main',
+        displayName: 'Principal',
+        isCurrent: true,
+        isDefault: true,
+        type: 'main',
+        ahead: 0,
+        behind: 0,
+        uncommittedFiles: [],
+      },
+    ];
+
+    render(
+      <CreatePublicationModal
+        isOpen={true}
+        onClose={() => {}}
+        repoName="demo"
+        nodes={nodes}
+        defaultBranch="main"
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Alterações que serão enviadas (2)')).toBeTruthy();
+    });
+
+    expect(screen.getByText('doc.md')).toBeTruthy();
+    expect(
+      screen.getByText(/Configurações Gerais do Projeto \(\.project\.config\.json\)/)
+    ).toBeTruthy();
+    expect(screen.getByText('Sistema')).toBeTruthy();
+  });
 });

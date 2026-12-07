@@ -82,4 +82,16 @@ export const workspaceApi = {
     });
     return { ok: res.ok, data: await res.json() };
   },
+  setWorkspacePrivacyRule: async (
+    path: string,
+    level: 'allow_external' | 'local_only' | 'deny' | null,
+    repo?: string
+  ) => {
+    const res = await fetch('/api/workspace/privacy-rule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, level, repo }),
+    });
+    return { ok: res.ok, data: await res.json() };
+  },
 };

@@ -10,6 +10,7 @@ import { globalPolicyService } from './global-policy.service.js';
 import { checkAiPolicy } from '../ai/ai-policy.service.js';
 import { aiService } from '../ai/ai.service.js';
 import { providerManager } from '../ai/providers/ProviderManager.js';
+import { workspaceTreeService } from '../workspace/workspace-tree.service.js';
 
 describe('Marco 1: Política Global, Runtime (desktop/web) e Travas de Segurança', () => {
   let app: FastifyInstance;
@@ -315,5 +316,58 @@ describe('Marco 1: Política Global, Runtime (desktop/web) e Travas de Seguranç
     } finally {
       aiService.callLLM = originalCallLLM;
     }
+  });
+
+  it('deve herdar bloqueio de privacidade por pasta (ai_policy.by_path) e anotar na árvore', () => {
+    fs.mkdirSync(path.join(tmpRepoDir, 'domains', 'rh'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRepoDir, 'domains', 'rh', 'salarios.md'),
+      '# Salários\nConfidencial\n',
+      'utf-8'
+    );
+    fs.writeFileSync(
+      path.join(tmpRepoDir, '.project.config.json'),
+      JSON.stringify({
+        ai_policy: {
+          default: 'allow_external',
+          by_path: {
+            'domains/rh': 'deny',
+          },
+        },
+      }),
+      'utf-8'
+    );
+
+    const check = checkAiPolicy({
+      projectRoot: tmpRepoDir,
+      filePath: 'domains/rh/salarios.md',
+      provider: 'ollama',
+    });
+    assert.equal(check.allowed, false);
+    assert.equal(check.policy, 'deny');
+
+    const tree = workspaceTreeService.buildTree(tmpRepoDir, tmpRepoDir);
+    const domainsNode = tree.find((n) => n.name === 'domains');
+    const rhNode = domainsNode?.children?.find((n) => n.name === 'rh');
+    const salariosNode = rhNode?.children?.find((n) => n.name === 'salarios.md');
+    assert.equal(rhNode?.ai_policy, 'deny');
+    assert.equal(salariosNode?.ai_policy, 'deny');
+  });
+
+  it('POST /api/workspace/privacy-rule deve rejeitar nível inválido com 400', async () => {
+    const token = getSessionToken();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/workspace/privacy-rule',
+      headers: {
+        'x-contextos-token': token,
+        'content-type': 'application/json',
+      },
+      payload: {
+        path: 'domains/rh',
+        level: 'invalid_level',
+      },
+    });
+    assert.equal(res.statusCode, 400);
   });
 });

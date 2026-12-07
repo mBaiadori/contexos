@@ -10,7 +10,11 @@ import {
 import { computeDiff } from '../../utils/diff.js';
 import { isGitRepo, executeGit, getGitStatus, isTransientGitPath } from '../../utils/git.js';
 import { assertGitPath } from '../../utils/git-validate.js';
-import { isPathHidden, loadHiddenFiles } from '../../utils/hidden-files.js';
+import {
+  isPathHidden,
+  isPublishableSystemPath,
+  loadHiddenFiles,
+} from '../../utils/hidden-files.js';
 import {
   docsMetadataService,
   extractDocLinksFromMarkdown,
@@ -66,7 +70,10 @@ export class WorkspaceChangesService {
     for (const c of storedChanges) {
       if (c?.path) {
         const cp = c.path.trim().replace(/^\/+/, '');
-        if (!isIgnoredChangePath(cp) && !isPathHidden(cp, hiddenList)) {
+        if (
+          !isIgnoredChangePath(cp) &&
+          (!isPathHidden(cp, hiddenList) || isPublishableSystemPath(cp))
+        ) {
           mergedMap.set(cp, { ...c, path: cp });
         }
       }
@@ -95,7 +102,11 @@ export class WorkspaceChangesService {
 
           for (const gf of allGitFiles) {
             const cleanPath = gf.path.trim().replace(/^\/+/, '');
-            if (isIgnoredChangePath(cleanPath) || isPathHidden(cleanPath, hiddenList)) continue;
+            if (
+              isIgnoredChangePath(cleanPath) ||
+              (isPathHidden(cleanPath, hiddenList) && !isPublishableSystemPath(cleanPath))
+            )
+              continue;
 
             // Se já está no map de alterações da UI, mantém os dados originais preservados
             if (mergedMap.has(cleanPath)) continue;
@@ -161,7 +172,9 @@ export class WorkspaceChangesService {
 
     const allRaw = Array.from(mergedMap.values());
     const rawDocChanges = allRaw.filter(
-      (c) => !isIgnoredChangePath(c.path || '') && !isPathHidden(c.path || '', hiddenList)
+      (c) =>
+        !isIgnoredChangePath(c.path || '') &&
+        (!isPathHidden(c.path || '', hiddenList) || isPublishableSystemPath(c.path || ''))
     );
 
     const detailedChanges = [];

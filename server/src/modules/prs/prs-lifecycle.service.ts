@@ -15,7 +15,11 @@ import {
 } from '../../utils/git.js';
 import { assertBranchName, assertGitPath } from '../../utils/git-validate.js';
 import { computeDiff } from '../../utils/diff.js';
-import { isPathHidden, loadHiddenFiles } from '../../utils/hidden-files.js';
+import {
+  isPathHidden,
+  isPublishableSystemPath,
+  loadHiddenFiles,
+} from '../../utils/hidden-files.js';
 import { scanContentForSecrets, mergePlaintext3Way } from '../../utils/crypto.js';
 import { governanceService } from '../governance/governance.service.js';
 import { prSecurityService } from './pr-security.service.js';
@@ -182,12 +186,13 @@ export class PRsLifecycleService {
       ...(gitStatus.files || []).filter((f) => !isPathHidden(f.path, hiddenList)),
       ...(gitStatus.systemFiles || []),
     ];
-    const gitDirtySet = new Set(
-      (gitStatus.files || []).map((f) => f.path.trim().replace(/^\/+/, ''))
-    );
+    const gitDirtySet = new Set([
+      ...(gitStatus.files || []).map((f) => f.path.trim().replace(/^\/+/, '')),
+      ...(gitStatus.systemFiles || []).map((f) => f.path.trim().replace(/^\/+/, '')),
+    ]);
     const rawChanges = (cfg.workspace_changes?.[repoName] || []).filter((c) => {
       const cp = (c?.path || '').trim().replace(/^\/+/, '');
-      if (!cp || isPathHidden(cp, hiddenList)) return false;
+      if (!cp || (isPathHidden(cp, hiddenList) && !isPublishableSystemPath(cp))) return false;
       return !gitStatus.isRepo || gitDirtySet.has(cp);
     });
 

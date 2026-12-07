@@ -17,7 +17,7 @@ import { useWorkspace } from '../../../../context/WorkspaceContext';
 import { API } from '../../../../services/api';
 import { CreateDraftBranchModal } from '../../../../components/modals/CreateDraftBranchModal';
 import { CreatePublicationModal } from '../../../../components/modals/CreatePublicationModal';
-import { isPathHidden } from '../../../../utils/hidden-files';
+import { isPathHidden, isSystemPath } from '../../../../utils/hidden-files';
 import type { WorkspaceChange } from '../../../../types';
 
 export interface EditorVersionBarProps {
@@ -141,7 +141,9 @@ export const EditorVersionBar: React.FC<EditorVersionBarProps> = ({
       ? 'Versão Oficial'
       : activeNode?.displayName || currentBranch;
 
-  const uncommittedFiles = (gitStatus?.files || []).filter((f) => f?.path && !isPathHidden(f.path));
+  const uncommittedFiles = [...(gitStatus?.files || []), ...(gitStatus?.systemFiles || [])].filter(
+    (f) => f?.path && (!isPathHidden(f.path) || isSystemPath(f.path))
+  );
   const uncommittedCount = uncommittedFiles.length;
   const checkpointsCount = !isOfficial && !isDetached ? activeNode?.ahead || 0 : 0;
 

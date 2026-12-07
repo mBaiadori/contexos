@@ -1,7 +1,13 @@
 import { FastifyInstance } from 'fastify';
+import fs from 'node:fs';
+import path from 'node:path';
 import { workspaceService } from './workspace.service.js';
 import { docsMetadataService } from './docs-metadata.service.js';
 import { loadConfig } from '../../config/storage.js';
+import { resolveRepoDir } from '../../config/constants.js';
+import { isPathInside } from '../../utils/repo-ref.js';
+import { writeJsonAtomic } from '../../utils/atomic-write.js';
+import { normalizePolicyPath } from '../ai/ai-policy.service.js';
 
 function getErrMsg(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -427,6 +433,72 @@ export async function workspaceRoutes(fastify: FastifyInstance) {
     try {
       const result = workspaceService.revealInOS(body?.path, body?.repo);
       return reply.send(result);
+    } catch (err: unknown) {
+      return reply.status(400).send({ error: getErrMsg(err) });
+    }
+  });
+
+  fastify.post('/api/workspace/privacy-rule', async (request, reply) => {
+    const body = (request.body || {}) as {
+      repo?: string;
+      path?: string;
+      level?: 'allow_external' | 'local_only' | 'deny' | null;
+    };
+
+    const rawPath = (body.path || '').trim();
+    if (!rawPath) {
+      return reply.status(400).send({ error: 'Caminho (path) é obrigatório.' });
+    }
+
+    const allowedLevels = new Set(['allow_external', 'local_only', 'deny']);
+    if (body.level !== null && body.level !== undefined && !allowedLevels.has(body.level)) {
+      return reply.status(400).send({
+        error: "Nível inválido. Utilize 'deny', 'local_only', 'allow_external' ou null.",
+      });
+    }
+
+    try {
+      const cfg = loadConfig();
+      const repoName = body.repo || cfg.active_repo?.name || 'local';
+      const repoRoot = resolveRepoDir(repoName);
+      const cleanRel = normalizePolicyPath(rawPath);
+      const absTarget = path.resolve(repoRoot, cleanRel);
+      if (!cleanRel || !isPathInside(repoRoot, absTarget)) {
+        return reply.status(400).send({ error: 'Caminho relativo inválido ou fora do workspace.' });
+      }
+
+      const configPath = path.join(repoRoot, '.project.config.json');
+      let projectConfig: Record<string, unknown> = {};
+      if (fs.existsSync(configPath)) {
+        projectConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as Record<string, unknown>;
+      }
+
+      const aiPolicy = ((projectConfig.ai_policy as Record<string, unknown>) || {}) as Record<
+        string,
+        unknown
+      >;
+      const byPath = { ...((aiPolicy.by_path as Record<string, string>) || {}) };
+
+      if (!body.level || body.level === 'allow_external') {
+        delete byPath[cleanRel];
+      } else {
+        byPath[cleanRel] = body.level;
+      }
+
+      projectConfig.ai_policy = {
+        ...aiPolicy,
+        by_path: byPath,
+      };
+
+      writeJsonAtomic(configPath, projectConfig);
+      workspaceService.invalidateTreeCache(repoName);
+
+      return reply.send({
+        success: true,
+        path: cleanRel,
+        level: body.level ?? null,
+        ai_policy: projectConfig.ai_policy,
+      });
     } catch (err: unknown) {
       return reply.status(400).send({ error: getErrMsg(err) });
     }

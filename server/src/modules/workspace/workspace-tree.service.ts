@@ -7,6 +7,12 @@ import { loadHiddenFiles, isPathHidden, isEngineeringCodePath } from '../../util
 import { globalPolicyService } from '../settings/global-policy.service.js';
 import { isPathInside } from '../../utils/repo-ref.js';
 import { docsMetadataService, type DocumentMetadataItem } from './docs-metadata.service.js';
+import {
+  getProjectAiPolicy,
+  mostRestrictivePolicy,
+  resolvePathAiPolicy,
+  type AiProjectPolicy,
+} from '../ai/ai-policy.service.js';
 import type { TreeNode } from './workspace-types.js';
 
 export function getRepoDir(repoName: string, ownerOrOrg?: string): string {
@@ -36,7 +42,8 @@ export class WorkspaceTreeService {
     dir: string,
     baseDir: string,
     docsMetadata?: DocumentMetadataItem[] | Map<string, DocumentMetadataItem>,
-    hiddenFiles?: string[]
+    hiddenFiles?: string[],
+    projectAiPolicy?: AiProjectPolicy
   ): TreeNode[] {
     if (!fs.existsSync(dir)) return [];
     const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -48,6 +55,7 @@ export class WorkspaceTreeService {
         : new Map((docsMetadata || []).map((d) => [d.path, d]));
 
     const hiddenList = hiddenFiles || loadHiddenFiles(baseDir);
+    const effectiveProjectPolicy = projectAiPolicy || getProjectAiPolicy(baseDir);
     const docsOnlyFilter = Boolean(
       globalPolicyService.getEffectiveGlobalPolicy().policy.docs_only_filter
     );
@@ -64,17 +72,34 @@ export class WorkspaceTreeService {
       if (isPathHidden(relPath, hiddenList) || isPathHidden(entry.name, hiddenList)) continue;
       if (docsOnlyFilter && isEngineeringCodePath(relPath)) continue;
 
+      const pathRule = resolvePathAiPolicy(effectiveProjectPolicy, relPath);
+
       if (entry.isDirectory()) {
-        const children = this.buildTree(fullPath, baseDir, metaMap, hiddenList);
+        const children = this.buildTree(
+          fullPath,
+          baseDir,
+          metaMap,
+          hiddenList,
+          effectiveProjectPolicy
+        );
 
         nodes.push({
           name: entry.name,
           path: relPath,
           type: 'directory',
           children,
+          ...(pathRule ? { ai_policy: pathRule.mode } : {}),
         });
       } else if (entry.isFile()) {
         const docMeta = metaMap.get(relPath);
+        const docClass = (docMeta?.classification || docMeta?.badge || '').toLowerCase().trim();
+        let effectiveFilePolicy = pathRule?.mode;
+        if (docClass && effectiveProjectPolicy.by_classification?.[docClass]) {
+          const classPolicy = effectiveProjectPolicy.by_classification[docClass];
+          effectiveFilePolicy = effectiveFilePolicy
+            ? mostRestrictivePolicy(effectiveFilePolicy, classPolicy)
+            : classPolicy;
+        }
 
         nodes.push({
           name: entry.name,
@@ -84,6 +109,10 @@ export class WorkspaceTreeService {
           categories: docMeta?.categories || '',
           category: docMeta?.categories || '',
           status: docMeta?.status || '',
+          ...(docClass ? { classification: docClass } : {}),
+          ...(effectiveFilePolicy && effectiveFilePolicy !== 'allow_external'
+            ? { ai_policy: effectiveFilePolicy }
+            : {}),
         });
       }
     }

@@ -8,4 +8,6 @@ export interface TreeNode {
   category?: string;
   status?: string;
   last_modified?: number;
+  ai_policy?: 'allow_external' | 'local_only' | 'deny';
+  classification?: string;
 }

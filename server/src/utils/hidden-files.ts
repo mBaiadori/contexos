@@ -222,6 +222,14 @@ export function isSystemPath(filePath: string): boolean {
   return false;
 }
 
+export function isPublishableSystemPath(filePath: string): boolean {
+  const clean = (filePath || '').trim().replace(/^\/+/, '').replace(/\\/g, '/');
+  if (!clean || clean === '.translations' || clean.startsWith('.translations/')) {
+    return false;
+  }
+  return isSystemPath(clean);
+}
+
 export function getSystemFileFriendlyName(filePath: string): string {
   const cleanPath = (filePath || '').trim().replace(/^\/+/, '').replace(/\\/g, '/');
   if (cleanPath.startsWith('.templates'))

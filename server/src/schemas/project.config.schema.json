@@ -136,7 +136,34 @@
         }
       }
     },
-    "ai_template_prompt": { "type": "string" }
+    "ai_template_prompt": { "type": "string" },
+    "ai_policy": {
+      "type": "object",
+      "properties": {
+        "default": { "type": "string", "enum": ["allow_external", "local_only", "deny"] },
+        "by_classification": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["allow_external", "local_only", "deny"]
+          }
+        },
+        "by_department": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["allow_external", "local_only", "deny"]
+          }
+        },
+        "by_path": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["allow_external", "local_only", "deny"]
+          }
+        }
+      }
+    }
   },
   "additionalProperties": true
 }

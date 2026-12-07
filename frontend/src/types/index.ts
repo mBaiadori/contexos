@@ -175,6 +175,8 @@ export interface TreeNode {
   badge?: string;
   desc?: string;
   department?: string;
+  ai_policy?: 'allow_external' | 'local_only' | 'deny';
+  classification?: string;
 }
 
 export interface DocumentMetadataItem {

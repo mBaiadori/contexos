@@ -15,7 +15,9 @@ import {
   Laptop,
   Copy,
   Lock,
+  Shield,
 } from 'lucide-react';
+import { API } from '../../services/api';
 import type {
   TreeNode,
   StatusItem,
@@ -141,7 +143,23 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
     isFlatItem,
   } = props;
 
-  const { projectMetaOptions, projectConfig } = useWorkspace();
+  const { projectMetaOptions, projectConfig, loadTree, loadProjectConfig, activeRepo } =
+    useWorkspace();
+
+  const handleCyclePrivacy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const targetRepo = repoNameForNode || activeRepo?.name;
+    const nextLevel: 'deny' | 'local_only' | null =
+      node.ai_policy === 'deny' ? 'local_only' : node.ai_policy === 'local_only' ? null : 'deny';
+    try {
+      const res = await API.setWorkspacePrivacyRule(node.path, nextLevel, targetRepo);
+      if (res.ok) {
+        await Promise.all([loadTree(targetRepo, true), loadProjectConfig()]);
+      }
+    } catch {
+      // ignore transient error
+    }
+  };
 
   const dynamicTaxonomyColor = useMemo(() => {
     if (node.status) {
@@ -267,8 +285,46 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
             ) : (
               <span className="tree-folder-name">{node.name}</span>
             )}
+            {(node.ai_policy === 'deny' || node.ai_policy === 'local_only') && (
+              <span
+                title={
+                  node.ai_policy === 'deny'
+                    ? 'Pasta Confidencial: IA bloqueada para todos os documentos internos'
+                    : 'Pasta Restrita: somente provedores locais (Ollama/On-Premise)'
+                }
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '2px',
+                  padding: '1px 5px',
+                  borderRadius: '4px',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  marginLeft: '6px',
+                  backgroundColor:
+                    node.ai_policy === 'deny'
+                      ? 'rgba(239, 68, 68, 0.14)'
+                      : 'rgba(245, 158, 11, 0.14)',
+                  color: node.ai_policy === 'deny' ? '#ef4444' : '#d97706',
+                  border: `1px solid ${
+                    node.ai_policy === 'deny' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(245, 158, 11, 0.3)'
+                  }`,
+                  flexShrink: 0,
+                }}
+              >
+                {node.ai_policy === 'deny' ? <Lock size={10} /> : <Shield size={10} />}
+                <span>{node.ai_policy === 'deny' ? 'IA Bloq.' : 'IA Local'}</span>
+              </span>
+            )}
           </div>
           <div className="tree-folder-actions" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="btn-tree-action"
+              title="Alternar bloqueio de IA da pasta (Confidencial / Restrito / Padrão)"
+              onClick={handleCyclePrivacy}
+            >
+              {node.ai_policy === 'local_only' ? <Shield size={11} /> : <Lock size={11} />}
+            </button>
             <button
               className="btn-tree-action"
               title="Novo Arquivo nesta pasta"
@@ -506,6 +562,38 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
         </div>
 
         <div className="tree-file-right">
+          {(node.ai_policy === 'deny' || node.ai_policy === 'local_only') && (
+            <span
+              className="tree-badge-security"
+              title={
+                node.ai_policy === 'deny'
+                  ? 'Documento Confidencial: envio para IA bloqueado'
+                  : 'Documento Restrito: permitido apenas em IA local'
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+                padding: '1px 5px',
+                borderRadius: '4px',
+                fontSize: '10px',
+                fontWeight: 600,
+                marginRight: '4px',
+                backgroundColor:
+                  node.ai_policy === 'deny'
+                    ? 'rgba(239, 68, 68, 0.14)'
+                    : 'rgba(245, 158, 11, 0.14)',
+                color: node.ai_policy === 'deny' ? '#ef4444' : '#d97706',
+                border: `1px solid ${
+                  node.ai_policy === 'deny' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(245, 158, 11, 0.3)'
+                }`,
+              }}
+            >
+              {node.ai_policy === 'deny' ? <Lock size={10} /> : <Shield size={10} />}
+              <span>{node.ai_policy === 'deny' ? 'IA Bloq.' : 'IA Local'}</span>
+            </span>
+          )}
+
           {hasSecProtection && deptObj && (
             <span
               className="tree-badge-security"
@@ -530,6 +618,13 @@ export const FileTreeNode: React.FC<FileTreeNodeProps> = memo((props) => {
           )}
 
           <div className="tree-file-actions" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="btn-tree-action"
+              title="Alternar bloqueio de IA do documento (Confidencial / Restrito / Padrão)"
+              onClick={handleCyclePrivacy}
+            >
+              {node.ai_policy === 'local_only' ? <Shield size={11} /> : <Lock size={11} />}
+            </button>
             <button
               className="btn-tree-action"
               title="Renomear documento"
